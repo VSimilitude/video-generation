@@ -1,7 +1,8 @@
 import React from "react";
 import { Composition } from "remotion";
 import { VIDEOS } from "./videos/registry";
-import { WhoTookMyPuddle, PAGES as PUDDLE_PAGES } from "./books/who-took-my-puddle/book";
+import { BOOKS } from "./books";
+import { CastSheet, CAST_SHEET } from "./books/castsheet";
 
 // One <Composition> per registered video. Everything — id, component, size and
 // duration — comes from src/videos/registry.ts, which derives each duration
@@ -23,14 +24,27 @@ export const RemotionRoot: React.FC = () => {
           height={video.height}
         />
       ))}
-      {/* Picture book: one frame per page (docs/books/BOOKS.md). */}
+      {/* Picture books: one frame per page (docs/books/BOOKS.md); register a
+          book in src/books/registry.ts, not here. */}
+      {BOOKS.map((b) => (
+        <Composition
+          key={b.id}
+          id={b.id}
+          component={b.component}
+          durationInFrames={b.pages}
+          fps={30}
+          width={1600}
+          height={1200}
+        />
+      ))}
+      {/* The books' cast sheet: frame N is adapter N (npm run book:cast). */}
       <Composition
-        id="BookWhoTookMyPuddle"
-        component={WhoTookMyPuddle}
-        durationInFrames={PUDDLE_PAGES.length}
+        id="BookCastSheet"
+        component={CastSheet}
+        durationInFrames={CAST_SHEET.frames}
         fps={30}
-        width={1600}
-        height={1200}
+        width={CAST_SHEET.width}
+        height={CAST_SHEET.height}
       />
     </>
   );

@@ -68,6 +68,12 @@ export type CharacterProps = {
   eyeLife?: number;
   enter?: Entrance;
   exit?: Exit;
+  /**
+   * Hold the lids at least this shut, 0..1 (1 = eyes closed: asleep, eyes
+   * squeezed shut). For the picture books' stills, which cannot wait for a
+   * blink. Unset = blinking only, exactly as before.
+   */
+  lids?: number;
   /** Stacking against other characters. */
   zIndex?: number;
 };
@@ -115,7 +121,8 @@ export function useRig(props: CharacterProps): Rig {
   const emo = pose.spec;
 
   const blink = blinkAmount(frame, fps, phase);
-  const lid = emo.lidBase + (1 - emo.lidBase) * blink;
+  const blinkLid = emo.lidBase + (1 - emo.lidBase) * blink;
+  const lid = props.lids === undefined ? blinkLid : Math.max(blinkLid, Math.min(1, props.lids));
 
   // While a mouth *shape* is morphing, the opening closes to nothing at the
   // crossover: both shapes pass through a flat line rather than swapping.

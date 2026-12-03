@@ -4,14 +4,15 @@
 //   npm run book -- <slug> --pages 3,14 # just these pages (book.json still written)
 //
 // Output: out/books/<slug>/pNN.webp (+ book.json, + contact.png contact sheet).
-// The composition is `Book<PascalSlug>` in src/Root.tsx; frame N is page N.
-// book.json comes from the book's own page data (`bookJson()` in
-// src/books/<slug>/book.tsx) — never hand-written — and its words are checked
-// against src/books/<slug>/manuscript.md before anything renders.
+// The composition is `Book<PascalSlug>`, registered from src/books/registry.ts
+// (one line per book); frame N is page N. book.json comes from the book's own
+// page data (`BOOK.bookJson()` in src/books/<slug>/book.tsx) — never
+// hand-written — and its words are checked against
+// src/books/<slug>/manuscript.md before anything renders.
 //
 // One browser for the whole run (the frame-grid.mjs pattern).
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
@@ -32,6 +33,14 @@ const only =
 const compId = "Book" + slug.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("");
 const bookDir = path.join(root, "src/books", slug);
 const outDir = path.join(root, "out/books", slug);
+if (!existsSync(path.join(bookDir, "book.tsx"))) {
+  console.error(`no book at src/books/${slug}/book.tsx`);
+  process.exit(1);
+}
+if (!readFileSync(path.join(root, "src/books/registry.ts"), "utf8").includes(`"./${slug}/book"`)) {
+  console.error(`src/books/${slug} is not registered: add a line to src/books/registry.ts`);
+  process.exit(1);
+}
 mkdirSync(outDir, { recursive: true });
 
 // --- 1. page data -> book.json (bundled for node, react/remotion external) ---
@@ -48,7 +57,7 @@ await build({
   logLevel: "error",
 });
 const mod = await import(pathToFileURL(dataFile).href + `?t=${Date.now()}`);
-const json = mod.bookJson();
+const json = (mod.BOOK?.bookJson ?? mod.bookJson)();
 
 // --- 2. words check against the manuscript ---
 checkAgainstManuscript(json, readFileSync(path.join(bookDir, "manuscript.md"), "utf8"));
@@ -128,15 +137,28 @@ console.log(`done: ${n} pages -> ${path.relative(root, outDir)}/ (book.json, con
 
 /**
  * The manuscript's page table is the source of truth for the words. Each row:
- * | # | staging | puddle | Words |, where Words is "SPEAKER: text / SPEAKER: text",
- * a bare sound word, or empty. Speaker labels are not printed.
+ * | # | staging | <any prop-state text> | Words |, where Words is a " / "
+ * separated mix of bubbles ("SPEAKER: text") and bare sound words, or empty.
+ * SPEAKER is capitals (digits and spaces allowed: "DROP 2"); it matches the
+ * book.json speaker in title case ("Drop 2"). Speaker labels are not printed.
+ * Only the table under a "## Pages" heading is read when there is one, so
+ * other numbered tables in the manuscript do not count. `\|` in a cell is a
+ * literal pipe.
  */
 function checkAgainstManuscript(book, md) {
   const rows = new Map();
-  for (const line of md.split("\n")) {
+  const lines = md.split("\n");
+  const start = lines.findIndex((l) => /^##\s+Pages\b/i.test(l));
+  let inPages = start === -1;
+  for (const [n, line] of lines.entries()) {
+    if (start !== -1) {
+      if (n === start) inPages = true;
+      else if (inPages && /^##\s/.test(line)) inPages = false;
+    }
+    if (!inPages) continue;
     const m = line.match(/^\|\s*(\d+)\s*\|(.*)\|\s*$/);
     if (!m) continue;
-    const cells = m[2].split("|");
+    const cells = m[2].split(/(?<!\\)\|/).map((c) => c.replace(/\\\|/g, "|"));
     rows.set(Number(m[1]), cells[cells.length - 1].trim());
   }
   const errors = [];
@@ -149,10 +171,10 @@ function checkAgainstManuscript(book, md) {
     } else {
       want = words
         ? words.split(" / ").map((part) => {
-            const s = part.match(/^([A-Z]+):\s*(.*)$/);
+            const s = part.trim().match(/^([A-Z][A-Z0-9' -]*):\s*(.*)$/);
             return s
-              ? { who: s[1][0] + s[1].slice(1).toLowerCase(), text: s[2] }
-              : { who: "Sound", text: part };
+              ? { who: s[1].toLowerCase().replace(/(^|[ -])([a-z])/g, (_, a, b) => a + b.toUpperCase()), text: s[2] }
+              : { who: "Sound", text: part.trim() };
           })
         : [];
     }

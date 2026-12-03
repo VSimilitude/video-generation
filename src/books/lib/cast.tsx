@@ -6,6 +6,7 @@ import { Rock } from "../../lib/kid/characters/Rock";
 import { Sunny } from "../../lib/kid/characters/Sunny";
 import { blinkAmount, mouthAmplitude, type Emotion, type LookDirection } from "../../lib/kid/rig";
 import type { Rect } from "./frame";
+import type { Place, Wake } from "./cast/core";
 
 // The series' characters, posed as stills. Each character is drawn exactly as
 // in the videos (flat kit, no `paint`); the book only decides *which frame* of
@@ -47,7 +48,7 @@ export function stillFrame(phase: number, speaking: boolean): number {
   return best;
 }
 
-const PHASE = { Drip: 0.4, Rock: 6.8, Sunny: 2.3, Cloudia: 4.1 } as const;
+export const PHASE = { Drip: 0.4, Rock: 6.8, Sunny: 2.3, Cloudia: 4.1 } as const;
 
 type P = { x: number; y: number };
 
@@ -64,26 +65,10 @@ const GEOM = {
   Cloudia: { halfH: 190, ground: 0, mouth: { x: 0, y: 30 }, body: { x0: -242, y0: -130, x1: 242, y1: 104 }, gap: 60 },
 } as const;
 
-type Who = keyof typeof GEOM;
+export type Who = keyof typeof GEOM;
 
-/**
- * Placement: Drip and Rock stand on the ground at (x, y=feet); Sunny and
- * Cloudia float with their centre at (x, y). `lean` tips the whole body about
- * the feet (degrees, + leans right); `squash` slumps it (sy, with sx = 1/sy-ish).
- */
-export type Place = {
-  x: number;
-  y: number;
-  scale: number;
-  lean?: number;
-  slump?: number;
-  /**
-   * Keep the mouth shut even on this character's own line, so the emotion's
-   * own mouth shows (a talking mouth reads as a smile on most faces). The
-   * bubble tail still names the speaker.
-   */
-  quiet?: boolean;
-};
+/** Placement — see `Place` in ./cast/core. */
+export type { Place } from "./cast/core";
 
 function frameY(who: Who, p: Place): number {
   const g = GEOM[who];
@@ -178,6 +163,10 @@ export type DripPose = Place & {
   emotion: Emotion;
   look?: LookDirection;
   arms?: "rest" | "hips" | "cheer" | "clutch";
+  /** Eyes shut (squeezed shut, or asleep). */
+  shut?: boolean;
+  /** asleep = eyes shut; startled = a hop with arms flung up (see cast/core). */
+  wake?: Wake;
 };
 
 export const BookDrip: React.FC<{ pose: DripPose; speaking: boolean }> = ({ pose, speaking: talk }) => {
@@ -192,7 +181,8 @@ export const BookDrip: React.FC<{ pose: DripPose; speaking: boolean }> = ({ pose
         emotion={pose.emotion}
         look={pose.look ?? "camera"}
         speaking={speaking}
-        pose={pose.arms}
+        pose={pose.arms ?? (pose.wake === "startled" ? "cheer" : undefined)}
+        lids={pose.shut || pose.wake === "asleep" ? 1 : undefined}
         phase={PHASE.Drip}
         idle={0}
         eyeLife={0}
@@ -202,7 +192,8 @@ export const BookDrip: React.FC<{ pose: DripPose; speaking: boolean }> = ({ pose
   );
 };
 
-export type RockPose = Place & { emotion: Emotion };
+/** Rock's eyes are always shut (drawn arcs), so `asleep` changes nothing on him. */
+export type RockPose = Place & { emotion: Emotion; wake?: Wake };
 
 export const BookRock: React.FC<{ pose: RockPose; speaking: boolean }> = ({ pose, speaking: talk }) => {
   const speaking = talk && !pose.quiet;
@@ -222,7 +213,7 @@ export const BookRock: React.FC<{ pose: RockPose; speaking: boolean }> = ({ pose
   );
 };
 
-export type SunnyPose = Place & { emotion: Emotion; look?: LookDirection };
+export type SunnyPose = Place & { emotion: Emotion; look?: LookDirection; shut?: boolean };
 
 export const BookSunny: React.FC<{ pose: SunnyPose; speaking: boolean }> = ({ pose, speaking: talk }) => {
   const speaking = talk && !pose.quiet;
@@ -235,6 +226,7 @@ export const BookSunny: React.FC<{ pose: SunnyPose; speaking: boolean }> = ({ po
       emotion={pose.emotion}
       look={pose.look ?? "camera"}
       speaking={speaking}
+      lids={pose.shut ? 1 : undefined}
       phase={PHASE.Sunny}
       idle={0}
       eyeLife={0}
@@ -243,7 +235,13 @@ export const BookSunny: React.FC<{ pose: SunnyPose; speaking: boolean }> = ({ po
   );
 };
 
-export type CloudiaPose = Place & { emotion: Emotion; look?: LookDirection; fill?: number };
+export type CloudiaPose = Place & {
+  emotion: Emotion;
+  look?: LookDirection;
+  fill?: number;
+  shut?: boolean;
+  wake?: Wake;
+};
 
 /** Cloudia's face rides down with her sag (`fill * 16` local units). */
 export function cloudiaMouth(pose: CloudiaPose): P {
@@ -263,6 +261,7 @@ export const BookCloudia: React.FC<{ pose: CloudiaPose; speaking: boolean }> = (
       speaking={speaking}
       phase={PHASE.Cloudia}
       fill={pose.fill ?? 0}
+      lids={pose.shut || pose.wake === "asleep" ? 1 : undefined}
       idle={0}
       eyeLife={0}
     />

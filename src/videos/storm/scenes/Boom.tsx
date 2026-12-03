@@ -54,8 +54,9 @@ import {
 //   - be one ring, or no rings: `rings` is a strength (0.25 floor), not a count;
 //   - grow because he is pleased: size comes from `distance` only;
 //   - point, wave, hold anything: no arms;
-//   - be sharp and far, or soft and near: `softness` is derived from
-//     `distance` and is not a prop.
+//   - be sharp and far, or soft and near: in an episode softness is derived
+//     from `distance`. (The picture books set `softness` on its own; no
+//     episode does.)
 
 /** Natural body radius, in his own units, at size multiplier 1. */
 export const BOOM_R = 120;
@@ -116,6 +117,13 @@ export type BoomProps = CharacterProps & {
   /** Draw only the rings (no body): the sound crossing the bay, faceless. */
   ringsOnly?: boolean;
   opacity?: number;
+  /**
+   * Picture books only: softness 0 (crisp ink outline) .. 1 (feathered, no
+   * outline, wide pale rings), set apart from `distance` so a page can choose
+   * size (via `scale`) and softness separately. Unset = softness follows
+   * `distance`, exactly as every episode draws him.
+   */
+  softness?: number;
 };
 
 export const Boom: React.FC<BoomProps> = (props) => {
@@ -140,22 +148,24 @@ export const Boom: React.FC<BoomProps> = (props) => {
   // SOFTNESS IS DISTANCE. Near: a crisp ink outline. Far: no outline, three
   // feathered halos. The two cross over the middle of the range, so a mid
   // count is a little of both rather than a switch.
-  const outline = Math.max(0, 1 - d * 1.6);
-  const feather = Math.max(0, Math.min(1, (d - 0.15) / 0.7));
+  // `soft` is `d` unless a book sets `softness` (see the prop).
+  const soft = props.softness === undefined ? d : Math.max(0, Math.min(1, props.softness));
+  const outline = Math.max(0, 1 - soft * 1.6);
+  const feather = Math.max(0, Math.min(1, (soft - 0.15) / 0.7));
   const body = mixHex(BOOM_COLOR.body, BOOM_COLOR.ring, 0.22 * feather);
 
   // THE RINGS. Offset behind the heading; they breathe outward on a slow loop
   // so they never sit still (STYLE: nothing dead still), and they spread with
   // distance: near they hug him, far they are wide and pale.
   const back = { x: -Math.cos(heading), y: -Math.sin(heading) * 0.35 };
-  const spread = 1.18 + 0.32 * d;
+  const spread = 1.18 + 0.32 * soft;
   const breathe = (k: number): number => ((t * 0.55 + k * 0.5) % 1);
   const ring = (k: number) => {
     const u = breathe(k);
     const r = R * (spread + 0.16 * k + 0.22 * u);
     const off = R * (0.1 + 0.12 * k) * (0.6 + 0.4 * u);
-    const a = rings * (0.62 - 0.22 * d) * Math.sin(Math.PI * Math.min(1, u * 1.15)) + 0.12 * rings;
-    return { cx: back.x * off, cy: back.y * off - R * 0.05, r, a, w: (7 - 2.5 * d) * Math.max(0.7, grow) };
+    const a = rings * (0.62 - 0.22 * soft) * Math.sin(Math.PI * Math.min(1, u * 1.15)) + 0.12 * rings;
+    return { cx: back.x * off, cy: back.y * off - R * 0.05, r, a, w: (7 - 2.5 * soft) * Math.max(0.7, grow) };
   };
   const r1 = ring(0);
   const r2 = ring(1);

@@ -10,6 +10,7 @@ import { BOOK_FONT, BOOK_WEIGHT, type Rect } from "./frame";
 // its exact rectangle — the page uses that to keep rain, rays and characters
 // out of it and to warn when something overlaps.
 
+/** Book 1's four speakers. Any cast adapter can speak; its tint comes with it. */
 export type Speaker = "Drip" | "Rock" | "Sunny" | "Cloudia";
 
 /** Pale tint of each speaker's colour: who is talking, by colour alone. */
@@ -24,11 +25,12 @@ const OUTLINE = 9;
 const LINE = 1.14;
 
 let ctx: CanvasRenderingContext2D | null = null;
-function measure(text: string, size: number): number {
+/** Width of `text` in the book face (SemiBold unless `weight` says otherwise). */
+export function measure(text: string, size: number, weight: number = BOOK_WEIGHT): number {
   if (typeof document === "undefined") return text.length * size * 0.62;
   if (!ctx) ctx = document.createElement("canvas").getContext("2d");
   if (!ctx) return text.length * size * 0.62;
-  ctx.font = `${BOOK_WEIGHT} ${size}px ${BOOK_FONT}`;
+  ctx.font = `${weight} ${size}px ${BOOK_FONT}`;
   return ctx.measureText(text).width;
 }
 
@@ -222,9 +224,13 @@ export function tailTip(
 
 export const BookBubble: React.FC<{
   layout: BubbleLayout;
-  who: Speaker;
+  /** Fill. Defaults to book 1's tint for `who`. */
+  tint?: string;
+  who?: Speaker;
   tip: P | null;
-}> = ({ layout, who, tip }) => {
+  /** A dotted outline (a hidden speaker's whisper). */
+  dashed?: boolean;
+}> = ({ layout, tint, who, tip, dashed }) => {
   const d = bubblePath(layout, tip);
   const { x0, y0, x1 } = layout.rect;
   const cx = (x0 + x1) / 2;
@@ -232,7 +238,15 @@ export const BookBubble: React.FC<{
   const top = y0 + layout.size * 0.46;
   return (
     <g>
-      <path d={d} fill={BUBBLE_TINT[who]} stroke={kidTheme.ink} strokeWidth={OUTLINE} strokeLinejoin="round" />
+      <path
+        d={d}
+        fill={tint ?? (who ? BUBBLE_TINT[who] : "#ffffff")}
+        stroke={kidTheme.ink}
+        strokeWidth={OUTLINE}
+        strokeLinejoin="round"
+        strokeLinecap={dashed ? "round" : undefined}
+        strokeDasharray={dashed ? "0.1 22" : undefined}
+      />
       {layout.lines.map((line, i) => (
         <text
           key={i}

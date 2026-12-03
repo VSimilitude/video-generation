@@ -17,6 +17,7 @@ import {
   SunRays,
   WaterLip,
   mouthOf,
+  type BookDef,
   type BookJson,
   type BubbleSpec,
   type Cast,
@@ -613,4 +614,13 @@ function faceBox(cast: Cast, who: "drip" | "rock"): Rect {
 export const WhoTookMyPuddle: React.FC<{ page?: number }> = ({ page }) => {
   const frame = useCurrentFrame();
   return <WhoTookMyPuddlePage index={page ?? frame} />;
+};
+
+/** The registry entry (src/books/registry.ts). */
+export const BOOK: BookDef = {
+  slug: SLUG,
+  title: TITLE,
+  pages: PAGES.length,
+  component: WhoTookMyPuddle,
+  bookJson,
 };

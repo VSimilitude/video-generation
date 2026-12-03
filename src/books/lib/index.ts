@@ -4,6 +4,10 @@ export * from "./bubble";
 export * from "./cast";
 export * from "./props";
 export * from "./page";
+export * from "./cast/index";
+export * from "./motion";
+export * from "./scenery";
+export * from "./book";
 
 /** One page of a book as book.json describes it (the hub reader's contract). */
 export type BookJsonPage =

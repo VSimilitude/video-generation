@@ -1,0 +1,8 @@
+// The picture books — ONE LINE PER BOOK, kept in alphabetical order:
+//
+//   export { BOOK as <camelSlug> } from "./<slug>/book";
+//
+// Each book's book.tsx exports `BOOK: BookDef` (makeBook() makes one).
+// Root.tsx registers a `Book<PascalSlug>` composition for every line here,
+// and `npm run book -- <slug>` renders it. Nothing else to edit.
+export { BOOK as whoTookMyPuddle } from "./who-took-my-puddle/book";

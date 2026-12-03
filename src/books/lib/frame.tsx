@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { cancelRender, continueRender, delayRender, staticFile } from "remotion";
+import { mixHex } from "../../lib/kid/theme";
 
 // The page itself: warm paper, a soft ground band, and the numbers every
 // layout on it shares. See docs/books/BOOKS.md "Page art".
@@ -9,6 +10,10 @@ export const PAGE_H = 1200;
 /** Nothing that matters (bubbles, words) may come closer to the edge. */
 export const SAFE = 60;
 export const DEFAULT_PAPER = "#fbf6ea";
+/** The night page: deep blue paper (bubbles stay pale with dark text). */
+export const NIGHT_PAPER = "#1d2a4a";
+/** Light ink for words and lines drawn straight on the night paper. */
+export const NIGHT_INK = "#e9eefb";
 /** The y where feet meet the ground on every page. */
 export const GROUND_Y = 1000;
 /** Top edge of the ground band — a little above the feet so they sit in it. */
@@ -79,29 +84,57 @@ export const MIN_TEXT = 64;
 export type Rect = { x0: number; y0: number; x1: number; y1: number };
 
 export const PageFrame: React.FC<{
+  /** Paper colour; defaults to DEFAULT_PAPER, or NIGHT_PAPER at night. */
   paper?: string;
   /** Hide the ground band (a page floating in sky). Default shown. */
   ground?: boolean;
+  /** The night page: deep blue paper, a lighter ground band. */
+  night?: boolean;
+  /** 0..1: the sky at the left edge getting lighter (dawn coming). */
+  dawn?: number;
   children: React.ReactNode;
-}> = ({ paper = DEFAULT_PAPER, ground = true, children }) => (
-  <div
-    style={{
-      position: "absolute",
-      inset: 0,
-      width: PAGE_W,
-      height: PAGE_H,
-      overflow: "hidden",
-      background: paper,
-      fontFamily: BOOK_FONT,
-    }}
-  >
-    {ground ? <GroundBand paper={paper} /> : null}
-    {children}
-  </div>
-);
+}> = ({ paper: paperIn, ground = true, night = false, dawn = 0, children }) => {
+  const paper = paperIn ?? (night ? NIGHT_PAPER : DEFAULT_PAPER);
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        width: PAGE_W,
+        height: PAGE_H,
+        overflow: "hidden",
+        background: paper,
+        fontFamily: BOOK_FONT,
+      }}
+    >
+      {dawn > 0 ? (
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background: `linear-gradient(to right, rgba(150, 178, 222, ${(0.55 * dawn).toFixed(3)}) 0%, rgba(150, 178, 222, ${(0.2 * dawn).toFixed(3)}) 22%, rgba(150, 178, 222, 0) 48%)`,
+          }}
+        />
+      ) : null}
+      {ground ? <GroundBand paper={paper} {...groundTones(paper, night)} /> : null}
+      {children}
+    </div>
+  );
+};
+
+/** Band and line colours: book 1's for the default paper, derived otherwise. */
+function groundTones(paper: string, night: boolean): { band: string; line: string } {
+  if (night) return { band: mixHex(paper, "#ffffff", 0.08), line: mixHex(paper, "#ffffff", 0.24) };
+  if (paper.toLowerCase() === DEFAULT_PAPER) return { band: "#efe3c8", line: "#d9c7a1" };
+  return { band: mixHex(paper, "#8a6a3a", 0.1), line: mixHex(paper, "#8a6a3a", 0.28) };
+}
 
 /** A soft band of slightly darker paper with one thin line along its top. */
-const GroundBand: React.FC<{ paper: string }> = ({ paper }) => (
+const GroundBand: React.FC<{ paper: string; band: string; line: string }> = ({ paper, band, line }) => {
+  // SVG ids are global to the document; the id carries the colours so two
+  // pages in one document (a sheet) never share the wrong gradient.
+  const gid = paper.toLowerCase() === DEFAULT_PAPER && band === "#efe3c8" ? "book-ground" : `book-ground-${band.slice(1)}-${paper.slice(1)}`;
+  return (
   <svg
     width={PAGE_W}
     height={PAGE_H}
@@ -109,20 +142,21 @@ const GroundBand: React.FC<{ paper: string }> = ({ paper }) => (
     viewBox={`0 0 ${PAGE_W} ${PAGE_H}`}
   >
     <defs>
-      <linearGradient id="book-ground" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#efe3c8" />
+      <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor={band} />
         <stop offset="100%" stopColor={paper} />
       </linearGradient>
     </defs>
-    <rect x={0} y={BAND_TOP} width={PAGE_W} height={PAGE_H - BAND_TOP} fill="url(#book-ground)" />
+    <rect x={0} y={BAND_TOP} width={PAGE_W} height={PAGE_H - BAND_TOP} fill={`url(#${gid})`} />
     <path
       d={`M 0 ${BAND_TOP} L ${PAGE_W} ${BAND_TOP}`}
-      stroke="#d9c7a1"
+      stroke={line}
       strokeWidth={4}
       strokeLinecap="round"
     />
   </svg>
-);
+  );
+};
 
 /** Full-page SVG layer for props, drawn in page pixels. */
 export const PageSvg: React.FC<{ z?: number; children: React.ReactNode }> = ({ z, children }) => (

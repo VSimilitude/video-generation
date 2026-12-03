@@ -1,0 +1,102 @@
+import { Freeze } from "remotion";
+import { Pip, pipCrownLocal, pipFaceLocal, type PipState } from "../../../lib/kid/characters/Pip";
+import type { Emotion, LookDirection } from "../../../lib/kid/rig";
+import { stillFrame } from "../cast";
+import { mouthBelow, rigGeometry, rigY, type CastAdapter, type Place } from "./core";
+import { ALL_EMOTIONS } from "./sheets";
+
+// Pip, the dandelion (stands; (x, y) is where her root meets the ground).
+//
+// Options: state (seed | planted | sprout | leaf | young — default young),
+// emotion (default skeptical: her resting face), look, lean (degrees about
+// her root, + toward camera-right: her ONLY gesture), point (the top leaf
+// raised, degrees above horizontal; leaf and young states only) with
+// pointSide, tremble (0..1, a frozen shiver), fluff (override the ruff),
+// shut, quiet.
+// Cannot: move along the ground, have arms, point except with the leaf (and
+// not at all before `leaf`), bend her fluff away from something separately
+// from the lean (lean her instead).
+
+export type PipPose = Omit<Place, "slump"> & {
+  state?: PipState;
+  emotion?: Emotion;
+  look?: LookDirection;
+  point?: number;
+  pointSide?: "left" | "right";
+  tremble?: number;
+  fluff?: number;
+  shut?: boolean;
+};
+
+const PHASE = 5.1;
+/** Box 460, root at the box floor. */
+const BOX = { halfH: 230, ground: 230 } as const;
+const FACE_SIZE = 1.32;
+const POD = { rx: 104, ry: 84 };
+
+const geom = rigGeometry<PipPose>(
+  BOX,
+  (p) => {
+    const state = p.state ?? "young";
+    const face = pipFaceLocal(state);
+    const pod = face + 12;
+    const crown = pipCrownLocal(state);
+    const wide = state === "seed" ? 160 : state === "young" ? 175 : 125;
+    return {
+      mouth: mouthBelow({ x: 0, y: face }, FACE_SIZE),
+      // The tail stops at the pod (and the fluff when it is open).
+      hull:
+        state === "seed"
+          ? { cx: 0, cy: (crown + pod + POD.ry) / 2, rx: 150, ry: (pod + POD.ry - crown) / 2 + 6 }
+          : { cx: 0, cy: pod - 6, rx: POD.rx + 8, ry: POD.ry + 16 },
+      body: { x0: -wide, y0: crown, x1: wide, y1: 230 },
+      top: { x: 0, y: crown },
+    };
+  },
+  50,
+);
+
+export const PIP: CastAdapter<PipPose> = {
+  name: "Pip",
+  tint: "#f8ecd0",
+  ...geom,
+  Draw: ({ pose, speaking: talk }) => {
+    const speaking = talk && !pose.quiet;
+    return (
+      <Freeze frame={stillFrame(PHASE, speaking)}>
+        <Pip
+          x={pose.x}
+          y={rigY(BOX, pose)}
+          scale={pose.scale}
+          state={pose.state ?? "young"}
+          emotion={pose.emotion ?? "skeptical"}
+          look={pose.look ?? "camera"}
+          speaking={speaking}
+          lean={pose.lean}
+          point={pose.point}
+          pointSide={pose.pointSide}
+          tremble={pose.tremble}
+          fluff={pose.fluff}
+          lids={pose.shut ? 1 : undefined}
+          phase={PHASE}
+          idle={0}
+          eyeLife={0}
+        />
+      </Freeze>
+    );
+  },
+  sheet: ({ x, ground }) => {
+    const at = { x, y: ground, scale: 0.62 };
+    return [
+      ...ALL_EMOTIONS.map((e) => ({ label: e, pose: { ...at, emotion: e } })),
+      { label: "skeptical, talking", pose: { ...at }, speaking: true },
+      ...(["seed", "planted", "sprout", "leaf"] as const).map((s) => ({ label: `state: ${s}`, pose: { ...at, state: s } })),
+      { label: "lean -15 (look left)", pose: { ...at, lean: -15, look: "left" as const } },
+      { label: "lean 15", pose: { ...at, lean: 15, look: "right" as const } },
+      { label: "point 40 right", pose: { ...at, emotion: "proud" as const, point: 40 } },
+      { label: "point 10 left", pose: { ...at, point: 10, pointSide: "left" as const } },
+      { label: "shut (counting)", pose: { ...at, emotion: "neutral" as const, shut: true } },
+      { label: "look up", pose: { ...at, emotion: "neutral" as const, look: "up" as const } },
+    ];
+  },
+};

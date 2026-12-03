@@ -201,14 +201,22 @@ export const Rain: React.FC<{
 
 // --- lettering ---------------------------------------------------------------
 
-/** A sound word drawn in the picture (not a bubble): water blue, ink ring. */
-export const SoundWord: React.FC<{ text: string; x: number; y: number; size: number; rotate?: number }> = ({
-  text,
-  x,
-  y,
-  size,
-  rotate = 0,
-}) => (
+/**
+ * A sound word drawn in the picture (not a bubble): any text, size, tilt
+ * (`rotate`, degrees) and colour; water blue with an ink ring by default.
+ * On a page, prefer `sounds: SoundSpec[]` — it also keeps bubbles off it.
+ */
+export const SoundWord: React.FC<{
+  text: string;
+  x: number;
+  y: number;
+  size: number;
+  rotate?: number;
+  color?: string;
+  /** Ring width; 0 for none. */
+  ring?: number;
+  ringColor?: string;
+}> = ({ text, x, y, size, rotate = 0, color = kidTheme.water, ring = 7, ringColor = kidTheme.ink }) => (
   <div
     style={{
       position: "absolute",
@@ -219,8 +227,8 @@ export const SoundWord: React.FC<{ text: string; x: number; y: number; size: num
       fontWeight: BOOK_WEIGHT_BOLD,
       fontSize: size,
       letterSpacing: 4,
-      color: kidTheme.water,
-      textShadow: kidInkOutline(7),
+      color,
+      textShadow: ring > 0 ? kidInkOutline(ring, ringColor) : undefined,
       whiteSpace: "nowrap",
       lineHeight: 1,
     }}
@@ -261,8 +269,14 @@ export const Lettering: React.FC<{
   </div>
 );
 
-/** Plain small ink text (subtitle, "The End"). */
-export const SmallText: React.FC<{ text: string; x: number; y: number; size: number }> = ({ text, x, y, size }) => (
+/** Plain small ink text (subtitle, "The End"). Use NIGHT_INK at night. */
+export const SmallText: React.FC<{ text: string; x: number; y: number; size: number; color?: string }> = ({
+  text,
+  x,
+  y,
+  size,
+  color = kidTheme.ink,
+}) => (
   <div
     style={{
       position: "absolute",
@@ -272,7 +286,7 @@ export const SmallText: React.FC<{ text: string; x: number; y: number; size: num
       fontFamily: BOOK_FONT,
       fontWeight: BOOK_WEIGHT,
       fontSize: size,
-      color: kidTheme.ink,
+      color,
       whiteSpace: "nowrap",
       lineHeight: 1,
     }}

@@ -74,9 +74,12 @@ own `src/books/<slug>/manuscript.md`.
 
 ```
 src/books/<slug>/manuscript.md   the story + staging, page by page (source of truth for words)
-src/books/<slug>/book.tsx        page data + the page component (one Remotion frame per page)
-src/books/lib/                   shared book kit (page frame, bubble, props) once written
+src/books/<slug>/book.tsx        page data; exports `BOOK: BookDef` (makeBook() or by hand)
+src/books/registry.ts            ONE LINE PER BOOK: export { BOOK as <camelSlug> } from "./<slug>/book";
+src/books/lib/                   shared book kit (page, bubble, cast adapters, props)
+src/books/lib/cast/<who>.tsx     one cast adapter per character (+ a line in cast/index.ts)
 scripts/render-book.mjs          npm run book -- <slug>  → out/books/<slug>/
+scripts/render-cast.mjs          npm run book:cast       → out/books/_cast/<who>.png + _props.png
 out/books/<slug>/                p00.webp … pNN.webp + book.json   (p00 = cover)
 ```
 
@@ -113,3 +116,116 @@ the manuscript exactly, text is large and inside its bubble, tails point at
 the speaker, faces show the staged emotion, no overlaps, no cut-off
 characters that were not staged as cut off, the prop continuity the
 manuscript tracks (for example a puddle's size) is right on every page.
+
+## Staging a new book
+
+Adding a book is a folder and one line: write `src/books/<slug>/book.tsx`
+exporting `BOOK`, add `export { BOOK as <camelSlug> } from "./<slug>/book";`
+to `src/books/registry.ts` (alphabetical), and `npm run book -- <slug>`.
+Root.tsx registers `Book<PascalSlug>` for every registry line by itself. No
+kit file needs editing; if a book seems to need one, say so instead.
+
+### Pages
+
+```tsx
+import { BLUE, GROUND_Y as G, Lettering, RED, SmallText, Tree, makeBook, on, type PageSpec } from "../lib";
+
+const PAGES: PageSpec[] = [
+  { kind: "cover", cast: [...], html: <Lettering lines={["First!"]} x={800} y={90} size={150} /> },
+  {
+    cast: [
+      on(RED, { x: 900, y: G, scale: 1.1, emotion: "neutral" }),
+      on(BLUE, { x: 400, y: G, scale: 1.1, emotion: "excited", speed: 1 }),
+    ],
+    // reading order; a bubble { who, text, x, y, size } or a sound word { sound, x, y, size, tilt?, color? }
+    words: [
+      { who: "Blue", text: "Red! Red!\nLet's race!", x: 420, y: 400, size: 88 },
+      { sound: "ZOOM!", x: 200, y: 300, size: 110, tilt: -8 },
+    ],
+    under: () => <Tree x={1450} y={G} s={0.8} />,   // drawn under the cast (PageSvg, page px)
+    over: (laid) => null,                          // over the cast, under bubbles; `laid` = bubble rects
+  },
+  { kind: "end", cast: [...], html: <SmallText text="The End" x={800} y={1112} size={64} /> },
+];
+export const BOOK = makeBook({ slug: "first", title: "First!", pages: PAGES });
+```
+
+- `PageSpec`: `kind` (cover | page | end), `cast`, `words`, `paper`,
+  `night`, `dawn` (0..1 lighter sky at the left edge), `ground` (false hides
+  the band), `under`, `over`, `html`, `keepOut` (rects bubbles must avoid),
+  `text` (book.json text for cover/end; default the title / "The End").
+- book.json comes from the same data (`bookJsonOf`): bubble speakers by
+  their cast `name`, sound words as `Sound`, in `words` order — which is
+  what the manuscript check compares, so write `words` in manuscript order.
+- Bubble options: `dashed` (dotted outline: hidden Puff), `tailTo: {x,y}`
+  (an off-page speaker), `noTail`. Sound words are drawn on top and kept
+  clear of bubbles automatically.
+- The page warns (printed by the render) on: bubble off the safe area,
+  bubble over a body or prop or another bubble, text < 64px, > 4 words a
+  line, long or skimming tails, speaker not on the page, duplicate cast ids.
+- Repeated drawings (the same picture twice): reuse the same `cast` array
+  and props; pages are pure functions of their data.
+- A book that needs custom drawing can still write its own page component
+  around `BookPage` and fill in `BOOK: BookDef` by hand (book 1 does).
+- Manuscript table: `| # | staging | <any prop-state text> | Words |`; Words
+  is `SPEAKER: text / SOUND WORD / SPEAKER: text`. Only the table under
+  `## Pages` is read. `SPEAKER` is capitals and may hold spaces/digits
+  (`DROP 2:` matches cast name `Drop 2`).
+
+### Cast
+
+`on(ADAPTER, pose, { id?, name?, tint? })` puts a character on the page;
+later entries draw in front. `id` is what bubbles' `who` names (default the
+adapter name); give each its own when a kind appears twice
+(`on(DROP, …, { id: "Drop 2" })`). Every pose has `x, y, scale`, optional
+`lean` (degrees about (x, y), + = right), `slump` (squash, 0.9 = sad) and
+`quiet` (keep the mouth shut on its own line so the emotion's mouth shows).
+Ground characters stand with their feet at (x, y); floaters (Sunny, Cloudia,
+Puff) are centred on (x, y). Every adapter gives `top(pose)` (head top, for
+`SleepZs` / `ShockMarks`), `mouth`, `hull`, `body`.
+
+`npm run book:cast` renders every adapter's options with the geometry drawn
+on (red ellipse = where tails stop, red dot = mouth, blue box = overlap box,
+green dot = top). Look there first when choosing a pose.
+
+| Adapter | Pose options | Cannot |
+|---|---|---|
+| `DRIP` | emotion, look, arms (rest/hips/cheer/clutch), shut, wake (asleep/startled) | point (arms are a symmetric pair), turn round, bend her tip |
+| `ROCK` | emotion (brows + mouth), wake (startled = hop) | open his eyes (always shut; `asleep` looks the same — add SleepZs), look anywhere, move a limb; his brows sit on his eye arcs |
+| `SUNNY` | emotion, look, shut | lose his smug grin, change ray length (use `SunRays`), lean/slump |
+| `CLOUDIA` | emotion, look, fill (0 white … 1 grey + drips), shut, wake | knock her bow tie crooked, shrink except by `scale` (`RisingWisps` for drying out), lean/slump |
+| `PUFF` | emotion, look, arms (rest/wave/brace/cheer/point/hug), opacity (default 0.85), swell, bank, wisps, flip, shut, motion (streaks), hidden ("dotted" / "gone") + hiddenFace ("grin" / "face" / "none") | turn his back (use `flip` + `shut`), point with one arm (`point` is both) |
+| `PIP` | state (seed/planted/sprout/leaf/young, default young), emotion (default skeptical), look, lean (her gesture), point + pointSide (leaf/young only), tremble, fluff, shut | move along the ground, arms, point before `leaf`, bend her fluff separately from the lean |
+| `BOOM` | emotion, look, soft (0 crisp … 1 feathered, separate from `scale`), rings (0.25…1), burst (0…1), heading, puff, face, shut | arms (no point/wave/hold), back view, no rings; the burst ring is white (shows at night only) |
+| `FLASH` | `x, y` = bolt start, `to`, scale = weight, mirror, flicker (0…5) | speak (no mouth: canon), emotions (eyes only), strike anything, change shape |
+| `RED` `ORANGE` `YELLOW` `GREEN` `BLUE` `INDIGO` `VIOLET` | emotion (default happy), look, arms, wave, shake (shake lines), shut, flip; Yellow waves by default; Green `sit` (squashes onto the ground); Blue `speed` + `dir` (lean + streaks) and `streak` (colour smear behind); Violet `vibrate` (ghosts on by default) | walk (no legs), point, back view; Violet never speaks (canon) |
+| `DROP` | tilt, streak | any emotion or mouth (two dot eyes); extras — many per page with ids |
+
+`wake: "startled"` is a hop (the rig's contact shadow comes with it — draw a
+`Shade` on the ground if the gap should show); pair it with emotion
+`amazed`/`scared` and `ShockMarks` at `top`.
+
+### Props
+
+All SVG in page px; draw them in `under` / `over` (they are inside a PageSvg).
+
+- Scenery (`lib/scenery.tsx`): `Flower` (state up/droop/flat, `bud`,
+  `face` off by default, `side`), `Hills` + `hillY(spec, x)` / `hillTop(spec,
+  i)` (stand Boom on a hill), `Tree` (`leaves` falling, `night`),
+  `GrassBlade`, `FinishLine` (flag + chequered strip), `Stars` (night).
+- Motion (`lib/motion.tsx`): `SpeedStreaks` (dir, length, `curve`),
+  `ShakeLines` (pass an adapter's `hull`), `ShockMarks` and `SleepZs` (pass
+  an adapter's `top`), `RisingWisps`.
+- Book 1's: `Puddle`, `WaterLip`, `SunRays`, `Raindrop`, `Rain`,
+  `LeafUmbrella`, `Shade`.
+- Lettering: `SoundWord` (any text, size, `rotate`, `color`, `ring`,
+  `ringColor`; prefer `words: [{ sound }]`), `Lettering` (title, `color`),
+  `SmallText` (`color`).
+
+### Paper and night
+
+`makeBook({ paper })` sets the book's paper (book.json `paper`); a page may
+override `paper`. `night: true` gives the deep blue page (`NIGHT_PAPER`
+`#1d2a4a`) with a lighter ground band; bubbles stay pale tints with dark
+text; words drawn straight on the paper use `NIGHT_INK`. `dawn` lightens the
+left edge. `Hills`/`Tree` take `night`.
