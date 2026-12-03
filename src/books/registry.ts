@@ -5,4 +5,6 @@
 // Each book's book.tsx exports `BOOK: BookDef` (makeBook() makes one).
 // Root.tsx registers a `Book<PascalSlug>` composition for every line here,
 // and `npm run book -- <slug>` renders it. Nothing else to edit.
+export { BOOK as first } from "./first/book";
+export { BOOK as hideAndSeek } from "./hide-and-seek/book";
 export { BOOK as whoTookMyPuddle } from "./who-took-my-puddle/book";
