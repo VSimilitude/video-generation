@@ -1,0 +1,327 @@
+import React from "react";
+import { kidInkOutline, kidTheme, mixHex } from "../../lib/kid/theme";
+import { BOOK_FONT, BOOK_WEIGHT, BOOK_WEIGHT_BOLD, rectsOverlap, type Rect } from "./frame";
+
+// Props for the picture books. All flat SVG in page pixels, in the same ink
+// and water palette as the characters.
+
+// --- puddle ----------------------------------------------------------------
+
+/** One puddle size: half-width and half-height of a flat ellipse. */
+export type PuddleSize = { rx: number; ry: number };
+
+/**
+ * A puddle on the ground. `rings` are the dried edges of every larger size it
+ * has already shrunk from — faint, but there for the reader who looks.
+ */
+export const Puddle: React.FC<{
+  cx: number;
+  cy: number;
+  size: PuddleSize | null;
+  rings?: PuddleSize[];
+}> = ({ cx, cy, size, rings = [] }) => (
+  <g>
+    {rings.map((r, i) => (
+      <ellipse
+        key={i}
+        cx={cx}
+        cy={cy}
+        rx={r.rx}
+        ry={r.ry}
+        fill="none"
+        stroke="#bfa57a"
+        strokeWidth={3.5}
+        strokeDasharray="9 24"
+        strokeLinecap="round"
+        opacity={0.42}
+      />
+    ))}
+    {size ? (
+      <>
+        <ellipse
+          cx={cx}
+          cy={cy}
+          rx={size.rx}
+          ry={size.ry}
+          fill={mixHex(kidTheme.water, kidTheme.waterLight, 0.35)}
+          stroke={kidTheme.waterDeep}
+          strokeWidth={size.rx > 40 ? 6 : 4}
+        />
+        {size.rx > 40 ? (
+          <ellipse
+            cx={cx - size.rx * 0.3}
+            cy={cy - size.ry * 0.3}
+            rx={Math.min(size.rx * 0.22, 70)}
+            ry={Math.max(4, size.ry * 0.18)}
+            fill="#ffffff"
+            opacity={0.75}
+          />
+        ) : (
+          <ellipse cx={cx - size.rx * 0.25} cy={cy - size.ry * 0.25} rx={size.rx * 0.3} ry={2} fill="#ffffff" opacity={0.8} />
+        )}
+      </>
+    ) : null}
+  </g>
+);
+
+/**
+ * The front lip of water over a character's base — drawn *after* the
+ * character, so it reads as sitting in the puddle rather than on top of it.
+ */
+export const WaterLip: React.FC<{ cx: number; cy: number; rx: number; ry: number }> = ({ cx, cy, rx, ry }) => (
+  <g>
+    <path
+      d={`M ${cx - rx} ${cy} A ${rx} ${ry} 0 0 0 ${cx + rx} ${cy} Q ${cx} ${cy - ry * 0.55} ${cx - rx} ${cy} Z`}
+      fill={mixHex(kidTheme.water, kidTheme.waterLight, 0.35)}
+      opacity={0.92}
+    />
+    <path
+      d={`M ${cx - rx * 0.92} ${cy + ry * 0.1} Q ${cx} ${cy - ry * 0.48} ${cx + rx * 0.92} ${cy + ry * 0.1}`}
+      stroke="#ffffff"
+      strokeWidth={5}
+      strokeLinecap="round"
+      fill="none"
+      opacity={0.8}
+    />
+  </g>
+);
+
+// --- sun rays ----------------------------------------------------------------
+
+/**
+ * Warm beams from Sunny down to a target. Each beam is a tapered band that
+ * widens as it travels, ending a little above the target.
+ */
+export const SunRays: React.FC<{
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  count?: number;
+  spread?: number;
+}> = ({ from, to, count = 3, spread = 150 }) => {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const len = Math.hypot(dx, dy);
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+  return (
+    <g opacity={0.62}>
+      {Array.from({ length: count }, (_, i) => {
+        const k = count === 1 ? 0 : i / (count - 1) - 0.5;
+        const sx = from.x + nx * k * 40;
+        const sy = from.y + ny * k * 40;
+        const ex = to.x + nx * k * spread;
+        const ey = to.y + ny * k * spread;
+        const w0 = 9;
+        const w1 = 26;
+        return (
+          <path
+            key={i}
+            d={
+              `M ${sx + nx * w0} ${sy + ny * w0} L ${ex + nx * w1} ${ey + ny * w1}` +
+              ` Q ${ex + ux * 14} ${ey + uy * 14} ${ex - nx * w1} ${ey - ny * w1}` +
+              ` L ${sx - nx * w0} ${sy - ny * w0} Z`
+            }
+            fill={kidTheme.sunLight}
+            stroke={kidTheme.sunDark}
+            strokeWidth={4}
+            strokeLinejoin="round"
+          />
+        );
+      })}
+    </g>
+  );
+};
+
+// --- raindrops ---------------------------------------------------------------
+
+/** A plain blue raindrop with two dot eyes (not a copy of Drip). */
+export const Raindrop: React.FC<{ x: number; y: number; s?: number; tilt?: number; streak?: boolean }> = ({
+  x,
+  y,
+  s = 1,
+  tilt = 0,
+  streak = true,
+}) => (
+  <g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}>
+    {streak ? (
+      <path d="M 0 -64 L 0 -40" stroke={kidTheme.waterDark} strokeWidth={4} strokeLinecap="round" opacity={0.45} />
+    ) : null}
+    <path
+      d="M 0 -30 C 7 -16 20 -6 20 8 A 20 20 0 0 1 -20 8 C -20 -6 -7 -16 0 -30 Z"
+      fill={kidTheme.water}
+      stroke={kidTheme.waterDeep}
+      strokeWidth={4.5}
+      strokeLinejoin="round"
+    />
+    <circle cx={-6.5} cy={6} r={3.4} fill={kidTheme.ink} />
+    <circle cx={6.5} cy={6} r={3.4} fill={kidTheme.ink} />
+  </g>
+);
+
+/** Deterministic 0..1 hash. */
+function h01(n: number): number {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+/**
+ * A field of raindrops inside `area`, staggered in a jittered grid, skipping
+ * any that would touch an `avoid` rectangle (bubbles, faces).
+ */
+export const Rain: React.FC<{
+  area: Rect;
+  step: number;
+  avoid: Rect[];
+  seed?: number;
+  s?: number;
+}> = ({ area, step, avoid, seed = 1, s = 1 }) => {
+  const drops: { x: number; y: number; k: number }[] = [];
+  let k = 0;
+  for (let row = 0, y = area.y0; y <= area.y1; row++, y += step * 0.8) {
+    for (let x = area.x0 + (row % 2 ? step / 2 : 0); x <= area.x1; x += step) {
+      k++;
+      const jx = x + (h01(k * 3.1 + seed) - 0.5) * step * 0.5;
+      const jy = y + (h01(k * 7.7 + seed) - 0.5) * step * 0.4;
+      if (jx < area.x0 || jx > area.x1) continue;
+      const box = { x0: jx - 22 * s, y0: jy - 66 * s, x1: jx + 22 * s, y1: jy + 30 * s };
+      if (avoid.some((a) => rectsOverlap(box, a, 10))) continue;
+      drops.push({ x: jx, y: jy, k });
+    }
+  }
+  return (
+    <g>
+      {drops.map((d) => (
+        <Raindrop key={d.k} x={d.x} y={d.y} s={s * (0.85 + h01(d.k * 1.9 + seed) * 0.3)} />
+      ))}
+    </g>
+  );
+};
+
+// --- lettering ---------------------------------------------------------------
+
+/** A sound word drawn in the picture (not a bubble): water blue, ink ring. */
+export const SoundWord: React.FC<{ text: string; x: number; y: number; size: number; rotate?: number }> = ({
+  text,
+  x,
+  y,
+  size,
+  rotate = 0,
+}) => (
+  <div
+    style={{
+      position: "absolute",
+      left: x,
+      top: y,
+      transform: `translate(-50%, -50%) rotate(${rotate}deg)`,
+      fontFamily: BOOK_FONT,
+      fontWeight: BOOK_WEIGHT_BOLD,
+      fontSize: size,
+      letterSpacing: 4,
+      color: kidTheme.water,
+      textShadow: kidInkOutline(7),
+      whiteSpace: "nowrap",
+      lineHeight: 1,
+    }}
+  >
+    {text}
+  </div>
+);
+
+/** Book title / end lettering, centred on x. */
+export const Lettering: React.FC<{
+  lines: string[];
+  x: number;
+  y: number;
+  size: number;
+  color?: string;
+  ring?: number;
+}> = ({ lines, x, y, size, color = kidTheme.water, ring = 4.5 }) => (
+  <div
+    style={{
+      position: "absolute",
+      left: x,
+      top: y,
+      transform: "translate(-50%, 0)",
+      fontFamily: BOOK_FONT,
+      fontWeight: BOOK_WEIGHT_BOLD,
+      fontSize: size,
+      lineHeight: 1.08,
+      letterSpacing: size * 0.02,
+      color,
+      textShadow: ring > 0 ? kidInkOutline(ring) : undefined,
+      textAlign: "center",
+      whiteSpace: "nowrap",
+    }}
+  >
+    {lines.map((l, i) => (
+      <div key={i}>{l}</div>
+    ))}
+  </div>
+);
+
+/** Plain small ink text (subtitle, "The End"). */
+export const SmallText: React.FC<{ text: string; x: number; y: number; size: number }> = ({ text, x, y, size }) => (
+  <div
+    style={{
+      position: "absolute",
+      left: x,
+      top: y,
+      transform: "translate(-50%, -50%)",
+      fontFamily: BOOK_FONT,
+      fontWeight: BOOK_WEIGHT,
+      fontSize: size,
+      color: kidTheme.ink,
+      whiteSpace: "nowrap",
+      lineHeight: 1,
+    }}
+  >
+    {text}
+  </div>
+);
+
+// --- leaf umbrella -----------------------------------------------------------
+
+/**
+ * A big leaf held up by its stem like an umbrella. (hx, hy) is the hand
+ * holding the stem; the leaf blade sits above and out to `side`.
+ */
+export const LeafUmbrella: React.FC<{ hx: number; hy: number; s?: number; side?: 1 | -1 }> = ({
+  hx,
+  hy,
+  s = 1,
+  side = 1,
+}) => (
+  <g transform={`translate(${hx} ${hy}) scale(${s * side} ${s})`}>
+    {/* stem from the hand up into the leaf's middle */}
+    <path d="M 0 0 Q 18 -110 60 -200" stroke="#3f8a3a" strokeWidth={14} strokeLinecap="round" fill="none" />
+    {/* blade: a wide drooping leaf, tilted out over the puddle */}
+    <g transform="translate(130 -220) rotate(8)">
+      <path
+        d="M -250 20 Q -170 -110 10 -112 Q 190 -108 270 10 Q 200 -18 150 8 Q 100 -14 50 12 Q 0 -14 -50 12 Q -100 -14 -150 10 Q -200 -12 -250 20 Z"
+        fill={kidTheme.grass}
+        stroke={kidTheme.grassDark}
+        strokeWidth={9}
+        strokeLinejoin="round"
+      />
+      <path d="M -230 10 Q 0 -70 250 2" stroke={kidTheme.grassDark} strokeWidth={7} fill="none" strokeLinecap="round" />
+      {[-150, -60, 40, 140].map((x) => (
+        <path
+          key={x}
+          d={`M ${x} ${-22 - Math.abs(x) * 0.02} Q ${x + 18} -60 ${x + 30} -88`}
+          stroke={kidTheme.grassDark}
+          strokeWidth={5}
+          fill="none"
+          strokeLinecap="round"
+          opacity={0.8}
+        />
+      ))}
+    </g>
+  </g>
+);
+
+/** Soft shade on the ground. */
+export const Shade: React.FC<{ cx: number; cy: number; rx: number; ry: number }> = ({ cx, cy, rx, ry }) => (
+  <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={kidTheme.ink} opacity={0.16} />
+);

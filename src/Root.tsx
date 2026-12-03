@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition } from "remotion";
 import { VIDEOS } from "./videos/registry";
+import { WhoTookMyPuddle, PAGES as PUDDLE_PAGES } from "./books/who-took-my-puddle/book";
 
 // One <Composition> per registered video. Everything — id, component, size and
 // duration — comes from src/videos/registry.ts, which derives each duration
@@ -22,6 +23,15 @@ export const RemotionRoot: React.FC = () => {
           height={video.height}
         />
       ))}
+      {/* Picture book: one frame per page (docs/books/BOOKS.md). */}
+      <Composition
+        id="BookWhoTookMyPuddle"
+        component={WhoTookMyPuddle}
+        durationInFrames={PUDDLE_PAGES.length}
+        fps={30}
+        width={1600}
+        height={1200}
+      />
     </>
   );
 };

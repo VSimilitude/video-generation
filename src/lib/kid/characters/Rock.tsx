@@ -1,5 +1,6 @@
 import React from "react";
 import { Face, useRig } from "../Character";
+import type { EmotionInput } from "../rig";
 import { kidTheme } from "../theme";
 
 /**
@@ -23,11 +24,17 @@ export const Rock: React.FC<{
   speaking: boolean;
   /** The cast's cycle offset for this body. */
   phase?: number;
-}> = ({ x, y, scale, speaking, phase = 6.8 }) => {
+  /**
+   * Face override for the picture books (docs/books/BOOKS.md), whose Rock is
+   * `neutral` for 36 pages before his one smile. Unset = the content `happy`
+   * face every shipped video draws, unchanged.
+   */
+  emotion?: EmotionInput;
+}> = ({ x, y, scale, speaking, phase = 6.8, emotion = "happy" }) => {
   const rig = useRig({
     x,
     y,
-    emotion: "happy",
+    emotion,
     speaking,
     phase,
     idle: 0,
