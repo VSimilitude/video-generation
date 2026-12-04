@@ -15,7 +15,7 @@ import {
   type PipPose,
   type PuffPose,
 } from "../lib";
-import { FluffTufts, PIP_PEEK, PUFF_HIDDEN_EYES, WindLines } from "./props";
+import { FluffTufts, PIP_PEEK, WindLines } from "./props";
 
 // "Hide and Seek" — Little Big World book 3. Words and staging: manuscript.md
 // beside this file (the source of truth). Page N of the composition is page N.
@@ -24,7 +24,7 @@ import { FluffTufts, PIP_PEEK, PUFF_HIDDEN_EYES, WindLines } from "./props";
 // along the ground, only leans (a "large" or "small" Pip is a different
 // scale about the same root). The one thin blade of grass stands just to her
 // left and scales with her. Hidden Puff is the rig's dotted outline with his
-// grin; when he speaks hidden, his bubble is dotted too.
+// grin and shut-eye arcs; when he speaks hidden, his bubble is dotted too.
 
 const PIP_X = 900;
 const PIP_S = 1.2;
@@ -36,11 +36,9 @@ const pip = (o: Partial<PipPose> = {}): CastEntry =>
   on(PIP, { x: PIP_X, y: G, scale: PIP_S, emotion: "skeptical", ...o });
 const puff = (o: Partial<PuffPose> & Pick<PuffPose, "x" | "y">): CastEntry =>
   on(PUFF, { scale: PUFF_S, emotion: "happy" as const, ...o });
+/** Hidden Puff: the dotted outline with his grin and happy shut-eye arcs (the adapter's default). */
 const hidden = (o: Partial<PuffPose> & Pick<PuffPose, "x" | "y">): CastEntry =>
-  puff({ hidden: "dotted", hiddenFace: "grin", ...o });
-/** Hidden Puff with faint shut, happy eye arcs over his grin (a character, not just a smile). */
-const hiddenEyes = (o: Partial<PuffPose> & Pick<PuffPose, "x" | "y">): CastEntry =>
-  on(PUFF_HIDDEN_EYES, { scale: PUFF_S, emotion: "happy" as const, hidden: "dotted", ...o });
+  puff({ hidden: "dotted", ...o });
 
 /**
  * Where a Pip tail ends: a point just outside her pod, `deg` round from
@@ -106,7 +104,7 @@ const COUNT_AT = { x: 380, y: 268, size: 92 };
 const HIDING: CastEntry[] = [TURNED, pip({ lean: HIDE_LEAN, emotion: "neutral", shut: true })];
 // Pages 16 and 17 mirror each other.
 const notThere = (side: 1 | -1): PageSpec =>
-  page([hiddenEyes({ x: PIP_X + side * (RIGHT.x - PIP_X), y: RIGHT.y }), pip({ lean: -side * 13, look: side > 0 ? "left" : "right", quiet: true })], {
+  page([hidden({ x: PIP_X + side * (RIGHT.x - PIP_X), y: RIGHT.y }), pip({ lean: -side * 13, look: side > 0 ? "left" : "right", quiet: true })], {
     words: [{ who: "Pip", text: "Not there.", x: PIP_X - side * 340, y: 270, size: 96 }],
   });
 
@@ -171,23 +169,23 @@ const PAGES: PageSpec[] = [
   // 13 — Pip counts; Puff beside her, about to hide
   pipSays([puff({ ...NEAR, emotion: "happy", look: "right" }), pip({ emotion: "neutral", shut: true, quiet: true })], { text: "One. Two.\nThree.", x: 1170, y: 290, size: 96 }, 4),
   // 14 — (no words) Puff has not gone anywhere
-  page([hiddenEyes({ ...NEAR }), pip({ emotion: "neutral", shut: true })]),
+  page([hidden({ ...NEAR }), pip({ emotion: "neutral", shut: true })]),
   // 15 — Pip opens her eyes
-  pipSays([hiddenEyes({ ...NEAR }), pip({ emotion: "neutral", look: "right", quiet: true })], { text: "Ten.\nI will look\nfrom here.", x: 1170, y: 270, size: 88 }, 4),
+  pipSays([hidden({ ...NEAR }), pip({ emotion: "neutral", look: "right", quiet: true })], { text: "Ten.\nI will look\nfrom here.", x: 1170, y: 270, size: 88 }, 4),
   // 16 — Pip leans left; Puff on her right
   notThere(1),
   // 17 — the mirror: Pip leans right; Puff has hopped to her left
   notThere(-1),
   // 18 — (no words) Pip small; Puff right above her head
-  page([hiddenEyes({ x: PIP_X, y: 590, scale: 0.75 }), pip({ scale: PIP_SMALL, look: "camera" })], {}, PIP_SMALL),
+  page([hidden({ x: PIP_X, y: 590, scale: 0.75 }), pip({ scale: PIP_SMALL, look: "camera" })], {}, PIP_SMALL),
   // 19 — Pip looks up, not quite at him
-  pipSays([hiddenEyes({ ...OVER }), pip({ emotion: "neutral", look: { x: -0.6, y: -0.85 }, quiet: true })], { text: "Air?\nWhere are\nyou?", x: 390, y: 340, size: 96 }, 140),
+  pipSays([hidden({ ...OVER }), pip({ emotion: "neutral", look: { x: -0.6, y: -0.85 }, quiet: true })], { text: "Air?\nWhere are\nyou?", x: 390, y: 340, size: 96 }, 140),
   // 20 — hidden Puff speaks (dotted bubble); Pip looks the wrong way
   page([hidden({ ...OVER, emotion: "happy" }), pip({ emotion: "neutral", look: "right" })], {
     words: [{ who: "Puff", text: "Hee hee.", x: 430, y: 280, size: 96, dashed: true }],
   }),
   // 21
-  pipSays([hiddenEyes({ ...OVER }), pip({ emotion: "grumpy", look: "left", quiet: true })], { text: "I can\nhear you.\nI can not\nsee you.", x: 420, y: 400, size: 84 }, 140),
+  pipSays([hidden({ ...OVER }), pip({ emotion: "grumpy", look: "left", quiet: true })], { text: "I can\nhear you.\nI can not\nsee you.", x: 420, y: 400, size: 84 }, 140),
   // 22 — dotted Puff, large
   {
     cast: [hidden({ x: 1140, y: 640, scale: 2.0, emotion: "proud" })],
@@ -197,13 +195,13 @@ const PAGES: PageSpec[] = [
   // 23 — Pip alone, large
   pipSays([pip({ scale: PIP_BIG, emotion: "grumpy", quiet: true })], { text: "It will\nnot do.", x: 420, y: 260, size: 96 }, 135, {}, PIP_BIG),
   // 24 — (no words) Pip thinking, small; dotted Puff waiting, pleased
-  page([hiddenEyes({ x: 560, y: 760, scale: 0.75 }), pip({ scale: PIP_SMALL, look: "upRight" })], {}, PIP_SMALL),
+  page([hidden({ x: 560, y: 760, scale: 0.75 }), pip({ scale: PIP_SMALL, look: "upRight" })], {}, PIP_SMALL),
   // 25
-  pipSays([hiddenEyes({ ...LEFT }), pip({ emotion: "neutral", look: "camera" })], { text: "Air.\nCome closer.\nI have a secret.", x: 1150, y: 250, size: 84 }, 4),
+  pipSays([hidden({ ...LEFT }), pip({ emotion: "neutral", look: "camera" })], { text: "Air.\nCome closer.\nI have a secret.", x: 1150, y: 250, size: 84 }, 4),
   // 26 — (no words) he drifts right up to her; her fluff and leaf bend away
   // He is right up close: his breeze visibly blows her fluff (bolder, more
   // lines, tufts lifting off), and she has noticed (amazed).
-  page([hiddenEyes({ ...NEAR }), pip({ emotion: "amazed", lean: 12, look: "left", fluff: 1 })], {
+  page([hidden({ ...NEAR }), pip({ emotion: "amazed", lean: 12, look: "left", fluff: 1 })], {
     over: () => (
       <>
         {pipBlade(PIP_S)}

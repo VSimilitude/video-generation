@@ -1,6 +1,6 @@
 import React from "react";
 import { kidTheme } from "../../lib/kid/theme";
-import { PIP, PUFF, PageSvg, type CastAdapter, type PipPose, type PuffPose } from "../lib";
+import { PIP, type CastAdapter, type PipPose } from "../lib";
 
 // "Hide and Seek" props.
 
@@ -61,30 +61,5 @@ export const PIP_PEEK: CastAdapter<PipPose> = {
   },
 };
 
-/**
- * Hidden Puff with faint shut, happy eye arcs above his grin (like the
- * cover), so a hidden Puff still reads as a character. The adapter's own
- * `hiddenFace: "face"` draws brows and filled lids, too solid for "hidden",
- * so this draws the dotted grin Puff and adds two thin arcs on top.
- */
-export const PUFF_HIDDEN_EYES: CastAdapter<PuffPose> = {
-  ...PUFF,
-  Draw: ({ pose, speaking }) => {
-    const m = PUFF.mouth(pose);
-    const k = pose.scale;
-    const ey = m.y - 32 * k;
-    const w = 15 * k;
-    return (
-      <>
-        <PUFF.Draw pose={{ ...pose, hidden: "dotted", hiddenFace: "grin" }} speaking={speaking} />
-        <PageSvg>
-          <g stroke={kidTheme.ink} strokeWidth={6 * k} strokeLinecap="round" fill="none" opacity={0.5}>
-            {[-30, 30].map((dx) => (
-              <path key={dx} d={`M ${m.x + dx * k - w} ${ey + 5 * k} Q ${m.x + dx * k} ${ey - 11 * k} ${m.x + dx * k + w} ${ey + 5 * k}`} />
-            ))}
-          </g>
-        </PageSvg>
-      </>
-    );
-  },
-};
+// (Hidden Puff's eye arcs used to be a book-local adapter here; they are now
+// the PUFF adapter's default `hiddenFace`, so every hidden Puff has eyes.)

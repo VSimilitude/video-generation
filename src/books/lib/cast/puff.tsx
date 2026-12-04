@@ -19,8 +19,12 @@ import { ALL_EMOTIONS } from "./sheets";
 // left by default, i.e. he faces right), shut (eyes shut), lean, quiet,
 // motion (0..1 speed streaks behind him), and HIDDEN:
 //   hidden: "dotted"  only a faint dotted outline of him, plus `hiddenFace`
-//                     ("grin" default: just his mouth; "face": eyes + mouth;
-//                     "none")
+//                     ("eyes" default: his mouth plus two happy shut-eye
+//                     arcs, dark enough to read as a face on a phone while
+//                     he still looks invisible; "face": the full rig face,
+//                     brows and lids too — solid; "none": outline only).
+//                     There is no mouth-only option: a hidden Puff with a
+//                     mouth and no eyes reads as eyeless.
 //   hidden: "gone"    nothing at all — pair with `motion` so the reader
 //                     still sees where the air is.
 // Cannot: turn his back (no back view; use `flip` + `shut`), point with one
@@ -37,12 +41,18 @@ export type PuffPose = Place & {
   flip?: boolean;
   shut?: boolean;
   hidden?: "dotted" | "gone";
-  hiddenFace?: "grin" | "face" | "none";
+  hiddenFace?: "eyes" | "face" | "none";
   /** Speed streaks behind him, 0..1 (on the side away from where he faces). */
   motion?: number;
 };
 
 const PHASE = 3.3;
+/**
+ * Shut eyes are bold arcs (the rig's lidded close is a hairline that reads as
+ * "no eyes" on a phone): ~7px at scale 1, never under ~5px on the page.
+ * Returned in face units (the face is drawn at FACE_SIZE).
+ */
+const shutStroke = (scale: number) => Math.max(7, 5 / scale) / FACE_SIZE;
 const BOX = { halfH: 170, ground: 0 } as const;
 const FACE = { x: 10, y: -6 };
 const FACE_SIZE = 1.24;
@@ -105,7 +115,7 @@ export const PUFF: CastAdapter<PuffPose> = {
                 bank={pose.bank}
                 wisps={pose.wisps ?? 0}
                 flip={pose.flip}
-                lids={pose.shut ? 1 : undefined}
+                shutArcs={pose.shut ? shutStroke(pose.scale) : undefined}
                 phase={PHASE}
                 idle={0}
                 eyeLife={0}
@@ -129,8 +139,9 @@ export const PUFF: CastAdapter<PuffPose> = {
       { label: "opacity 0.4, wisps 3", pose: { ...at, emotion: "neutral", opacity: 0.4, wisps: 3 } },
       { label: "flip, shut (counting)", pose: { ...at, emotion: "happy", flip: true, shut: true } },
       { label: "motion 1 (rushing in)", pose: { ...at, emotion: "excited", motion: 1, bank: 8 } },
-      { label: "hidden dotted (grin)", pose: { ...at, emotion: "happy", hidden: "dotted" } },
+      { label: "hidden dotted (eyes)", pose: { ...at, emotion: "happy", hidden: "dotted" } },
       { label: "hidden dotted, face", pose: { ...at, emotion: "proud", hidden: "dotted", hiddenFace: "face" } },
+      { label: "hidden dotted, small (0.5)", pose: { ...at, scale: 0.5, emotion: "happy", hidden: "dotted" } },
       { label: "hidden gone + motion", pose: { ...at, emotion: "happy", hidden: "gone", motion: 0.8 } },
     ];
   },
@@ -138,8 +149,8 @@ export const PUFF: CastAdapter<PuffPose> = {
 
 /**
  * Hidden Puff: his outline as a faint dotted line (the same vapour shape the
- * rig draws), and optionally just his grin or his face, placed exactly where
- * the rig would put them.
+ * rig draws), and his grin with two happy shut-eye arcs (or his full face),
+ * placed exactly where the rig would put them.
  */
 const HiddenPuff: React.FC<{ pose: PuffPose; y: number; speaking: boolean }> = ({ pose, y, speaking }) => {
   const rig = useRig({
@@ -153,7 +164,7 @@ const HiddenPuff: React.FC<{ pose: PuffPose; y: number; speaking: boolean }> = (
     eyeLife: 0,
     lids: pose.shut ? 1 : undefined,
   });
-  const show = pose.hiddenFace ?? (pose.hidden === "dotted" ? "grin" : "none");
+  const show = pose.hiddenFace ?? (pose.hidden === "dotted" ? "eyes" : "none");
   const clip = `puff-grin-${Math.round(pose.x)}-${Math.round(pose.y)}`;
   return (
     <CharacterFrame
@@ -180,20 +191,39 @@ const HiddenPuff: React.FC<{ pose: PuffPose; y: number; speaking: boolean }> = (
         ) : null}
         {show === "none" ? null : (
           <>
-            {show === "grin" ? (
+            {show === "eyes" ? (
               <defs>
                 <clipPath id={clip}>
-                  <rect x={-80} y={FACE.y + 14} width={180} height={80} />
+                  <rect x={-80} y={FACE.y + 22} width={180} height={72} />
                 </clipPath>
               </defs>
             ) : null}
-            <g clipPath={show === "grin" ? `url(#${clip})` : undefined} opacity={0.9}>
+            <g clipPath={show === "eyes" ? `url(#${clip})` : undefined} opacity={0.9}>
               <Face rig={rig} x={FACE.x} y={FACE.y} size={FACE_SIZE} eyeScale={1.04} skin={kidTheme.airLight} blushStrength={0} />
             </g>
+            {show === "eyes" ? <HiddenEyeArcs scale={pose.scale} /> : null}
           </>
         )}
       </g>
     </CharacterFrame>
+  );
+};
+
+/**
+ * Hidden Puff's eyes: two happy shut-eye arcs above his grin, in ink. Strong
+ * enough to read as a face at a glance on a phone (opacity, not colour, keeps
+ * them "invisible"-light); the stroke has a floor so they survive small scales.
+ */
+const HiddenEyeArcs: React.FC<{ scale: number }> = ({ scale }) => {
+  const m = mouthBelow(FACE, FACE_SIZE);
+  const ey = m.y - 32;
+  const w = 16;
+  return (
+    <g stroke={kidTheme.ink} strokeWidth={Math.max(7.5, 5 / scale)} strokeLinecap="round" fill="none" opacity={0.82}>
+      {[-30, 30].map((dx) => (
+        <path key={dx} d={`M ${m.x + dx - w} ${ey + 5} Q ${m.x + dx} ${ey - 12} ${m.x + dx + w} ${ey + 5}`} />
+      ))}
+    </g>
   );
 };
 

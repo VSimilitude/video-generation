@@ -52,8 +52,10 @@ const orange = (o: Partial<ShardPose> & Pick<ShardPose, "x">): CastEntry =>
   on(ORANGE, { y: G, scale: S, emotion: "neutral", look: "camera", ...o });
 const blue = (o: Partial<ShardPose> & Pick<ShardPose, "x">): CastEntry =>
   on(BLUE, { y: G, scale: S, emotion: "excited", look: "right", lean: 7, ...o });
+// Half a sit: a full sit hides all but the tops of his ribbon behind the
+// mound and he reads as a head over a bush (p39 sits at 0.35 for the same reason).
 const green = (o: Partial<ShardPose> & Pick<ShardPose, "x">): CastEntry =>
-  on(GREEN, { y: G, scale: S, emotion: "happy", sit: 1, ...o });
+  on(GREEN, { y: G, scale: S, emotion: "happy", sit: 0.5, ...o });
 
 /** Red and Orange at their place on the path. Orange speaks quietly too (deadpan). */
 const walkers = (r: Place, o: Partial<ShardPose> = {}): CastEntry[] => [
@@ -289,7 +291,7 @@ const PAGES: PageSpec[] = [
     cast: [blue({ x: 800, look: "right", lean: 10 }), green({ x: GREEN_SPOT.x, look: "left" })],
     words: [
       { who: "Blue", text: "Green! Did\nYOU see me?", x: 500, y: 450, size: 92 },
-      { who: "Green", text: "I saw\na spot.", x: 1300, y: 580, size: 96 },
+      { who: "Green", text: "I saw\na spot.", x: 1300, y: 500, size: 96 },
     ],
     under: () => grass([1030, 1070, 1480, 1520, 1560]),
   },

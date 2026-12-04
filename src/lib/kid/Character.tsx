@@ -271,6 +271,13 @@ export type FaceProps = {
   ink?: string;
   /** Hide the eyes (Sunny behind sunglasses draws its own). */
   eyes?: boolean;
+  /**
+   * Draw the eyes shut as two bold happy arcs instead of lidded eyes, with
+   * this stroke width in face units. The lidded close (`lids: 1`) leaves only
+   * a 3-unit lash line under the brows, which reads as "no eyes" at picture-
+   * book phone sizes. Unset = the normal eyes.
+   */
+  shutArcs?: number;
   /** Extra spread of the two eyes, for wide faces. */
   eyeSpread?: number;
   /** Per-character eye size. Drip's are deliberately the biggest. */
@@ -292,6 +299,7 @@ export const Face: React.FC<FaceProps> = ({
   skin,
   ink = kidTheme.ink,
   eyes = true,
+  shutArcs,
   eyeSpread = 1,
   eyeScale = 1,
   blushColor = kidTheme.blush,
@@ -307,7 +315,9 @@ export const Face: React.FC<FaceProps> = ({
       style={{ transformBox: "view-box" }}
     >
       <Blush rig={rig} color={blushColor} strength={blushStrength} />
-      {eyes ? (
+      {eyes && shutArcs ? (
+        <ShutArcs stroke={shutArcs} ink={ink} spread={eyeSpread} />
+      ) : eyes ? (
         <>
           <Eye rig={rig} side={-1} skin={skin} ink={ink} spread={eyeSpread} eyeScale={eyeScale} />
           <Eye rig={rig} side={1} skin={skin} ink={ink} spread={eyeSpread} eyeScale={eyeScale} />
@@ -395,6 +405,21 @@ const Eye: React.FC<{
     </g>
   );
 };
+
+/** Bold closed eyes, curving down at the ends (see FaceProps.shutArcs). */
+const ShutArcs: React.FC<{ stroke: number; ink: string; spread: number }> = ({ stroke, ink, spread }) => {
+  const w = 16;
+  const y = FACE.eyeY + 4;
+  return (
+    <g stroke={ink} strokeWidth={stroke} strokeLinecap="round" fill="none">
+      {[-1, 1].map((side) => {
+        const x = side * FACE.eyeX * spread;
+        return <path key={side} d={`M ${x - w} ${y + 5} Q ${x} ${y - SHUT_ARC_LIFT} ${x + w} ${y + 5}`} />;
+      })}
+    </g>
+  );
+};
+const SHUT_ARC_LIFT = 15;
 
 const Brow: React.FC<{
   rig: Rig;

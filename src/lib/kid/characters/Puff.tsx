@@ -65,6 +65,8 @@ export type PuffProps = CharacterProps & {
   wisps?: number;
   /** Ground contact shadow. Off by default — he floats for a living. */
   shadow?: boolean;
+  /** Eyes shut as bold arcs, stroke in face units (see Face `shutArcs`). */
+  shutArcs?: number;
 };
 
 /**
@@ -171,6 +173,7 @@ export const Puff: React.FC<PuffProps> = (props) => {
             y={-6 + sw * 10}
             size={1.24}
             eyeScale={1.04}
+            shutArcs={props.shutArcs}
             skin={kidTheme.airLight}
             // Pink over near-white needs no help; the default strength would
             // put two hot spots on a pale face.
