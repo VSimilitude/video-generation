@@ -240,10 +240,17 @@ showed as pale boxes round the brows in a close-up) and `flush`.
 All SVG in page px; draw them in `under` / `over` (they are inside a PageSvg).
 
 - Scenery (`lib/scenery.tsx`): `Flower` (state up/droop/flat, `bud`,
-  `face` off by default, `side`), `Hills` + `hillY(spec, x)` / `hillTop(spec,
+  `face` off by default, `side`; `face` may be a `FlowerFaceSpec`
+  `{ mood, look, size }` — mood happy / tired (half lids, wobbly mouth,
+  sweat drop) / shut (bold "u" arcs, flat mouth) / delighted / amazed; `look`
+  shifts the face and pupils (left/right/up/down/camera or {x, y}); `size`
+  enlarges the centre disc and face (~1.5 reads on a phone at s 1.5);
+  `faded` 0..1 dulls the colours), `FlowerFace` (the same face, for a
+  book's own flower drawing), `Hills` + `hillY(spec, x)` / `hillTop(spec,
   i)` (stand Boom on a hill), `Tree` (`leaves` falling, `night`),
   `GrassBlade`, `FinishLine` (flag + chequered strip), `Stars` (night).
-- Motion (`lib/motion.tsx`): `SpeedStreaks` (dir, length, `curve`),
+- Motion (`lib/motion.tsx`): `SpeedStreaks` (dir, length, `curve`,
+  `rotate` degrees about (x, y) for a diagonal or vertical swoop),
   `ShakeLines` (pass an adapter's `hull`), `ShockMarks` and `SleepZs` (pass
   an adapter's `top`), `RisingWisps`.
 - Book 1's: `Puddle`, `WaterLip`, `SunRays`, `Raindrop`, `Rain`,

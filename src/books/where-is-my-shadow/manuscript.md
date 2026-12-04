@@ -68,15 +68,16 @@ Pages with "(no words)" have no bubble.
 | 27 | Ray at the left (amazed). Shadows point right. The same staging as 26, mirrored. | LEFT | RAY: Every time. |
 | 28 | Rock alone, large (neutral), his shadow beside him. The same drawing and lettering as page 6. | LEFT | ROCK: Yes. |
 | 29 | Ray, close-up (excited). The biggest letters in the book on MAKE, clearly bigger than HAVE. | — | RAY: I do not HAVE a shadow. I MAKE the shadows! |
-| 30 | Drip (amazed). Ray (happy), at the left, where he has been since 27. Two bubbles, Drip's first. | LEFT | DRIP: You made mine? / RAY: You stand. I shine. |
-| 31 | Drip (proud). | LEFT | DRIP: Good team. |
-| 32 | Ray is close beside Drip on her left, low. Her shadow is enormous, a giant Drip right across the page. Drip (excited). | CLOSE | DRIP: Look! I am BIG! |
-| 33 | Rock (neutral). | LEFT | ROCK: Make mine big. |
-| 34 | (no words) Ray has gone to Rock's right, close beside him and low, fully on the page and not small. Rock's shadow runs left right across the page, over Drip (delighted): the biggest thing in the book, with Rock's shape. | CLOSE | |
-| 35 | Rock alone, large (neutral: his face does not change). | CLOSE | ROCK: Big. |
-| 36 | Ray (proud), still at the right, looking down at the pool of light under him. | RIGHT | RAY: Look down. That is also me. |
-| 37 | Drip (grumpy, determined) pouncing at her own shadow. Ray (happy), sneaking round behind her so that it keeps jumping away. Rock (neutral). | RIGHT | DRIP: Stand still, shadow! |
-| 38 | **End page.** Ray above; Drip and Rock below, making shapes with their shadows (Drip's shadow has its arms up). "The End" small at the bottom. | ABOVE | The End |
+| 30 | Drip (amazed), looking up at Ray, who is at the left where he has been since 27 (happy). | LEFT | DRIP: You made mine? |
+| 31 | The same picture; Ray's reply. | LEFT | RAY: You stand. I shine. |
+| 32 | Drip (proud). | LEFT | DRIP: Good team. |
+| 33 | Ray is close beside Drip on her left, low. Her shadow is enormous, a giant Drip right across the page. Drip (excited). | CLOSE | DRIP: Look! I am BIG! |
+| 34 | Rock (neutral). | LEFT | ROCK: Make mine big. |
+| 35 | (no words) Ray has gone to Rock's right, close beside him and low, fully on the page and not small. Rock's shadow runs left right across the page, over Drip (delighted): the biggest thing in the book, with Rock's shape. | CLOSE | |
+| 36 | Rock alone, large (neutral: his face does not change). | CLOSE | ROCK: Big. |
+| 37 | Ray (proud), still at the right, looking down at the pool of light under him. | RIGHT | RAY: Look down. That is also me. |
+| 38 | Drip (grumpy, determined) pouncing at her own shadow. Ray (happy), sneaking round behind her so that it keeps jumping away. Rock (neutral). | RIGHT | DRIP: Stand still, shadow! |
+| 39 | **End page.** Ray above; Drip and Rock below, making shapes with their shadows (Drip's shadow has its arms up). "The End" small at the bottom. | ABOVE | The End |
 
 ## Notes for whoever draws it
 
@@ -91,16 +92,16 @@ Pages with "(no words)" have no bubble.
   checking the rule must never catch the shadows on the wrong side.
 - Ray never has a shadow. Under him there is always the pool of light, even
   on the pages where he is sad about it. Make the pool easy to see: page
-  36's line depends on it.
+  37's line depends on it.
 - Rock's eyes are always shut and his face is `neutral` on every page.
   Pages 6 and 28 are one drawing.
 - Ray is not corrected by anybody. He works it out himself on 25 to 27;
-  Rock only agrees. On 30 he hands Drip her half of the credit.
-- Page 37 is page 19 with the jobs swapped: the same words, now Drip's.
+  Rock only agrees. On 31 he hands Drip her half of the credit.
+- Page 38 is page 19 with the jobs swapped: the same words, now Drip's.
 - Shadows are soft and friendly, a cool grey-blue, never black.
 - Canon lines quoted: "Look down. That is also me." (Ray), "Good team." Do
   not reword them.
 
 ## Word count
 
-About 140 words over 39 screens; the longest page is 10 words.
+About 140 words over 40 screens; the longest page is 10 words.

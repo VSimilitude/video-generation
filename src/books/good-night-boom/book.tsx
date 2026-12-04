@@ -327,7 +327,7 @@ const boomMouthTip = (e: CastEntry, side: -1 | 1 = -1) => {
   P.push(
     night({
       cast: [b],
-      words: [{ who: "Boom", text: "I KNOW,\nI CAME TO\nSAY GOOD\nNIGHT.", x: 560, y: 422, size: NEAR, tailTo: boomMouthTip(b) }],
+      words: [{ who: "Boom", text: "I KNOW.\nI CAME TO\nSAY GOOD\nNIGHT.", x: 560, y: 422, size: NEAR, tailTo: boomMouthTip(b) }],
       hills: false,
     }),
   );
@@ -440,7 +440,7 @@ P.push(
   P.push(
     night({
       cast: [b],
-      words: [{ who: "Boom", text: "IT WAS, I THINK\nYOUR EARS\nARE TOO\nCLOSE.", x: 600, y: 420, size: NEAR, tailTo: boomMouthTip(b) }],
+      words: [{ who: "Boom", text: "IT WAS.\nI THINK YOUR\nEARS ARE\nTOO CLOSE.", x: 600, y: 420, size: NEAR, tailTo: boomMouthTip(b) }],
       hills: false,
     }),
   );
@@ -464,7 +464,7 @@ P.push(rockAlone());
   P.push(
     night({
       cast: [b],
-      words: [{ who: "Boom", text: "I ONLY\nHAVE ONE\nLOUD, IT IS\nTHIS ONE.", x: 560, y: 420, size: NEAR, tailTo: boomMouthTip(b) }],
+      words: [{ who: "Boom", text: "I ONLY HAVE\nONE LOUD.\nIT IS\nTHIS ONE.", x: 560, y: 420, size: NEAR, tailTo: boomMouthTip(b) }],
       hills: false,
     }),
   );
@@ -489,7 +489,7 @@ P.push(rockAlone());
   P.push(
     night({
       cast: [b],
-      words: [{ who: "Boom", text: "FAR, YES,\nI AM\nVERY GOOD\nAT FAR.", x: 560, y: 420, size: NEAR, tailTo: boomMouthTip(b) }],
+      words: [{ who: "Boom", text: "FAR? YES.\nI AM\nVERY GOOD\nAT FAR.", x: 560, y: 420, size: NEAR, tailTo: boomMouthTip(b) }],
       hills: false,
     }),
   );

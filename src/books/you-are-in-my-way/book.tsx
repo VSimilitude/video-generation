@@ -9,17 +9,17 @@ import {
   SmallText,
   SoundWord,
   SpeedStreaks,
-  SunRays,
   makeBook,
   on,
   type CastEntry,
+  type FlowerFaceSpec,
   type CloudiaPose,
   type FlowerState,
   type PageSpec,
   type SunnyPose,
 } from "../lib";
 import { kidTheme } from "../../lib/kid/theme";
-import { Blaze, PlainDrop, ShadedFlower, Sliver, WiltedFlower } from "./props";
+import { Blaze, Inset, PlainDrop, ShadedFlower, Sliver, SoftRays, WiltedFlower } from "./props";
 
 // "You Are in My Way!" — Little Big World book 5. Words and staging come from
 // manuscript.md beside this file (the source of truth).
@@ -44,7 +44,7 @@ const PLEASE = 64; // page 30: the smallest letters in the book
 // --- the set ----------------------------------------------------------------------
 const SUNNY_SET = { x: 190, y: 190, scale: 1.3 };
 const SUNNY_SLID = { x: 520, y: 175, scale: 1.3 }; // page 9-10: slid right along the top
-const FLOWER = { x: 1150, y: G, s: 1.3 };
+const FLOWER = { x: 1150, y: G, s: 1.5 };
 const FLOWER_HEAD = { x: FLOWER.x, y: G - 170 * FLOWER.s };
 
 type CSize = "C5" | "C4" | "C3" | "C2" | "C1";
@@ -66,9 +66,37 @@ const headAt = (f: FState, dx: number, dy: number) => {
   return { x: FLOWER.x + local.x * FLOWER.s + dx * k, y: FLOWER.y + local.y * FLOWER.s + dy * k };
 };
 
+// --- the flower's face (manuscript flower table) ----------------------------------
+/** Face size on wide pages (its eyes must show which way it looks on a phone). */
+const FACE_WIDE = 1.5;
+/** Face size on the close-ups (23, 25). */
+const FACE_CLOSE = 1.25;
+// Where the flower looks during the quarrel: Sunny is high up-left, Cloudia
+// level to its left -- exaggerated apart so the back-and-forth reads.
+const AT_SUN = { x: -0.55, y: -0.85 };
+const AT_CL = { x: -1, y: -0.05 };
+const AT_SLID_SUN = { x: -0.3, y: -0.95 };
+/** The face each state has unless a page says otherwise. */
+const faceOf = (f: FState, size: number): FlowerFaceSpec =>
+  f === "DROOP"
+    ? { mood: "tired", look: "down", size }
+    : f === "FLAT"
+      ? { mood: "shut", size }
+      : f === "BEST"
+        ? { mood: "beaming", look: "camera", size }
+        : { mood: "happy", look: AT_SUN, size };
+/** FLAT: worn out, a little faded. */
+const FLAT_FADE = 0.75;
+
 /** The flower in a state: the kit's Flower, or the book's wilting one for DROOP. */
-const FlowerIn: React.FC<{ f: FState; x: number; y: number; s: number }> = ({ f, x, y, s }) =>
-  f === "DROOP" ? <WiltedFlower x={x} y={y} s={s} /> : <Flower x={x} y={y} s={s} {...flowerProps(f)} />;
+const FlowerIn: React.FC<{ f: FState; x: number; y: number; s: number; face?: Partial<FlowerFaceSpec>; size?: number }> = ({ f, x, y, s, face, size = FACE_WIDE }) => {
+  const fc = { ...faceOf(f, size), ...face };
+  return f === "DROOP" ? (
+    <WiltedFlower x={x} y={y} s={s} face={fc} />
+  ) : (
+    <Flower x={x} y={y} s={s} {...flowerProps(f)} face={fc} faded={f === "FLAT" ? FLAT_FADE : 0} />
+  );
+};
 
 const sunny = (o: Partial<SunnyPose> = {}) =>
   on(SUNNY, { ...SUNNY_SET, emotion: "proud", look: { x: 0.75, y: 0.6 }, ...o } as SunnyPose);
@@ -97,11 +125,26 @@ type Wide = {
   paper?: string;
   kind?: PageSpec["kind"];
   html?: React.ReactNode;
+  /** The flower's face on this page (over the state's default). */
+  face?: Partial<FlowerFaceSpec>;
+  /** A round close-up inset on tiny Cloudia (her big copy goes in the cast, id "Cloudia"). */
+  inset?: InsetAt;
 };
+
+type InsetAt = { x: number; y: number; r: number; to: { x: number; y: number } };
+/** Tiny Cloudia: id "Cloudia tiny" (book.json name stays "Cloudia"). */
+const tiny = (c: CSize, o: Partial<CloudiaPose> = {}) =>
+  on(CLOUDIA, { ...MIDDLE, scale: C_SCALE[c], emotion: "happy", ...o } as CloudiaPose, { id: "Cloudia tiny", name: "Cloudia" });
+/** Cloudia big inside an inset (id "Cloudia": bubbles' tails go to her). */
+const insetCloudia = (at: InsetAt, o: Partial<CloudiaPose>) =>
+  on(CLOUDIA, { x: at.x, y: at.y + 6, scale: (at.r * 1.78) / 484, emotion: "happy", ...o } as CloudiaPose);
 
 function wide(w: Wide): PageSpec {
   const sun = w.cast.find((c) => c.adapter === SUNNY);
+  // The Cloudia in the scene (the tiny one, listed first, when there is an inset copy).
   const cl = w.cast.find((c) => c.adapter === CLOUDIA);
+  // Every beam in the book fades out at its end (never the kit's hard stub).
+  const Rays = SoftRays;
   const blazing = w.blaze ?? false;
   return {
     kind: w.kind,
@@ -113,16 +156,17 @@ function wide(w: Wide): PageSpec {
       <>
         {sun && blazing ? <Blaze x={sun.pose.x} y={sun.pose.y} s={sun.pose.scale} /> : null}
         {sun && w.rays === "flower" ? (
-          <SunRays from={{ x: sun.pose.x + 120, y: sun.pose.y + 110 }} to={headAt(w.flower, -30, -70)} count={3} spread={110} />
+          <Rays from={{ x: sun.pose.x + 120, y: sun.pose.y + 110 }} to={headAt(w.flower, -30, -70)} count={3} spread={110} />
         ) : null}
         {sun && cl && (w.rays === "cloudia" || w.rays === "slivers") ? (
           // The beam stops at her; it narrows as she shrinks so none of it
           // gets past her to the flower.
-          <SunRays
+          <SoftRays
             from={{ x: sun.pose.x + 120, y: sun.pose.y + 110 }}
             to={{ x: cl.pose.x - 150 * cl.pose.scale, y: cl.pose.y - 10 * cl.pose.scale }}
             count={cl.pose.scale < 0.25 ? 2 : 3}
             spread={cl.pose.scale < 0.25 ? 0 : Math.min(70, 100 * cl.pose.scale)}
+            fade={0.8}
           />
         ) : null}
         {sun && cl && w.rays === "slivers"
@@ -138,7 +182,7 @@ function wide(w: Wide): PageSpec {
             })
           : null}
         {sun && cl && w.rays === "gentle" ? (
-          <SunRays
+          <Rays
             from={{ x: sun.pose.x + 120, y: sun.pose.y + 110 }}
             to={{ x: sun.pose.x + 260, y: sun.pose.y + 230 }}
             count={2}
@@ -147,11 +191,12 @@ function wide(w: Wide): PageSpec {
         ) : null}
         {w.shade ? (
           <ShadedFlower x={FLOWER.x} y={FLOWER.y} s={FLOWER.s} half={w.shade === "half"} groundX={w.shadeX ?? headAt(w.flower, 0, 0).x}>
-            <FlowerIn f={w.flower} x={FLOWER.x} y={FLOWER.y} s={FLOWER.s} />
+            <FlowerIn f={w.flower} x={FLOWER.x} y={FLOWER.y} s={FLOWER.s} face={w.face} />
           </ShadedFlower>
         ) : (
-          <FlowerIn f={w.flower} x={FLOWER.x} y={FLOWER.y} s={FLOWER.s} />
+          <FlowerIn f={w.flower} x={FLOWER.x} y={FLOWER.y} s={FLOWER.s} face={w.face} />
         )}
+        {w.inset ? <Inset {...w.inset} /> : null}
       </>
     ),
     over: () => (
@@ -178,13 +223,13 @@ function flowerCloseUp(f: FState, glare: boolean, sliver = false): PageSpec {
     // Page 33: Cloudia is just out of shot; the edge of her shadow crosses the flower.
     under: () => (
       <>
-        {glare ? <SunRays from={{ x: 60, y: 40 }} to={closeHead(f)} count={4} spread={220} /> : null}
+        {glare ? <SoftRays from={{ x: 60, y: 40 }} to={closeHead(f)} count={4} spread={220} fade={0.5} /> : null}
         {sliver ? (
           <ShadedFlower x={CLOSE.x} y={G} s={CLOSE.s} half edgeX={CLOSE.x + 95} soft={45} groundX={CLOSE.x + 170}>
-            <FlowerIn f={f} x={CLOSE.x} y={G} s={CLOSE.s} />
+            <FlowerIn f={f} x={CLOSE.x} y={G} s={CLOSE.s} size={FACE_CLOSE} />
           </ShadedFlower>
         ) : (
-          <FlowerIn f={f} x={CLOSE.x} y={G} s={CLOSE.s} />
+          <FlowerIn f={f} x={CLOSE.x} y={G} s={CLOSE.s} size={FACE_CLOSE} />
         )}
       </>
     ),
@@ -204,7 +249,7 @@ P.push({
     on(SUNNY, { x: 530, y: 650, scale: 1.2, emotion: "grumpy", look: "right" }),
     on(CLOUDIA, { x: 1050, y: 660, scale: 1.05, emotion: "proud", look: "left" } as CloudiaPose),
   ],
-  under: () => <Flower x={800} y={G} s={1.05} />,
+  under: () => <Flower x={800} y={G} s={1.15} face={{ mood: "amazed", look: { x: 0.6, y: -0.8 }, size: 1.5 }} />,
   html: (
     <>
       <Lettering lines={["You Are in", "My Way!"]} x={800} y={60} size={150} color={kidTheme.sun} />
@@ -229,6 +274,7 @@ P.push(
     cast: [sunnyLarge({ emotion: "proud" })],
     words: [{ who: "Sunny", text: "You're welcome!\nHA! HA!", x: 1110, y: 330, size: 96 }],
     flower: "UP",
+    face: { look: { x: -0.9, y: -0.4 } },
   }),
 );
 
@@ -241,6 +287,7 @@ P.push(
       cast: [sunny({ emotion: "happy" }), cl],
       flower: "UP",
       rays: "flower",
+      face: { look: { x: 0.6, y: -0.8 } },
       // Two motion lines behind her: she is drifting in from the right.
       extra: () => <SpeedStreaks x={cl.pose.x + 160} y={cl.pose.y + 5} dir={-1} length={110} spread={70} count={2} />,
     }),
@@ -255,6 +302,7 @@ P.push(
     flower: "UP",
     rays: "cloudia",
     shade: true,
+    face: { look: AT_CL },
   }),
 );
 
@@ -262,10 +310,11 @@ P.push(
 P.push(
   wide({
     cast: [sunny({ emotion: "skeptical", look: { x: 0.9, y: 0.5 }, quiet: true }), cloudia("C5", { emotion: "neutral" })],
-    words: [{ who: "Sunny", text: "Excuse me.\nYou are in\nmy way.", x: 780, y: 250, size: NORMAL }],
+    words: [{ who: "Sunny", text: "Excuse me.\nYou are in\nmy way.", x: 780, y: 235, size: 80 }],
     flower: "UP",
     rays: "cloudia",
     shade: true,
+    face: { look: AT_SUN },
   }),
 );
 
@@ -277,6 +326,7 @@ P.push(
     flower: "UP",
     rays: "cloudia",
     shade: true,
+    face: { look: AT_CL },
   }),
 );
 
@@ -284,10 +334,11 @@ P.push(
 P.push(
   wide({
     cast: [sunny({ emotion: "grumpy", look: { x: 0.9, y: 0.5 }, quiet: true }), cloudia("C5", { emotion: "proud", look: "left" })],
-    words: [{ who: "Sunny", text: "I was here first!\nI am ALWAYS\nhere!", x: 820, y: 250, size: NORMAL }],
+    words: [{ who: "Sunny", text: "I was here first!\nI am ALWAYS\nhere!", x: 820, y: 235, size: 80 }],
     flower: "UP",
     rays: "cloudia",
     shade: true,
+    face: { look: AT_SUN },
   }),
 );
 
@@ -299,6 +350,7 @@ P.push(
     flower: "UP",
     rays: "cloudia",
     shade: true,
+    face: { look: AT_CL },
   }),
 );
 
@@ -313,6 +365,7 @@ P.push(
       // Mid-slide: no beam yet, the flower still in her shade.
       rays: null,
       shade: true,
+      face: { look: AT_SLID_SUN },
       extra: () => <SpeedStreaks x={SUNNY_SLID.x - 270} y={SUNNY_SLID.y} dir={1} length={130} spread={120} count={3} />,
     }),
   );
@@ -330,6 +383,7 @@ P.push(
       flower: "UP",
       rays: "cloudia",
       shade: true,
+      face: { look: { x: -1, y: -0.25 } },
       extra: () => <SpeedStreaks x={at.x - 230} y={at.y} dir={1} length={130} spread={100} count={3} />,
     }),
   );
@@ -342,6 +396,7 @@ P.push(
     flower: "UP",
     rays: "cloudia",
     shade: true,
+    face: { look: AT_SUN },
     extra: () => (
       <>
         <SpeedStreaks x={SUNNY_SET.x + 270} y={SUNNY_SET.y + 120} dir={-1} length={120} spread={90} count={3} />
@@ -362,6 +417,7 @@ P.push(
     flower: "UP",
     rays: "cloudia",
     shade: true,
+    face: { look: AT_CL },
   }),
 );
 
@@ -371,8 +427,8 @@ P.push(
     cast: [sunnyLarge({ emotion: "proud" })],
     words: [{ who: "Sunny", text: "Then I will\nshine\nHARDER.", x: 1110, y: 390, size: LOUD }],
     flower: "UP",
-    // Cloudia is out of shot but still in the way: the flower stays in shade.
-    shade: true,
+    // Cloudia is out of shot, so no cloud shade is drawn on the flower here.
+    face: { look: { x: -0.9, y: -0.4 } },
   }),
 );
 
@@ -385,6 +441,7 @@ P.push(
     rays: "cloudia",
     shade: true,
     wisps: true,
+    face: { look: AT_SUN },
   }),
 );
 
@@ -398,34 +455,48 @@ P.push(
     rays: "cloudia",
     shade: true,
     wisps: true,
+    face: { look: AT_CL },
   }),
 );
 
 // 16 — Cloudia (scared, look at herself).
-P.push(
-  wide({
-    cast: [sunny({ emotion: "proud", look: { x: 0.9, y: 0.5 } }), cloudia("C3", { emotion: "scared", look: "down", quiet: true })],
-    words: [{ who: "Cloudia", text: "Darling?\nI feel thin.", x: 1080, y: 360, size: NORMAL }],
-    flower: "UP",
-    blaze: true,
-    rays: "cloudia",
-    shade: true,
-    wisps: true,
-  }),
-);
+// The same round inset as page 17, so her scared face reads on a phone.
+{
+  const t = tiny("C3", { emotion: "scared", look: "down", quiet: true });
+  const at: InsetAt = { x: 1330, y: 470, r: 175, to: { x: t.pose.x, y: t.pose.y } };
+  P.push(
+    wide({
+      cast: [t, sunny({ emotion: "proud", look: { x: 0.9, y: 0.5 } }), insetCloudia(at, { emotion: "scared", look: "down", quiet: true })],
+      words: [{ who: "Cloudia", text: "Darling?\nI feel thin.", x: 950, y: 200, size: NORMAL }],
+      flower: "UP",
+      blaze: true,
+      rays: "cloudia",
+      shade: true,
+      wisps: true,
+      inset: at,
+      face: { look: AT_CL },
+    }),
+  );
+}
 
-// 17 — Sunny (excited), blazing.
-P.push(
-  wide({
-    cast: [sunny({ emotion: "excited", look: { x: 0.9, y: 0.5 } }), cloudia("C2", { emotion: "scared", look: "left" })],
-    words: [{ who: "Sunny", text: "It is\nworking!", x: 880, y: 230, size: 96 }],
-    flower: "UP",
-    blaze: true,
-    rays: "cloudia",
-    shade: true,
-    wisps: true,
-  }),
-);
+// 17 — Sunny (excited), blazing. Cloudia (C2) reacts: a round inset on her face.
+{
+  const t = tiny("C2", { emotion: "scared", look: "left" });
+  const at: InsetAt = { x: 1330, y: 400, r: 175, to: { x: t.pose.x, y: t.pose.y } };
+  P.push(
+    wide({
+      cast: [t, sunny({ emotion: "excited", look: { x: 0.9, y: 0.5 } }), insetCloudia(at, { emotion: "scared", look: "left", quiet: true })],
+      words: [{ who: "Sunny", text: "It is\nworking!", x: 820, y: 230, size: 96 }],
+      flower: "UP",
+      blaze: true,
+      rays: "cloudia",
+      shade: true,
+      wisps: true,
+      inset: at,
+      face: { look: AT_CL },
+    }),
+  );
+}
 
 // 18 — Cloudia, tiny, close-up so we can see her face (scared). No "darling".
 {
@@ -436,29 +507,25 @@ P.push(
     cast: [cl],
     words: [{ who: "Cloudia", text: "Stop!\nI am TINY!", x: 1080, y: 330, size: 104 }],
     // Sunny's beam, from off the page, still stops at her.
-    under: () => <SunRays from={{ x: 40, y: 60 }} to={{ x: cl.pose.x - 150 * cl.pose.scale, y: cl.pose.y - 20 }} count={3} spread={70} />,
+    under: () => <SoftRays from={{ x: 40, y: 60 }} to={{ x: cl.pose.x - 150 * cl.pose.scale, y: cl.pose.y - 20 }} count={3} spread={70} fade={0.8} />,
   });
 }
 
-// 19 — Cloudia, tiny (grumpy), floating away to the right.
+// 19 — Cloudia, tiny (grumpy), floating away to the right: clear of the beam,
+// streaks behind her; the beam now reaches the flower. Inset on her face.
 {
-  // Still on the line from Sunny to the flower as she drifts off along it.
-  const on19 = { x: 900, y: 0 };
-  {
-    const from = { x: SUNNY_SET.x + 120, y: SUNNY_SET.y + 110 };
-    const head = headAt("UP", 0, 0);
-    on19.y = from.y + ((on19.x - from.x) * (head.y - from.y)) / (head.x - from.x);
-  }
-  const cl = cloudia("C1", { ...on19, emotion: "grumpy", look: "right", quiet: true });
+  const t = tiny("C1", { x: 1440, y: 560, emotion: "grumpy", look: "right", quiet: true });
+  const at: InsetAt = { x: 1320, y: 300, r: 175, to: { x: t.pose.x, y: t.pose.y } };
   P.push(
     wide({
-      cast: [sunny({ emotion: "proud", look: { x: 0.9, y: 0.4 } }), cl],
-      words: [{ who: "Cloudia", text: "Fine.\nI am going.", x: 1220, y: 330, size: NORMAL }],
+      cast: [t, sunny({ emotion: "proud", look: { x: 0.9, y: 0.4 } }), insetCloudia(at, { emotion: "grumpy", look: "right", quiet: true })],
+      words: [{ who: "Cloudia", text: "Fine.\nI am going.", x: 850, y: 300, size: NORMAL }],
       flower: "UP",
       blaze: true,
-      rays: "slivers",
-      shade: true,
-      extra: () => <SpeedStreaks x={on19.x - 50} y={on19.y} dir={1} length={90} spread={36} count={3} width={5} />,
+      rays: "flower",
+      inset: at,
+      face: { look: { x: 0.8, y: -0.6 } },
+      extra: () => <SpeedStreaks x={t.pose.x - 55} y={t.pose.y + 2} dir={1} length={110} spread={34} count={3} width={6} />,
     }),
   );
 }
@@ -470,6 +537,7 @@ P.push(
     flower: "UP",
     blaze: true,
     rays: "flower",
+    face: { look: AT_SUN },
   }),
 );
 
@@ -477,9 +545,10 @@ P.push(
 P.push(
   wide({
     cast: [sunnyLarge({ emotion: "proud" })],
-    words: [{ who: "Sunny", text: "I win!\nNothing\nis in\nmy way!", x: 1110, y: 375, size: LOUD }],
+    words: [{ who: "Sunny", text: "I win!\nNothing\nis in\nmy way!", x: 1110, y: 335, size: 100 }],
     flower: "UP",
     blaze: true,
+    face: { look: { x: -0.9, y: -0.4 } },
   }),
 );
 
@@ -491,10 +560,11 @@ P.push(
     flower: "UP",
     blaze: true,
     rays: "flower",
+    face: { look: AT_SUN },
   }),
 );
 
-// 23 — (no words) The flower, close-up, drooping in the glare.
+// 23 — (no words) The flower, close-up, drooping in the glare: hot and tired.
 P.push(flowerCloseUp("DROOP", true));
 
 // 24 — Sunny (skeptical, look down).
@@ -508,7 +578,7 @@ P.push(
   }),
 );
 
-// 25 — (no words) The flower, close-up, flat on the ground.
+// 25 — (no words) The flower, close-up, flat on the ground: eyes shut, worn out, faded.
 P.push(flowerCloseUp("FLAT", true));
 
 // 26 — Sunny (scared). His rays pulled in short.
@@ -520,141 +590,153 @@ P.push(
   }),
 );
 
-// 27 — Sunny (scared), calling off the right edge of the page.
+// 27 — Sunny (scared), large, calling off the right edge of the page.
 P.push(
   wide({
-    cast: [sunny({ emotion: "scared", look: "right", quiet: true })],
-    words: [{ who: "Sunny", text: "Cloud!\nCome back!", x: 760, y: 230, size: 96 }],
+    cast: [sunnyLarge({ emotion: "scared", look: "right", quiet: true })],
+    words: [{ who: "Sunny", text: "Cloud!\nCome back!", x: 1060, y: 330, size: 110 }],
     flower: "FLAT",
   }),
 );
+
+// 28-30 — tiny Cloudia (C1) peeping in at the right edge, with a round inset on her face.
+const PEEP = { x: 1530, y: 560 };
+const PEEP_INSET: InsetAt = { x: 1310, y: 330, r: 175, to: PEEP };
+const peep = (o: Partial<CloudiaPose>) => [tiny("C1", { ...PEEP, ...o }), insetCloudia(PEEP_INSET, o)];
 
 // 28 — Tiny Cloudia peeps in from the right edge (skeptical).
-// About C2 size, peeking half in from the right edge at bubble height, so her
-// skeptical face reads (C1 here would be a speck).
-const PEEP = { x: 1500, y: 310, scale: 0.38 };
-P.push(
-  wide({
-    cast: [sunny({ emotion: "scared", look: "right" }), cloudia("C2", { ...PEEP, emotion: "skeptical", look: "left", quiet: true })],
-    words: [{ who: "Cloudia", text: "Say please,\ndarling.", x: 1080, y: 310, size: NORMAL }],
-    flower: "FLAT",
-  }),
-);
+{
+  const [t, big] = peep({ emotion: "skeptical", look: "left", quiet: true });
+  P.push(
+    wide({
+      cast: [t, sunny({ emotion: "scared", look: "right" }), big],
+      words: [{ who: "Cloudia", text: "Say please,\ndarling.", x: 860, y: 300, size: NORMAL }],
+      flower: "FLAT",
+      inset: PEEP_INSET,
+    }),
+  );
+}
 
 // 29 — (no words) Sunny (grumpy), mouth shut tight, looking away. Tiny Cloudia waiting.
-P.push(
-  wide({
-    cast: [sunny({ emotion: "grumpy", look: "upLeft" }), cloudia("C2", { ...PEEP, emotion: "skeptical", look: "left" })],
-    flower: "FLAT",
-  }),
-);
+{
+  const [t, big] = peep({ emotion: "skeptical", look: "left" });
+  P.push(
+    wide({
+      cast: [t, sunny({ emotion: "grumpy", look: "upLeft" }), big],
+      flower: "FLAT",
+      inset: PEEP_INSET,
+    }),
+  );
+}
 
-// 30 — Sunny (sad). The smallest letters in the book.
-P.push(
-  wide({
-    cast: [sunny({ emotion: "sad", look: { x: 0.6, y: 0.6 }, quiet: true }), cloudia("C2", { ...PEEP, emotion: "skeptical", look: "left" })],
-    words: [{ who: "Sunny", text: "Please.", x: 620, y: 410, size: PLEASE }],
-    flower: "FLAT",
-  }),
-);
+// 30 — Sunny (sad). The smallest letters in the book; a short tail to his mouth.
+{
+  const [t, big] = peep({ emotion: "skeptical", look: "left" });
+  P.push(
+    wide({
+      cast: [t, sunny({ emotion: "sad", look: { x: 0.6, y: 0.6 }, quiet: true }), big],
+      words: [{ who: "Sunny", text: "Please.", x: 600, y: 345, size: PLEASE, tailTo: { x: 318, y: 262 } }],
+      flower: "FLAT",
+      inset: PEEP_INSET,
+    }),
+  );
+}
 
-// 31 — Cloudia back in the middle, growing again (happy), her shadow over the flower.
-// Sunny's rays short and gentle. C3, between Sunny and the flower, right
-// above it: her shadow falls straight down on the flower and the rain on
-// page 32 falls from her onto it.
-const OVER = { x: 1235, y: 560 };
+// 31 — Cloudia back on the line between Sunny and the flower, growing again
+// (scale 0.75: plainly bigger than the inset on 28-30), her shadow over the flower; Sunny's rays short and gentle.
+const FLAT_HEAD = headAt("FLAT", 0, 0);
+const onLine = (x: number) => {
+  const from = { x: SUNNY_SET.x + 120, y: SUNNY_SET.y + 110 };
+  return { x, y: from.y + ((x - from.x) * (FLAT_HEAD.y - from.y)) / (FLAT_HEAD.x - from.x) };
+};
+const LINE31 = onLine(960);
 P.push(
   wide({
-    cast: [sunny({ emotion: "happy", look: { x: 0.9, y: 0.6 } }), cloudia("C3", { ...OVER, emotion: "happy", look: "down" })],
-    words: [{ who: "Cloudia", text: "There, there,\ndarling.", x: 1000, y: 300, size: NORMAL }],
+    cast: [sunny({ emotion: "happy", look: { x: 0.9, y: 0.6 } }), cloudia("C3", { ...LINE31, scale: 0.75, emotion: "happy", look: "down" })],
+    words: [{ who: "Cloudia", text: "There, there,\ndarling.", x: 1000, y: 420, size: NORMAL }],
     flower: "FLAT",
     rays: "gentle",
     shade: true,
-    shadeX: OVER.x,
+    shadeX: FLAT_HEAD.x,
   }),
 );
 
 // 32 — Two small raindrops fall from Cloudia onto the flower. PLIP. PLIP. in the picture.
-// The words entry carries the line for book.json; the two PLIPs are drawn
-// one by each drop.
+// She has drifted right over the hanging head so the drops fall straight down.
+// The words entry carries the line for book.json; the two PLIPs are drawn one by each drop.
+const OVER = { x: headAt("DROOP", 0, 0).x, y: 600 };
 P.push({
   ...wide({
-    cast: [sunny({ emotion: "happy", look: { x: 0.9, y: 0.6 } }), cloudia("C3", { ...OVER, emotion: "happy", look: "down", fill: 0.25 })],
+    cast: [sunny({ emotion: "happy", look: { x: 0.9, y: 0.6 } }), cloudia("C3", { ...OVER, scale: 0.55, emotion: "happy", look: "down", fill: 0.25 })],
     flower: "DROOP",
     rays: "gentle",
     shade: true,
     shadeX: OVER.x,
+    face: { mood: "tired", look: "up" },
     // Two drops falling straight down from her onto the hanging head.
     extra: () => (
       <>
-        <PlainDrop x={OVER.x - 4} y={700} s={0.8} />
-        <PlainDrop x={OVER.x + 14} y={800} s={0.8} />
+        <PlainDrop x={OVER.x - 4} y={720} s={0.8} />
+        <PlainDrop x={OVER.x + 14} y={805} s={0.8} />
       </>
     ),
   }),
-  words: [{ sound: "PLIP. PLIP.", x: 1390, y: 755, size: 96, color: "rgba(0,0,0,0)", ring: 0 }],
+  words: [{ sound: "PLIP. PLIP.", x: 1420, y: 755, size: 96, color: "rgba(0,0,0,0)", ring: 0 }],
   html: (
     <>
-      <SoundWord text="PLIP." x={1420} y={680} size={96} rotate={-8} />
-      <SoundWord text="PLIP." x={1445} y={800} size={96} rotate={6} />
+      <SoundWord text="PLIP." x={1440} y={690} size={96} rotate={-8} />
+      <SoundWord text="PLIP." x={1460} y={810} size={96} rotate={6} />
     </>
   ),
 });
 
-// 33 — (no words) The flower, close-up, standing again.
-P.push(flowerCloseUp("UP", false, true));
-
-// 34–39 — Sunny and Cloudia side by side: she covers part of him.
+// 33–39 — Sunny and Cloudia side by side: she covers part of him.
 // The pair sits a little lower than Sunny's usual corner, so his bubble can
 // go above Cloudia, right of him, with a short tail to his upper rim.
 const SIDE_SUN = { x: 290, y: 420, scale: 1.1 };
-const SIDE_CL = { x: 580, y: 495, scale: C_SCALE.C5 };
+/** She covers about half of him (his right half). */
+const SIDE_CL = { x: 500, y: 495, scale: C_SCALE.C5 };
 const side = (sunE: Partial<SunnyPose>, clE: Partial<CloudiaPose>) => [
   on(SUNNY, { ...SIDE_SUN, emotion: "happy", look: { x: 0.8, y: 0.7 }, ...sunE } as SunnyPose),
   on(CLOUDIA, { ...SIDE_CL, emotion: "happy", look: "down", ...clE } as CloudiaPose),
 ];
 const sideRays = () => (
-  <SunRays from={{ x: SIDE_SUN.x + 110, y: SIDE_SUN.y + 120 }} to={{ x: FLOWER_HEAD.x - 70, y: FLOWER_HEAD.y - 40 }} count={2} spread={70} />
+  <SoftRays from={{ x: SIDE_SUN.x + 110, y: SIDE_SUN.y + 120 }} to={{ x: FLOWER_HEAD.x - 70, y: FLOWER_HEAD.y - 40 }} count={2} spread={70} fade={0.7} />
 );
 function sidePage(o: {
   sunE?: Partial<SunnyPose>;
   clE?: Partial<CloudiaPose>;
   words?: PageSpec["words"];
   flower: FState;
-  kind?: PageSpec["kind"];
-  html?: React.ReactNode;
+  face?: Partial<FlowerFaceSpec>;
 }): PageSpec {
   return {
-    kind: o.kind,
     cast: side(o.sunE ?? {}, o.clE ?? {}),
     words: o.words,
-    html: o.html,
     under: () => (
       <>
         {sideRays()}
         <ShadedFlower x={FLOWER.x} y={FLOWER.y} s={FLOWER.s} half soft={70}>
-          <Flower x={FLOWER.x} y={FLOWER.y} s={FLOWER.s} {...flowerProps(o.flower)} />
+          <FlowerIn f={o.flower} x={FLOWER.x} y={FLOWER.y} s={FLOWER.s} face={o.face} />
         </ShadedFlower>
       </>
     ),
   };
 }
 
-// 34 — Sunny (happy) and Cloudia (happy) side by side. Two bubbles.
+// 33 — Sunny (happy) and Cloudia (happy) side by side; the flower standing again (happy). Two bubbles, Sunny's first.
 P.push(
   sidePage({
     words: [
       { who: "Sunny", text: "A little sun.", x: 800, y: 150, size: NORMAL },
-      { who: "Cloudia", text: "A little\nshade,\ndarling.", x: 1130, y: 480, size: NORMAL },
+      { who: "Cloudia", text: "A little\nshade,\ndarling.", x: 1000, y: 440, size: NORMAL },
     ],
     flower: "UP",
+    face: { look: { x: -0.9, y: -0.4 } },
   }),
 );
 
-// 35 — (no words) The flower, close-up, with a second small bud.
-P.push(flowerCloseUp("BEST", false));
-
-// 36 — Sunny (proud).
+// 34 — Sunny (proud). The flower now has a second small bud (delighted).
 P.push(
   sidePage({
     sunE: { emotion: "proud" },
@@ -663,17 +745,18 @@ P.push(
   }),
 );
 
-// 37 — Cloudia (skeptical).
+// 35 — Cloudia (skeptical).
 P.push(
   sidePage({
     sunE: { emotion: "proud" },
     clE: { emotion: "skeptical", look: "left", quiet: true },
-    words: [{ who: "Cloudia", text: "WE did that,\ndarling.", x: 1160, y: 480, size: NORMAL }],
+    words: [{ who: "Cloudia", text: "WE did that,\ndarling.", x: 1080, y: 440, size: NORMAL }],
     flower: "BEST",
+    face: { look: { x: -1, y: -0.3 } },
   }),
 );
 
-// 38 — Sunny (happy).
+// 36 — Sunny (happy).
 P.push(
   sidePage({
     sunE: { emotion: "happy", look: "camera" },
@@ -683,13 +766,50 @@ P.push(
   }),
 );
 
-// 39 — End page: side by side (both happy), the flower with its bud.
-P.push(
-  sidePage({
-    kind: "end",
-    flower: "BEST",
-    html: <SmallText text="The End" x={800} y={1112} size={64} />,
-  }),
+// 37 — (no words) Cloudia drifts across in front of Sunny (happy), not looking
+// where she is going (page 3 again, the other way); the flower watches (amazed).
+const DRIFT = { x: 640, y: 450 };
+P.push({
+  cast: [
+    on(SUNNY, { ...SIDE_SUN, emotion: "happy", look: { x: 0.8, y: 0.7 } } as SunnyPose),
+    on(CLOUDIA, { ...DRIFT, scale: C_SCALE.C5, emotion: "happy", look: "upLeft" } as CloudiaPose),
+  ],
+  under: () => (
+    <>
+      {sideRays()}
+      <ShadedFlower x={FLOWER.x} y={FLOWER.y} s={FLOWER.s} half soft={70}>
+        <FlowerIn f="BEST" x={FLOWER.x} y={FLOWER.y} s={FLOWER.s} face={{ mood: "amazed", look: { x: -1, y: -0.45 } }} />
+      </ShadedFlower>
+    </>
+  ),
+  over: () => <SpeedStreaks x={DRIFT.x + 230} y={DRIFT.y + 5} dir={-1} length={130} spread={90} count={3} />,
+});
+
+// 38 and the end page — Cloudia stopped right in front of Sunny: only a few
+// of his rays show round her edges. A small bubble from behind her (Sunny).
+const IN_FRONT = { x: SIDE_SUN.x + 10, y: SIDE_SUN.y + 25, scale: 1.0 };
+const blocked = (clE: Partial<CloudiaPose>) => [
+  on(SUNNY, { ...SIDE_SUN, emotion: "skeptical", look: { x: 0.8, y: 0.2 }, quiet: true } as SunnyPose),
+  on(CLOUDIA, { ...IN_FRONT, emotion: "happy", look: "camera", ...clE } as CloudiaPose),
+];
+// She is in front of Sunny, so the flower is in her shade.
+const blockedUnder = () => (
+  <ShadedFlower x={FLOWER.x} y={FLOWER.y} s={FLOWER.s}>
+    <FlowerIn f="BEST" x={FLOWER.x} y={FLOWER.y} s={FLOWER.s} face={{ mood: "happy", look: "camera" }} />
+  </ShadedFlower>
 );
+P.push({
+  cast: blocked({}),
+  words: [{ who: "Sunny", text: "You are in\nmy way.", x: 690, y: 190, size: PLEASE, tailTo: { x: IN_FRONT.x + 150, y: IN_FRONT.y - 105 } }],
+  under: blockedUnder,
+});
+
+// 39 — End page: the same picture; Cloudia (happy), quite comfortable.
+P.push({
+  kind: "end",
+  cast: blocked({ shut: true }),
+  under: blockedUnder,
+  html: <SmallText text="The End" x={800} y={1112} size={64} />,
+});
 
 export const BOOK = makeBook({ slug: SLUG, title: TITLE, pages: P });

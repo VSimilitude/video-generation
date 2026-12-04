@@ -22,7 +22,10 @@ export type FlowerState = "up" | "droop" | "flat";
  *   droop  head hanging over to one side (`side`)
  *   flat   lying over on the ground
  * `bud` adds a second small closed bud on its own short stem; `face` gives
- * the head two dot eyes and a mouth (default: no face).
+ * the head two dot eyes and a mouth (default: no face). `face` may instead be
+ * a `FlowerFaceSpec` ({ mood, look, size }): a face that acts (see
+ * `FlowerFace`), drawn on a centre disc `size` times the usual. `faded`
+ * (0..1, default 0) dulls the petals and centre towards a dusty grey.
  */
 export const Flower: React.FC<{
   x: number;
@@ -30,11 +33,18 @@ export const Flower: React.FC<{
   s?: number;
   state?: FlowerState;
   bud?: boolean;
-  face?: boolean;
+  face?: boolean | FlowerFaceSpec;
   side?: 1 | -1;
   petal?: string;
   petalDeep?: string;
-}> = ({ x, y, s = 1, state = "up", bud = false, face = false, side = 1, petal = kidTheme.pink, petalDeep = kidTheme.pinkDeep }) => {
+  faded?: number;
+}> = ({ x, y, s = 1, state = "up", bud = false, face = false, side = 1, petal: petalIn = kidTheme.pink, petalDeep: petalDeepIn = kidTheme.pinkDeep, faded = 0 }) => {
+  const petal = faded > 0 ? fadeHex(petalIn, faded) : petalIn;
+  const petalDeep = faded > 0 ? fadeHex(petalDeepIn, faded) : petalDeepIn;
+  const centre = faded > 0 ? fadeHex(kidTheme.sun, faded) : kidTheme.sun;
+  const centreDeep = faded > 0 ? fadeHex(kidTheme.sunDeep, faded) : kidTheme.sunDeep;
+  const acting = typeof face === "object" ? face : null;
+  const discR = 24 * (acting?.size ?? 1);
   // Head position and rotation (local units, stem from 0,0 upward ~170).
   const head =
     state === "up"
@@ -94,8 +104,12 @@ export const Flower: React.FC<{
             />
           );
         })}
-        <circle r={24} fill={kidTheme.sun} stroke={kidTheme.sunDeep} strokeWidth={5} />
-        {face ? (
+        <circle r={discR} fill={centre} stroke={centreDeep} strokeWidth={5} />
+        {acting ? (
+          <g transform={`rotate(${-head.rot})`}>
+            <FlowerFace {...acting} lid={centre} />
+          </g>
+        ) : face ? (
           <g transform={`rotate(${-head.rot})`}>
             {state === "flat" ? (
               <>
@@ -118,6 +132,131 @@ export const Flower: React.FC<{
           </g>
         ) : null}
       </g>
+    </g>
+  );
+};
+
+/** Dull a colour towards dusty grey (a faded flower). */
+function fadeHex(c: string, f: number): string {
+  return mixHex(c, "#b9aeb0", Math.max(0, Math.min(1, f)) * 0.6);
+}
+
+export type FlowerMood = "happy" | "tired" | "shut" | "delighted" | "amazed" | "beaming";
+export type FlowerFaceSpec = {
+  /** happy (default), tired (hot: half-lidded eyes, wobbly mouth, a sweat drop), shut (bold "u" arcs + small flat mouth: worn out), delighted (big open smile, blush), amazed (O mouth), beaming (thin-ringed smiling eyes, the lower lids pushed up by the cheeks, and a wide open smile: delighted that never reads startled). */
+  mood?: FlowerMood;
+  /** Where it looks: the whole face shifts that way on its disc and the pupils follow. */
+  look?: "left" | "right" | "up" | "down" | "camera" | { x: number; y: number };
+  /** Face (and centre disc) size, 1 = the plain face's disc. ~1.5 reads on a phone at Flower s 1.5. */
+  size?: number;
+};
+
+const LOOKS: Record<string, { x: number; y: number }> = {
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+  up: { x: 0, y: -1 },
+  down: { x: 0, y: 1 },
+  camera: { x: 0, y: 0 },
+};
+
+/**
+ * The flower's acting face, in head-local units, upright (Flower counter-
+ * rotates it). Open eyes are whites with pupils (so direction reads); shut
+ * eyes are bold arcs (BOOKS.md shut-eye rule). `lid` is the disc colour the
+ * tired lids are drawn in.
+ */
+export const FlowerFace: React.FC<FlowerFaceSpec & { lid?: string }> = ({ mood = "happy", look = "camera", size = 1, lid = kidTheme.sun }) => {
+  const ink = kidTheme.ink;
+  const k = size;
+  const L = typeof look === "string" ? LOOKS[look] : look;
+  const n = Math.hypot(L.x, L.y) > 1 ? Math.hypot(L.x, L.y) : 1;
+  const lx = L.x / n;
+  const ly = L.y / n;
+  const fx = lx * 5 * k;
+  const fy = ly * 4 * k;
+  const eyeR = 6.6 * k;
+  const pupR = 3.7 * k;
+  const ex = 8.5 * k;
+  const ey = -5 * k + fy;
+  const beam = mood === "beaming";
+  const sw = (beam ? 1.1 : 1.8) * k;
+  const eyes =
+    mood === "shut" ? (
+      [-1, 1].map((sd) => (
+        <path
+          key={sd}
+          d={`M ${fx + sd * ex - 5.5 * k} ${ey - 1 * k} Q ${fx + sd * ex} ${ey + 6 * k} ${fx + sd * ex + 5.5 * k} ${ey - 1 * k}`}
+          stroke={ink}
+          strokeWidth={3.6 * k}
+          fill="none"
+          strokeLinecap="round"
+        />
+      ))
+    ) : (
+      [-1, 1].map((sd) => {
+        const cx = fx + sd * ex;
+        return (
+          <g key={sd}>
+            <circle cx={cx} cy={ey} r={eyeR} fill="#ffffff" stroke={ink} strokeWidth={sw} />
+            <circle cx={cx + lx * 2.6 * k} cy={ey + ly * (mood === "tired" ? 1.2 : 2.2) * k + (mood === "tired" ? 2.4 * k : 0)} r={mood === "tired" ? pupR * 0.72 : pupR} fill={ink} />
+            {beam ? (
+              // smiling eyes: the cheeks push the lower lids up into a curve
+              <path
+                d={`M ${cx - eyeR - 1} ${ey + 2.2 * k} Q ${cx} ${ey - 1.2 * k} ${cx + eyeR + 1} ${ey + 2.2 * k} L ${cx + eyeR + 1} ${ey + eyeR + 1.5} L ${cx - eyeR - 1} ${ey + eyeR + 1.5} Z`}
+                fill={lid}
+              />
+            ) : null}
+            {beam ? (
+              <path d={`M ${cx - eyeR} ${ey + 2 * k} Q ${cx} ${ey - 1.2 * k} ${cx + eyeR} ${ey + 2 * k}`} stroke={ink} strokeWidth={1.6 * k} fill="none" strokeLinecap="round" />
+            ) : null}
+            {mood === "tired" ? (
+              <>
+                {/* heavy lids: the top half of each eye covered in the disc colour */}
+                <path d={`M ${cx - eyeR - 1} ${ey - 0.5 * k} A ${eyeR + 1} ${eyeR + 1} 0 0 1 ${cx + eyeR + 1} ${ey - 0.5 * k} Z`} fill={lid} />
+                <path d={`M ${cx - eyeR} ${ey - 0.5 * k} L ${cx + eyeR} ${ey - 0.5 * k}`} stroke={ink} strokeWidth={2.4 * k} strokeLinecap="round" />
+              </>
+            ) : null}
+          </g>
+        );
+      })
+    );
+  const my = 8.5 * k + fy;
+  const mouth =
+    mood === "tired" ? (
+      <path d={`M ${fx - 6 * k} ${my + 1 * k} q ${3 * k} ${-3 * k} ${6 * k} 0 q ${3 * k} ${3 * k} ${6 * k} 0`} stroke={ink} strokeWidth={2.4 * k} fill="none" strokeLinecap="round" />
+    ) : mood === "shut" ? (
+      <path d={`M ${fx - 4.5 * k} ${my + 1 * k} L ${fx + 4.5 * k} ${my + 1 * k}`} stroke={ink} strokeWidth={2.4 * k} strokeLinecap="round" />
+    ) : mood === "amazed" ? (
+      <ellipse cx={fx} cy={my + 2 * k} rx={3.4 * k} ry={4.4 * k} fill={ink} />
+    ) : beam ? (
+      <g>
+        <path d={`M ${fx - 10 * k} ${my - 2 * k} Q ${fx} ${my + 13 * k} ${fx + 10 * k} ${my - 2 * k} Z`} fill={ink} stroke={ink} strokeWidth={1.4 * k} strokeLinejoin="round" />
+        <ellipse cx={fx} cy={my + 5 * k} rx={4.2 * k} ry={2 * k} fill={kidTheme.pink} />
+      </g>
+    ) : mood === "delighted" ? (
+      <g>
+        <path d={`M ${fx - 8 * k} ${my - 1 * k} Q ${fx} ${my + 13 * k} ${fx + 8 * k} ${my - 1 * k} Z`} fill={ink} stroke={ink} strokeWidth={1.6 * k} strokeLinejoin="round" />
+        <ellipse cx={fx} cy={my + 5.2 * k} rx={3.6 * k} ry={1.8 * k} fill={kidTheme.pink} />
+      </g>
+    ) : (
+      <path d={`M ${fx - 7 * k} ${my - 1 * k} Q ${fx} ${my + 6 * k} ${fx + 7 * k} ${my - 1 * k}`} stroke={ink} strokeWidth={2.4 * k} fill="none" strokeLinecap="round" />
+    );
+  return (
+    <g>
+      {mood === "delighted" || mood === "happy" || beam
+        ? [-1, 1].map((sd) => <ellipse key={sd} cx={fx + sd * 15 * k} cy={my - 2 * k} rx={3.4 * k} ry={2.2 * k} fill={kidTheme.pink} opacity={0.55} />)
+        : null}
+      {eyes}
+      {mouth}
+      {mood === "tired" ? (
+        // a sweat drop at the side of the face
+        <path
+          d={`M ${fx + 18 * k} ${ey - 8 * k} q ${3.2 * k} ${5 * k} 0 ${7 * k} q ${-3.2 * k} ${-2 * k} 0 ${-7 * k} Z`}
+          fill={kidTheme.water}
+          stroke={kidTheme.waterDeep}
+          strokeWidth={1.2 * k}
+        />
+      ) : null}
     </g>
   );
 };

@@ -10,7 +10,8 @@ import { BOOK_FONT, BOOK_WEIGHT_BOLD } from "./frame";
  * Speed streaks: `count` horizontal lines trailing behind something moving.
  * (x, y) is the trailing edge of the body; the lines run AWAY from `dir`
  * (dir 1 = moving right, so the streaks extend to the left). `curve` bows
- * them (wind lines for Puff).
+ * them (wind lines for Puff). `rotate` (degrees about (x, y), default 0)
+ * tips the whole wake for a diagonal or vertical swoop.
  */
 export const SpeedStreaks: React.FC<{
   x: number;
@@ -23,8 +24,9 @@ export const SpeedStreaks: React.FC<{
   color?: string;
   opacity?: number;
   curve?: number;
-}> = ({ x, y, dir = 1, length = 180, spread = 120, count = 4, width = 8, color = kidTheme.ink, opacity = 0.55, curve = 0 }) => (
-  <g opacity={opacity} stroke={color} strokeWidth={width} strokeLinecap="round" fill="none">
+  rotate?: number;
+}> = ({ x, y, dir = 1, length = 180, spread = 120, count = 4, width = 8, color = kidTheme.ink, opacity = 0.55, curve = 0, rotate = 0 }) => (
+  <g opacity={opacity} stroke={color} strokeWidth={width} strokeLinecap="round" fill="none" transform={rotate ? `rotate(${rotate} ${x} ${y})` : undefined}>
     {Array.from({ length: count }, (_, i) => {
       const k = count === 1 ? 0 : i / (count - 1) - 0.5;
       const yy = y + k * spread;

@@ -417,7 +417,7 @@ page({
   const b = boom({ emotion: "proud", puff: 0.6, look: "left" });
   page({
     cast: [volc(), drip({ x: 115, emotion: "neutral" }), cloudia({ look: "left" }), b],
-    words: [boomLine("THANK YOU,\nI PRACTICE.", b, BOOM_TALK, 495)],
+    words: [boomLine("THANK YOU.\nI PRACTICE.", b, BOOM_TALK, 495)],
   });
 }
 
