@@ -2,12 +2,13 @@ import React from "react";
 import { Freeze } from "remotion";
 import { kidTheme } from "../../../lib/kid/theme";
 import { RayShard, SPECTRUM } from "../../../lib/kid/characters/Ray";
+import type { ShutShape } from "../../../lib/kid/Character";
 import type { Emotion, LookDirection } from "../../../lib/kid/rig";
 import { SEVEN, VIOLET_AMP, YELLOW_WAVE, type ShardName } from "../../../lib/kid/shards";
 import { stillFrame } from "../cast";
 import { PAGE_W, PageSvg } from "../frame";
 import { ShakeLines, SpeedStreaks } from "../motion";
-import { Posture, ellipseToPage, localToPage, rigGeometry, rigY, type CastAdapter, type Place } from "./core";
+import { Posture, ellipseToPage, localToPage, rigGeometry, rigY, shutEyes, type CastAdapter, type Place } from "./core";
 import { ALL_EMOTIONS } from "./sheets";
 
 // The seven colour shards from episode 3 — one adapter each (RED … VIOLET),
@@ -47,6 +48,7 @@ export type ShardPose = Place & {
   vibrate?: number;
   shake?: number;
   shut?: boolean;
+  shutShape?: ShutShape;
   flip?: boolean;
 };
 
@@ -221,6 +223,7 @@ function makeShardAdapter(who: ShardName, tint: string): CastAdapter<ShardPose> 
                 smear={vib > 0 ? { dx: VIOLET_AMP * 0.85 * vib, dy: VIOLET_AMP * 0.24 * vib } : undefined}
                 flip={pose.flip}
                 lids={pose.shut ? 1 : pose.sit ? SIT_LIDS * Math.min(1, pose.sit / 0.35) : undefined}
+                {...shutEyes(pose, FACE_SIZE)}
                 idle={0}
                 eyeLife={0}
               />

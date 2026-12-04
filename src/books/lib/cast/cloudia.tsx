@@ -29,6 +29,8 @@ export const CLOUDIA: CastAdapter<CloudiaPose> = {
       { label: "fill 0.5", pose: { ...at, emotion: "grumpy", fill: 0.5 } },
       { label: "fill 1 (raining)", pose: { ...at, emotion: "happy", fill: 1 } },
       { label: "wake: asleep", pose: { ...at, emotion: "neutral", wake: "asleep" } },
+      { label: "shut (blissful)", pose: { ...at, emotion: "happy", shut: true } },
+      { label: "shut, scared (squeeze)", pose: { ...at, emotion: "scared", shut: true } },
       { label: "wake: startled (scared)", pose: { ...at, emotion: "scared", wake: "startled" } },
       { label: "look down", pose: { ...at, emotion: "proud", look: "down" } },
     ];

@@ -3,8 +3,8 @@ import { BookDrip, bodyRect, hullOf, mouthOf, tailGap, toPage, type DripPose } f
 import { STARTLE_HOP, type CastAdapter } from "./core";
 import { ALL_EMOTIONS } from "./sheets";
 
-// Drip. Options: emotion, look, arms (rest | hips | cheer | clutch), shut,
-// wake (asleep | startled), lean, slump, quiet.
+// Drip. Options: emotion, look, arms (rest | hips | cheer | clutch), shut
+// (shutShape: happy "^ ^" default, sleep "u u" = asleep's), wake (asleep | startled), lean, slump, quiet.
 // Cannot: point (arms are symmetric pairs), turn around, bend her tip.
 
 /** A startled Drip hops: her height (local 330) x STARTLE_HOP. */
@@ -29,7 +29,9 @@ export const DRIP: CastAdapter<DripPose> = {
       { label: "arms: clutch", pose: { ...at, emotion: "neutral", arms: "clutch" } },
       { label: "wake: asleep", pose: { ...at, emotion: "neutral", wake: "asleep" } },
       { label: "wake: startled (amazed)", pose: { ...at, emotion: "amazed", wake: "startled" } },
-      { label: "shut (squeezed)", pose: { ...at, emotion: "happy", shut: true } },
+      { label: "shut (happy)", pose: { ...at, emotion: "happy", shut: true } },
+      { label: "shut, scared (squeeze)", pose: { ...at, emotion: "scared", shut: true } },
+      { label: "shut, shutShape sleep (drowsy)", pose: { ...at, emotion: "happy", shut: true, shutShape: "sleep" } },
       { label: "look upRight, lean 12", pose: { ...at, emotion: "skeptical", look: "upRight", lean: 12 } },
       { label: "slump 0.9 (sad)", pose: { ...at, emotion: "sad", slump: 0.9 } },
       { label: "lean -18 (blown back)", pose: { ...at, emotion: "scared", lean: -18 } },

@@ -909,6 +909,8 @@ export const Pip: React.FC<PipProps> = (props) => {
           y={pod - 12}
           size={1.32}
           eyeScale={1.04}
+          shutArcs={props.shutArcs}
+          shutShape={props.shutShape}
           skin={PIP_COLOR.seed}
           // Warm pink over warm oat stays a cheek at the default strength —
           // the blush problem in this kit is cold bodies, and she is not one.

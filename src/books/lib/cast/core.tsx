@@ -1,4 +1,5 @@
 import React from "react";
+import type { ShutShape } from "../../../lib/kid/Character";
 import type { Rect } from "../frame";
 
 // The open cast: what a page needs to know about any character it draws.
@@ -196,6 +197,35 @@ export const mouthBelow = (face: Pt, size: number): Pt => ({ x: face.x, y: face.
  *             `amazed` or `scared` and ShockMarks at `top`.
  */
 export type Wake = "asleep" | "startled";
+
+/**
+ * Shut eyes in the books are bold arcs, never the rig's lidded close (a
+ * hairline lash under the brows that reads as "no eyes" on a phone).
+ *
+ * `shutEyes(p, faceSize)` gives the rig props: `shutArcs` (stroke in face
+ * units: SHUT_FACE_UNITS — close to the brows' weight, so the arcs read as
+ * eyes and not as a second, fainter pair of brows — and never under
+ * SHUT_MIN_PX on the page) and `shutShape`. The shape follows the meaning:
+ * `asleep` (or `shutShape: "sleep"`) = "u u", peaceful; shut and `scared` =
+ * "> <", screwed shut in fright (a "^" under raised worried brows reads as a
+ * second pair of brows); any other shut = "^ ^", counting / blissful /
+ * squeezed with glee. Not shut = undefined (open eyes).
+ * Puff keeps his own, slightly thinner stroke (cast/puff.tsx).
+ */
+export type ShutPose = { scale: number; emotion?: string; shut?: boolean; wake?: Wake; shutShape?: ShutShape };
+export const SHUT_FACE_UNITS = 8;
+export const SHUT_MIN_PX = 5;
+export function shutEyes(
+  p: ShutPose,
+  faceSize: number,
+): { shutArcs?: number; shutShape?: ShutShape } {
+  const asleep = p.wake === "asleep";
+  if (!p.shut && !asleep) return {};
+  return {
+    shutArcs: Math.max(SHUT_FACE_UNITS, SHUT_MIN_PX / (p.scale * faceSize)),
+    shutShape: p.shutShape ?? (asleep ? "sleep" : p.emotion === "scared" ? "squeeze" : "happy"),
+  };
+}
 
 /** How far a startled character hops, as a fraction of its local height. */
 export const STARTLE_HOP = 0.16;

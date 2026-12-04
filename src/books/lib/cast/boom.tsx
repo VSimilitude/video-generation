@@ -1,8 +1,9 @@
 import { Freeze } from "remotion";
+import type { ShutShape } from "../../../lib/kid/Character";
 import type { Emotion, LookDirection } from "../../../lib/kid/rig";
 import { BOOM_NEAR, BOOM_R, Boom } from "../../../videos/storm/scenes/Boom";
 import { stillFrame } from "../cast";
-import { Posture, rigGeometry, rigY, type CastAdapter, type Place } from "./core";
+import { Posture, rigGeometry, rigY, shutEyes, type CastAdapter, type Place } from "./core";
 import { ALL_EMOTIONS } from "./sheets";
 
 // Boom, the thunder (stands; (x, y) is under his feet).
@@ -31,6 +32,7 @@ export type BoomPose = Place & {
   puff?: number;
   face?: boolean;
   shut?: boolean;
+  shutShape?: ShutShape;
 };
 
 const PHASE = 1.9;
@@ -76,6 +78,7 @@ export const BOOM: CastAdapter<BoomPose> = {
             face={pose.face}
             burstAt={pose.burst ? f - Math.round(Math.min(1, pose.burst) * 20) : undefined}
             lids={pose.shut ? 1 : undefined}
+            {...shutEyes(pose, FACE_SIZE)}
             phase={PHASE}
             idle={0}
             eyeLife={0}
@@ -94,6 +97,7 @@ export const BOOM: CastAdapter<BoomPose> = {
       { label: "burst 0.1 (PRESENT!)", pose: { ...at, emotion: "excited", burst: 0.1 } },
       { label: "rings 0.25, heading 0", pose: { ...at, emotion: "proud", rings: 0.25, heading: 0 } },
       { label: "puff 1", pose: { ...at, emotion: "proud", puff: 1 } },
+      { label: "shut", pose: { ...at, emotion: "happy", shut: true } },
       { label: "lean 15 (leans in)", pose: { ...at, emotion: "happy", lean: 15 } },
       { label: "scale 0.5, soft 1", pose: { ...at, scale: 0.5, emotion: "happy", soft: 1 } },
     ];

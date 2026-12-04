@@ -107,6 +107,8 @@ export const Sunny: React.FC<SunnyProps> = (props) => {
         skin={kidTheme.sun}
         eyeSpread={1.04}
         eyeScale={0.92}
+        shutArcs={props.shutArcs}
+        shutShape={props.shutShape}
         blushColor="#ff8f6a"
       />
 

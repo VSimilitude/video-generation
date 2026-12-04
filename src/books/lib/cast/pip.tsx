@@ -1,8 +1,9 @@
 import { Freeze } from "remotion";
 import { Pip, pipCrownLocal, pipFaceLocal, type PipState } from "../../../lib/kid/characters/Pip";
+import type { ShutShape } from "../../../lib/kid/Character";
 import type { Emotion, LookDirection } from "../../../lib/kid/rig";
 import { stillFrame } from "../cast";
-import { mouthBelow, rigGeometry, rigY, type CastAdapter, type Place } from "./core";
+import { mouthBelow, rigGeometry, rigY, shutEyes, type CastAdapter, type Place } from "./core";
 import { ALL_EMOTIONS } from "./sheets";
 
 // Pip, the dandelion (stands; (x, y) is where her root meets the ground).
@@ -26,6 +27,8 @@ export type PipPose = Omit<Place, "slump"> & {
   tremble?: number;
   fluff?: number;
   shut?: boolean;
+  /** Override the shut-eye shape (default happy "^ ^"; see core shutEyes). */
+  shutShape?: ShutShape;
 };
 
 const PHASE = 5.1;
@@ -78,6 +81,7 @@ export const PIP: CastAdapter<PipPose> = {
           tremble={pose.tremble}
           fluff={pose.fluff}
           lids={pose.shut ? 1 : undefined}
+          {...shutEyes(pose, FACE_SIZE)}
           phase={PHASE}
           idle={0}
           eyeLife={0}
@@ -96,6 +100,7 @@ export const PIP: CastAdapter<PipPose> = {
       { label: "point 40 right", pose: { ...at, emotion: "proud" as const, point: 40 } },
       { label: "point 10 left", pose: { ...at, point: 10, pointSide: "left" as const } },
       { label: "shut (counting)", pose: { ...at, emotion: "neutral" as const, shut: true } },
+      { label: "shut, skeptical", pose: { ...at, shut: true } },
       { label: "look up", pose: { ...at, emotion: "neutral" as const, look: "up" as const } },
     ];
   },

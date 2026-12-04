@@ -274,6 +274,8 @@ export const Boom: React.FC<BoomProps> = (props) => {
                 skin={body}
                 eyeSpread={1.08}
                 eyeScale={1.05}
+                shutArcs={props.shutArcs}
+                shutShape={props.shutShape}
                 blushColor="#e0708f"
                 blushStrength={1.4}
               />

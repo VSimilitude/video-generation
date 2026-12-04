@@ -190,16 +190,34 @@ green dot = top). Look there first when choosing a pose.
 
 | Adapter | Pose options | Cannot |
 |---|---|---|
-| `DRIP` | emotion, look, arms (rest/hips/cheer/clutch), shut, wake (asleep/startled) | point (arms are a symmetric pair), turn round, bend her tip |
+| `DRIP` | emotion, look, arms (rest/hips/cheer/clutch), shut (+ shutShape), wake (asleep/startled) | point (arms are a symmetric pair), turn round, bend her tip |
 | `ROCK` | emotion (brows + mouth), wake (startled = hop) | open his eyes (always shut; `asleep` looks the same — add SleepZs), look anywhere, move a limb; his brows sit on his eye arcs |
 | `SUNNY` | emotion, look, shut | lose his smug grin, change ray length (use `SunRays`), lean/slump |
-| `CLOUDIA` | emotion, look, fill (0 white … 1 grey + drips), shut, wake | knock her bow tie crooked, shrink except by `scale` (`RisingWisps` for drying out), lean/slump |
+| `CLOUDIA` | emotion, look, fill (0 white … 1 grey + drips), shut (+ shutShape), wake | knock her bow tie crooked, shrink except by `scale` (`RisingWisps` for drying out), lean/slump |
 | `PUFF` | emotion, look, arms (rest/wave/brace/cheer/point/hug), opacity (default 0.85), swell, bank, wisps, flip, shut, motion (streaks), hidden ("dotted" / "gone") + hiddenFace ("eyes" default: grin + dark happy shut-eye arcs / "face" full rig face / "none") | turn his back (use `flip` + `shut`), point with one arm (`point` is both), be hidden with a mouth and no eyes (removed: it read as eyeless on a phone) |
 | `PIP` | state (seed/planted/sprout/leaf/young, default young), emotion (default skeptical), look, lean (her gesture), point + pointSide (leaf/young only), tremble, fluff, shut | move along the ground, arms, point before `leaf`, bend her fluff separately from the lean |
 | `BOOM` | emotion, look, soft (0 crisp … 1 feathered, separate from `scale`), rings (0.25…1), burst (0…1), heading, puff, face, shut | arms (no point/wave/hold), back view, no rings; the burst ring is white (shows at night only) |
 | `FLASH` | `x, y` = bolt start, `to`, scale = weight, mirror, flicker (0…5) | speak (no mouth: canon), emotions (eyes only), strike anything, change shape |
 | `RED` `ORANGE` `YELLOW` `GREEN` `BLUE` `INDIGO` `VIOLET` | emotion (default happy), look, arms, wave, shake (shake lines), shut, flip; Yellow waves by default; Green `sit` (0..1: lowers the unsquashed body, cut at the ground line, behind a small mound with grass blades, eyes open — never distorts; a full sit hides most of him, `first` uses 0.5 or less; the face sits higher than the old squash, so recheck bubbles over a sitter); Blue `speed` + `dir` (lean + streaks) and `streak` (colour smear behind); Violet `vibrate` (ghosts on by default) | walk (no legs), point, back view; Violet never speaks (canon) |
 | `DROP` | tilt, streak | any emotion or mouth (two dot eyes); extras — many per page with ids |
+
+**Shut eyes are bold arcs, never the rig's lidded close** (its 3-unit lash
+line under the brows read as "no eyes" on a phone). Every adapter with
+`shut` (Drip, Sunny, Cloudia, Pip, Boom, the shards; Drip and Cloudia also
+`wake: "asleep"`) draws them through `shutEyes()` in `cast/core.tsx`: stroke
+8 face units (near the brows' weight, so they read as eyes and not as a
+fainter second pair of brows), never under 5 page px. The shape follows the
+meaning: `asleep` = "u u" (peaceful); `shut` with `scared` = "> <" (screwed
+shut in fright — a "^" under raised worried brows read as two pairs of
+brows); any other `shut` = "^ ^" (counting, blissful). Override with
+`shutShape: "happy" | "sleep" | "squeeze"` (Good Night, Boom p25/p26 use
+`sleep` for drowsy-happy). Puff keeps his own slightly thinner arcs
+(`shutStroke` in `cast/puff.tsx`). The rig side is the additive `shutArcs` /
+`shutShape` on `CharacterProps` → `Face`; unset, videos are unchanged. Rock
+draws his own always-shut "u" arcs (9 local units, ~6.5 px at Good Night,
+Boom's 0.72): checked at phone size, they read, so his rig is untouched.
+`PIP_PEEK` (hide-and-seek end page) cuts through the face centre under the
+lean, so the shut arc never shows beside the open eye.
 
 `wake: "startled"` is a hop (the rig's contact shadow comes with it — draw a
 `Shade` on the ground if the gap should show); pair it with emotion

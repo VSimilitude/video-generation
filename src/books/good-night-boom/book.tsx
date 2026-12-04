@@ -572,7 +572,7 @@ P.push(rockAlone());
     night({
       cast: [
         r,
-        drip({ emotion: "happy", shut: true, slump: 0.95 }),
+        drip({ emotion: "happy", shut: true, shutShape: "sleep", slump: 0.95 }),
         cloudia({ look: "left" }),
         boom("VERY_FAR", { look: "left" }),
       ],
@@ -589,7 +589,7 @@ P.push(rockAlone());
   const d = drip({ emotion: "happy", wake: "asleep" });
   P.push(
     night({
-      cast: [r, d, cloudia({ emotion: "happy", shut: true }), boom("VERY_FAR", { look: "left" })],
+      cast: [r, d, cloudia({ emotion: "happy", shut: true, shutShape: "sleep" }), boom("VERY_FAR", { look: "left" })],
       // Boom's tiny bubble first and high; Cloudia's reply lower, right of her.
       tiny: { text: "good night,\ncloudia.", x: 1330, y: 420 },
       words: [{ who: "Cloudia", text: "Good night,\ndarling.", x: 820, y: 665, size: NORMAL }],

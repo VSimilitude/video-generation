@@ -965,6 +965,8 @@ export const RayShard: React.FC<RayShardProps> = (props) => {
           y={faceY}
           size={0.9}
           eyeScale={0.98}
+          shutArcs={props.shutArcs}
+          shutShape={props.shutShape}
           skin={c.fill}
           // Blush over a saturated body needs opacity, not hue (the Drip
           // finding). On red and orange it simply will not show, and that is

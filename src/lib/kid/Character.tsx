@@ -74,6 +74,13 @@ export type CharacterProps = {
    * blink. Unset = blinking only, exactly as before.
    */
   lids?: number;
+  /**
+   * Picture books: draw the eyes shut as bold arcs, stroke in face units
+   * (see Face `shutArcs` / `shutShape`). Unset = the normal eyes, so no video
+   * changes.
+   */
+  shutArcs?: number;
+  shutShape?: ShutShape;
   /** Stacking against other characters. */
   zIndex?: number;
 };
@@ -278,6 +285,14 @@ export type FaceProps = {
    * book phone sizes. Unset = the normal eyes.
    */
   shutArcs?: number;
+  /**
+   * Which closed eye `shutArcs` draws: `happy` (default) = "^ ^", arcs bowing
+   * up: eyes squeezed shut, counting, blissful; `sleep` = "u u", gentle arcs
+   * bowing down: peacefully asleep or drowsy; `squeeze` = "> <", chevrons
+   * pointing at the nose: screwed shut in fright (a "^" under worried brows
+   * reads as a second pair of brows).
+   */
+  shutShape?: ShutShape;
   /** Extra spread of the two eyes, for wide faces. */
   eyeSpread?: number;
   /** Per-character eye size. Drip's are deliberately the biggest. */
@@ -300,6 +315,7 @@ export const Face: React.FC<FaceProps> = ({
   ink = kidTheme.ink,
   eyes = true,
   shutArcs,
+  shutShape = "happy",
   eyeSpread = 1,
   eyeScale = 1,
   blushColor = kidTheme.blush,
@@ -316,7 +332,7 @@ export const Face: React.FC<FaceProps> = ({
     >
       <Blush rig={rig} color={blushColor} strength={blushStrength} />
       {eyes && shutArcs ? (
-        <ShutArcs stroke={shutArcs} ink={ink} spread={eyeSpread} />
+        <ShutArcs stroke={shutArcs} ink={ink} spread={eyeSpread} shape={shutShape} />
       ) : eyes ? (
         <>
           <Eye rig={rig} side={-1} skin={skin} ink={ink} spread={eyeSpread} eyeScale={eyeScale} />
@@ -406,20 +422,39 @@ const Eye: React.FC<{
   );
 };
 
-/** Bold closed eyes, curving down at the ends (see FaceProps.shutArcs). */
-const ShutArcs: React.FC<{ stroke: number; ink: string; spread: number }> = ({ stroke, ink, spread }) => {
+/** Bold closed eyes (see FaceProps.shutArcs / shutShape). */
+const ShutArcs: React.FC<{ stroke: number; ink: string; spread: number; shape: ShutShape }> = ({
+  stroke,
+  ink,
+  spread,
+  shape,
+}) => {
   const w = 16;
   const y = FACE.eyeY + 4;
   return (
     <g stroke={ink} strokeWidth={stroke} strokeLinecap="round" fill="none">
       {[-1, 1].map((side) => {
         const x = side * FACE.eyeX * spread;
-        return <path key={side} d={`M ${x - w} ${y + 5} Q ${x} ${y - SHUT_ARC_LIFT} ${x + w} ${y + 5}`} />;
+        if (shape === "squeeze") {
+          const tip = x - side * 0.55 * w;
+          const back = x + side * 0.65 * w;
+          return <path key={side} d={`M ${back} ${y - 10} L ${tip} ${y} L ${back} ${y + 10}`} strokeLinejoin="round" />;
+        }
+        return shape === "sleep" ? (
+          // "u": ends level with the top of a happy arc, dipping to its feet,
+          // so it sits well clear of the brows.
+          <path key={side} d={`M ${x - w} ${y - 6} Q ${x} ${y + SLEEP_ARC_DIP} ${x + w} ${y - 6}`} />
+        ) : (
+          <path key={side} d={`M ${x - w} ${y + 5} Q ${x} ${y - SHUT_ARC_LIFT} ${x + w} ${y + 5}`} />
+        );
       })}
     </g>
   );
 };
 const SHUT_ARC_LIFT = 15;
+const SLEEP_ARC_DIP = 14;
+/** The two closed-eye shapes `shutArcs` can draw. */
+export type ShutShape = "happy" | "sleep" | "squeeze";
 
 const Brow: React.FC<{
   rig: Rig;

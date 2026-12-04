@@ -49,7 +49,12 @@ export const PIP_PEEK: CastAdapter<PipPose> = {
   Draw: ({ pose, speaking }) => {
     const m = PIP.mouth(pose);
     const r = 120 * pose.scale;
-    const clip = `polygon(${m.x}px ${m.y - r * 2.2}px, ${m.x + r * 1.4}px ${m.y - r * 2.2}px, ${m.x + r * 1.4}px ${m.y - r * 0.1}px, ${m.x}px ${m.y - r * 0.1}px)`;
+    // The cut runs through the middle of her face, not her mouth: under a
+    // lean the face centre (30 face units x 1.32 above the mouth) swings
+    // sideways, and a cut at the mouth slices the open eye and lets the
+    // shut eye's bold arc show at its edge.
+    const x = m.x + Math.sin(((pose.lean ?? 0) * Math.PI) / 180) * 30 * 1.32 * pose.scale;
+    const clip = `polygon(${x}px ${m.y - r * 2.2}px, ${x + r * 1.4}px ${m.y - r * 2.2}px, ${x + r * 1.4}px ${m.y - r * 0.1}px, ${x}px ${m.y - r * 0.1}px)`;
     return (
       <>
         <PIP.Draw pose={{ ...pose, shut: true }} speaking={speaking} />

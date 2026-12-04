@@ -107,6 +107,8 @@ export const Cloudia: React.FC<CloudiaProps> = (props) => {
           skin={mixHex(top, bottom, 0.48)}
           eyeSpread={1.02}
           eyeScale={0.94}
+          shutArcs={props.shutArcs}
+          shutShape={props.shutShape}
         />
 
         {(props.bowTie ?? true) ? <BowTie y={98} rig={rig} /> : null}

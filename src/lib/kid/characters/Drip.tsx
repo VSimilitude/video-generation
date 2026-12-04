@@ -138,6 +138,8 @@ export const Drip: React.FC<DripProps> = (props) => {
         y={BALL_Y - 26}
         size={1.5}
         eyeScale={1.06}
+        shutArcs={props.shutArcs}
+        shutShape={props.shutShape}
         skin={kidTheme.water}
         // Warm pink at low alpha over blue skin goes grey; this one is
         // saturated enough to stay a cheek.

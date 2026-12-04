@@ -6,7 +6,8 @@ import { Rock } from "../../lib/kid/characters/Rock";
 import { Sunny } from "../../lib/kid/characters/Sunny";
 import { blinkAmount, mouthAmplitude, type Emotion, type LookDirection } from "../../lib/kid/rig";
 import type { Rect } from "./frame";
-import type { Place, Wake } from "./cast/core";
+import type { ShutShape } from "../../lib/kid/Character";
+import { shutEyes, type Place, type Wake } from "./cast/core";
 
 // The series' characters, posed as stills. Each character is drawn exactly as
 // in the videos (flat kit, no `paint`); the book only decides *which frame* of
@@ -49,6 +50,9 @@ export function stillFrame(phase: number, speaking: boolean): number {
 }
 
 export const PHASE = { Drip: 0.4, Rock: 6.8, Sunny: 2.3, Cloudia: 4.1 } as const;
+
+/** Each rig's own Face `size` (Drip.tsx, Sunny.tsx, Cloudia.tsx), for the shut-eye stroke floor. */
+const FACE_SIZE = { Drip: 1.5, Sunny: 1.62, Cloudia: 1.34 } as const;
 
 type P = { x: number; y: number };
 
@@ -165,6 +169,8 @@ export type DripPose = Place & {
   arms?: "rest" | "hips" | "cheer" | "clutch";
   /** Eyes shut (squeezed shut, or asleep). */
   shut?: boolean;
+  /** Override the shut-eye shape (default: asleep = sleep, shut = happy; see cast/core shutEyes). */
+  shutShape?: ShutShape;
   /** asleep = eyes shut; startled = a hop with arms flung up (see cast/core). */
   wake?: Wake;
 };
@@ -183,6 +189,7 @@ export const BookDrip: React.FC<{ pose: DripPose; speaking: boolean }> = ({ pose
         speaking={speaking}
         pose={pose.arms ?? (pose.wake === "startled" ? "cheer" : undefined)}
         lids={pose.shut || pose.wake === "asleep" ? 1 : undefined}
+        {...shutEyes(pose, FACE_SIZE.Drip)}
         phase={PHASE.Drip}
         idle={0}
         eyeLife={0}
@@ -213,7 +220,7 @@ export const BookRock: React.FC<{ pose: RockPose; speaking: boolean }> = ({ pose
   );
 };
 
-export type SunnyPose = Place & { emotion: Emotion; look?: LookDirection; shut?: boolean };
+export type SunnyPose = Place & { emotion: Emotion; look?: LookDirection; shut?: boolean; shutShape?: ShutShape };
 
 export const BookSunny: React.FC<{ pose: SunnyPose; speaking: boolean }> = ({ pose, speaking: talk }) => {
   const speaking = talk && !pose.quiet;
@@ -227,6 +234,7 @@ export const BookSunny: React.FC<{ pose: SunnyPose; speaking: boolean }> = ({ po
       look={pose.look ?? "camera"}
       speaking={speaking}
       lids={pose.shut ? 1 : undefined}
+      {...shutEyes(pose, FACE_SIZE.Sunny)}
       phase={PHASE.Sunny}
       idle={0}
       eyeLife={0}
@@ -240,6 +248,7 @@ export type CloudiaPose = Place & {
   look?: LookDirection;
   fill?: number;
   shut?: boolean;
+  shutShape?: ShutShape;
   wake?: Wake;
 };
 
@@ -262,6 +271,7 @@ export const BookCloudia: React.FC<{ pose: CloudiaPose; speaking: boolean }> = (
       phase={PHASE.Cloudia}
       fill={pose.fill ?? 0}
       lids={pose.shut || pose.wake === "asleep" ? 1 : undefined}
+      {...shutEyes(pose, FACE_SIZE.Cloudia)}
       idle={0}
       eyeLife={0}
     />
