@@ -63,7 +63,7 @@ Pages with "(no words)" have no bubble.
 | 26 | Ray (neutral), working it out. | LEFT | RAY: They point away from me. |
 | 27 | Ray (amazed). | RIGHT | RAY: Every time. |
 | 28 | Ray, close-up (excited). The biggest letters in the book on MAKE. | — | RAY: I do not HAVE a shadow. I MAKE the shadows! |
-| 29 | Drip (amazed). Ray (happy). Two bubbles. | LEFT | DRIP: You made mine? / RAY: I made half. You made the shape. |
+| 29 | Drip (amazed). Ray (happy), at the right, beside his reply. Two bubbles. | RIGHT | DRIP: You made mine? / RAY: I made half. You made the shape. |
 | 30 | Drip (proud). | LEFT | DRIP: Good team. |
 | 31 | Ray is close beside Drip, low. Her shadow is enormous, a giant Drip right across the page. Drip (excited). | CLOSE | DRIP: Look! I am BIG! |
 | 32 | Rock (neutral). | LEFT | ROCK: Make mine big. |
