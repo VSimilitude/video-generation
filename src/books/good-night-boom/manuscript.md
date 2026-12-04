@@ -8,7 +8,8 @@ same as his shout. Then Drip remembers something about thunder: far is
 quiet.
 
 **Cast.** Boom (the thunder: enormous, gentle, friendly, never cross and
-never sorry; he talks in long warm sentences with commas, and has theories
+never sorry; in the videos he talks in long sentences strung on commas; here each
+thought gets its own full stop, for a new reader; he has theories
 about why everybody else is wrong), Drip (asleep, then not), Cloudia
 (asleep, then not; "darling"), Rock (asleep, the whole book), Flash (the
 lightning: a small silent zig in the sky, one page only), Sunny (two pages
@@ -45,7 +46,7 @@ Pages with "(no words)" have no bubble.
 | 3 | Boom arrives beside the sleepers (happy). Sound rings. The sleepers are just starting to jump. | NEAR | BOOM: PRESENT! |
 | 4 | (no words) Drip wide awake, off the ground (scared). Cloudia wide awake (scared), bow tie crooked. Rock asleep, "z z z". Boom (happy). | NEAR | |
 | 5 | Drip (grumpy, look up at Boom). | NEAR | DRIP: Boom! We were sleeping! |
-| 6 | Boom (happy), kindly. | NEAR | BOOM: I KNOW, I CAME TO SAY GOOD NIGHT. |
+| 6 | Boom (happy), kindly. | NEAR | BOOM: I KNOW. I CAME TO SAY GOOD NIGHT. |
 | 7 | Boom leans down to Drip (happy). Drip blown backwards by it (scared). | NEAR | BOOM: GOOD NIGHT, DRIP! |
 | 8 | Drip (grumpy), her tip bent over from the blast. | NEAR | DRIP: Too loud! |
 | 9 | Boom (proud). | NEAR | BOOM: THAT WAS MY QUIET ONE. |
@@ -53,12 +54,12 @@ Pages with "(no words)" have no bubble.
 | 11 | Boom, getting ready (skeptical: concentrating hard), leaning in close to Cloudia. | NEAR | BOOM: HERE IS MY WHISPER. |
 | 12 | Boom (happy). Cloudia blown half off the page (scared). The same size letters as page 7. | NEAR | BOOM: GOOD NIGHT, CLOUDIA! |
 | 13 | Cloudia (grumpy), drifting back in. | NEAR | CLOUDIA: Darling. That was not a whisper. |
-| 14 | Boom (skeptical), thinking it over, quite sure. | NEAR | BOOM: IT WAS, I THINK YOUR EARS ARE TOO CLOSE. |
+| 14 | Boom (skeptical), thinking it over, quite sure. | NEAR | BOOM: IT WAS. I THINK YOUR EARS ARE TOO CLOSE. |
 | 15 | Drip (grumpy), close-up. | — | DRIP: My ears are NOT too close! |
 | 16 | (no words) Rock alone, large, asleep. "z z z". | — | |
-| 17 | Boom (sad, a little). | NEAR | BOOM: I ONLY HAVE ONE LOUD, IT IS THIS ONE. |
+| 17 | Boom (sad, a little). | NEAR | BOOM: I ONLY HAVE ONE LOUD. IT IS THIS ONE. |
 | 18 | Drip (amazed): an idea. | NEAR | DRIP: Then go far! Far is quiet! |
-| 19 | Boom (proud). | NEAR | BOOM: FAR, YES, I AM VERY GOOD AT FAR. |
+| 19 | Boom (proud). | NEAR | BOOM: FAR? YES. I AM VERY GOOD AT FAR. |
 | 20 | (no words) Boom walking away toward the hills, seen from behind or side. Drip and Cloudia watching (neutral). | MID | |
 | 21 | Boom turns round (happy). Drip (grumpy). Two bubbles. | MID | BOOM: Good night, Drip! / DRIP: Still loud! |
 | 22 | Boom on the first hill (happy). Drip (neutral), waving him on. Two bubbles. | FAR | BOOM: Good night, Drip! / DRIP: More far! |

@@ -60,15 +60,16 @@ Pages with "(no words)" have no bubble.
 | 28 | Blue (happy), close-up with the flower. | — | BLUE: I never saw that before. |
 | 29 | The tree is close now, large at the right. Blue (excited), Red and Orange walking. | R5 | BLUE: Look! The tree! |
 | 30 | Blue (scared), shaking harder than ever, leaning toward the tree, holding himself back. | R5 | BLUE: Must. Not. Zoom. |
-| 31 | (no words) All three reach the tree at the same moment, in a row. | R6 | |
+| 31 | (no words) All three reach the tree at the same moment: side by side, level, all three touching the tree, nobody in front. | R6 | |
 | 32 | Blue (excited), Red, Orange, at the tree. | R6 | BLUE: We are here! At the same time! |
 | 33 | Orange (neutral). | R6 | ORANGE: Who was first? |
-| 34 | Blue thinks (skeptical), then: | R6 | BLUE: Everybody. Everybody was first! |
+| 34 | Blue (proud, delighted with his answer). | R6 | BLUE: Everybody. Everybody was first! |
 | 35 | Red alone, large (neutral). | R6 | RED: Very dramatic. |
 | 36 | Yellow arrives, waving (happy). | R6 | YELLOW: Great race, everybody! |
 | 37 | Green has wandered up and sat down under the tree (happy). | R6 | GREEN: This is a nice spot. |
-| 38 | Blue (excited), bouncing. Red (neutral), sitting under the tree. Two bubbles. | R6 | BLUE: Again? / RED: No. |
-| 39 | **End page.** Blue is a streak leaving the page anyway. Red, Orange and Green sit under the tree in peace; Yellow waves at the streak. "The End" small at the bottom. | R6 | The End |
+| 38 | Blue (excited), bouncing. Red (neutral), sitting under the tree. Two bubbles, Blue's first. | R6 | BLUE: One more. Will you watch? / RED: Yes. |
+| 39 | A blue streak right across the page, as on 7 and 16. This time Red, Orange, Green and Yellow, all under the tree, are all looking at it. Orange (neutral, look at reader). | R6 | ORANGE: Red saw. |
+| 40 | **End page.** Blue is back (proud), sitting under the tree with Red, Orange and Green, still at last; Yellow waving at him. "The End" small at the bottom. | R6 | The End |
 
 ## Notes for whoever draws it
 
@@ -80,10 +81,15 @@ Pages with "(no words)" have no bubble.
 - The flower on 27 and 28 is a plain small flower, no face.
 - Blue is really first on pages 8 and 17. This book does not make him
   wrong; it makes him lonely, and then not.
+- Pages 38 to 40 pay off page 11 ("Nobody saw me."): Red says yes, and on
+  39 every face is turned to the streak. On 32 to 34 nobody may be drawn
+  ahead of anybody else.
+- On a two-bubble page the first speaker's bubble is on the left and no
+  lower than the reply (18, 25, 26, 38).
 - Canon lines quoted: "First! Sorry, …!" (Blue), "What Red said." (Orange),
   "This is a nice spot." (Green), "Very dramatic." (Red), "Great …, …!"
   (Yellow). Do not reword them.
 
 ## Word count
 
-About 150 words over 40 screens; the longest page is 9 words.
+About 155 words over 41 screens; the longest page is 9 words.

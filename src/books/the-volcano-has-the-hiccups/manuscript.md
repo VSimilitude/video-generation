@@ -55,7 +55,7 @@ bubbles. Pages with "(no words)" have no bubble.
 | 23 | Boom (excited). The biggest letters in the book. Drip and Cloudia blown backwards. | 4 | BOOM: BOO! |
 | 24 | (no words) The volcano, close-up: not one hair of him has moved (neutral). | 4 | |
 | 25 | The volcano (happy). | 4 | VOLCANO: Louder than me. Well done. |
-| 26 | Boom (proud). | 4 | BOOM: THANK YOU, I PRACTICE. |
+| 26 | Boom (proud). | 4 | BOOM: THANK YOU. I PRACTICE. |
 | 27 | The mountain hops. Another ring. Everybody watches it go up (neutral). | 5 | HIC! |
 | 28 | Drip, small on the page, sitting down (sad). | 5 | DRIP: Nothing works. |
 | 29 | (no words) Drip looks up (amazed). The whole sky at the top of the page: five smoke rings, drifting, soft and round. | 5 | |

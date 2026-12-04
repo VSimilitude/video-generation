@@ -8,7 +8,9 @@ thinks of winning.
 
 **Cast.** Sunny (the Sun: enormous opinion of himself, loud, and never
 unkind), Cloudia (a cloud: grand, calm, "darling" in every line until she
-loses her calm), and one small flower with no face and no words.
+loses her calm), and one small flower with no words. The flower has a small simple face
+(two eyes and a mouth) and is the one the reader watches: it looks from one
+to the other through the quarrel, and what happens to it is what matters.
 
 **The set.** Sunny is in the top-left corner, large, partly off the page.
 The flower stands on the ground band at the bottom, right of centre.
@@ -28,10 +30,10 @@ soft shadow on the ground under her.
 
 | Flower | look |
 |---|---|
-| UP | standing, open |
-| DROOP | head hanging |
-| FLAT | lying over on the ground |
-| BEST | standing, open, with a second small bud |
+| UP | standing, open; face happy, or looking back and forth between them during the quarrel (pages 5 to 13) |
+| DROOP | head hanging; face hot and tired |
+| FLAT | lying over on the ground, colour a little faded; eyes shut, a small flat mouth: worn out, not hurt |
+| BEST | standing, open, with a second small bud; face delighted |
 
 Pages with "(no words)" have no bubble.
 
@@ -72,13 +74,13 @@ Pages with "(no words)" have no bubble.
 | 30 | Sunny (sad). The smallest letters in the book. | C1, FLAT | SUNNY: Please. |
 | 31 | Cloudia back in the middle, growing again (happy), her shadow over the flower. Sunny's rays short and gentle. | C3, FLAT | CLOUDIA: There, there, darling. |
 | 32 | Two small raindrops fall from Cloudia onto the flower. The sound words are drawn in the picture, not in a bubble. | C3, DROOP | PLIP. PLIP. |
-| 33 | (no words) The flower, close-up, standing again. | C3, UP | |
-| 34 | Sunny (happy) and Cloudia (happy) side by side: she covers half of him, so half the flower is in sun and half in shade. Two bubbles. | C5, UP | SUNNY: A little sun. / CLOUDIA: A little shade, darling. |
-| 35 | (no words) The flower, close-up, with a second small bud. | C5, BEST | |
-| 36 | Sunny (proud). | C5, BEST | SUNNY: I did that. |
-| 37 | Cloudia (skeptical). | C5, BEST | CLOUDIA: WE did that, darling. |
-| 38 | Sunny (happy). | C5, BEST | SUNNY: We did that. You're welcome! HA! HA! |
-| 39 | **End page.** Sunny and Cloudia side by side (both happy), the flower below with its bud. "The End" small at the bottom. | C5, BEST | The End |
+| 33 | Sunny (happy) and Cloudia (happy) side by side: she covers half of him, so half the flower is in sun and half in shade. The flower standing again (happy). Two bubbles, Sunny's first. | C5, UP | SUNNY: A little sun. / CLOUDIA: A little shade, darling. |
+| 34 | Sunny (proud). The flower now has a second small bud (delighted). | C5, BEST | SUNNY: I did that. |
+| 35 | Cloudia (skeptical). | C5, BEST | CLOUDIA: WE did that, darling. |
+| 36 | Sunny (happy). | C5, BEST | SUNNY: We did that. You're welcome! HA! HA! |
+| 37 | (no words) Cloudia drifts across in front of Sunny (happy), not looking where she is going, exactly as on page 3. The flower watching her go (amazed). | C5, BEST | |
+| 38 | Cloudia has stopped right in front of Sunny: only a few of his rays show round her edges. A small bubble comes from behind her. The flower (happy), looking at the reader. | C5, BEST | SUNNY: You are in my way. |
+| 39 | **End page.** The same picture; Cloudia (happy), quite comfortable. "The End" small at the bottom. | C5, BEST | The End |
 
 ## Notes for whoever draws it
 
@@ -90,8 +92,16 @@ Pages with "(no words)" have no bubble.
   drops on 32, and even then only a little greyer).
 - Page 18 is the only Cloudia line without "darling". That is how we know
   she has lost her calm.
-- The flower pages 23, 25, 33 and 35 are one close-up drawing in four
-  states.
+- The flower pages 23 and 25 are one close-up drawing in two states, and
+  its face must read on both. On wide pages its face is small but its eyes
+  still show which way it is looking.
+- Whenever Cloudia is C1 or C2 and has a line or a reaction (17, 19, 28,
+  29, 30), draw the page as a close-up on her, or give her a round inset,
+  so her face reads on a phone. On 19 she is clear of the beam, at the
+  right, with her streaks behind her. On 31 she is back on the line between
+  Sunny and the flower and visibly bigger than on 30.
+- Pages 37 and 38 are the title coming back the other way round: do not
+  explain it.
 - Page 30's "Please." is tiny on a big empty page. Page 13's HARDER and
   page 21's "I win!" are the loudest.
 - Nobody is the baddie. Sunny really was shining first; Cloudia really was
@@ -101,4 +111,4 @@ Pages with "(no words)" have no bubble.
 
 ## Word count
 
-About 150 words over 40 screens; the longest page is 9 words.
+About 155 words over 40 screens; the longest page is 9 words.
