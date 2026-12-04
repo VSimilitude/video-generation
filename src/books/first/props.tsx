@@ -93,3 +93,50 @@ export const Bump: React.FC<{ x: number; y: number; size?: number }> = ({ x, y, 
     })}
   </g>
 );
+
+/**
+ * The finish tree seen close, for the arrival (31, 32, 34): the same tree
+ * (trunk, round leaf puffs, colours) nearer to us, so its leaves hang low
+ * and wide over the path. `bottom` = the page y of the lowest leaves (where
+ * the three arrivals' heads touch them); the canopy spans x0..x1.
+ */
+export const ArrivalTree: React.FC<{ x0: number; x1: number; bottom: number }> = ({ x0, x1, bottom }) => {
+  const w = x1 - x0;
+  const r = w / 5.2;
+  const low = [0.1, 0.3, 0.5, 0.7, 0.9].map((k, i) => ({ cx: x0 + k * w, cy: bottom - r + (i % 2 ? 6 : -10), r: r * (i % 2 ? 1.02 : 0.96) }));
+  const high = [0.22, 0.5, 0.78].map((k, i) => ({ cx: x0 + k * w, cy: bottom - r * 2.15 - (i === 1 ? r * 0.35 : 0), r: r * 1.05 }));
+  const puffs = [...high, ...low];
+  const mid = (x0 + x1) / 2;
+  return (
+    <g>
+      <path d={`M ${mid - 34} ${G} L ${mid - 24} ${bottom - r} L ${mid + 24} ${bottom - r} L ${mid + 34} ${G} Z`} fill="#9a6a3e" stroke="#6b4423" strokeWidth={9} strokeLinejoin="round" />
+      <g fill={kidTheme.grass} stroke={kidTheme.grassDark} strokeWidth={18}>
+        {puffs.map((p, i) => (
+          <circle key={i} cx={p.cx} cy={p.cy} r={p.r} />
+        ))}
+      </g>
+      <g fill={kidTheme.grass}>
+        {puffs.map((p, i) => (
+          <circle key={i} cx={p.cx} cy={p.cy} r={p.r} />
+        ))}
+      </g>
+      <ellipse cx={x0 + w * 0.3} cy={bottom - r * 3} rx={w * 0.07} ry={r * 0.18} fill="#ffffff" opacity={0.25} />
+    </g>
+  );
+};
+
+/**
+ * Shake lines on ONE side of a character (the kit's ShakeLines draws both):
+ * on 30 Blue stands right under the tree's canopy, so only his left-hand
+ * lines are drawn. Same spacing, weight and opacity as the kit's.
+ */
+export const ShakeSide: React.FC<{ cx: number; cy: number; rx: number; ry: number; side: 1 | -1; pairs?: number; width?: number }> = ({ cx, cy, rx, ry, side, pairs = 2, width = 7 }) => (
+  <g stroke={kidTheme.ink} strokeWidth={width} strokeLinecap="round" fill="none" opacity={0.6}>
+    {Array.from({ length: pairs }, (_, i) => {
+      const off = rx + 24 + i * 26;
+      const h = ry * (0.55 - i * 0.12);
+      const x = cx + side * off;
+      return <path key={i} d={`M ${x} ${cy - h} Q ${x + side * 16} ${cy} ${x} ${cy + h}`} />;
+    })}
+  </g>
+);
