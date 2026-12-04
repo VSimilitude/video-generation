@@ -201,9 +201,9 @@ const PAGES: PageSpec[] = [
   pairPage("Red", "I am walking\nto the tree."),
   // 5
   pairPage("Orange", "What\nRed said."),
-  // 6 — Blue crouched to start
+  // 6 — Blue crouched to start: a forward lean, a little lower, shake marks (no squash)
   {
-    cast: [...walkers(0), blue({ x: 870, lean: 10, slump: 0.86, look: "right" })],
+    cast: [...walkers(0), blue({ x: 870, y: G + 24, lean: 16, shake: 0.6, look: "right" })],
     words: [{ who: "Blue", text: "Ready? Set?\nGO!", x: 900, y: 490, size: 110 }],
     under: set(0),
   },
@@ -240,7 +240,7 @@ const PAGES: PageSpec[] = [
   },
   // 11 — close-up
   {
-    cast: [blue({ x: 1030, scale: 2.5, emotion: "sad", look: "camera", lean: 0, slump: 0.92, quiet: true })],
+    cast: [blue({ x: 1030, scale: 2.5, emotion: "sad", look: "camera", lean: -4, quiet: true })],
     words: [{ who: "Blue", text: "Nobody\nsaw me.", x: 420, y: 470, size: 110 }],
     under: pathOnly,
   },

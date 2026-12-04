@@ -460,7 +460,7 @@ P.push(rockAlone());
 
 // 17 — Boom (sad, a little).
 {
-  const b = nearR({ emotion: "sad", slump: 0.94, look: "down", quiet: true });
+  const b = nearR({ emotion: "sad", look: "down", quiet: true });
   P.push(
     night({
       cast: [b],

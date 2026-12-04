@@ -292,7 +292,7 @@ export const PAGES: PageData[] = [
   {
     kind: "page",
     puddle: "P0",
-    cast: { drip: drip({ emotion: "sad", look: LOOK_PUDDLE, slump: 0.9, quiet: true }), rock: rock(), sunny: sunny() },
+    cast: { drip: drip({ emotion: "sad", look: LOOK_PUDDLE, quiet: true }), rock: rock(), sunny: sunny() },
     bubbles: [{ who: "Drip", text: "Who took\nmy puddle?\nWho?", x: 470, y: 470, size: 84 }],
   },
   // 24
