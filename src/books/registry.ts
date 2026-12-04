@@ -8,6 +8,8 @@
 export { BOOK as first } from "./first/book";
 export { BOOK as goodNightBoom } from "./good-night-boom/book";
 export { BOOK as hideAndSeek } from "./hide-and-seek/book";
+export { BOOK as rockHasAnItch } from "./rock-has-an-itch/book";
 export { BOOK as theVolcanoHasTheHiccups } from "./the-volcano-has-the-hiccups/book";
+export { BOOK as whereIsMyShadow } from "./where-is-my-shadow/book";
 export { BOOK as whoTookMyPuddle } from "./who-took-my-puddle/book";
 export { BOOK as youAreInMyWay } from "./you-are-in-my-way/book";
