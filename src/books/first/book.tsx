@@ -7,16 +7,18 @@ import {
   GrassBlade,
   Lettering,
   ORANGE,
+  PageSvg,
   RED,
   SmallText,
   YELLOW,
   makeBook,
   on,
+  type CastAdapter,
   type CastEntry,
   type PageSpec,
   type ShardPose,
 } from "../lib";
-import { BounceMarks, Bump, FinishTree, LongStreak, Path, Steps } from "./props";
+import { ArrivalTree, BounceMarks, Bump, FinishTree, LongStreak, Path, ShakeSide, Steps } from "./props";
 
 // "First!" — Little Big World book 2. Words and staging: manuscript.md beside
 // this file (the source of truth). Page N of the composition is page N.
@@ -30,8 +32,8 @@ import { BounceMarks, Bump, FinishTree, LongStreak, Path, Steps } from "./props"
 const S = 1.35; // everyone's size on a full-set page
 const GAP = 290; // one body-length: Orange behind Red
 const AHEAD = 340; // Blue beside Red, a little ahead (room for his shake lines)
-/** Going slow (23–31): Blue level with Red, in front of him (nearer us, lower). */
-const LEVEL = { dx: 235, dy: 40 };
+/** Going slow (23–30): Blue level with Red, a little nearer us; far enough right that his shake lines clear Red. */
+const LEVEL = { dx: 345, dy: 20 };
 type Place = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 // R6 sits 70px further left so Blue's head (at R6 + AHEAD) clears the canopy.
 const RED_AT: Record<Place, number> = { 0: 470, 1: 530, 2: 595, 3: 665, 4: 740, 5: 820, 6: 830 };
@@ -79,7 +81,129 @@ const set = (r: Place, extra: { leaves?: number } = {}) => () => (
 );
 /** Blue level with Red at place r (going slow). */
 const level = (r: Place) => ({ x: RED_AT[r] + LEVEL.dx, y: G + LEVEL.dy });
+/** 23 and 24: Blue a little further right, so his left shake lines clear the end of Red's body. */
+const level3 = () => ({ ...level(3), x: level(3).x + 40 });
+
+/**
+ * Blue shaking on his LEFT side only (30: his right-hand lines ran into the
+ * tree's canopy). The kit's own lines are turned off and the left half drawn
+ * on the ellipse the kit draws them round (100 x 90 local units, centred 20
+ * below the adapter hull's centre).
+ */
+const BLUE_LEFT_SHAKE: CastAdapter<ShardPose> = {
+  ...BLUE,
+  Draw: ({ pose, speaking }) => {
+    const h = BLUE.hull(pose);
+    const k = h.rx / 98;
+    return (
+      <>
+        {pose.shake ? (
+          <PageSvg>
+            <ShakeSide cx={h.cx} cy={h.cy + 20 * k} rx={100 * k} ry={90 * k} side={-1} pairs={pose.shake > 0.5 ? 3 : 2} width={Math.max(5, 8 * pose.scale)} />
+          </PageSvg>
+        ) : null}
+        <BLUE.Draw pose={{ ...pose, shake: 0 }} speaking={speaking} />
+      </>
+    );
+  },
+};
 const pathOnly = () => <Path />;
+
+/**
+ * Where a tail ends beside a shard's face (not on his crown): his outline at
+ * about eye height on `side` (1 = right).
+ */
+const besideFace = (e: CastEntry, side: 1 | -1, deg = -22) => {
+  const h = e.adapter.hull(e.pose);
+  const a = (deg * Math.PI) / 180;
+  return { x: h.cx + side * Math.cos(a) * h.rx, y: h.cy + Math.sin(a) * h.ry };
+};
+
+/**
+ * A tail tip right by the speaker's mouth: out from the mouth toward `to`
+ * (the bubble's near corner) to where it leaves the body outline.
+ */
+const toward = (e: CastEntry, to: { x: number; y: number }, pad = 6) => {
+  const m = e.adapter.mouth(e.pose);
+  const h = e.adapter.hull(e.pose);
+  const len = Math.hypot(to.x - m.x, to.y - m.y) || 1;
+  const ux = (to.x - m.x) / len;
+  const uy = (to.y - m.y) / len;
+  const rx = h.rx + pad;
+  const ry = h.ry + pad;
+  const px = (m.x - h.cx) / rx;
+  const py = (m.y - h.cy) / ry;
+  const qx = ux / rx;
+  const qy = uy / ry;
+  const a = qx * qx + qy * qy;
+  const b = 2 * (px * qx + py * qy);
+  const c = px * px + py * py - 1;
+  const t = (-b + Math.sqrt(Math.max(0, b * b - 4 * a * c))) / (2 * a);
+  return { x: m.x + ux * t, y: m.y + uy * t };
+};
+
+/** A tail tip on the speaker's outline level with the mouth, on `side` (1 = right). */
+const mouthSide = (e: CastEntry, side: 1 | -1, pad = 6) => {
+  const m = e.adapter.mouth(e.pose);
+  const h = e.adapter.hull(e.pose);
+  const u = Math.max(-1, Math.min(1, (m.y - h.cy) / (h.ry + pad)));
+  return { x: h.cx + side * (h.rx + pad) * Math.sqrt(1 - u * u), y: m.y };
+};
+
+/**
+ * Two-shot (18, 25, 26): Blue on the left so his line, which comes first, is
+ * on the left and highest; the one who answers on the right.
+ */
+const TWO = { left: 580, right: 1080, s: 1.6 };
+const twoShot = (
+  b: Partial<ShardPose>,
+  other: CastEntry,
+  first: { text: string; size: number },
+  reply: { who: string; text: string; size: number },
+  walk: boolean,
+): PageSpec => {
+  const bl = blue({ x: TWO.left, scale: TWO.s, lean: 0, look: "right", ...b });
+  return {
+    cast: [bl, other],
+    words: [
+      { who: "Blue", ...first, x: 360, y: 450, tailTo: besideFace(bl, -1) },
+      { who: reply.who, text: reply.text, size: reply.size, x: 1320, y: 470, tailTo: besideFace(other, 1) },
+    ],
+    under: () => (
+      <>
+        <Path />
+        {walk ? <Steps x={TWO.right} s={TWO.s} /> : null}
+      </>
+    ),
+  };
+};
+
+/**
+ * The arrival (31, 32, 34): a closer shot under the tree. The three side by
+ * side, level, same size, all with their heads up in the low leaves (all
+ * touching the tree), nobody ahead or nearer.
+ */
+const ARRIVE = { s: 1.35, xs: [900, 1150, 1400], canopy: { x0: 760, x1: 1545, bottom: 730 } };
+const arrival = (b: Partial<ShardPose>, words: PageSpec["words"] = []): PageSpec => {
+  const bl = blue({ x: ARRIVE.xs[0], scale: ARRIVE.s, lean: 0, look: "camera", ...b });
+  return {
+    cast: [
+      bl,
+      red({ x: ARRIVE.xs[1], scale: ARRIVE.s }),
+      orange({ x: ARRIVE.xs[2], scale: ARRIVE.s, look: "camera", quiet: true }),
+    ],
+    words: words.map((w) => ("sound" in w || w.tailTo ? w : { ...w, tailTo: besideFace(bl, -1) })),
+    under: () => (
+      <>
+        <Path />
+        <ArrivalTree {...ARRIVE.canopy} />
+      </>
+    ),
+  };
+};
+
+/** The group under the tree (39, 40). */
+const UNDER = { tree: 1300, treeS: 1.5 };
 
 // Pages 7 and 16: the same drawing except for Red's place.
 const streakPage = (r: Place): PageSpec => ({
@@ -148,7 +272,7 @@ const pairPage = (who: "Red" | "Orange", text: string): PageSpec => ({
 
 // The flower on 27 (about 80px clear of Blue, big enough to see) and the
 // same flower in the close-up on 28 (scaled with Blue: 2.4 / 1.35).
-const FLOWER27 = { x: 1265, s: 0.88 };
+const FLOWER27 = { x: 1330, s: 0.88 };
 const CLOSE = 2.4 / S;
 
 const END_S = 1.1; // the end page's group
@@ -163,6 +287,34 @@ const grass = (xs: number[]) => (
     ))}
   </>
 );
+
+// Page 39: Blue streaks past low along the path, right in front of the four under the tree.
+const B39 = { x: 1470, y: G + 150 };
+const P39: PageSpec = (() => {
+  const or = orange({ x: 930, scale: END_S, look: { x: 1, y: 0.6 }, quiet: true });
+  const bl = blue({ ...B39, scale: 1.1, speed: 1, streak: true, lean: 0, look: "right" });
+  const bh = BLUE.hull(bl.pose as ShardPose);
+  // the streak's middle at the height of Blue's face (just in front of the four's ribbons)
+  const sy = bh.cy - bh.ry * 0.2;
+  return {
+    cast: [
+      on(YELLOW, { x: 570, y: G, scale: END_S, emotion: "happy", look: { x: 1, y: 0.6 } }),
+      or,
+      red({ x: 1140, scale: END_S, sit: 0.4 }),
+      green({ x: 1360, scale: END_S, sit: 0.4, look: { x: 1, y: 0.6 } }),
+      bl,
+    ],
+    // the tail comes down between Yellow's hand and Orange and ends at the side of Orange's mouth
+    words: [{ who: "Orange", text: "Red saw.", x: 540, y: 600, size: 110, tailTo: mouthSide(or, -1, -30) }],
+    under: () => (
+      <>
+        <Path />
+        <FinishTree x={UNDER.tree} s={UNDER.treeS} />
+      </>
+    ),
+    over: () => <LongStreak x0={-60} x1={bh.cx - bh.rx * 0.7} y={sy} h={150} />,
+  };
+})();
 
 const PAGES: PageSpec[] = [
   // 0 — cover
@@ -271,15 +423,8 @@ const PAGES: PageSpec[] = [
   streakPage(1),
   // 17 — first again
   bumpPage("First!\nSorry, tree!\nFirst AGAIN!", 10),
-  // 18 — back with Red
-  {
-    cast: [...walkers(2), blue({ x: RED_AT[2] + AHEAD, look: "left", lean: -4 })],
-    words: [
-      { who: "Blue", text: "Did you see\nTHAT one?", x: 1110, y: 290, size: 92 },
-      { who: "Red", text: "No.", x: 560, y: 520, size: 110 },
-    ],
-    under: set(2),
-  },
+  // 18 — back with Red (two-shot: Blue's question left and highest, Red's answer right)
+  twoShot({ emotion: "excited" }, red({ x: TWO.right, scale: TWO.s }), { text: "Did you see\nTHAT one?", size: 92 }, { who: "Red", text: "No.", size: 110 }, true),
   // 19 — Green on his own
   {
     cast: [green({ x: GREEN_SPOT.x })],
@@ -297,7 +442,7 @@ const PAGES: PageSpec[] = [
   },
   // 21 — small on a lot of empty page
   {
-    cast: [blue({ x: 1150, scale: 0.75, emotion: "grumpy", look: "camera", lean: 0, quiet: true })],
+    cast: [blue({ x: 1180, scale: 1.05, emotion: "grumpy", look: "camera", lean: 0, quiet: true })],
     words: [{ who: "Blue", text: "I was first\ntwo times.\nNobody saw!", x: 680, y: 560, size: 92 }],
     under: pathOnly,
   },
@@ -309,33 +454,19 @@ const PAGES: PageSpec[] = [
   },
   // 23 — going slow (it takes everything he has)
   {
-    cast: [...walkers(3), blue({ ...level(3), emotion: "scared", look: "camera", lean: 0, shake: 1, quiet: true })],
+    cast: [...walkers(3), blue({ ...level3(), emotion: "scared", look: "camera", lean: 0, shake: 1, quiet: true })],
     words: [{ who: "Blue", text: "I am\ngoing slow.", x: 1020, y: 430, size: 100 }],
     under: set(3),
   },
   // 24 — (no words) the three in a row
   {
-    cast: [...walkers(3), blue({ ...level(3), emotion: "scared", look: "camera", lean: 0, shake: 1 })],
+    cast: [...walkers(3), blue({ ...level3(), emotion: "scared", look: "camera", lean: 0, shake: 1 })],
     under: set(3),
   },
-  // 25
-  {
-    cast: [...walkers(3), blue({ ...level(3), emotion: "grumpy", look: "left", lean: 0, shake: 0.5, quiet: true })],
-    words: [
-      { who: "Blue", text: "This is\nso slow.", x: 1010, y: 340, size: 96 },
-      { who: "Red", text: "Yes.", x: 580, y: 500, size: 110 },
-    ],
-    under: set(3),
-  },
-  // 26
-  {
-    cast: [...walkers(4), blue({ ...level(4), emotion: "sad", look: "camera", lean: 0, shake: 0.5, quiet: true })],
-    words: [
-      { who: "Blue", text: "Slow\nis hard.", x: 1090, y: 320, size: 100 },
-      { who: "Orange", text: "Red\nlikes it.", x: 390, y: 480, size: 96 },
-    ],
-    under: set(4),
-  },
+  // 25 — two-shot: Blue (grumpy, looking at Red), Red walking on
+  twoShot({ emotion: "grumpy", shake: 0.5, quiet: true }, red({ x: TWO.right, scale: TWO.s }), { text: "This is\nso slow.", size: 96 }, { who: "Red", text: "Yes.", size: 110 }, true),
+  // 26 — two-shot: Blue (sad), Orange
+  twoShot({ emotion: "sad", look: "camera", shake: 0.5, quiet: true }, orange({ x: TWO.right, scale: TWO.s, quiet: true }), { text: "Slow\nis hard.", size: 100 }, { who: "Orange", text: "Red\nlikes it.", size: 96 }, true),
   // 27 — a flower by the path
   {
     cast: [...walkers(4), blue({ ...level(4), emotion: "amazed", look: { x: 1, y: 1 }, lean: 8, quiet: true })],
@@ -366,33 +497,30 @@ const PAGES: PageSpec[] = [
   },
   // 30 — must not zoom
   {
-    cast: [...walkers(5), blue({ ...level(5), emotion: "scared", look: "right", lean: 11, shake: 1, quiet: true })],
+    cast: [
+      ...walkers(5),
+      on(BLUE_LEFT_SHAKE, { scale: S, ...level(5), emotion: "scared", look: "right", lean: 11, shake: 1, quiet: true } as ShardPose),
+    ],
     words: [{ who: "Blue", text: "Must. Not.\nZoom.", x: 990, y: 370, size: 108 }],
     under: set(5),
   },
-  // 31 — (no words) all three reach the tree together
-  {
-    cast: [...walkers(6), blue({ ...level(6), emotion: "happy", look: "camera", lean: 0 })],
-    under: set(6),
-  },
+  // 31 — (no words) all three reach the tree at the same moment: side by side, level, all touching it
+  arrival({ emotion: "happy" }),
   // 32
+  arrival({ emotion: "excited", look: "camera" }, [{ who: "Blue", text: "We are here!\nAt the same\ntime!", x: 390, y: 610, size: 88 }]),
+  // 33 — Orange (neutral), close
   {
-    cast: [...walkers(6), blue({ x: RED_AT[6] + AHEAD, look: "camera", lean: 0 })],
-    words: [{ who: "Blue", text: "We are here!\nAt the same time!", x: 660, y: 470, size: 92 }],
-    under: set(6),
+    cast: [orange({ x: 1060, scale: 2.4, look: "camera", quiet: true })],
+    words: [{ who: "Orange", text: "Who was\nfirst?", x: 440, y: 450, size: 120 }],
+    under: () => (
+      <>
+        <Path />
+        <FinishTree x={1560} s={2.2} />
+      </>
+    ),
   },
-  // 33
-  {
-    cast: [...walkers(6), blue({ x: RED_AT[6] + AHEAD, emotion: "neutral", look: "left", lean: 0 })],
-    words: [{ who: "Orange", text: "Who was\nfirst?", x: 330, y: 440, size: 100 }],
-    under: set(6),
-  },
-  // 34 — Blue thinks, then:
-  {
-    cast: [...walkers(6), blue({ x: RED_AT[6] + AHEAD, emotion: "skeptical", look: "upLeft", lean: 0 })],
-    words: [{ who: "Blue", text: "Everybody.\nEverybody\nwas first!", x: 960, y: 390, size: 100 }],
-    under: set(6),
-  },
+  // 34 — Blue delighted with his answer (plain happy, eyes open: the rig's "proud" lids read smug or sleepy)
+  arrival({ emotion: "happy", look: "camera" }, [{ who: "Blue", text: "Everybody.\nEverybody\nwas first!", x: 380, y: 610, size: 96 }]),
   // 35
   redAlone("Very\ndramatic.", 100, { x: 354, y: 454 }, false),
   // 36 — Yellow arrives
@@ -417,38 +545,39 @@ const PAGES: PageSpec[] = [
       </>
     ),
   },
-  // 38 — again?
+  // 38 — one more: Blue bouncing (his line first, left and highest); Red sitting under the tree
   {
-    // Red stands under the tree (his face never changes: no sit squash).
-    cast: [red({ x: 1150 }), blue({ x: 680, y: G - 80, lean: 0, look: "right" })],
+    cast: [red({ x: 1330, sit: 0.5 }), blue({ x: 620, y: G - 80, lean: 0, look: "right" })],
     words: [
-      { who: "Blue", text: "Again?", x: 560, y: 330, size: 110 },
-      { who: "Red", text: "No.", x: 1090, y: 470, size: 110 },
+      { who: "Blue", text: "One more.\nWill you\nwatch?", x: 400, y: 330, size: 100 },
+      { who: "Red", text: "Yes.", x: 1110, y: 560, size: 110, tailTo: besideFace(red({ x: 1330, sit: 0.5 }), -1) },
     ],
     under: () => (
       <>
         <Path />
         <FinishTree x={TREE[6].x} s={TREE[6].s} />
-        <BounceMarks x={680} y={G - 60} w={280} />
+        <BounceMarks x={620} y={G - 60} w={280} />
       </>
     ),
   },
-  // 39 — end page: Blue streaks off anyway
+  // 39 — the streak along the path at ground level (as on 7 and 16), passing right in front of
+  // Yellow, Orange, Red and Green under the tree (low, over their ribbons, clear of their faces);
+  // all four watching it. Orange's tail ends at Orange's mouth: the punchline.
+  P39,
+  // 40 — end page: Blue back (happy), sitting under the tree with Red, Orange and Green; Yellow waving at him
   {
     kind: "end",
     cast: [
-      // The group at 1.1, ~260 apart; Red and Orange stand (only Green sits),
-      // Green left of the trunk.
-      blue({ x: 40, scale: 1.1, speed: 0.4, dir: -1, streak: true, lean: 0, look: "left" }),
-      on(YELLOW, { x: 520, y: G, scale: END_S, emotion: "happy", look: "left" }),
-      orange({ x: 780, scale: END_S }),
-      red({ x: 1040, scale: END_S }),
-      green({ x: 1300, scale: END_S, sit: 0.35 }),
+      on(YELLOW, { x: 470, y: G, scale: END_S, emotion: "happy", look: "right" }),
+      blue({ x: 760, scale: END_S, sit: 0.4, emotion: "happy", look: "camera", lean: 0 }),
+      orange({ x: 980, scale: END_S, sit: 0.4 }),
+      red({ x: 1200, scale: END_S, sit: 0.4 }),
+      green({ x: 1420, scale: END_S, sit: 0.4 }),
     ],
     under: () => (
       <>
         <Path />
-        <FinishTree x={TREE[6].x} s={TREE[6].s} />
+        <FinishTree x={UNDER.tree} s={UNDER.treeS} />
       </>
     ),
     html: <SmallText text="The End" x={800} y={1112} size={64} />,

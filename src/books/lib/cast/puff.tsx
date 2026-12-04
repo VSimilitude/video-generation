@@ -5,7 +5,7 @@ import { Puff, type PuffPose as PuffArms } from "../../../lib/kid/characters/Puf
 import type { Emotion, LookDirection } from "../../../lib/kid/rig";
 import { kidTheme } from "../../../lib/kid/theme";
 import { stillFrame } from "../cast";
-import { PageSvg } from "../frame";
+import { PAGE_W, PageSvg } from "../frame";
 import { SpeedStreaks } from "../motion";
 import { Posture, mouthBelow, rigGeometry, rigY, type CastAdapter, type Place } from "./core";
 import { ALL_EMOTIONS } from "./sheets";
@@ -44,6 +44,14 @@ export type PuffPose = Place & {
   hiddenFace?: "eyes" | "face" | "none";
   /** Speed streaks behind him, 0..1 (on the side away from where he faces). */
   motion?: number;
+  /**
+   * A solid outline under the rig's broken vapour edge, 0..1 (its opacity;
+   * default 0 = none). Holds his shape on pale paper; the rig's own dashed
+   * edge still draws on top.
+   */
+  outline?: number;
+  /** Cut him off below this page y (in a puddle: only what is above the water shows). */
+  clipBelow?: number;
 };
 
 const PHASE = 3.3;
@@ -95,9 +103,12 @@ export const PUFF: CastAdapter<PuffPose> = {
     const speaking = talk && !pose.quiet;
     const y = rigY(BOX, pose);
     return (
-      <>
+      <ClipBelow y={pose.clipBelow}>
         <Streaks p={pose} />
         <Posture p={pose}>
+          <Freeze frame={stillFrame(PHASE, speaking)}>
+            {pose.outline && !pose.hidden ? <Outline pose={pose} y={y} speaking={speaking} /> : null}
+          </Freeze>
           <Freeze frame={stillFrame(PHASE, speaking)}>
             {pose.hidden ? (
               <HiddenPuff pose={pose} y={y} speaking={speaking} />
@@ -123,7 +134,7 @@ export const PUFF: CastAdapter<PuffPose> = {
             )}
           </Freeze>
         </Posture>
-      </>
+      </ClipBelow>
     );
   },
   sheet: ({ x, mid }) => {
@@ -143,6 +154,7 @@ export const PUFF: CastAdapter<PuffPose> = {
       { label: "hidden dotted, face", pose: { ...at, emotion: "proud", hidden: "dotted", hiddenFace: "face" } },
       { label: "hidden dotted, small (0.5)", pose: { ...at, scale: 0.5, emotion: "happy", hidden: "dotted" } },
       { label: "hidden gone + motion", pose: { ...at, emotion: "happy", hidden: "gone", motion: 0.8 } },
+      { label: "outline 1 (pale paper)", pose: { ...at, emotion: "happy", outline: 1 } },
     ];
   },
 };
@@ -227,13 +239,41 @@ const HiddenEyeArcs: React.FC<{ scale: number }> = ({ scale }) => {
   );
 };
 
-/** Puff's vapour outline, frozen (Puff.tsx `puffBlob` at t = 0). */
-function puffBlob(r: number, squash: number): string {
+/** Cuts everything below page y away (no-op when y is unset). */
+const ClipBelow: React.FC<{ y?: number; children: React.ReactNode }> = ({ y, children }) =>
+  y === undefined ? (
+    <>{children}</>
+  ) : (
+    <div style={{ position: "absolute", inset: 0, clipPath: `polygon(0px 0px, ${PAGE_W}px 0px, ${PAGE_W}px ${y}px, 0px ${y}px)` }}>
+      {children}
+    </div>
+  );
+
+/**
+ * `outline`: his body silhouette at the frozen frame (the rig's own clock and
+ * swell, so it lies exactly under the rig's dashed edge), stroked solid in
+ * his edge colour. Drawn before the rig, so the rig paints over it.
+ */
+const Outline: React.FC<{ pose: PuffPose; y: number; speaking: boolean }> = ({ pose, y, speaking }) => {
+  const rig = useRig({ x: pose.x, y, emotion: pose.emotion, look: "camera", speaking, phase: PHASE, idle: 0, eyeLife: 0 });
+  const st = rig.frame / rig.fps + rig.phase * 1.7;
+  const sw = Math.max(0, Math.min(1, pose.swell ?? 0));
+  return (
+    <CharacterFrame rig={rig} x={pose.x} y={y} width={340} height={340} viewBox="-170 -170 340 340" scale={pose.scale} flip={pose.flip}>
+      <g transform={`rotate(${pose.bank ?? 0}) scale(${1 + 0.3 * sw} ${1 + 0.22 * sw})`}>
+        <path d={puffBlob(96, 0.9, st)} fill="none" stroke={kidTheme.airEdge} strokeWidth={7} strokeLinejoin="round" opacity={pose.outline} />
+      </g>
+    </CharacterFrame>
+  );
+};
+
+/** Puff's vapour outline, frozen (Puff.tsx `puffBlob`; t = his silhouette clock, default 0). */
+function puffBlob(r: number, squash: number, t = 0): string {
   const N = 44;
   const pts: Array<[number, number]> = [];
   for (let i = 0; i < N; i++) {
     const a = (i / N) * Math.PI * 2;
-    const wob = 0.15 * Math.sin(3 * a) + 0.075 * Math.sin(5 * a) + 0.04 * Math.sin(7 * a);
+    const wob = 0.15 * Math.sin(3 * a + t * 0.9) + 0.075 * Math.sin(5 * a - t * 0.62) + 0.04 * Math.sin(7 * a + t * 1.31);
     const back = (0.5 - 0.5 * Math.cos(a)) ** 1.7;
     const rr = r * (1 + wob) * (1 + 0.22 * back);
     const sy = squash * (1 - 0.26 * back);

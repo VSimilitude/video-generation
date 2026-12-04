@@ -198,7 +198,7 @@ copy from it.
 | `ROCK` | emotion (brows + mouth), wake (startled = hop) | open his eyes (always shut; `asleep` looks the same — add SleepZs), look anywhere, move a limb; his brows sit on his eye arcs |
 | `SUNNY` | emotion, look, shut | lose his smug grin, change ray length (use `SunRays`), lean/slump |
 | `CLOUDIA` | emotion, look, fill (0 white … 1 grey + drips), shut (+ shutShape), wake | knock her bow tie crooked, shrink except by `scale` (`RisingWisps` for drying out), lean/slump |
-| `PUFF` | emotion, look, arms (rest/wave/brace/cheer/point/hug), opacity (default 0.85), swell, bank, wisps, flip, shut, motion (streaks), hidden ("dotted" / "gone") + hiddenFace ("eyes" default: grin + dark happy shut-eye arcs / "face" full rig face / "none") | turn his back (use `flip` + `shut`), point with one arm (`point` is both), be hidden with a mouth and no eyes (removed: it read as eyeless on a phone) |
+| `PUFF` | emotion, look, arms (rest/wave/brace/cheer/point/hug), opacity (default 0.85), swell, bank, wisps, flip, shut, motion (streaks), outline (0..1, default 0: a solid edge-colour outline under the rig's broken vapour edge, so he holds on cream paper), clipBelow (page y: everything below is cut off, e.g. in water), hidden ("dotted" / "gone") + hiddenFace ("eyes" default: grin + dark happy shut-eye arcs / "face" full rig face / "none") | turn his back (use `flip` + `shut`), point with one arm (`point` is both), be hidden with a mouth and no eyes (removed: it read as eyeless on a phone) |
 | `PIP` | state (seed/planted/sprout/leaf/young, default young), emotion (default skeptical), look, lean (her gesture), point + pointSide (leaf/young only), tremble, fluff, shut | move along the ground, arms, point before `leaf`, bend her fluff separately from the lean |
 | `BOOM` | emotion, look, soft (0 crisp … 1 feathered, separate from `scale`), rings (0.25…1), burst (0…1), heading, puff, face, shut | arms (no point/wave/hold), back view, no rings; the burst ring is white (shows at night only) |
 | `FLASH` | `x, y` = bolt start, `to`, scale = weight, mirror, flicker (0…5) | speak (no mouth: canon), emotions (eyes only), strike anything, change shape |
@@ -253,7 +253,7 @@ All SVG in page px; draw them in `under` / `over` (they are inside a PageSvg).
   `rotate` degrees about (x, y) for a diagonal or vertical swoop),
   `ShakeLines` (pass an adapter's `hull`), `ShockMarks` and `SleepZs` (pass
   an adapter's `top`), `RisingWisps`.
-- Book 1's: `Puddle`, `WaterLip`, `SunRays`, `Raindrop`, `Rain`,
+- Book 1's: `Puddle` (`foam`: true or an amount, a ring of little white soap bubbles on its edge; default off), `PuddleFoam`, `WaterLip`, `SunRays`, `Raindrop`, `Rain`,
   `LeafUmbrella`, `Shade`.
 - Smoke (`lib/smoke.tsx`): `SmokeRing` (cx, cy, `r`, `opacity`, `tilt`,
   `seed`; `part: "back"` in `under` + `part: "front"` in `over` with the same

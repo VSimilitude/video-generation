@@ -23,23 +23,53 @@ const Drop: React.FC<{ x: number; y: number; r: number; tilt?: number }> = ({ x,
   />
 );
 
-/** A tiny three-lobed puff of air (the air inside a bubble). (x, y) = centre, w = width. */
-const TinyPuff: React.FC<{ x: number; y: number; w: number; opacity?: number }> = ({ x, y, w, opacity = 0.75 }) => {
-  const r = w / 4;
-  const d =
-    `M ${x - w / 2} ${y + r * 0.6}` +
-    ` A ${r * 0.95} ${r * 0.95} 0 0 1 ${x - r * 0.9} ${y - r * 0.5}` +
-    ` A ${r * 1.15} ${r * 1.15} 0 0 1 ${x + r * 0.9} ${y - r * 0.6}` +
-    ` A ${r * 0.95} ${r * 0.95} 0 0 1 ${x + w / 2} ${y + r * 0.6} Z`;
+/**
+ * The little puff of air (inside a bubble, and let out of one): Puff's own
+ * comma of vapour in miniature (round front, soft wing trailing left), pale
+ * fill and his edge colour, no face. (x, y) = centre, w = width. `strong` =
+ * fully opaque with a heavier edge (close-ups, the wisp).
+ */
+export const TinyPuff: React.FC<{ x: number; y: number; w: number; opacity?: number; strong?: boolean }> = ({ x, y, w, opacity = 0.85, strong }) => {
+  // puffOutline(96) spans about 230 units across
+  const k = w / 230;
+  const sw = Math.max(strong ? 4 : 2.5, w * (strong ? 0.07 : 0.055)) / k;
   return (
-    <path d={d} fill={kidTheme.airLight} stroke={kidTheme.airEdge} strokeWidth={Math.max(2.5, w * 0.06)} strokeLinejoin="round" opacity={opacity} />
+    <g opacity={strong ? 1 : opacity} transform={`translate(${x} ${y}) scale(${k})`}>
+      <path d={puffOutline(96, 0.9)} fill={kidTheme.airLight} stroke={kidTheme.airEdge} strokeWidth={sw} strokeLinejoin="round" />
+      <path d={puffOutline(52, 0.85)} fill="#ffffff" opacity={0.8} transform="translate(26 -18)" />
+    </g>
   );
 };
 
 /**
+ * The little puff let out of a popped bubble: the same tiny puff, rising on
+ * a curly trail from (x, y) (where the bubble was). `s` = size (1 ≈ 90 px
+ * puff); `dir` = which way the trail curls.
+ */
+export const Wisp: React.FC<{ x: number; y: number; s?: number; dir?: 1 | -1 }> = ({ x, y, s = 1, dir = 1 }) => {
+  const k = s;
+  const top = { x: x + dir * 40 * k, y: y - 150 * k };
+  const trail = `M ${x} ${y} C ${x - dir * 40 * k} ${y - 40 * k} ${x + dir * 50 * k} ${y - 70 * k} ${x + dir * 10 * k} ${y - 100 * k}`;
+  return (
+    <g>
+      <path d={trail} fill="none" stroke={kidTheme.airEdge} strokeWidth={Math.max(5, 9 * k)} strokeLinecap="round" strokeDasharray={`${18 * k} ${14 * k}`} />
+      <TinyPuff x={top.x} y={top.y} w={90 * k} strong />
+      {/* little rising ticks either side */}
+      <g stroke={kidTheme.airEdge} strokeWidth={Math.max(4, 6 * k)} strokeLinecap="round" opacity={0.8}>
+        <line x1={top.x - 68 * k} y1={top.y + 10 * k} x2={top.x - 68 * k} y2={top.y - 22 * k} />
+        <line x1={top.x + 68 * k} y1={top.y + 18 * k} x2={top.x + 68 * k} y2={top.y - 14 * k} />
+      </g>
+    </g>
+  );
+};
+
+/** A tear on a cheek: (x, y) = the tear's round bottom, `s` ≈ 1 for a 30 px tear. */
+export const Tear: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => <Drop x={x} y={y} r={11 * s} />;
+
+/**
  * A floating bubble: clear, with a pale blue edge, one bright highlight and
- * a tiny faint puff of air inside. Round, never squashed. `puff` scales the
- * puff inside (1 = faint and small; page 8 shows it bigger and clearer).
+ * a tiny puff of air inside. Round, never squashed. `puff` scales the
+ * puff inside (1 = small; > 1 bigger and fully opaque, for close-ups).
  */
 export const SkyBubble: React.FC<{ x: number; y: number; r: number; puff?: number }> = ({ x, y, r, puff = 1 }) => {
   const edge = Math.max(5, r * 0.075);
@@ -55,7 +85,7 @@ export const SkyBubble: React.FC<{ x: number; y: number; r: number; puff?: numbe
         fill="none"
         opacity={0.5}
       />
-      <TinyPuff x={x + r * 0.06} y={y + r * 0.2} w={r * 0.62 * puff} opacity={puff > 1 ? 0.95 : 0.7} />
+      <TinyPuff x={x + r * 0.06} y={y + r * 0.22} w={r * 0.62 * puff} opacity={0.85} strong={puff > 1} />
       <circle cx={x} cy={y} r={r} fill="none" stroke={BUBBLE_EDGE} strokeWidth={edge} />
       {/* the one bright highlight: a curved glint upper left, and a dot */}
       <path
@@ -156,6 +186,29 @@ export const DiveSplash: React.FC<{ x: number; y: number; s?: number; gap?: numb
 );
 
 // --- the dive (pages 4 and 34) ---------------------------------------------
+
+/** A rounder vapour outline (his body without the trailing wing): gentle scallops on a near-circle. */
+function roundPuff(r: number, squash: number): string {
+  const N = 40;
+  const pts: Array<[number, number]> = [];
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    const rr = r * (1 + 0.035 * Math.sin(5 * a + 0.6) + 0.02 * Math.sin(7 * a));
+    pts.push([Math.cos(a) * rr, Math.sin(a) * rr * squash]);
+  }
+  const n = pts.length;
+  const at = (i: number) => pts[((i % n) + n) % n];
+  const f = (v: number) => v.toFixed(1);
+  let d = `M ${f(at(0)[0])} ${f(at(0)[1])}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = at(i - 1);
+    const p1 = at(i);
+    const p2 = at(i + 1);
+    const p3 = at(i + 2);
+    d += ` C ${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+  }
+  return `${d} Z`;
+}
 
 /** Puff's vapour outline, frozen (the rig's `puffBlob` at t = 0; local units, he faces +x). */
 function puffOutline(r: number, squash: number): string {
@@ -273,6 +326,109 @@ export const DivePuff: React.FC<{ x: number; y: number; waterY: number; s: numbe
   );
 };
 
+/**
+ * A crown of splashed water standing up round whatever went in at (x, y)
+ * (the waterline): a ring of rounded points in front, `w` wide, `h` tall,
+ * with soap foam dots along its foot. Drawn OVER the diver, it hides where
+ * he is cut off at the water.
+ */
+export const SplashCrown: React.FC<{ x: number; y: number; w: number; h: number }> = ({ x, y, w, h }) => {
+  // rounded lobes (water, not teeth): each lobe a fat arc between two dips
+  const n = 5;
+  let d = `M ${x - w / 2} ${y + 14} L ${x - w / 2} ${y - h * 0.25}`;
+  for (let i = 0; i < n; i++) {
+    const x1 = x - w / 2 + ((i + 1) / n) * w;
+    const ph = h * (0.6 + 0.4 * Math.abs(Math.sin(i * 1.9 + 0.7)));
+    const lw = w / n / 2;
+    d += ` A ${lw} ${ph * 0.75} 0 0 1 ${x1} ${y - h * 0.25}`;
+  }
+  d += ` L ${x + w / 2} ${y + 14} Q ${x} ${y + 34} ${x - w / 2} ${y + 14} Z`;
+  return (
+    <g>
+      <path d={d} fill={WATER} fillOpacity={0.92} stroke={WATER_EDGE} strokeWidth={6} strokeLinejoin="round" />
+      <path d={`M ${x - w * 0.36} ${y - h * 0.12} Q ${x - w * 0.3} ${y - h * 0.45} ${x - w * 0.22} ${y - h * 0.55}`} stroke="#ffffff" strokeWidth={7} strokeLinecap="round" fill="none" opacity={0.85} />
+      {Array.from({ length: 9 }, (_, i) => (
+        <circle key={i} cx={x - w / 2 + 10 + (i / 8) * (w - 20)} cy={y + 18 + 6 * Math.sin(i * 2.1)} r={9 + 5 * Math.abs(Math.sin(i * 1.3))} fill="#ffffff" stroke="#9cc6e3" strokeWidth={3} />
+      ))}
+    </g>
+  );
+};
+
+/**
+ * Puff going into the puddle head first (pages 4 and 35): his round back end
+ * standing up out of the soapy water on a slant (his own vapour shape, fill,
+ * solid outline and streaming dashed edge), his two little arms (the rig's
+ * arm weight and ball hands) sticking up together out of the top of him and
+ * kicking, like legs, and speed lines above him streaming down into the
+ * water along his slant. His face (and crown curl) are under the water.
+ * (x, waterY) = where he goes in; s = page px per rig unit; `tilt` = degrees
+ * his back end leans off upright.
+ */
+export const DiveBackEnd: React.FC<{ x: number; waterY: number; s: number; flip?: boolean; tilt?: number }> = ({ x, waterY, s, flip, tilt = 24 }) => {
+  const f = flip ? -1 : 1;
+  const id = `dive-back-${Math.round(x)}-${Math.round(waterY)}`;
+  // an oval of him, long along his slant, half in the water
+  const R = 92;
+  const body = roundPuff(R, 0.55);
+  // how far his middle is under the waterline (R - sink of him sticks out)
+  const sink = 4;
+  const top = -(R - sink);
+  const arm = (side: 1 | -1) => {
+    // out of the top of him, up and a little apart, a bend at the elbow: kicking
+    const sx = side * 20;
+    const sy = top + 14;
+    return {
+      d: `M ${sx} ${sy} Q ${sx + side * 4} ${sy - 30} ${sx + side * 16} ${sy - 56}`,
+      hand: [sx + side * 16, sy - 56] as [number, number],
+    };
+  };
+  const arms = [arm(-1), arm(1)];
+  return (
+    <g transform={`translate(${x} ${waterY}) scale(${f * s} ${s})`}>
+      <defs>
+        <clipPath id={id}>
+          <rect x={-400} y={-400} width={800} height={400} />
+        </clipPath>
+      </defs>
+      <g transform={`rotate(${tilt})`}>
+        {/* speed lines above him, streaming down into the water */}
+        <g stroke={kidTheme.airEdge} strokeWidth={6} strokeLinecap="round" opacity={0.75}>
+          <line x1={-68} y1={top + 30} x2={-68} y2={top - 50} />
+          <line x1={-96} y1={top + 70} x2={-96} y2={top + 10} />
+          <line x1={68} y1={top + 30} x2={68} y2={top - 30} />
+        </g>
+        {arms.map((a, i) => (
+          <g key={i}>
+            <path d={a.d} stroke={kidTheme.airEdge} strokeWidth={15} strokeLinecap="round" fill="none" />
+            <circle cx={a.hand[0]} cy={a.hand[1]} r={13} fill={kidTheme.airEdge} />
+          </g>
+        ))}
+        {/* kick marks beside each hand */}
+        <g stroke={kidTheme.airEdge} strokeWidth={5} strokeLinecap="round" fill="none" opacity={0.85}>
+          {arms.map((a, i) => {
+            const side = i === 0 ? -1 : 1;
+            const [hx, hy] = a.hand;
+            return (
+              <g key={i}>
+                <path d={`M ${hx + side * 18} ${hy - 4} q ${side * 10} 10 ${side * 4} 24`} />
+                <path d={`M ${hx + side * 32} ${hy - 12} q ${side * 14} 14 ${side * 6} 34`} />
+              </g>
+            );
+          })}
+        </g>
+      </g>
+      <g clipPath={`url(#${id})`}>
+        <g transform={`rotate(${tilt}) rotate(-90) translate(${-sink} 0)`}>
+          <path d={body} fill={kidTheme.air} opacity={0.95} />
+          <path d={roundPuff(44, 0.6)} fill={kidTheme.airLight} opacity={0.7} transform="translate(40 -12)" />
+          <path d={body} fill="none" stroke={kidTheme.airEdge} strokeWidth={7} strokeLinejoin="round" opacity={0.9} />
+          <path d={body} fill="none" stroke={kidTheme.airEdge} strokeWidth={10} strokeLinecap="round" strokeDasharray="112 26 64 22 84 28" />
+        </g>
+      </g>
+    </g>
+  );
+};
+
 /** Ripple rings on the puddle round (x, y). */
 export const Ripples: React.FC<{ x: number; y: number; rx: number; ry: number }> = ({ x, y, rx, ry }) => (
   <g fill="none" stroke="#ffffff" strokeLinecap="round" opacity={0.85}>
@@ -329,5 +485,21 @@ export const FullCheeks: React.FC<{ m: { x: number; y: number }; k: number }> = 
       </g>
     ))}
     <path d={`M ${m.x - 14 * k} ${m.y + 2 * k} Q ${m.x} ${m.y - 3 * k} ${m.x + 14 * k} ${m.y + 2 * k}`} stroke={kidTheme.ink} strokeWidth={6 * k} strokeLinecap="round" fill="none" />
+  </g>
+);
+
+/**
+ * Shake lines on ONE side of a character (the kit's ShakeLines draws both):
+ * on the wide set Blue stands right beside Drip, and his left-hand lines
+ * fell across her arm. Same spacing, weight and opacity as the kit's.
+ */
+export const ShakeSide: React.FC<{ cx: number; cy: number; rx: number; ry: number; side: 1 | -1; pairs?: number; width?: number }> = ({ cx, cy, rx, ry, side, pairs = 2, width = 7 }) => (
+  <g stroke={kidTheme.ink} strokeWidth={width} strokeLinecap="round" fill="none" opacity={0.6}>
+    {Array.from({ length: pairs }, (_, i) => {
+      const off = rx + 24 + i * 26;
+      const h = ry * (0.55 - i * 0.12);
+      const x = cx + side * off;
+      return <path key={i} d={`M ${x} ${cy - h} Q ${x + side * 16} ${cy} ${x} ${cy + h}`} />;
+    })}
   </g>
 );

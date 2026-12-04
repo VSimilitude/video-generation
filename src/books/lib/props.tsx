@@ -11,15 +11,55 @@ import { BOOK_FONT, BOOK_WEIGHT, BOOK_WEIGHT_BOLD, rectsOverlap, type Rect } fro
 export type PuddleSize = { rx: number; ry: number };
 
 /**
+ * Soap foam along a puddle's edge: clusters of little white bubbles sitting
+ * on the rim, more at the back and the two ends than at the front. `amount`
+ * scales how many (1 = the default ring).
+ */
+export const PuddleFoam: React.FC<{ cx: number; cy: number; size: PuddleSize; amount?: number; seed?: number }> = ({
+  cx,
+  cy,
+  size,
+  amount = 1,
+  seed = 1,
+}) => {
+  const n = Math.round(30 * amount);
+  const dots: { x: number; y: number; r: number }[] = [];
+  for (let i = 0; i < n; i++) {
+    const u = h01(i * 4.7 + seed);
+    // angle round the rim; skip most of the front middle so the water still shows
+    const a = (i / n) * Math.PI * 2 + (u - 0.5) * 0.25;
+    const front = Math.sin(a) > 0.55 && Math.abs(Math.cos(a)) < 0.55;
+    if (front && h01(i * 2.3 + seed) > 0.25) continue;
+    const r = Math.max(4, size.rx * (0.03 + 0.04 * h01(i * 9.1 + seed)));
+    const k = 0.92 + 0.12 * h01(i * 1.7 + seed);
+    dots.push({ x: cx + Math.cos(a) * size.rx * k, y: cy + Math.sin(a) * size.ry * k - r * 0.3, r });
+  }
+  return (
+    <g>
+      {dots.map((d, i) => (
+        <circle key={i} cx={d.x} cy={d.y} r={d.r} fill="#ffffff" stroke="#9cc6e3" strokeWidth={Math.max(2, d.r * 0.22)} />
+      ))}
+      {dots
+        .filter((_, i) => i % 3 === 0)
+        .map((d, i) => (
+          <circle key={`h${i}`} cx={d.x - d.r * 0.3} cy={d.y - d.r * 0.3} r={Math.max(1.5, d.r * 0.22)} fill="#cfe6f6" />
+        ))}
+    </g>
+  );
+};
+
+/**
  * A puddle on the ground. `rings` are the dried edges of every larger size it
  * has already shrunk from — faint, but there for the reader who looks.
+ * `foam` puts a little white soap foam round its edge (default off).
  */
 export const Puddle: React.FC<{
   cx: number;
   cy: number;
   size: PuddleSize | null;
   rings?: PuddleSize[];
-}> = ({ cx, cy, size, rings = [] }) => (
+  foam?: boolean | number;
+}> = ({ cx, cy, size, rings = [], foam }) => (
   <g>
     {rings.map((r, i) => (
       <ellipse
@@ -59,6 +99,7 @@ export const Puddle: React.FC<{
         ) : (
           <ellipse cx={cx - size.rx * 0.25} cy={cy - size.ry * 0.25} rx={size.rx * 0.3} ry={2} fill="#ffffff" opacity={0.8} />
         )}
+        {foam ? <PuddleFoam cx={cx} cy={cy} size={size} amount={typeof foam === "number" ? foam : 1} /> : null}
       </>
     ) : null}
   </g>
