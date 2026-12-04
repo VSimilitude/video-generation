@@ -8,9 +8,11 @@ import { DROP } from "./drop";
 import { FLASH } from "./flash";
 import { PIP } from "./pip";
 import { PUFF } from "./puff";
+import { RAY } from "./ray";
 import { ROCK } from "./rock";
 import { BLUE, GREEN, INDIGO, ORANGE, RED, VIOLET, YELLOW } from "./shards";
 import { SUNNY } from "./sunny";
+import { VOLCANO } from "./volcano";
 
 export * from "./core";
 export { ALL_EMOTIONS } from "./sheets";
@@ -21,9 +23,11 @@ export { DROP, type DropPose } from "./drop";
 export { FLASH, type FlashPose } from "./flash";
 export { PIP, type PipPose } from "./pip";
 export { PUFF, type PuffPose } from "./puff";
+export { RAY, type RayPose } from "./ray";
 export { ROCK } from "./rock";
 export { BLUE, GREEN, INDIGO, ORANGE, RED, VIOLET, YELLOW, type ShardPose } from "./shards";
 export { SUNNY } from "./sunny";
+export { VOLCANO, volcanoCloseUp, volcanoCrater, type VolcanoPose } from "./volcano";
 
 /** For the cast sheet: file-safe key -> adapter. */
 export const CAST_ADAPTERS: [string, CastAdapter<any>][] = [
@@ -43,4 +47,6 @@ export const CAST_ADAPTERS: [string, CastAdapter<any>][] = [
   ["indigo", INDIGO],
   ["violet", VIOLET],
   ["drop", DROP],
+  ["ray", RAY],
+  ["volcano", VOLCANO],
 ];

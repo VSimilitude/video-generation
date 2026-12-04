@@ -33,8 +33,9 @@ await build({
   logLevel: "error",
 });
 const { CAST_ADAPTERS } = await import(pathToFileURL(dataFile).href + `?t=${Date.now()}`);
-// The last frame is the props demo (a day page and a night page).
-const keys = [...CAST_ADAPTERS.map(([k]) => k), "_props"];
+// The last two frames are the props demos (_props: day + night pages;
+// _props2: kit 2's Ray / Volcano pages, smoke, shadows, ladybug, tints).
+const keys = [...CAST_ADAPTERS.map(([k]) => k), "_props", "_props2"];
 for (const k of want) if (!keys.includes(k)) throw new Error(`no cast adapter "${k}" (have: ${keys.join(", ")})`);
 
 const serveUrl = await bundle({ entryPoint: path.join(root, "src/index.ts"), onProgress: () => undefined });

@@ -293,6 +293,12 @@ export type FaceProps = {
    * reads as a second pair of brows).
    */
   shutShape?: ShutShape;
+  /**
+   * Draw the mouth (default true). Books only: a character drawing its own
+   * mouth over the face (the volcano holding his breath) turns it off. Unset,
+   * nothing changes.
+   */
+  mouth?: boolean;
   /** Extra spread of the two eyes, for wide faces. */
   eyeSpread?: number;
   /** Per-character eye size. Drip's are deliberately the biggest. */
@@ -316,6 +322,7 @@ export const Face: React.FC<FaceProps> = ({
   eyes = true,
   shutArcs,
   shutShape = "happy",
+  mouth = true,
   eyeSpread = 1,
   eyeScale = 1,
   blushColor = kidTheme.blush,
@@ -341,7 +348,7 @@ export const Face: React.FC<FaceProps> = ({
       ) : null}
       <Brow rig={rig} side={-1} ink={ink} spread={eyeSpread} eyeScale={eyeScale} />
       <Brow rig={rig} side={1} ink={ink} spread={eyeSpread} eyeScale={eyeScale} />
-      <Mouth rig={rig} ink={ink} />
+      {mouth ? <Mouth rig={rig} ink={ink} /> : null}
     </g>
   );
 };

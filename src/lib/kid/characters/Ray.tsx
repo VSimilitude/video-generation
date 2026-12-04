@@ -419,7 +419,15 @@ export const Ray: React.FC<RayProps> = (props) => {
             />
           ) : null}
 
-          <FaceCore rig={rig} y={faceY} core={core} ring={ring} b={b} />
+          <FaceCore
+            rig={rig}
+            y={faceY}
+            core={core}
+            ring={ring}
+            b={b}
+            shutArcs={props.shutArcs}
+            shutShape={props.shutShape}
+          />
         </g>
       </g>
     </CharacterFrame>
@@ -486,7 +494,10 @@ const FaceCore: React.FC<{
   core: string;
   ring: string;
   b: number;
-}> = ({ rig, y, core, ring, b }) => (
+  /** Books' bold closed eyes (CharacterProps.shutArcs); unset = normal eyes. */
+  shutArcs?: number;
+  shutShape?: CharacterProps["shutShape"];
+}> = ({ rig, y, core, ring, b, shutArcs, shutShape }) => (
   <g transform={`translate(0 ${y})`}>
     {FACE_RAMP.map(([rx, ry, a, isWarm]) => (
       <ellipse
@@ -509,6 +520,8 @@ const FaceCore: React.FC<{
       size={1.34}
       eyeScale={1.06}
       skin={core}
+      shutArcs={shutArcs}
+      shutShape={shutShape}
       // Pink over near-white needs no help; the default strength puts two hot
       // spots on a pale face (the Puff finding, same problem).
       blushColor="#ffa06b"

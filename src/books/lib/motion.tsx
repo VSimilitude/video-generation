@@ -151,3 +151,88 @@ export const RisingWisps: React.FC<{
     })}
   </g>
 );
+
+/**
+ * Itch / tickle marks: little wiggles radiating from a spot (a ladybug's
+ * feet on Rock's back). (x, y) is the spot; `size` the ring's outer radius;
+ * `count` wiggles spread over `arc` degrees centred on `facing` (degrees,
+ * -90 = up; default a fan above the spot).
+ */
+export const ItchMarks: React.FC<{
+  x: number;
+  y: number;
+  size?: number;
+  count?: number;
+  arc?: number;
+  facing?: number;
+  color?: string;
+  width?: number;
+}> = ({ x, y, size = 70, count = 5, arc = 150, facing = -90, color = kidTheme.ink, width = 5 }) => (
+  <g stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" fill="none" opacity={0.75}>
+    {Array.from({ length: count }, (_, i) => {
+      const k = count === 1 ? 0.5 : i / (count - 1);
+      const a = ((facing - arc / 2 + arc * k) * Math.PI) / 180;
+      const r0 = size * 0.45;
+      const r1 = size * (i % 2 ? 0.88 : 1);
+      // a zigzag from r0 out to r1, wiggling across the ray
+      const n = 4;
+      const amp = size * 0.07;
+      let d = "";
+      for (let j = 0; j <= n; j++) {
+        const r = r0 + ((r1 - r0) * j) / n;
+        const side = j === 0 || j === n ? 0 : j % 2 ? 1 : -1;
+        const px = x + Math.cos(a) * r - Math.sin(a) * amp * side;
+        const py = y + Math.sin(a) * r + Math.cos(a) * amp * side;
+        d += `${j === 0 ? "M" : "L"} ${px.toFixed(1)} ${py.toFixed(1)} `;
+      }
+      return <path key={i} d={d} />;
+    })}
+  </g>
+);
+
+/**
+ * Lettered marks above a head: "?" / "!" (or any short text, e.g. "?!").
+ * (x, y) is the bottom of the mark — pass an adapter's `top(pose)` with a
+ * little gap. `count` repeats the mark, fanned; `tilt` degrees.
+ */
+export const HeadMark: React.FC<{
+  text: string;
+  x: number;
+  y: number;
+  size?: number;
+  count?: number;
+  tilt?: number;
+  color?: string;
+}> = ({ text, x, y, size = 90, count = 1, tilt = 0, color = kidTheme.ink }) => (
+  <g>
+    {Array.from({ length: count }, (_, i) => {
+      const k = count === 1 ? 0 : i / (count - 1) - 0.5;
+      const xx = x + k * size * 0.7 * count;
+      const yy = y - Math.abs(k) * -size * 0.12 - (count > 1 && k === 0 ? size * 0.12 : 0);
+      const s = count > 1 && Math.abs(k) > 0.01 ? size * 0.8 : size;
+      return (
+        <text
+          key={i}
+          x={xx}
+          y={yy}
+          fill={color}
+          textAnchor="middle"
+          style={{ fontFamily: BOOK_FONT, fontWeight: BOOK_WEIGHT_BOLD, fontSize: s }}
+          transform={`rotate(${tilt + k * 24} ${xx} ${yy})`}
+        >
+          {text}
+        </text>
+      );
+    })}
+  </g>
+);
+
+/** "?" above a head (see HeadMark). */
+export const QuestionMark: React.FC<Omit<React.ComponentProps<typeof HeadMark>, "text">> = (p) => (
+  <HeadMark text="?" {...p} />
+);
+
+/** "!" above a head (see HeadMark). */
+export const ExclaimMark: React.FC<Omit<React.ComponentProps<typeof HeadMark>, "text">> = (p) => (
+  <HeadMark text="!" {...p} />
+);

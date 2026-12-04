@@ -8,6 +8,9 @@ export * from "./cast/index";
 export * from "./motion";
 export * from "./scenery";
 export * from "./book";
+export * from "./smoke";
+export * from "./shadow";
+export * from "./ladybug";
 
 /** One page of a book as book.json describes it (the hub reader's contract). */
 export type BookJsonPage =

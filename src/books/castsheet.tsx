@@ -3,6 +3,7 @@ import { useCurrentFrame } from "remotion";
 import { kidTheme } from "../lib/kid/theme";
 import { CAST_ADAPTERS } from "./lib/cast/index";
 import { PropsDemo } from "./propsdemo";
+import { PropsDemo2 } from "./propsdemo2";
 import { BOOK_FONT, BOOK_WEIGHT, BookFontGate, DEFAULT_PAPER } from "./lib/frame";
 
 // The cast sheet: one image per cast adapter (frame N = CAST_ADAPTERS[N]),
@@ -22,13 +23,14 @@ export const CAST_SHEET = {
   width: COLS * CELL_W,
   height: HEAD + ROWS * CELL_H,
   // Frozen poses use frames up to 19, and Remotion clamps to the composition.
-  // ... plus one last frame: the props demo (out/books/_cast/_props.png).
-  frames: Math.max(20, CAST_ADAPTERS.length + 1),
+  // ... plus two last frames: the props demos (out/books/_cast/_props.png, _props2.png).
+  frames: Math.max(20, CAST_ADAPTERS.length + 2),
 };
 
 export const CastSheet: React.FC = () => {
   const frame = useCurrentFrame();
   if (frame === CAST_ADAPTERS.length) return <PropsDemo />;
+  if (frame === CAST_ADAPTERS.length + 1) return <PropsDemo2 />;
   const entry = CAST_ADAPTERS[frame];
   if (!entry) return null;
   const [key, adapter] = entry;

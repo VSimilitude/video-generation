@@ -1,6 +1,6 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { Face, useRig } from "../Character";
+import { Face, useRig, type ShutShape } from "../Character";
 import { VOLCANO_BODY, VOLCANO_SHAPE } from "../props";
 import { kidEase, type LookDirection } from "../rig";
 import type { WideLayerProps } from "../staging";
@@ -202,6 +202,31 @@ export type VolcanoProps = {
    */
   breath?: number;
   opacity?: number;
+  /**
+   * Books only (default off, so no episode changes): bold closed-eye arcs of
+   * this stroke in face units instead of his rising-lid eyes — see Face
+   * `shutArcs` / `shutShape`.
+   */
+  shutArcs?: number;
+  shutShape?: ShutShape;
+  /**
+   * Books only (default 0 = off): cheeks puffed out, holding his breath. Two
+   * round cheeks bulge either side of a small pressed-shut mouth, which
+   * replaces the emotion's mouth.
+   */
+  cheeks?: number;
+  /**
+   * Books only (default off): draw a part-closed lid (grumpy, sad, proud,
+   * skeptical) as a cap of the eye's own ellipse instead of a rectangle. The
+   * rectangle is wider than the eye, and on the translucent face panel its
+   * corners show as pale boxes round the brows in a close-up.
+   */
+  capLids?: boolean;
+  /**
+   * Books only (default 0 = off): a pink flush through his stone, 0..1 — the
+   * strain of holding his breath. The face panel stays as it is.
+   */
+  flush?: number;
 };
 
 /**
@@ -227,6 +252,11 @@ export function makeVolcano(
     erupt = 0,
     breath = 1,
     opacity = 0.92,
+    shutArcs,
+    shutShape,
+    cheeks = 0,
+    capLids = false,
+    flush = 0,
   }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
@@ -258,7 +288,8 @@ export function makeVolcano(
     // The rumble while he is erupting: in the island, never in the lens.
     const sway = boom * Math.sin(t * 4.7) * 1.3;
 
-    const body = rim > 0 ? mixHex(VOLCANO_BODY, kidTheme.sunDeep, 0.18 * rim) : VOLCANO_BODY;
+    const body0 = rim > 0 ? mixHex(VOLCANO_BODY, kidTheme.sunDeep, 0.18 * rim) : VOLCANO_BODY;
+    const body = flush > 0 ? mixHex(body0, "#e8708a", 0.32 * clamp01(flush)) : body0;
     const sleepFace = rim > 0 ? mixHex(SLEEP_FACE, kidTheme.sunLight, 0.5 * rim) : SLEEP_FACE;
     const panel = rim > 0 ? mixHex(PANEL, kidTheme.sunLight, 0.36 * rim) : PANEL;
 
@@ -396,7 +427,10 @@ export function makeVolcano(
                   x={2}
                   y={faceY}
                   size={faceSize}
-                  eyes={false}
+                  eyes={!!shutArcs}
+                  shutArcs={shutArcs}
+                  shutShape={shutShape}
+                  mouth={!(cheeks > 0)}
                   eyeSpread={FACE_EYE_SPREAD}
                   skin={panel}
                   // A mountain may blush, but faintly: at 0.9 the two pink
@@ -404,15 +438,21 @@ export function makeVolcano(
                   blushColor="#e0705a"
                   blushStrength={0.4}
                 />
-                <VolcanoEyes
-                  rig={rig}
-                  x={2}
-                  y={faceY}
-                  size={faceSize}
-                  spread={FACE_EYE_SPREAD}
-                  skin={panel}
-                  open={wake}
-                />
+                {shutArcs ? null : (
+                  <VolcanoEyes
+                    rig={rig}
+                    x={2}
+                    y={faceY}
+                    size={faceSize}
+                    spread={FACE_EYE_SPREAD}
+                    skin={panel}
+                    open={wake}
+                    capLids={capLids}
+                  />
+                )}
+                {cheeks > 0 ? (
+                  <PuffedCheeks rig={rig} x={2} y={faceY} size={faceSize} skin={panel} amount={clamp01(cheeks)} />
+                ) : null}
               </g>
             ) : null}
             </g>
@@ -473,7 +513,8 @@ const VolcanoEyes: React.FC<{
   spread: number;
   skin: string;
   open: number;
-}> = ({ rig, x, y, size, spread, skin, open }) => {
+  capLids?: boolean;
+}> = ({ rig, x, y, size, spread, skin, open, capLids = false }) => {
   const ink = kidTheme.ink;
   return (
     <g transform={`translate(${x} ${y}) scale(${size}) rotate(${rig.emo.tilt + rig.headSettle})`}>
@@ -494,7 +535,9 @@ const VolcanoEyes: React.FC<{
             <ellipse cx={ex} cy={ey} rx={rx} ry={ry} fill="#ffffff" stroke={ink} strokeWidth={2.6} />
             <circle cx={px} cy={py} r={pr} fill={ink} />
             <circle cx={px - pr * 0.36} cy={py - pr * 0.44} r={pr * 0.36} fill="#ffffff" />
-            {rig.lid > 0.02 ? (
+            {rig.lid > 0.02 && capLids ? (
+              <path d={lidCap(ex, ey, rx + 1.5, ry + 1.5, lidY)} fill={skin} />
+            ) : rig.lid > 0.02 ? (
               <rect
                 x={ex - rx - 4}
                 y={ey - ry - 4}
@@ -516,6 +559,57 @@ const VolcanoEyes: React.FC<{
           </g>
         );
       })}
+    </g>
+  );
+};
+
+/** The part of an eye ellipse above `lidY`, as a closed path (books' `capLids`). */
+function lidCap(cx: number, cy: number, rx: number, ry: number, lidY: number): string {
+  const top = cy - ry;
+  const yy = Math.min(cy + ry, Math.max(top, lidY));
+  if (yy <= top + 0.01) return "";
+  const dy = (yy - cy) / ry;
+  const half = rx * Math.sqrt(Math.max(0, 1 - dy * dy));
+  // Over the half-way line the cap is more than half the ellipse: large arc.
+  const large = yy > cy ? 1 : 0;
+  return `M ${(cx - half).toFixed(2)} ${yy.toFixed(2)} A ${rx} ${ry} 0 ${large} 1 ${(cx + half).toFixed(2)} ${yy.toFixed(2)} Z`;
+}
+
+/**
+ * Books only: cheeks puffed out, holding his breath (`cheeks`, 0..1). Drawn in
+ * Face units on the face's own transform, so it follows the head tilt: two
+ * round cheeks of panel stone with an ink rim on their outer side, a little
+ * blush, and a small pressed-shut mouth between them.
+ */
+const PuffedCheeks: React.FC<{
+  rig: ReturnType<typeof useRig>;
+  x: number;
+  y: number;
+  size: number;
+  skin: string;
+  amount: number;
+}> = ({ rig, x, y, size, skin, amount }) => {
+  const ink = kidTheme.ink;
+  const r = 13 + 9 * amount;
+  const cx = 30 + 6 * amount;
+  const cy = 26;
+  const cheekFill = mixHex(skin, "#ffffff", 0.06);
+  return (
+    <g transform={`translate(${x} ${y}) scale(${size}) rotate(${rig.emo.tilt + rig.headSettle})`}>
+      {([-1, 1] as const).map((s) => (
+        <g key={s}>
+          <circle cx={s * cx} cy={cy} r={r} fill={cheekFill} />
+          <ellipse cx={s * (cx + r * 0.1)} cy={cy + r * 0.15} rx={r * 0.62} ry={r * 0.42} fill="#e0705a" opacity={0.22} />
+          <path
+            d={`M ${s * cx} ${cy - r} A ${r} ${r} 0 0 ${s === 1 ? 1 : 0} ${s * cx} ${cy + r}`}
+            stroke={ink}
+            strokeWidth={4.5}
+            strokeLinecap="round"
+            fill="none"
+          />
+        </g>
+      ))}
+      <path d={`M -11 ${cy + 3} Q 0 ${cy + 7} 11 ${cy + 3}`} stroke={ink} strokeWidth={6} strokeLinecap="round" fill="none" />
     </g>
   );
 };

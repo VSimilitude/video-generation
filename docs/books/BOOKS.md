@@ -79,7 +79,7 @@ src/books/registry.ts            ONE LINE PER BOOK: export { BOOK as <camelSlug>
 src/books/lib/                   shared book kit (page, bubble, cast adapters, props)
 src/books/lib/cast/<who>.tsx     one cast adapter per character (+ a line in cast/index.ts)
 scripts/render-book.mjs          npm run book -- <slug>  → out/books/<slug>/
-scripts/render-cast.mjs          npm run book:cast       → out/books/_cast/<who>.png + _props.png
+scripts/render-cast.mjs          npm run book:cast       → out/books/_cast/<who>.png + _props.png + _props2.png
 out/books/<slug>/                p00.webp … pNN.webp + book.json   (p00 = cover)
 ```
 
@@ -186,7 +186,11 @@ Puff) are centred on (x, y). Every adapter gives `top(pose)` (head top, for
 
 `npm run book:cast` renders every adapter's options with the geometry drawn
 on (red ellipse = where tails stop, red dot = mouth, blue box = overlap box,
-green dot = top). Look there first when choosing a pose.
+green dot = top). Look there first when choosing a pose. `_props2.png` shows
+kit 2 staged on real pages (hiccup wide, holding breath, the big hic, hoops,
+Ray LEFT / ABOVE / LOW shadows, a giant night shadow, every ladybug pose) and
+all bubble tints side by side; `src/books/propsdemo2.tsx` is its source —
+copy from it.
 
 | Adapter | Pose options | Cannot |
 |---|---|---|
@@ -200,10 +204,12 @@ green dot = top). Look there first when choosing a pose.
 | `FLASH` | `x, y` = bolt start, `to`, scale = weight, mirror, flicker (0…5) | speak (no mouth: canon), emotions (eyes only), strike anything, change shape |
 | `RED` `ORANGE` `YELLOW` `GREEN` `BLUE` `INDIGO` `VIOLET` | emotion (default happy), look, arms, wave, shake (shake lines), shut, flip; Yellow waves by default; Green `sit` (0..1: lowers the unsquashed body, cut at the ground line, behind a small mound with grass blades, eyes open — never distorts; a full sit hides most of him, `first` uses 0.5 or less; the face sits higher than the old squash, so recheck bubbles over a sitter); Blue `speed` + `dir` (lean + streaks) and `streak` (colour smear behind); Violet `vibrate` (ghosts on by default) | walk (no legs), point, back view; Violet never speaks (canon) |
 | `DROP` | tilt, streak | any emotion or mouth (two dot eyes); extras — many per page with ids |
+| `RAY` | floats, (x, y) = box centre (face above it, wave below). emotion (default happy), look, lean, quiet, shut (+ shutShape), brightness (0..1, default 1; lower = cooler, paler, flatter wave), spectrum (0..1, default 0; ~0.5 = the seven faintly along his ribbon edge), flip, scale (1 ≈ 360 px across), glow (0..1, default 1: a soft warm backing glow + faint rim behind his face so a near-white face holds on cream paper; 0 = bare rig, fine at night). Bubble tint pale warm gold `#fbdca0` (Sunny is pale lemon). | arms or any gesture (books draw him armless: point/wave/hold impossible), slump, stand on the ground (no shadow of his own — he is the light), move his face off his wave, turn his back (`flip` + `look`) |
+| `VOLCANO` | stands, (x, y) = middle of his base. Always awake, crisp, breath stopped, summit glow. emotion (default neutral), look, quiet, talk (mouth open with no bubble), shut (+ shutShape), hic (0..2: the whole mountain hops, no squash, jolt marks at his flanks, gap dashes and his contact shadow left on the ground; 1 ≈ 9% of his height, 2 = the big one), cheeks (0..1: puffed cheeks + pressed mouth, holding his breath; replaces the emotion's mouth), strain (0..1: wider, pink flush through his stone, strain ticks; pair with cheeks), plume (0..1: the rig's thin curl), lit (default 1: crater glow), rim (night rim light). Scale 5.5–6 fills the right two-thirds of a page with Drip ~0.4 at his foot; `volcanoCloseUp({x, y}, scale)` puts his face centre on (x, y) (scale 14–20); `volcanoCrater(pose)` is where smoke comes from. Tint pale ash-rose `#eedcd6`. **Tails go to his mouth**: hull = a small ellipse round the mouth, body box = his FACE only (a bubble may sit on an empty flank, never on his face; a close-up will warn "overlaps Volcano" — expected). | lean, slump, flip, move or gesture (no limbs; canon: "the mountain moved slightly and that is enormous"), open his mouth while `cheeks` is on, sleep-face (the episode's closed arcs are not wired), erupt (no lava in books) |
 
 **Shut eyes are bold arcs, never the rig's lidded close** (its 3-unit lash
 line under the brows read as "no eyes" on a phone). Every adapter with
-`shut` (Drip, Sunny, Cloudia, Pip, Boom, the shards; Drip and Cloudia also
+`shut` (Drip, Sunny, Cloudia, Pip, Boom, the shards, Ray, the Volcano; Drip and Cloudia also
 `wake: "asleep"`) draws them through `shutEyes()` in `cast/core.tsx`: stroke
 8 face units (near the brows' weight, so they read as eyes and not as a
 fainter second pair of brows), never under 5 page px. The shape follows the
@@ -223,6 +229,12 @@ lean, so the shut arc never shows beside the open eye.
 `Shade` on the ground if the gap should show); pair it with emotion
 `amazed`/`scared` and `ShockMarks` at `top`.
 
+Rig changes for kit 2 (all additive and default-off, videos unchanged):
+`Face` takes `mouth={false}`; `Ray` passes `shutArcs`/`shutShape` to its
+face; `makeVolcano` takes `shutArcs`/`shutShape`, `cheeks`, `capLids` (a
+part-closed lid drawn as a cap of the eye ellipse — the rig's rectangle
+showed as pale boxes round the brows in a close-up) and `flush`.
+
 ### Props
 
 All SVG in page px; draw them in `under` / `over` (they are inside a PageSvg).
@@ -236,6 +248,33 @@ All SVG in page px; draw them in `under` / `over` (they are inside a PageSvg).
   an adapter's `top`), `RisingWisps`.
 - Book 1's: `Puddle`, `WaterLip`, `SunRays`, `Raindrop`, `Rain`,
   `LeafUmbrella`, `Shade`.
+- Smoke (`lib/smoke.tsx`): `SmokeRing` (cx, cy, `r`, `opacity`, `tilt`,
+  `seed`; `part: "back"` in `under` + `part: "front"` in `over` with the same
+  numbers = a hoop round a character's middle), `SmokePuff` (cx, cy, `r`;
+  `fill`/`line` white + pale grey = a steam cloud), `SmokeRings` (a column
+  rising from a point: `count`, `size`, `grow`, `drift`, `fade`, `puff`),
+  `DropRing` (a tiny ring of water drops), `AshDust` (light grey dusting on
+  the ground), `Smudges` (soot dabs inside a hull).
+- Shadows and light (`lib/shadow.tsx`): shadows are cool grey-blue
+  (`SHADOW_COLOR`), never black. `shadowOf(entry, opts)` is a CAST ENTRY —
+  the character's own silhouette (pose and all: arms up → shadow arms up)
+  flipped and flattened onto the ground band in front of the feet, skewed
+  `length` px along `angle` (0 right, 180 left); put it in `cast` before
+  the character; `squash`, `opacity` (0.5), `blur`, `color`; `giant: 3`
+  stands it up on the paper behind instead, 3× and shifted away (the "giant
+  Drip" page). `shadowAway(light, feet, height)` → `{ length, angle, squash }`
+  by similar triangles (low light = long, overhead = a small pool straight
+  under) — spread it into `shadowOf`. Ground characters only; floaters get
+  a `Shadow` blob (x, y, `w`, `length`, `angle`). `LightPool` (cx, cy, rx,
+  ry, `strength`, `color`) — the pool of light under Ray.
+- `Ladybug` (`lib/ladybug.tsx`): x, y, `s` (1 ≈ 70 px), `dir`, `tilt`,
+  `marks`, pose `walk` (tiny motion dashes) / `hold` (flat, legs splayed,
+  hanging on) / `open` (standing, wings open) / `fly` ((x, y) = body
+  centre). `onHull(adapter.hull(pose), deg, inset?)` → `{ x, y, tilt }` stands
+  it on a character's outline (-90 = top; Rock's sides want inset ~0.1).
+- Marks (`lib/motion.tsx`): `ItchMarks` (wiggles round a spot: `size`,
+  `count`, `arc`, `facing`), `QuestionMark` / `ExclaimMark` / `HeadMark`
+  (any text) above a head — pass `top(pose)`; `count` fans several.
 - Lettering: `SoundWord` (any text, size, `rotate`, `color`, `ring`,
   `ringColor`; prefer `words: [{ sound }]`), `Lettering` (title, `color`),
   `SmallText` (`color`).
