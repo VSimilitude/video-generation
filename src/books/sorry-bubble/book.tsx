@@ -5,12 +5,10 @@ import {
   ExclaimMark,
   PageSvg,
   GROUND_Y as G,
-  Lettering,
   PUFF,
   Puddle,
   ROCK,
   SmallText,
-  SoundWord,
   bookJsonOf,
   makeBook,
   type BookDef,
@@ -30,7 +28,7 @@ import {
   type SoundSpec,
   type Word,
 } from "../lib";
-import { BounceTicks, DiveBackEnd, DiveSplash, DriftTrail, FallingDrops, FullCheeks, PopBurst, RiseDashes, Ripples, ShakeSide, SkyBubble, SplashCrown, Tear, Wisp, ZigZag } from "./props";
+import { BounceTicks, DiveBackEnd, DiveSplash, DriftTrail, FallingDrops, FullCheeks, PopBurst, RiseDashes, Ripples, ShakeSide, SkyBubble, SoundB, SplashCrown, Tear, TitleB, Wisp, ZigZag } from "./props";
 
 // "Sorry, Bubble!" — Little Big World book 10. Words and staging:
 // manuscript.md beside this file (the source of truth). Page N of the
@@ -546,7 +544,7 @@ const air = (o: Partial<ShardPose> = {}) => blue({ ...BLUE_AIR, lean: (o.dir ?? 
     ),
     html: (
       <>
-        <Lettering lines={["Sorry, Bubble!"]} x={800} y={250} size={215} color="#1f7fd6" ring={9} openCounters={16} />
+        <TitleB text="Sorry, Bubble!" x={800} y={250} size={215} color="#1f7fd6" ring={9} />
         <SmallText text="A Little Big World book" x={800} y={555} size={58} />
       </>
     ),
@@ -743,23 +741,29 @@ PAGES.push(
   );
 }
 
-// 14 — Drip (scared), arms up; Blue zig-zagging about
+// 14 — Drip (scared), arms up; Blue zig-zagging about; Puff in his place on the set (as on 12 and 15)
 {
   const b = air({ x: 1040, y: 760, dir: 1, look: "left" });
-  // Puff is out of this shot: Drip's words take his place at her left
-  // arms up over her head (not by her cheeks), so her tail reaches her cheek
   const P14 = drip({ emotion: "scared", look: "right", quiet: true, arms: "cheer" });
+  const p = puff({ emotion: "scared", look: "upRight", quiet: true });
+  // Her words above her and to her left, clear of Puff's head (just right of
+  // his body box) and just above her tip; the tail comes down her left side to
+  // just under her eye line (her cheek at mouth height would be a long tail).
+  const size = 84;
+  const text = "Blue!\nSlow\ndown!";
+  const x0 = p.adapter.body(p.pose).x1 + 10;
+  const bottom = P14.adapter.body(P14.pose).y0 - 8;
+  const h = DRIP.hull(P14.pose as DripPose);
+  const eyeY = DRIP.face!(P14.pose as DripPose)!.c.y;
+  const words: Word[] = [
+    { who: "Drip", text, x: x0 + bW(text, size) / 2, y: bottom - bH(text, size) / 2, size, tailTo: { x: Math.round(h.cx - h.rx - 14), y: Math.round(eyeY) } } as Word,
+  ];
   PAGES.push(
-    wide(
-      14,
-      [R, P14, b],
-      // shifted left, clear of her raised arm (the tail comes in under it to her cheek)
-      [(() => { const w = by(P14, -1, "Blue!\nSlow\ndown!", 88, 20) as Word & { x: number }; return { ...w, x: w.x - 45 } as Word; })()],
-      { under: () => <ZigZag pts={[{ x: 1500, y: 330 }, { x: 1300, y: 600 }, { x: 1180, y: 380 }, mid(b)]} /> },
-    ),
+    wide(14, [R, P14, p, b], words, {
+      under: () => <ZigZag pts={[{ x: 1500, y: 330 }, { x: 1300, y: 600 }, { x: 1180, y: 380 }, mid(b)]} />,
+    }),
   );
 }
-
 // 15 — Blue has bounced off the edge of the page and gone through another one
 {
   const bb = place("B", 15);
@@ -900,11 +904,11 @@ PAGES.push(
 }
 
 // 24 — Drip (happy), sagging with relief: a two-shot of her and Rock, the
-// bubble on him (the same framing as 26)
+// bubble on him (the same framing as 26; just right of his top, so his words on 26 sit on the dome at his left)
 const TWO_ROCK = { ...R_POSE, x: 1400, scale: 1.2 } as RockPose;
 const twoShotBall = () => {
   const r = Math.round((HOME.C.r * TWO_ROCK.scale) / ROCK_AT.scale);
-  const at = onRockOf(TWO_ROCK, r, 0.45);
+  const at = onRockOf(TWO_ROCK, r, -0.1);
   return { id: "C", x: at.x, y: at.y, r, puff: 1.4 };
 };
 {
@@ -914,32 +918,43 @@ const twoShotBall = () => {
 
 // 25 and 30 — Rock, large: the same framing (25 with the bubble on him, 30 without)
 const BIG_ROCK = { ...R_POSE, x: 560, y: G + 60, scale: 1.7 } as RockPose;
-/** His tail ends on his dome up and to the right of his face (his face is low in the middle of him): the bubble sits close above. */
-/** Rock's bubble beside him at face height (his tail comes in at his side). */
-const ROCK_DY = 30;
+/** Rock alone or in a two-shot, `closeUp`: only his face is his body, his tails aim at an ellipse round it. */
+const cu = (p: RockPose) => ({ ...p, closeUp: true }) as RockPose;
+/**
+ * Rock's words on his empty dome, up and to `side` of his face: the bubble's
+ * near edge just outside his face box, its bottom a little under his eyes,
+ * so the kit's tail is short and ends on the dome beside that cheek.
+ */
+function rockWords(pose: RockPose, side: 1 | -1, text: string, size: number): Word {
+  const b = ROCK.body(pose);
+  const c = ROCK.face!(pose)!.c;
+  const w = Math.max(...text.split("\n").map((l) => l.length)) * size * 0.52 + size * 1.24;
+  const x = Math.max(SAFE.x0 + w / 2, Math.min(SAFE.x1 - w / 2, side > 0 ? b.x1 + 10 + w / 2 : b.x0 - 10 - w / 2));
+  return { who: "Rock", text, x, y: c.y + 25 - bH(text, size) / 2, size };
+}
 
 // 25 — Rock, large (neutral), the bubble sitting on top of him
 {
   const r = Math.round(HOME.C.r * (BIG_ROCK.scale / ROCK_AT.scale) * 0.95);
   const at = onRockOf(BIG_ROCK, r);
   PAGES.push(
-    close(25, [rock(BIG_ROCK)], [by(rock(BIG_ROCK), 1, "Something\nis on me.", 76, ROCK_DY)], [{ id: "C", x: at.x, y: at.y, r, puff: 1.6 }], {
+    close(25, [rock(cu(BIG_ROCK))], [rockWords(cu(BIG_ROCK), 1, "Something\nis on me.", 76)], [{ id: "C", x: at.x, y: at.y, r, puff: 1.6 }], {
       ground: true,
       ballsOver: true,
     }),
   );
 }
 
-// 26 — Drip (scared), Rock (neutral); Drip first (her words high at her right, his low at his left)
+// 26 — Drip (scared), Rock (neutral); Drip first (her words high at her right, his up-left on his dome)
 const P26 = drip({ x: 230, scale: 1.0, emotion: "scared", arms: "rest", look: { x: 1, y: -0.4 }, quiet: true });
 // (a two-shot, closer than the set: room for Rock's line beside his face, short tail, full-size text)
 {
-  const rk = TWO_ROCK;
+  const rk = cu(TWO_ROCK);
   PAGES.push(
     close(
       26,
       [rock(rk), P26],
-      [by(P26, 1, "Do NOT\nmove!", 84, -60), by(rock(rk), -1, "I do not\nmove.", 84, 240)],
+      [by(P26, 1, "Do NOT\nmove!", 84, -60), rockWords(rk, -1, "I do not\nmove.", 84)],
       [twoShotBall()],
       { ground: true, ballsOver: true },
     ),
@@ -950,7 +965,7 @@ const P26 = drip({ x: 230, scale: 1.0, emotion: "scared", arms: "rest", look: { 
 PAGES.push(watching(27), watching(28), watching(29));
 
 // 30 — Rock, large (neutral)
-PAGES.push(close(30, [rock(BIG_ROCK)], [by(rock(BIG_ROCK), 1, "Sorry,\nbubble.", 88, ROCK_DY)], [], { ground: true }));
+PAGES.push(close(30, [rock(cu(BIG_ROCK))], [rockWords(cu(BIG_ROCK), 1, "Sorry,\nbubble.", 88)], [], { ground: true }));
 
 // 31 — Puff (amazed), the tiny wisp drifting past his nose
 {
@@ -993,9 +1008,9 @@ PAGES.push(
   PAGES.push(
     wide(
       34,
-      // Puff and Drip only: her idea is about him and the puddle
-      [puff({ emotion: "sad", look: "right", quiet: true }), d],
-      [by(d, 1, "Puff.\nJump in\nagain.", 84)],
+      // the same framing as 32: the whole set; her words up at her right, over Blue's head
+      [R, puff({ emotion: "sad", look: "right", quiet: true }), d, blue({ emotion: "sad", look: "down", shake: 0.5, quiet: true })],
+      [by(d, 1, "Puff.\nJump in\nagain.", 84, OVER_SET, cheekTail(d, 1))],
       { over: () => <ExclaimMark x={t.x - 110} y={t.y + 70} size={120} tilt={-12} /> },
     ),
   );
@@ -1070,11 +1085,10 @@ PAGES.push(lotsPage(36, UP(), []));
 
 // Tails: the kit aims every one beside the speaker's mouth (no hand-set tailTo).
 
-// Drawing pages: the Bold face's "B" has a hairline gap at its middle bar
-// that the ink ring outlines as a dark shape in the counter, so BLOOP. is
-// drawn with `openCounters` (SoundWord: the ink ring only outside the
-// letters, small counters plain paper); its words are dropped from the drawn page, book.json still comes
-// from PAGES.
+// Drawing pages: Fredoka Bold's "B" reads as a bracket under its ink ring, so
+// BLOOP. on 4 and 35 is drawn with `SoundB` (each "B" one weight lighter: two
+// plain counters, ringed like the other letters); its words are dropped from
+// the drawn page, book.json still comes from PAGES.
 const sealed = (p: PageSpec): PageSpec => {
   const w = (p.words ?? []) as Word[];
   const s = soundsOf(w);
@@ -1085,7 +1099,7 @@ const sealed = (p: PageSpec): PageSpec => {
       <>
         {p.html}
         {s.map((x, i) => (
-          <SoundWord key={i} text={x.sound} x={x.x} y={x.y} size={x.size} rotate={x.tilt} color={x.color} ring={x.ring} ringColor={x.ringColor} openCounters={14} />
+          <SoundB key={i} text={x.sound} x={x.x} y={x.y} size={x.size} rotate={x.tilt} color={x.color} ring={x.ring} />
         ))}
       </>
     ),
