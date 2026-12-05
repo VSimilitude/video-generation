@@ -359,14 +359,14 @@ const P39: PageSpec = (() => {
   const sy = bh.cy - bh.ry * 0.2;
   return {
     cast: [
-      on(YELLOW, { x: 650, y: G, scale: END_S, emotion: "happy", look: { x: 1, y: 0.6 } }),
+      on(YELLOW, { x: 650, y: G, scale: END_S, emotion: "happy", look: { x: 1, y: 0.6 }, armsDown: true } as ShardPose),
       or,
       red({ x: 1150, scale: END_S, sit: 0.4 }),
       green({ x: 1380, scale: END_S, sit: 0.4, look: { x: 1, y: 0.6 } }),
       bl,
     ],
     // Orange second of the four: the bubble up on its left, over Yellow, the tail to its cheek
-    words: [{ who: "Orange", text: "Red saw.", x: 660, y: 643, size: 96, tailTo: { x: 814, y: 866 } }],
+    words: [{ who: "Orange", text: "Red saw.", x: 735, y: 643, size: 96, tailTo: { x: 846, y: 850 } }],
     under: () => (
       <>
         <Path />
@@ -410,7 +410,7 @@ const PAGES: PageSpec[] = [
   // 1 — Blue zooms in and stops beside Red (his bubble up on his left: the tree stays clear)
   {
     cast: [...walkers(0), B1],
-    words: [blueUpLeft(B1, "Red! Red!\nLet's race!", 84)],
+    words: [blueUpLeft(B1, "Red! Red!\nLet's race!", 84, { dx: 80 })],
     under: set(0),
   },
   // 2
@@ -418,7 +418,7 @@ const PAGES: PageSpec[] = [
   // 3 — Blue points himself at the far tree
   {
     cast: [...walkers(0), B3],
-    words: [blueUpLeft(B3, "Race you\nto the tree!", 84)],
+    words: [blueUpLeft(B3, "Race you\nto the tree!", 84, { dx: 80 })],
     under: set(0),
   },
   // 4
@@ -428,7 +428,7 @@ const PAGES: PageSpec[] = [
   // 6 — Blue crouched to start: a forward lean, a little lower, shake marks (no squash)
   {
     cast: [...walkers(0), B6],
-    words: [blueUpLeft(B6, "Ready?\nSet? GO!", 100, { lift: 22 })],
+    words: [blueUpLeft(B6, "Ready?\nSet? GO!", 100, { lift: 22, dx: 80 })],
     under: set(0),
   },
   // 7 — (no words) the streak
@@ -471,7 +471,7 @@ const PAGES: PageSpec[] = [
   // 12 — streaked back, stops by Red
   {
     cast: [...walkers(1), B12],
-    words: [blueUpLeft(B12, "Red! I was\nfirst! Did\nyou see?", 84)],
+    words: [blueUpLeft(B12, "Red! I was\nfirst! Did\nyou see?", 84, { dx: 80 })],
     under: set(1),
   },
   // 13
@@ -566,14 +566,14 @@ const PAGES: PageSpec[] = [
   {
     // the full set again: Red and Orange walking, Blue ahead, the tree near at the right
     cast: [...walkers(5), B29],
-    words: [blueUpLeft(B29, "Look!\nThe tree!", 96)],
+    words: [blueUpLeft(B29, "Look!\nThe tree!", 96, { dx: 80 })],
     under: set(5),
   },
   // 30 — must not zoom
   {
     // Blue shaking with the effort right beside the two calm walkers (his lines on his right, clear of his tail)
     cast: [...walkers(5), B30],
-    words: [blueUpLeft(B30, "Must. Not.\nZoom.", 96, { lift: 30 })],
+    words: [blueUpLeft(B30, "Must. Not.\nZoom.", 96, { lift: 30, dx: 80 })],
     under: set(5),
   },
   // 31 — (no words) all three reach the tree at the same moment: side by side, level, all touching it

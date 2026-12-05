@@ -44,8 +44,8 @@ const TITLE = "The Volcano Has the Hiccups";
 // --- letter sizes ----------------------------------------------------------------
 const TALK = 84; // everybody's normal lines
 const VOLC_TALK = 72; // the volcano: calm, butler-ish (and his bubble has to fit low-left)
-const BOOM_TALK = 100; // Boom: always big capitals
-const BOO = 130; // the largest bubble lettering in the book
+const BOOM_TALK = 110; // Boom: always big capitals, clearly bigger than anyone else
+const BOO = 220; // the largest bubble lettering in the book
 const HIC = 140; // an ordinary HIC!
 const BIG_HIC = 230; // page 11: the largest sound word
 const TINY_HIC = 60; // page 37: the smallest
@@ -96,9 +96,9 @@ const boom = (o: Partial<BoomPose> = {}) => on(BOOM, { ...BOOM_AT, emotion: "hap
 
 const crater = (e: CastEntry) => volcanoCrater(e.pose as VolcanoPose);
 /** A ring just puffed out of the crater (its birth page). */
-const rise = (e: CastEntry, up = 120, r?: number): RingMove => {
+const rise = (e: CastEntry, up = 120, r?: number, dx = 14): RingMove => {
   const c = crater(e);
-  return { at: "rise", x: c.x + 14, y: c.y - up, r, puff: { x: c.x, y: c.y - 18, r: 46 } };
+  return { at: "rise", x: c.x + dx, y: c.y - up, r, puff: { x: c.x, y: c.y - 18, r: 46 } };
 };
 const hoop = (e: CastEntry, k = 1.15, dy = 0, tilt = 0, flat?: number): RingMove => ({ at: "hoop", hull: e.adapter.hull(e.pose), k, dy, tilt, flat });
 /** A hoop round Cloudia's middle: seen nearly edge-on, thin, its front crossing her body above her bow tie (not over it) and not a plate under her. */
@@ -189,6 +189,23 @@ const boomUp = (text: string, b: CastEntry, size = BOOM_TALK, bottom = 880): Wor
   const r = b.adapter.body(b.pose);
   const w = bubbleW(text, size) * 1.05;
   return { who: "Boom", text, x: r.x0 - 8 - w / 2, y: bottom - bubbleH(text, size) / 2, size };
+};
+/**
+ * A big Boom bubble up and to his left, its right edge `right` (it reaches
+ * over his head) and its bottom `bottom` just above his crown. Over his
+ * crown the kit would end the tail on his shoulder, above his eyes, so the
+ * tail is aimed down the outside of him to his left cheek, under his eyes.
+ */
+const boomHigh = (text: string, b: CastEntry, size: number, right: number, bottom: number): Word => {
+  const h = b.adapter.hull(b.pose);
+  return {
+    who: "Boom",
+    text,
+    x: right - bubbleW(text, size) / 2,
+    y: bottom - bubbleH(text, size) / 2,
+    size,
+    tailTo: { x: Math.round(h.cx - h.rx - 14), y: Math.round(h.cy + h.ry * 0.08) },
+  };
 };
 /** Drip's bubble beside her head: its left edge `x0`, its bottom `bottom`. */
 const dripLine = (text: string, size: number, x0: number, bottom = 880): Word => ({
@@ -373,8 +390,8 @@ page({
 
 // 19 — Drip (excited), calling off the LEFT edge: Boom comes in from the left on 20.
 page({
-  cast: [volc({ look: "left" }), drip({ x: 640, emotion: "excited", arms: "cheer", look: "left" }), cloudia({ look: "left" })],
-  words: [{ who: "Drip", text: "Boom!\nWe need\nyou!", x: 300, y: 765, size: TALK }],
+  cast: [volc({ look: "left" }), drip({ x: DRIP_L, emotion: "excited", arms: "cheer", look: "left" }), cloudia({ look: "left" })],
+  words: [dripLine("Boom!\nWe need\nyou!", TALK, 300)],
 });
 
 // 20 — Boom arrives at the left (happy), large, crisp; Drip and Cloudia jump (scared).
@@ -384,7 +401,7 @@ page({
   const b20 = boom({ emotion: "happy", look: "left", rings: 1 });
   page({
     cast: [volc(), d, cl, b20],
-    words: [boomUp("PRESENT!", b20, 72)],
+    words: [boomHigh("PRESENT!", b20, BOOM_TALK, 880, 735)],
     over: () => (
       <>
         <ShockMarks {...top(d)} size={44} />
@@ -419,7 +436,7 @@ const SNEAK = { x: 700, lean: 14, heading: 0, look: "right" as const };
   const b23 = boom({ ...SNEAK, x: BOOM_AT.x, lean: 0, emotion: "excited" });
   page({
     cast: [volc({ look: "right" }), d, cl, b23],
-    words: [boomUp("BOO!", b23, BOO)],
+    words: [boomHigh("BOO!", b23, BOO, 850, 735)],
     over: () => (
       <>
         <SpeedStreaks x={d.pose.x + 100} y={G - 80} dir={-1} length={90} spread={70} count={3} opacity={0.5} />
@@ -453,7 +470,7 @@ page({
   const b = boom({ emotion: "proud", puff: 0.6, look: "camera" });
   page({
     cast: [volc(), drip({ x: DRIP_L, emotion: "neutral", look: "right" }), cloudia({ look: "left" }), b],
-    words: [boomUp("THANK YOU.\nI PRACTICE.", b, 64)],
+    words: [boomHigh("THANK YOU.\nI PRACTICE.", b, BOOM_TALK - 4, 890, 735)],
   });
 }
 
@@ -468,7 +485,8 @@ page({
       boom({ emotion: "neutral", look: "upRight" }),
     ],
     words: [hicWord(HIC_R.x, HIC_R.y)],
-    moves: { 4: rise(v) },
+    // The new ring drifts up left of the summit, clear of Cloudia.
+    moves: { 4: rise(v, 120, undefined, -100) },
   });
 }
 
@@ -488,7 +506,7 @@ page({
 page({
   ground: false,
   noAsh: true,
-  cast: [drip({ x: 800, y: 1250, scale: 0.5, emotion: "amazed", look: "up" })],
+  cast: [drip({ x: 800, y: 1190, scale: 0.5, emotion: "amazed", look: "up" })],
   moves: {
     0: { at: "free", x: 300, y: 300, r: 150, tilt: -8 },
     1: { at: "free", x: 1290, y: 230, r: 160, tilt: 6 },
@@ -530,14 +548,15 @@ page({
       boom({ emotion: "excited", look: "upRight" }),
     ],
     words: [hicWord(HIC_R.x, HIC_R.y)],
-    moves: { 5: rise(v) },
+    moves: { 5: rise(v, 120, undefined, -100) },
   });
 }
 
 // 33 — everybody playing: Drip through a ring, Cloudia wearing one, Boom one round his middle.
 {
   const d = drip({ x: 205, emotion: "happy", wake: "startled" });
-  const cl = cloudia({ emotion: "happy", look: "left" });
+  // Cloudia a little left of her rest spot so her hoop stays on the page.
+  const cl = cloudia({ x: CLOUDIA_REST.x - 70, emotion: "happy", look: "left" });
   const b = boom({ emotion: "happy", look: "left" });
   const bh = b.adapter.hull(b.pose);
   page({
