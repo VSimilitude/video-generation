@@ -1,6 +1,6 @@
 import { BUBBLE_TINT } from "../bubble";
 import { BookSunny, bodyRect, hullOf, mouthOf, tailGap, toPage, type SunnyPose } from "../cast";
-import type { CastAdapter } from "./core";
+import { faceAbove, type CastAdapter } from "./core";
 import { ALL_EMOTIONS } from "./sheets";
 
 // Sunny (floats; (x, y) is his centre). Options: emotion, look, shut, quiet.
@@ -11,6 +11,7 @@ export const SUNNY: CastAdapter<SunnyPose> = {
   name: "Sunny",
   tint: BUBBLE_TINT.Sunny,
   mouth: (p) => mouthOf("Sunny", p),
+  face: (p) => faceAbove(mouthOf("Sunny", p), 1.62 * p.scale),
   hull: (p) => hullOf("Sunny", p),
   body: (p) => bodyRect("Sunny", p),
   top: (p) => toPage("Sunny", p, { x: 0, y: -170 }),

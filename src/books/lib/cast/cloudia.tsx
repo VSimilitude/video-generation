@@ -1,6 +1,6 @@
 import { BUBBLE_TINT } from "../bubble";
 import { BookCloudia, bodyRect, cloudiaMouth, hullOf, tailGap, toPage, type CloudiaPose } from "../cast";
-import { STARTLE_HOP, type CastAdapter } from "./core";
+import { STARTLE_HOP, faceAbove, type CastAdapter } from "./core";
 import { ALL_EMOTIONS } from "./sheets";
 
 // Cloudia (floats; (x, y) is her centre). Options: emotion, look, fill
@@ -16,6 +16,7 @@ export const CLOUDIA: CastAdapter<CloudiaPose> = {
   name: "Cloudia",
   tint: BUBBLE_TINT.Cloudia,
   mouth: (p) => cloudiaMouth(hop(p)),
+  face: (p) => faceAbove(cloudiaMouth(hop(p)), 1.34 * p.scale),
   hull: (p) => hullOf("Cloudia", hop(p)),
   body: (p) => bodyRect("Cloudia", hop(p)),
   top: (p) => toPage("Cloudia", hop(p), { x: -46, y: -124 }),

@@ -75,6 +75,7 @@ const geom = rigGeometry<PuffPose>(
     flip: p.flip,
   }),
   50,
+  FACE_SIZE,
 );
 
 /** The streaks go behind him: he faces right unless flipped. */

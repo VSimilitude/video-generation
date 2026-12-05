@@ -1,6 +1,6 @@
 import { BUBBLE_TINT } from "../bubble";
 import { BookRock, bodyRect, hullOf, mouthOf, tailGap, toPage, type RockPose } from "../cast";
-import { STARTLE_HOP, type CastAdapter } from "./core";
+import { STARTLE_HOP, faceAbove, type CastAdapter } from "./core";
 import { ALL_EMOTIONS } from "./sheets";
 
 // Rock. Options: emotion (brows + mouth only), wake (startled = a hop),
@@ -14,6 +14,8 @@ export const ROCK: CastAdapter<RockPose> = {
   name: "Rock",
   tint: BUBBLE_TINT.Rock,
   mouth: (p) => mouthOf("Rock", hop(p)),
+  // His shut-eye arcs sit wider than a Face's (Rock.tsx: x ±66 local = 2.24 face spreads).
+  face: (p) => faceAbove(mouthOf("Rock", hop(p)), 1.28 * p.scale, 2.24),
   hull: (p) => hullOf("Rock", hop(p)),
   body: (p) => bodyRect("Rock", hop(p)),
   top: (p) => toPage("Rock", hop(p), { x: 0, y: -92 }),

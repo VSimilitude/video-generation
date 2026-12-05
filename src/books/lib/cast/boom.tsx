@@ -51,6 +51,7 @@ const geom = rigGeometry<BoomPose>(
     top: { x: 0, y: -R },
   }),
   30,
+  FACE_SIZE,
 );
 
 export const BOOM: CastAdapter<BoomPose> = {

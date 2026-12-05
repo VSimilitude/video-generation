@@ -62,7 +62,32 @@ own `src/books/<slug>/manuscript.md`.
   shut. A talking mouth reads as a smile, so a speaker whose line is sad,
   scared, grumpy or deadpan gets `quiet: true` (the emotion's own mouth).
 - Tails: short and fat, leaving the bubble square to its outline (a corner
-  tail leaves diagonally); put the bubble up and to one side of the head. Emotions come from the rig vocabulary (`neutral happy excited
+  tail leaves diagonally); put the bubble up and to one side of the head,
+  low enough that its tail reaches the cheek. The kit aims every tail
+  (`tailTip` → `aimBesideMouth` in `lib/bubble.tsx`) a short gap beside the
+  speaker's MOUTH, on the cheek side nearest the bubble: never on the crown
+  or the tip of the head, never across the eyes or brows. It chooses among
+  tips on the speaker's outline (padded 16px) from just under the eyes down
+  to the chin, under the chin, and — only for a bubble high above a head,
+  where coming round would cost a much longer tail — on the shoulder just
+  outside the eyes (the page warns those). A wide body (Rock, Cloudia, the
+  Volcano) gets its tip a cheek's width from the face, over the body. Each
+  candidate costs its length + 0.7 × its distance from the cheek (blush
+  spot) + 2 × the tail lying over the speaker's body + 40 for the far side
+  (+ 4 per px under 36px, so a tail always shows); a tail over the eyes is
+  a last resort. The face comes from each adapter's `face(pose)` (face
+  centre + face-unit size, see `FaceSpot` in `cast/core.tsx`). The tail is
+  a fat wedge, sides bowed slightly out, with a rounded end: its base is
+  90–140px (1.2 × text size) and widens to 0.55 × its length for a longer
+  tail (up to 200px or 0.85 of the bubble's shorter side), so it is never a
+  spear. A faceless speaker (a drop, Flash) still stops at its hull, as
+  before. **`tailTo` overrides all of this**: the tail goes exactly where
+  the book says. Use it only for an off-page speaker; a book that hand-aims
+  an on-page speaker's tail gets the same checks as the kit's own (flagged
+  "tailTo set by the book"), and dropping the `tailTo` is usually the fix
+  (the Volcano's tusks are book `tailTo`s at his mouth corner; the kit aims
+  him at his cheek, ~60px of tail).
+  Emotions come from the rig vocabulary (`neutral happy excited
   scared proud grumpy amazed sad skeptical`) plus `look`.
 - Characters keep the same on-page size relationship through the book
   unless the manuscript says "close-up". Drip is small beside Rock. Sunny
@@ -162,7 +187,28 @@ export const BOOK = makeBook({ slug: "first", title: "First!", pages: PAGES });
   clear of bubbles automatically.
 - The page warns (printed by the render) on: bubble off the safe area,
   bubble over a body or prop or another bubble, text < 64px, > 4 words a
-  line, long or skimming tails, speaker not on the page, duplicate cast ids.
+  line, speaker not on the page, duplicate cast ids, a tail that skims its
+  bubble's edge (> 60° off square), and, in capitals so they stand out:
+  - `LONG TAIL`: a tail longer than 170px (`TAIL_WARN_PX`; the review's
+    spears were 180–400px). Move the bubble nearer the mouth.
+  - `TAIL ABOVE EYES`: the tip lands above the speaker's eye line (the
+    bubble sits high over the head; lower it or move it to the side).
+  - `TAIL CROSSES FACE`: the tail as drawn runs over the speaker's eyes or
+    brows.
+  - `TAIL INTO MOUTH`: the tip sits on the mouth line, within the mouth's
+    width (reads as a tusk). End it beside the cheek instead.
+  - `TAIL CROSSES SPEAKER`: a tail ending at the outline runs over the
+    speaker's own body first (its own raised arms are not in the hull data,
+    so look for those by eye).
+  - `TAIL CROSSES <id>`: the tail runs over another character's hull.
+  - `READING ORDER`: a later bubble (in `words` order) reads before an
+    earlier one. A reader goes top to bottom, then left to right: two
+    bubbles whose heights overlap by at least half the shorter one are a
+    row and read by left edge; otherwise the higher top edge reads first
+    (40px tolerance both ways). Swap them or move the first one up / left.
+  The tail checks run on hand-aimed (`tailTo`) tails too whenever the
+  speaker is on the page. The kit only re-aims tails; it never moves a bubble. A page these flag is
+  re-laid by hand (move the bubble), not silenced.
 - Repeated drawings (the same picture twice): reuse the same `cast` array
   and props; pages are pure functions of their data.
 - A book that needs custom drawing can still write its own page component
@@ -182,10 +228,12 @@ adapter name); give each its own when a kind appears twice
 `quiet` (keep the mouth shut on its own line so the emotion's mouth shows).
 Ground characters stand with their feet at (x, y); floaters (Sunny, Cloudia,
 Puff) are centred on (x, y). Every adapter gives `top(pose)` (head top, for
-`SleepZs` / `ShockMarks`), `mouth`, `hull`, `body`.
+`SleepZs` / `ShockMarks`), `mouth`, `hull`, `body`, and every one with a face
+`face` (where tails aim and the eye checks look; Rock's eye spread is 2.24,
+his shut arcs sit wide).
 
 `npm run book:cast` renders every adapter's options with the geometry drawn
-on (red ellipse = where tails stop, red dot = mouth, blue box = overlap box,
+on (red ellipse = the hull, the outline tails end beside (16px out), red dot = mouth, blue box = overlap box,
 green dot = top). Look there first when choosing a pose. `_props2.png` shows
 kit 2 staged on real pages (hiccup wide, holding breath, the big hic, hoops,
 Ray LEFT / ABOVE / LOW shadows, a giant night shadow, every ladybug pose) and

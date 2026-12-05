@@ -187,6 +187,11 @@ export const VOLCANO: CastAdapter<VolcanoPose> = {
     const f = faceOf(p);
     return { x: f.mouthX, y: f.mouthY };
   },
+  face: (p) => {
+    const f = faceOf(p);
+    const s = (f.mouthY - f.eyeY) / 38;
+    return { c: { x: f.x, y: f.eyeY + 8 * s }, s, spread: (f.eyeX[1] - f.eyeX[0]) / 2 / 23 / s };
+  },
   hull: (p) => {
     const f = faceOf(p);
     return { cx: f.mouthX, cy: f.mouthY + 1 * p.scale, rx: 30 * p.scale, ry: 13 * p.scale };

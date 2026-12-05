@@ -1,6 +1,6 @@
 import { BUBBLE_TINT } from "../bubble";
 import { BookDrip, bodyRect, hullOf, mouthOf, tailGap, toPage, type DripPose } from "../cast";
-import { STARTLE_HOP, type CastAdapter } from "./core";
+import { STARTLE_HOP, faceAbove, type CastAdapter } from "./core";
 import { ALL_EMOTIONS } from "./sheets";
 
 // Drip. Options: emotion, look, arms (rest | hips | cheer | clutch), shut
@@ -14,6 +14,7 @@ export const DRIP: CastAdapter<DripPose> = {
   name: "Drip",
   tint: BUBBLE_TINT.Drip,
   mouth: (p) => mouthOf("Drip", hop(p)),
+  face: (p) => faceAbove(mouthOf("Drip", hop(p)), 1.5 * p.scale),
   hull: (p) => hullOf("Drip", hop(p)),
   body: (p) => bodyRect("Drip", hop(p)),
   top: (p) => toPage("Drip", hop(p), { x: 0, y: -150 }),

@@ -57,6 +57,7 @@ const geom = rigGeometry<PipPose>(
     };
   },
   50,
+  FACE_SIZE,
 );
 
 export const PIP: CastAdapter<PipPose> = {

@@ -1,6 +1,7 @@
 import React from "react";
 import { kidTheme } from "../../lib/kid/theme";
 import { BOOK_FONT, BOOK_WEIGHT, type Rect } from "./frame";
+import type { FaceSpot } from "./cast/core";
 
 // The book speech bubble. Not the video SpeechBubble: no word limit, no pop,
 // explicit line breaks, a fill tinted by speaker, and a tail that is part of
@@ -60,12 +61,33 @@ export function layoutBubble(text: string, x: number, y: number, size: number): 
 
 type P = { x: number; y: number };
 
-/** Width of a tail where it leaves the bubble: short and fat. */
-export function tailBase(b: BubbleLayout): number {
-  return Math.max(76, Math.min(124, b.size * 1.05));
+/**
+ * Width of a tail where it leaves the bubble: short and FAT. At least
+ * 90–140 px (1.2 × text size); a longer tail widens with its length
+ * (0.55 px per px) so it stays a fat pointer, never a spear — up to 200 px
+ * or 0.85 of the bubble's shorter side, so the base does not wrap round a
+ * corner.
+ */
+export function tailBase(b: BubbleLayout, len = 0): number {
+  const lo = Math.max(90, Math.min(140, b.size * 1.2));
+  const w = b.rect.x1 - b.rect.x0;
+  const h = b.rect.y1 - b.rect.y0;
+  const cap = Math.max(lo, Math.min(TAIL_BASE_MAX, 0.85 * Math.min(w, h)));
+  return Math.min(Math.max(lo, len * TAIL_FAT), cap);
 }
 
-/** Longest a tail may be before the page warns: 4.5x its base width. */
+/** Base width per px of tail length (0.55: a tail is under ~2× as long as it is wide, up to the cap). */
+export const TAIL_FAT = 0.55;
+/** Widest a tail base gets. */
+export const TAIL_BASE_MAX = 200;
+/** Radius of the tail's rounded end: a blunt pointer, never a needle. */
+export function tailTipRadius(base: number): number {
+  return Math.max(10, base * 0.12);
+}
+
+/** Longest a tail may be before the page warns, in px at 1600 wide. */
+export const TAIL_WARN_PX = 170;
+/** @deprecated The page now warns on `TAIL_WARN_PX`; kept for old imports. */
 export const TAIL_MAX_RATIO = 4.5;
 
 /** Distance from the bubble outline to the tip (the tail's length). */
@@ -138,9 +160,40 @@ export function chooseSide(b: BubbleLayout, tip: P): TailPick {
   return best!;
 }
 
+/** The tail as drawn: its two base corners on the outline, the tip, and its widths. */
+export type TailShape = { a: P; z: P; anchor: P; tip: P; base: number; tipR: number };
+
+/** The tail's geometry (shared by the drawing and the page checks). */
+export function tailShape(b: BubbleLayout, tip: P): TailShape & { ia: number; iz: number; n: number; half: number } {
+  const pts = outline(b);
+  const n = pts.length;
+  const pick = chooseSide(b, tip);
+  const len = Math.hypot(tip.x - pick.anchor.x, tip.y - pick.anchor.y);
+  const base = tailBase(b, len);
+  // Half the base, in samples (~2px each); never more than a quarter of the outline.
+  const half = Math.min(Math.round(base / 2 / 2), Math.floor(n / 4));
+  const ia = (pick.index - half + n) % n;
+  const iz = (pick.index + half) % n;
+  return {
+    a: { x: pts[ia].x, y: pts[ia].y },
+    z: { x: pts[iz].x, y: pts[iz].y },
+    anchor: pick.anchor,
+    tip,
+    base,
+    tipR: Math.min(tailTipRadius(base), len * 0.3),
+    ia,
+    iz,
+    n,
+    half,
+  };
+}
+
 /**
  * One closed path: the rounded rectangle with the tail spliced in where
- * `chooseSide` says. `tip` is where the tail ends.
+ * `chooseSide` says. `tip` is where the tail ends. The tail is a fat wedge:
+ * near-straight sides bowed very slightly outwards (it stays wide until
+ * close to the end) and a rounded end, so even a longer tail reads as a
+ * pointer, not a spear or a hook.
  */
 function bubblePath(b: BubbleLayout, tip: P | null): string {
   const { x0, y0, x1, y1 } = b.rect;
@@ -154,43 +207,235 @@ function bubblePath(b: BubbleLayout, tip: P | null): string {
     );
   }
   const pts = outline(b);
-  const n = pts.length;
-  const pick = chooseSide(b, tip);
-  // Half the base, in samples (~2px each).
-  const half = Math.round(tailBase(b) / 2 / 2);
-  const ia = (pick.index - half + n) % n;
-  const iz = (pick.index + half) % n;
-  const pa = pts[ia];
-  const pz = pts[iz];
-  // Slight curve on both edges, bowed the same way: a comic tail, not a spike.
-  const bend = (p: P, q: P, k: number): P => ({
-    x: (p.x + q.x) / 2 + (q.y - p.y) * k,
-    y: (p.y + q.y) / 2 - (q.x - p.x) * k,
-  });
-  const c1 = bend(pa, tip, 0.08);
-  const c2 = bend(tip, pz, 0.08);
+  const t = tailShape(b, tip);
+  const { a: pa, z: pz, n, half, iz, tipR } = t;
+  // Axis from the middle of the base to the tip; `side` = pa's side of it.
+  const mid = { x: (pa.x + pz.x) / 2, y: (pa.y + pz.y) / 2 };
+  let ux = tip.x - mid.x;
+  let uy = tip.y - mid.y;
+  const ul = Math.hypot(ux, uy) || 1;
+  ux /= ul;
+  uy /= ul;
+  let nx = -uy;
+  let ny = ux;
+  if ((pa.x - mid.x) * nx + (pa.y - mid.y) * ny < 0) {
+    nx = -nx;
+    ny = -ny;
+  }
+  const tc = { x: tip.x - ux * tipR, y: tip.y - uy * tipR };
+  const L = { x: tc.x + nx * tipR, y: tc.y + ny * tipR };
+  const R = { x: tc.x - nx * tipR, y: tc.y - ny * tipR };
+  const C = { x: tc.x + ux * 2 * tipR, y: tc.y + uy * 2 * tipR };
+  const bow = t.base * 0.08;
+  const cA = { x: (pa.x + L.x) / 2 + nx * bow, y: (pa.y + L.y) / 2 + ny * bow };
+  const cZ = { x: (R.x + pz.x) / 2 - nx * bow, y: (R.y + pz.y) / 2 - ny * bow };
   const f = (v: number) => v.toFixed(1);
   let d = `M ${f(pz.x)} ${f(pz.y)}`;
   for (let k = 1; k < n - 2 * half; k++) {
     const q = pts[(iz + k) % n];
     d += ` L ${f(q.x)} ${f(q.y)}`;
   }
-  d += ` L ${f(pa.x)} ${f(pa.y)} Q ${f(c1.x)} ${f(c1.y)} ${f(tip.x)} ${f(tip.y)} Q ${f(c2.x)} ${f(c2.y)} ${f(pz.x)} ${f(pz.y)} Z`;
+  d +=
+    ` L ${f(pa.x)} ${f(pa.y)} Q ${f(cA.x)} ${f(cA.y)} ${f(L.x)} ${f(L.y)}` +
+    ` Q ${f(C.x)} ${f(C.y)} ${f(R.x)} ${f(R.y)}` +
+    ` Q ${f(cZ.x)} ${f(cZ.y)} ${f(pz.x)} ${f(pz.y)} Z`;
   return d;
 }
 
+// --- where the tail ends ----------------------------------------------------
+
+type Hull = { cx: number; cy: number; rx: number; ry: number };
+
+/** A face guessed from the mouth and hull, for callers that pass no `face`. */
+function guessFace(mouth: P, hull: Hull): FaceSpot {
+  const s = Math.min(hull.rx, hull.ry) / 85;
+  return { c: { x: mouth.x, y: mouth.y - 30 * s }, s };
+}
+
+/** The eyes of a face (page px): centres and a radius that covers lids and lashes. */
+export function faceEyes(face: FaceSpot): { eyes: [P, P]; r: number; lineY: number } {
+  const { c, s } = face;
+  const dx = 23 * (face.spread ?? 1) * s;
+  const y = c.y - 8 * s;
+  return { eyes: [{ x: c.x - dx, y }, { x: c.x + dx, y }], r: 21 * s, lineY: y };
+}
+
 /**
- * Where the tail ends: on the line from the bubble towards the speaker's
- * mouth, stopping `gap` px short of it (so it ends at the body, not in the
- * face).
+ * The zone a tail must never cross: eyes and brows (an ellipse round both
+ * eyes, from the brows down to just under the eyes).
+ */
+export function eyeZone(face: FaceSpot): Hull {
+  const { c, s } = face;
+  return { cx: c.x, cy: c.y - 13 * s, rx: (23 * (face.spread ?? 1) + 23) * s, ry: 27 * s };
+}
+
+const inEllipse = (e: Hull, x: number, y: number, grow = 0, k = 1) =>
+  ((x - e.cx) / (e.rx * k + grow)) ** 2 + ((y - e.cy) / (e.ry * k + grow)) ** 2 <= 1;
+
+/** Distance from q to the segment a–b. */
+function segDist(q: P, a: P, b: P): number {
+  const vx = b.x - a.x;
+  const vy = b.y - a.y;
+  const l2 = vx * vx + vy * vy || 1;
+  const t = Math.max(0, Math.min(1, ((q.x - a.x) * vx + (q.y - a.y) * vy) / l2));
+  return Math.hypot(q.x - a.x - vx * t, q.y - a.y - vy * t);
+}
+
+function inTriangle(q: P, a: P, b: P, c: P): boolean {
+  const d = (p1: P, p2: P, p3: P) => (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
+  const d1 = d(q, a, b);
+  const d2 = d(q, b, c);
+  const d3 = d(q, c, a);
+  const neg = d1 < 0 || d2 < 0 || d3 < 0;
+  const pos = d1 > 0 || d2 > 0 || d3 > 0;
+  return !(neg && pos);
+}
+
+/**
+ * Does the tail as drawn (its base corners and tip) run over the eyes or
+ * brows of `face`?
+ */
+export function tailHitsEyes(b: BubbleLayout, tip: P, face: FaceSpot): boolean {
+  const t = tailShape(b, tip);
+  const fe = faceEyes(face);
+  for (const e of fe.eyes) {
+    if (inTriangle(e, t.a, t.z, tip)) return true;
+    if (segDist(e, t.a, tip) < fe.r + 6 * face.s || segDist(e, t.z, tip) < fe.r + 6 * face.s) return true;
+  }
+  const zone = eyeZone(face);
+  for (let k = 0; k <= 20; k++) {
+    const u = k / 20;
+    for (const q of [t.a, t.z]) if (inEllipse(zone, q.x + (tip.x - q.x) * u, q.y + (tip.y - q.y) * u, 4 * face.s)) return true;
+  }
+  return false;
+}
+
+/**
+ * How much of the tail's middle line lies over the speaker's own hull (px),
+ * not counting the last `skip` px before the tip.
+ */
+function overBody(t: TailShape, hull: Hull, skip: number): number {
+  const mid = { x: (t.a.x + t.z.x) / 2, y: (t.a.y + t.z.y) / 2 };
+  const len = Math.hypot(t.tip.x - mid.x, t.tip.y - mid.y);
+  if (len < 1) return 0;
+  let n = 0;
+  const N = 24;
+  for (let k = 0; k < N; k++) {
+    const u = (k + 0.5) / N;
+    if (len * (1 - u) < skip) continue;
+    if (inEllipse(hull, mid.x + (t.tip.x - mid.x) * u, mid.y + (t.tip.y - mid.y) * u, 0, 0.97)) n++;
+  }
+  return (n / N) * len;
+}
+
+/**
+ * Where a tail ends for a speaker with a face: a short gap beside the MOUTH,
+ * on the cheek side nearest the bubble, never on the crown or tip of the
+ * head and never across the eyes or brows.
+ *
+ * Candidate tips, both sides of the face, always at least the outer edge of
+ * an eye (+8 face units) out from the face's centre line, so a tip never sits
+ * over the face:
+ *  - cheek band (from just under the eye centres, c − 6, down past the
+ *    mouth to the chin, c + 48 face units): on the hull outline (padded by `pad`); where the
+ *    outline is further out than 95 face units from the centre line (Rock,
+ *    Cloudia) the tip comes in to that width and lies over the body; where
+ *    there is no outline at that height (the Volcano's mouth-only hull) it
+ *    sits just past the eyes;
+ *  - above the band, on the outline just beside the face (a shoulder, up to
+ *    40 face units further out): for a bubble high above a head, where
+ *    coming round to the cheek would cost a much longer tail. The page warns
+ *    these as "above the eyes": that bubble wants re-laying by hand;
+ *  - under the chin, on the lower outline below the mouth (a bubble under a
+ *    floating speaker).
+ * Each costs its tail length + CHEEK_PULL px per px from the cheek on its side (the
+ * blush spot, c + (±45, 20)) + 2 px per px of tail lying over the speaker's
+ * body (short of the tip's last 30%) + 40 px for the side away from the
+ * bubble + 4 px per px under TAIL_MIN_PX (36) of length.
+ * A tail that would cross the eyes or brows is used only when nothing else
+ * is left.
+ */
+/** Shortest tail the aim prefers (a shorter one all but vanishes under the outline). */
+export const TAIL_MIN_PX = 36;
+/** How hard a tail is pulled round to the cheek, per px, against its own length. */
+export const CHEEK_PULL = 0.7;
+
+export function aimBesideMouth(b: BubbleLayout, face: FaceSpot, hull: Hull, pad = 16): P {
+  const { c, s } = face;
+  const E = { cx: hull.cx, cy: hull.cy, rx: hull.rx + pad, ry: hull.ry + pad };
+  const eyeOuter = (23 * (face.spread ?? 1) + 19) * s;
+  const minOut = eyeOuter + 8 * s;
+  const reach = Math.max(95 * s, minOut);
+  const bx = (b.rect.x0 + b.rect.x1) / 2;
+  const pref = b.rect.x1 < c.x ? -1 : b.rect.x0 > c.x ? 1 : bx >= c.x ? 1 : -1;
+  const y0 = c.y + 12 * s;
+  const cands: P[] = [];
+  for (const side of [1, -1]) {
+    for (let k = -6; k <= 12; k++) {
+      const y = y0 + k * 3 * s;
+      const dy = (y - E.cy) / E.ry;
+      const hx = Math.abs(dy) < 1 ? E.rx * Math.sqrt(1 - dy * dy) + (E.cx - c.x) * side : -Infinity;
+      cands.push({ x: c.x + side * Math.max(minOut, Math.min(reach, hx)), y });
+    }
+    // Shoulders: the upper outline beside the face, above the cheek band.
+    for (let k = 0; k <= 10; k++) {
+      const off = minOut + 4 * s * k;
+      const dx = (c.x + side * off - E.cx) / E.rx;
+      if (Math.abs(dx) >= 1) continue;
+      const y = E.cy - E.ry * Math.sqrt(1 - dx * dx);
+      if (y < y0 - 18 * s) cands.push({ x: c.x + side * off, y });
+    }
+  }
+  // Under the chin: the lower outline below the mouth (a bubble under a
+  // floating speaker — Sunny, Cloudia, Puff — or low beside a big face).
+  for (let k = 0; k <= 24; k++) {
+    const a = Math.PI * (0.1 + (0.8 * k) / 24); // lower half, either side of straight down
+    const tip = { x: E.cx + E.rx * Math.cos(a), y: E.cy + E.ry * Math.sin(a) };
+    if (tip.y > c.y + 40 * s) cands.push(tip);
+  }
+  let best: P = cands[0];
+  let bestCost = Infinity;
+  for (const tip of cands) {
+    const side = tip.x >= c.x ? 1 : -1;
+    const len = tailLength(b, tip);
+    // The cheek on this side (the rig's blush spot).
+    const kx = c.x + side * 45 * s;
+    const ky = c.y + 20 * s;
+    let cost = len + CHEEK_PULL * Math.hypot(tip.x - kx, tip.y - ky) + (side === pref ? 0 : 40);
+    // A tail must show: one shorter than TAIL_MIN_PX all but vanishes.
+    if (len < TAIL_MIN_PX) cost += 4 * (TAIL_MIN_PX - len);
+    if (cost >= bestCost) continue;
+    const t = tailShape(b, tip);
+    cost += 2 * overBody(t, hull, 0.3 * len);
+    if (cost >= bestCost) continue;
+    if (tailHitsEyes(b, tip, face)) cost += 5000;
+    if (cost < bestCost) {
+      bestCost = cost;
+      best = tip;
+    }
+  }
+  return best;
+}
+
+/**
+ * Where the tail ends.
+ *
+ * With a hull and a face (every speaker with a face; a face is guessed from
+ * the mouth and hull when the caller passes none): beside the mouth, see
+ * `aimBesideMouth`. With `face: null` (a speaker with no face: a drop,
+ * Flash): where the line towards `mouth` first meets the hull. With no hull
+ * (`tailTo`, an off-page speaker): towards `mouth`, `gap` px short of it.
  */
 export function tailTip(
   b: BubbleLayout,
   mouth: P,
   gap: number,
-  hull?: { cx: number; cy: number; rx: number; ry: number },
-  pad = 16,
+  hull?: Hull,
+  opts: number | { pad?: number; face?: FaceSpot | null } = 16,
 ): P {
+  const pad = typeof opts === "number" ? opts : (opts.pad ?? 16);
+  const faceOpt = typeof opts === "number" ? undefined : opts.face;
+  if (hull && faceOpt !== null) return aimBesideMouth(b, faceOpt ?? guessFace(mouth, hull), hull, pad);
   if (hull) {
     // Start from the point of the bubble nearest the mouth and walk towards
     // the mouth until we reach the body outline (expanded by `pad`).
@@ -204,11 +449,7 @@ export function tailTip(
         const t = i / steps;
         const x = sx + (mouth.x - sx) * t;
         const y = sy + (mouth.y - sy) * t;
-        if (inside(x, y)) {
-          // A tail always ends at the body outline, however short; the
-          // page layout keeps bubbles far enough away for it to read.
-          return { x, y };
-        }
+        if (inside(x, y)) return { x, y };
       }
     }
   }

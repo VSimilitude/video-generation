@@ -152,12 +152,14 @@ function makeShardAdapter(who: ShardName, tint: string): CastAdapter<ShardPose> 
       };
     },
     40,
+    FACE_SIZE,
   );
   const wrap = <T,>(f: (p: ShardPose) => T) => (p: ShardPose) => f(placed(who, p));
   return {
     name: SPECTRUM[i].name,
     tint,
     mouth: wrap(geom.mouth),
+    face: wrap(geom.face),
     hull: wrap(geom.hull),
     body: wrap(geom.body),
     top: wrap(geom.top),

@@ -76,6 +76,7 @@ const geom = rigGeometry<RayPose>(
       body: { x0: -186 * k, y0: face.y - 80 * k, x1: 186 * k, y1: FIT_Y + 150 * k },
       top: { x: face.x, y: face.y - 84 * k },
       flip: p.flip,
+      faceSize: FACE_SIZE * k,
     };
   },
   40,

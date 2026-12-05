@@ -35,12 +35,33 @@ export type Place = {
   quiet?: boolean;
 };
 
+/**
+ * Where a character's face is, in the rig's own face units (Character.tsx
+ * FACE): `c` is the face centre on the page and `s` the page px of one face
+ * unit. Eyes sit at c + (±23·spread·s, −8·s) with radius ~19·s, the mouth at
+ * c + (0, 30·s), the cheeks (blush) at c + (±45·s, 20·s). Bubble tails aim
+ * beside the mouth from this (bubble.tsx `tailTip`), and the page warns when
+ * a tail lands above the eyes or crosses them.
+ */
+export type FaceSpot = { c: Pt; s: number; spread?: number };
+
+/** A face whose mouth (page px) is 30 face units below its centre. */
+export function faceAbove(mouth: Pt, s: number, spread?: number): FaceSpot {
+  return { c: { x: mouth.x, y: mouth.y - 30 * s }, s, spread };
+}
+
 export type CastAdapter<P extends Place = Place> = {
   /** Default speaker name (book.json `who`, bubble `who`). */
   name: string;
   /** Pale bubble fill for this speaker. */
   tint: string;
   mouth: (p: P) => Pt;
+  /**
+   * The face, for aiming tails beside the mouth. Omit for a speaker with no
+   * face (a drop, Flash, a shadow): its tail stops where the line to `mouth`
+   * meets `hull`, as before.
+   */
+  face?: (p: P) => FaceSpot | undefined;
   hull: (p: P) => Ellipse;
   body: (p: P) => Rect;
   /** Top of the head, for z marks / shock marks (page px). */
@@ -163,13 +184,21 @@ export const Posture: React.FC<{ p: Place; children: React.ReactNode }> = ({ p, 
  */
 export function rigGeometry<P extends Place>(
   box: RigBox,
-  local: (p: P) => { mouth: Pt; hull: Ellipse; body: Rect; top: Pt; flip?: boolean },
+  local: (p: P) => { mouth: Pt; hull: Ellipse; body: Rect; top: Pt; flip?: boolean; faceSize?: number },
   gap = 60,
+  /** The rig's Face `size` in local units (or `faceSize` from `local`): adds `face`. */
+  faceSize?: number,
 ) {
   return {
     mouth: (p: P) => {
       const l = local(p);
       return localToPage(box, p, l.mouth, l.flip);
+    },
+    face: (p: P): FaceSpot | undefined => {
+      const l = local(p);
+      const size = l.faceSize ?? faceSize;
+      if (size === undefined) return undefined;
+      return faceAbove(localToPage(box, p, l.mouth, l.flip), size * p.scale);
     },
     hull: (p: P) => {
       const l = local(p);
