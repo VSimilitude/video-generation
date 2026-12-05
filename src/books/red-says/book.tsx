@@ -15,8 +15,7 @@ import {
   type PageSpec,
   type ShardPose,
 } from "../lib";
-import { SPECTRUM } from "../../lib/kid/characters/Ray";
-import { DizzyCurl, GroundShadow, HopMarks, SwirlMarks, UpsideFace } from "./props";
+import { DizzyCurl, DropMarks, DustPuffs, FlipArc, GroundShadow, HopMarks, SwirlMarks, WobbleMarks } from "./props";
 
 // "Red Says" — Little Big World book 9. Words and staging: manuscript.md
 // beside this file (the source of truth). Page N of the composition is page N.
@@ -28,26 +27,24 @@ import { DizzyCurl, GroundShadow, HopMarks, SwirlMarks, UpsideFace } from "./pro
 //
 // Two repeated drawings carry the beat:
 //   SILENCE    Red alone, large (RED_BIG) — 2, 5, 9, 12, 15, 19, 28; 29 and 34
-//              add only a bubble (same centre, same bottom edge, same tail tip).
+//              add only a bubble (same right edge, same bottom edge).
 //   "Red says" Orange alone, large (ORANGE_BIG) with the bubble in one place
-//              (same centre, same bottom edge, same tail tip) — 3, 6, 10, 13,
-//              16, 20, 21, 23, 26, 31. 33 is the same framing, scared.
+//              (same right edge, same bottom edge) — 3, 6, 10, 13, 16, 20, 21,
+//              23, 26, 31. 33 is the same framing, scared.
 //
 // Nobody is squashed: a hop raises the whole normal body, a spin is a tilt
-// plus swirl marks, upside down is the normal body turned 180° on the top of
-// its head, and sitting is the kit's `sit` (lowered behind a grassy mound).
+// plus swirl marks, upside down is the whole character turned 180° (face and
+// all) on the top of its head with wobble marks and a flip arc, and sitting
+// is the kit's `sit`, sunk deep behind its grassy mound.
 //
-// Tails: every bubble names its tip (`tailTo`) — a point just beside the
-// speaker's face, on the side the bubble is on — and sits so the tip is under
-// its flat bottom edge, so tails are short, leave the bottom edge square and
-// never land on a head.
+// Tails: the kit aims them beside the mouth; bubbles sit beside and a little
+// above the speaker's head so the tails stay short.
 
 const S = 1.35; // everyone's size on a wide page
 const RED_X = 1010;
 const ORANGE_AT = { x: 1310, y: G - 26, scale: 1.28 }; // a little behind Red
 const GREEN_X = 250;
 const YELLOW_X = 590;
-const SIT = 0.45;
 
 type Pose = Partial<ShardPose>;
 
@@ -67,79 +64,76 @@ const PAIR: CastEntry[] = [ORANGE_W, RED_W];
 
 // --- bubbles -----------------------------------------------------------------
 
-/** The face centre of a shard, page px (follows lean, sit, hop, headstand). */
-function faceOf(e: CastEntry) {
-  const m = e.adapter.mouth(e.pose);
-  const t = e.adapter.top(e.pose);
-  const len = Math.hypot(t.x - m.x, t.y - m.y) || 1;
-  const k = 27 * e.pose.scale; // the mouth is 27 local units below the face centre
-  return { x: m.x + ((t.x - m.x) / len) * k, y: m.y + ((t.y - m.y) / len) * k };
-}
+const SAFE = { x0: 64, x1: 1536 };
+/** Bubble size estimate (bubble.tsx layout; Fredoka SemiBold ~0.56 em a letter). */
+const bubbleW = (text: string, size: number) =>
+  Math.max(...text.split("\n").map((l) => l.length)) * size * 0.56 + size * 1.24;
+const bubbleH = (text: string, size: number) => text.split("\n").length * size * 1.14 + size * 0.92;
+const faceC = (e: CastEntry) => e.adapter.face!(e.pose)!.c;
+
 /**
- * A tail tip just outside the face's glow: `deg` is the page direction from
- * the face centre (0 = straight up, -90 = left, 90 = right).
+ * A bubble beside `e`'s face on `side` (1 right, -1 left): its inner edge
+ * `dx` px out from the face centre (negative overhangs the face), its bottom
+ * `dy` px from the face centre (negative = above).
  */
-function tipBy(e: CastEntry, deg: number, r = 100) {
-  const c = faceOf(e);
-  const a = (deg * Math.PI) / 180;
-  const d = r * e.pose.scale;
-  return { x: Math.round(c.x + Math.sin(a) * d), y: Math.round(c.y - Math.cos(a) * d) };
+function near(e: CastEntry, side: 1 | -1, text: string, size: number, dx?: number, dy?: number): BubbleSpec {
+  const c = faceC(e);
+  const k = e.pose.scale / S;
+  dx ??= -30 * k;
+  dy ??= -89 * k;
+  const w = bubbleW(text, size);
+  const h = bubbleH(text, size);
+  let x = c.x + side * (dx + w / 2);
+  x = Math.max(SAFE.x0 + w / 2, Math.min(SAFE.x1 - w / 2, x));
+  return { who: e.id, text, x: Math.round(x), y: c.y + dy - h / 2, size };
 }
-/** Centre y of a bubble whose bottom edge is at `bottom` (bubble.tsx layout). */
-const bubbleY = (text: string, size: number, bottom: number) => {
-  const n = text.split("\n").length;
-  return bottom - (n * size * 1.14 + size * 0.92) / 2;
-};
-/** A bubble by its centre x and bottom edge, tail to beside `e`'s face at `deg`. */
-const say = (e: CastEntry, deg: number, text: string, size: number, x: number, bottom: number, r?: number): BubbleSpec => ({
-  who: e.id,
-  text,
-  x,
-  y: bubbleY(text, size, bottom),
-  size,
-  tailTo: tipBy(e, deg, r),
-});
+/** A bubble by its right edge and bottom edge (the repeated close-ups). */
+function byRight(e: CastEntry, text: string, size: number, right: number, bottom: number): BubbleSpec {
+  const w = bubbleW(text, size);
+  return { who: e.id, text, x: Math.round(right - w / 2), y: Math.round(bottom - bubbleH(text, size) / 2), size };
+}
+
+/** Orange's line on a wide page: the bubble over HIM (centred on him as far as the page allows), never over Red. */
+function overOrange(text: string, size: number): BubbleSpec {
+  const c = faceC(ORANGE_W);
+  const w = Math.max(...text.split("\n").map((l) => l.length)) * size * 0.5 + size * 1.24;
+  const x = Math.min(c.x + 20, SAFE.x1 - w / 2);
+  // Red's head is right beside him, so the bubble cannot come down to his
+  // cheek from the side; it sits over him and its tail is hand-aimed down
+  // his near (left) side to the cheek, outside his head and clear of Red.
+  const f = ORANGE_W.adapter.face!(ORANGE_W.pose)!;
+  return {
+    who: ORANGE_W.id,
+    text,
+    x: Math.round(x),
+    y: Math.round(c.y - 95 - bubbleH(text, size) / 2),
+    size,
+    tailTo: { x: Math.round(c.x - 82 * f.s), y: Math.round(c.y + 14 * f.s) },
+  };
+}
 
 // --- the two repeated drawings -------------------------------------------------
 
 // SILENCE: Red alone, large. One cast array, nothing else on the page.
-const RED_BIG_E = red({ x: 1000, scale: 2.6 });
+const RED_BIG_E = red({ x: 1150, scale: 2.6 });
 const RED_BIG: CastEntry[] = [RED_BIG_E];
-const RED_TIP = tipBy(RED_BIG_E, -70);
-const RED_BUBBLE = { x: 600, bottom: 380, size: 100 };
+const RED_FACE = faceC(RED_BIG_E);
 
 const silence = (): PageSpec => ({ cast: RED_BIG });
 const redSpeaks = (text: string): PageSpec => ({
   cast: RED_BIG,
-  words: [
-    {
-      who: "Red",
-      text,
-      x: RED_BUBBLE.x,
-      y: bubbleY(text, RED_BUBBLE.size, RED_BUBBLE.bottom),
-      size: RED_BUBBLE.size,
-      tailTo: RED_TIP,
-    },
-  ],
+  words: [byRight(RED_BIG_E, text, 100, RED_FACE.x - 274, RED_FACE.y + 60)],
 });
 
-// "Red says": Orange alone, large, looking at us.
-const ORANGE_BIG_AT = { x: 1120, y: G, scale: 2.3 };
-const ORANGE_BIG: CastEntry[] = [orange(ORANGE_BIG_AT)];
-const ORANGE_BUBBLE = { x: 760, bottom: 470, size: 92 };
-const ORANGE_TIP = { x: 930, y: 570 };
-const orangeSays = (text: string): PageSpec => ({
+// "Red says": Orange alone, large, looking at us; the bubble's right and
+// bottom edges in one place every time.
+const ORANGE_BIG_AT = { x: 1180, y: G, scale: 2.3 };
+const ORANGE_BIG_E = orange(ORANGE_BIG_AT);
+const ORANGE_BIG: CastEntry[] = [ORANGE_BIG_E];
+const ORANGE_FACE = faceC(ORANGE_BIG_E);
+const orangeSays = (text: string, size = 92): PageSpec => ({
   cast: ORANGE_BIG,
-  words: [
-    {
-      who: "Orange",
-      text,
-      x: ORANGE_BUBBLE.x,
-      y: bubbleY(text, ORANGE_BUBBLE.size, ORANGE_BUBBLE.bottom),
-      size: ORANGE_BUBBLE.size,
-      tailTo: ORANGE_TIP,
-    },
-  ],
+  words: [byRight(ORANGE_BIG_E, text, size, ORANGE_FACE.x - 243, ORANGE_FACE.y + 60)],
 });
 
 // --- moves ---------------------------------------------------------------------
@@ -169,130 +163,120 @@ const swirlAround = (e: CastEntry, dir: 1 | -1, pushRight = 0, trimRightLow = 0)
 };
 
 /**
- * A headstander's face. The rig's face turned 180° reads as a broken face
- * (mouth on top, brows underneath), so a headstander is drawn neutral and
- * quiet (a small closed rig mouth, well inside the face disc) and his face is
- * painted out and redrawn the right way up for the reader by `UpsideFace`:
- * eyes and a small closed mouth, no brows. Drawn in the page's `over`.
+ * Upside down: the whole character turned over, rig face and all (mouth above
+ * the eyes, brows under them), on the top of its head. Wobble marks at the
+ * raised end of the body and a dotted flip arc over it, so a reader sees a
+ * headstand and not a hat. `arcDir` 1 = the arc comes down on the right.
  */
-const upFace = (e: CastEntry, mouth: "smile" | "flat" | "sad", look?: { x: number; y: number }) => {
-  const c = faceOf(e);
-  const fill = SPECTRUM[e.adapter === GREEN ? 3 : 2].fill;
-  return <UpsideFace cx={c.x} cy={c.y} scale={e.pose.scale} fill={fill} mouth={mouth} look={look} />;
+const headstandMarks = (e: CastEntry, arcDir: 1 | -1 = 1, arc = true) => {
+  const s = e.pose.scale;
+  const feet = e.pose.y; // the raised end of the ribbon
+  return (
+    <>
+      <GroundShadow x={e.pose.x} w={130 * s} />
+      <WobbleMarks x={e.pose.x} y={feet + 40 * s} w={190 * s} s={s / 1.35} />
+      {arc ? <FlipArc x={e.pose.x} top={feet - 70 * s} rx={150 * s} dir={arcDir} s={s / 1.35} /> : null}
+    </>
+  );
 };
 
 // --- sitting (35–39) -------------------------------------------------------------
 
+/** Sitting: the kit's sit, sunk deeper (ribbon behind the mound) so it reads. */
+const sat: Pose = { sit: 1, sitDrop: 62 };
+
 const sitters = (o: { yellow?: Pose; green?: Pose } = {}) => {
-  const g = green({ sit: SIT, ...o.green });
-  const y = yellow({ sit: SIT, ...o.yellow });
-  return { g, y, cast: [orange({ y: G, sit: SIT }), red({ sit: SIT }), g, y] };
+  const g = green({ ...sat, ...o.green });
+  const y = yellow({ ...sat, ...o.yellow });
+  return { g, y, cast: [orange({ y: G, ...sat }), red({ ...sat }), g, y] };
 };
 
 // --- pages -----------------------------------------------------------------------
 
 // 1, 4, 7: Yellow at the left
-const y1 = yellow({ x: 330, emotion: "happy", look: "right" });
-const y4 = yellow({ x: 330, emotion: "excited", look: "right" });
-const y7 = yellow({ x: 330, emotion: "neutral", look: "right", quiet: true });
+const y1 = yellow({ x: 330, emotion: "happy", look: "right", armsDown: true });
+const y4 = yellow({ x: 330, emotion: "excited", look: "right", armsDown: true });
+const y7 = yellow({ x: 720, emotion: "neutral", look: "right", quiet: true, armsDown: true });
 // 8: Green wanders in at the far left
 const g8 = green({ x: 170, emotion: "happy", look: "right" });
 // 11: both mid-hop
 const hopG = green({ y: G - HOP, emotion: "neutral" });
-const hopY = yellow({ y: G - HOP, emotion: "excited" });
+const hopY = yellow({ y: G - HOP, emotion: "excited", armsDown: true });
 // 14: both spinning (a tilt; Green one way, Yellow the other)
-const spinG = green({ lean: -16, emotion: "grumpy", quiet: true });
-const spinY = yellow({ lean: 16, emotion: "excited" });
-// 17 / cover: on their heads (Yellow's arms off: upside down they hung over his face)
-const UP_G_X = 180;
-const UP_Y_X = 520;
-// Rig face neutral + quiet: it is painted out and redrawn by `upFace`.
-const upG = (o: Pose = {}) =>
-  green(headstand(GREEN, { x: UP_G_X, y: G, scale: S, ...o, emotion: "neutral", quiet: true }));
-const upY = (o: Pose = {}) =>
-  yellow(headstand(YELLOW, { x: UP_Y_X, y: G, scale: S, arms: false, ...o, emotion: "neutral", quiet: true }));
-// 17 stands them a little further left than the cover, so Yellow's tail has
-// room to come down past the end of his ribbon to beside his face.
-const UP17_G_X = 150;
-const UP17_Y_X = 450;
-const up17G = upG({ x: UP17_G_X });
-const up17Y = upY({ x: UP17_Y_X });
+// (just the two players: Red and Orange are off this page)
+const spinG = green({ x: 900, lean: -16, emotion: "grumpy", quiet: true });
+const spinY = yellow({ x: 1290, lean: 16, emotion: "excited" });
+// 17: on their heads, just the two players, a little closer (Yellow's arms
+// off: upside down they hung over his face)
+const UP_S = 1.6;
+const up17G = green(headstand(GREEN, { x: 330, y: G, scale: UP_S, emotion: "grumpy", quiet: true }));
+const up17Y = yellow(headstand(YELLOW, { x: 1250, y: G, scale: UP_S, arms: false, emotion: "excited" }));
 // 18: Green, still upside down, close-up
-const up18 = green(headstand(GREEN, { x: 1180, y: G, scale: 2.3, emotion: "neutral", quiet: true }));
+const up18 = green(headstand(GREEN, { x: 1180, y: G, scale: 2.3, emotion: "sad", quiet: true }));
 // cover
-const upCoverG = upG();
-const upCoverY = upY();
+const upCoverG = green(headstand(GREEN, { x: 235, y: G, scale: S, emotion: "happy", quiet: true }));
+const upCoverY = yellow(headstand(YELLOW, { x: 580, y: G, scale: S, arms: false, emotion: "happy", quiet: true }));
 // 22: hop AND spin
 const messG = green({ y: G - HOP, lean: -18, emotion: "neutral" });
 const messY = yellow({ y: G - HOP - 30, lean: 20, emotion: "excited" });
-// 24
-const g24 = green({ emotion: "grumpy", quiet: true, lean: -6 });
-const y24 = yellow({ emotion: "excited" });
+// 24: the two players, closer (Red and Orange are off this page)
+const g24 = green({ x: 300, scale: 1.7, emotion: "grumpy", quiet: true, lean: -6 });
+const y24 = yellow({ x: 1250, scale: 1.7, emotion: "excited", look: "left", armsDown: true });
 // 25
-const y25 = yellow({ emotion: "skeptical", look: "right", quiet: true });
-// 27: Yellow right up to Red
-// arms down here: up, his right hand lay across Red's face
-const y27 = yellow({ x: 785, emotion: "neutral", look: "right", quiet: true, arms: false });
+const y25 = yellow({ emotion: "skeptical", look: "right", quiet: true, armsDown: true });
+// 27: Yellow right beside Red, clear of him, looking at him
+const y27 = yellow({ x: 710, emotion: "neutral", look: "right", quiet: true, armsDown: true });
 // 32
 const g32 = green({ emotion: "skeptical", look: "right", quiet: true });
-// 35, 36
+// 35: everybody sits at once (wide)
 const s35 = sitters({ green: { emotion: "happy" }, yellow: { emotion: "happy", look: "left" } });
-const s36 = sitters({ green: { emotion: "happy" }, yellow: { emotion: "happy", look: "right" } });
+// 36: Yellow and Red, closer: Yellow waving at Red
+const Y36 = yellow({ x: 1180, scale: 1.9, ...sat, emotion: "happy", look: "left", armsDown: true });
+const R36 = red({ x: 380, scale: 1.9, ...sat });
 // 37, 38
-const red37 = red({ x: 1000, scale: 2.4, sit: SIT });
-const orange38 = orange({ x: 1000, y: G, scale: 0.95, sit: SIT });
+const red37 = red({ x: 1120, scale: 2.4, ...sat });
+const orange38 = orange({ ...ORANGE_BIG_AT, ...sat });
 
 const PAGES: PageSpec[] = [
   // 0 — cover
   {
     kind: "cover",
-    // Orange is mid-sentence with no bubble: a cast entry only talks when it
-    // has a bubble, so he is drawn in `html` with `speaking` on (clear of Red).
-    cast: [upCoverG, upCoverY, red({ x: 900 })],
+    // Orange is mid-sentence with no bubble, deadpan: a plain neutral face.
+    cast: [upCoverG, upCoverY, red({ x: 960 }), orange({ x: 1270 })],
     under: () => (
       <>
-        <GroundShadow x={UP_G_X} w={160} />
-        <GroundShadow x={UP_Y_X} w={160} />
-      </>
-    ),
-    over: () => (
-      <>
-        {upFace(upCoverG, "smile")}
-        {upFace(upCoverY, "smile")}
+        {headstandMarks(upCoverG, -1, false)}
+        {headstandMarks(upCoverY, 1)}
       </>
     ),
     html: (
       <>
-        <ORANGE.Draw pose={{ ...ORANGE_AT, x: 1220, emotion: "neutral", look: "camera" }} speaking />
         <Lettering lines={["Red Says"]} x={800} y={110} size={210} color="#e0473c" />
         <SmallText text="A Little Big World book" x={800} y={420} size={52} />
       </>
     ),
   },
   // 1 — Yellow arrives, waving
-  { cast: [y1, ...PAIR], words: [say(y1, 20, "Hi, Red!\nHi, Orange!\nLet's play a game!", 92, 580, 600, 112)] },
+  { cast: [y1, ...PAIR], words: [near(y1, 1, "Hi, Red!\nHi, Orange!\nLet's play\na game!", 92)] },
   // 2
   silence(),
   // 3
   orangeSays("Red says yes."),
   // 4
-  { cast: [y4, ...PAIR], words: [say(y4, 20, "Great!\nWhat game?", 110, 520, 600, 112)] },
+  { cast: [y4, ...PAIR], words: [near(y4, 1, "Great!\nWhat game?", 110)] },
   // 5
   silence(),
   // 6
   orangeSays("Red says\nthe game is\nRed Says."),
-  // 7 — two bubbles: Yellow asks (higher, left), Orange answers
+  // 7 — two bubbles: Yellow asks (left), Orange answers (right)
   {
     cast: [y7, ...PAIR],
-    words: [
-      say(y7, 20, "How do\nyou play?", 100, 420, 560, 112),
-      say(ORANGE_W, 15, "Red says.\nYou do.", 100, 1250, 600, 112),
-    ],
+    words: [near(y7, -1, "How do\nyou play?", 80, 145, 0), overOrange("Red\nsays.\nYou do.", 84)],
   },
   // 8 — Green wanders in at the far left
   {
     cast: [g8, yellow({ emotion: "happy", look: "left" }), ...PAIR],
-    words: [say(g8, 75, "Can I\nplay?", 104, 330, 560), say(ORANGE_W, 15, "Red says\nyes.", 100, 1250, 600, 112)],
+    words: [near(g8, 1, "Can I\nplay?", 104), overOrange("Red\nsays\nyes.", 92)],
   },
   // 9
   silence(),
@@ -301,7 +285,7 @@ const PAGES: PageSpec[] = [
   // 11 — mid-hop
   {
     cast: [hopG, hopY, ...PAIR],
-    words: [say(hopY, 20, "Great hop,\neverybody!", 104, 560, 440, 112)],
+    words: [near(hopY, 1, "Great hop,\neverybody!", 104)],
     under: () => (
       <>
         <HopMarks x={GREEN_X} bottom={G - HOP - 4} w={260} />
@@ -315,12 +299,11 @@ const PAGES: PageSpec[] = [
   orangeSays("Red says spin."),
   // 14 — spinning
   {
-    cast: [spinG, spinY, ...PAIR],
-    words: [say(spinG, 60, "I do not\nlike spin.", 104, 380, 560)],
+    cast: [spinG, spinY],
+    words: [near(spinG, -1, "I do not\nlike spin.", 92, 170, 0)],
     under: () => (
       <>
-        {/* Green's right arrow pushed out and its low end trimmed: clear of his ribbon end and the tail */}
-        {swirlAround(spinG, -1, 30, 28)}
+        {swirlAround(spinG, -1)}
         {swirlAround(spinY, 1)}
       </>
     ),
@@ -329,31 +312,22 @@ const PAGES: PageSpec[] = [
   silence(),
   // 16
   orangeSays("Red says\nstand on\nyour head."),
-  // 17 — upside down
+  // 17 — upside down (just the players, a little closer)
   {
-    cast: [up17G, up17Y, ...PAIR],
-    // The tail drops straight down past the end of his ribbon to beside his face.
-    words: [{ ...say(up17Y, 75, "Great\nupside down,\nGreen!", 88, 560, 692), tailTo: { x: 655, y: 880 } }],
+    cast: [up17G, up17Y],
+    words: [near(up17Y, -1, "Great\nupside\ndown,\nGreen!", 88, 172, 70)],
     under: () => (
       <>
-        <GroundShadow x={UP17_G_X} w={170} />
-        <GroundShadow x={UP17_Y_X} w={170} />
-      </>
-    ),
-    over: () => (
-      <>
-        {upFace(up17G, "flat")}
-        {upFace(up17Y, "smile", { x: -0.8, y: 0 })}
+        {headstandMarks(up17G, -1)}
+        {headstandMarks(up17Y, 1)}
       </>
     ),
   },
-  // 18 — Green, still upside down, close-up (the tail leaves the bubble's
-  // right side: above him is his own ribbon)
+  // 18 — Green, still upside down, close-up
   {
     cast: [up18],
-    words: [{ who: "Green", text: "Does Red say\nsit down?", x: 540, y: 860, size: 100, tailTo: tipBy(up18, -90, 95) }],
-    under: () => <GroundShadow x={1180} w={300} />,
-    over: () => upFace(up18, "sad", { x: 0, y: 0.9 }),
+    words: [near(up18, -1, "Does Red say\nsit down?", 100, 243, 60)],
+    under: () => headstandMarks(up18, 1, false),
   },
   // 19
   silence(),
@@ -375,20 +349,23 @@ const PAGES: PageSpec[] = [
   },
   // 23
   orangeSays("Red says\nsay banana."),
-  // 24 — Yellow excited, Green grumpy and dizzy
+  // 24 — Yellow excited (first, up high), Green grumpy and dizzy
   {
-    cast: [g24, y24, ...PAIR],
-    words: [say(y24, 30, "Banana!", 116, 800, 440, 112), say(g24, 75, "Banana.", 88, 280, 668)],
-    under: () => <DizzyCurl x={95} y={760} s={1.1} />,
+    cast: [g24, y24],
+    words: [near(y24, -1, "Banana!", 110, 180, 20), near(g24, 1, "Banana.", 88, 190, 220)],
+    over: () => {
+      const t = g24.adapter.top(g24.pose);
+      return <DizzyCurl x={t.x - 10} y={t.y - 20} s={2.4} />;
+    },
   },
   // 25 — Yellow has stopped
-  { cast: [green(), y25, ...PAIR], words: [say(y25, -20, "Orange.\nDid Red say\nall that?", 100, 560, 600, 112)] },
+  { cast: [green(), y25, ...PAIR], words: [near(y25, 1, "Orange.\nDid Red say\nall that?", 100)] },
   // 26 — the same drawing as page 3
   orangeSays("Red says yes."),
   // 27 — Yellow comes right up to Red
   {
     cast: [green({ look: "right" }), ...PAIR, y27],
-    words: [say(y27, -20, "Red? Did\nyou say\nbanana?", 100, 620, 600, 112)],
+    words: [near(y27, -1, "Red? Did\nyou say\nbanana?", 100)],
   },
   // 28
   silence(),
@@ -397,32 +374,55 @@ const PAGES: PageSpec[] = [
   // 30 — (no words) staring at Red
   { cast: [green({ emotion: "amazed", look: "right" }), yellow({ emotion: "amazed", look: "right" }), ...PAIR] },
   // 31
-  orangeSays("Red says\nhe said nothing."),
+  orangeSays("Red says\nhe said\nnothing."),
   // 32 — they turn to Orange
   {
     cast: [g32, yellow({ emotion: "skeptical", look: "right" }), ...PAIR],
-    words: [say(g32, 35, "So who\nsaid hop.", 108, 400, 620)],
+    words: [near(g32, 1, "So who\nsaid hop.", 108)],
   },
   // 33 — (no words) Orange alone; for the first time his face changes
   { cast: [orange({ ...ORANGE_BIG_AT, emotion: "scared", shake: 1 })] },
   // 34 — the same drawing, with a bubble
   redSpeaks("Orange says\nsit down."),
-  // 35 — everybody sits at once
-  { cast: s35.cast, words: [say(s35.g, 35, "This is a\nnice spot.", 104, 420, 620)] },
-  // 36 — Yellow waves at Red
-  { cast: s36.cast, words: [say(s36.y, -40, "Great game,\nRed!", 108, 560, 560, 110)] },
+  // 35 — everybody sits at once: a big drop, plonk marks and dust
+  {
+    cast: s35.cast,
+    words: [near(s35.g, 1, "This is a\nnice spot.", 104)],
+    under: () => (
+      <>
+        {s35.cast.map((e) => (
+          <DustPuffs key={e.id} x={e.pose.x} w={250 * e.pose.scale} s={e.pose.scale / 1.35} />
+        ))}
+      </>
+    ),
+    over: () => (
+      <>
+        {s35.cast
+          .filter((e) => e !== s35.g && e !== s35.y)
+          .map((e) => {
+            const t = e.adapter.top(e.pose);
+            return <DropMarks key={e.id} x={t.x} y={t.y - 6} s={e.pose.scale / 1.35} />;
+          })}
+      </>
+    ),
+  },
+  // 36 — Yellow, sitting, close to us, waves at Red (just the two of them)
+  { cast: [R36, Y36], words: [near(Y36, -1, "Great\ngame,\nRed!", 96, 210, 40)] },
   // 37 — Red, sitting, close
-  { cast: [red37], words: [say(red37, -70, "Peace and\nquiet.", 110, 600, 460)] },
-  // 38 — Orange, sitting, small
-  { cast: [orange38], words: [say(orange38, -90, "What\nRed said.", 96, 640, 960, 85)] },
+  { cast: [red37], words: [byRight(red37, "Peace and\nquiet.", 110, faceC(red37).x - 254, faceC(red37).y + 60)] },
+  // 38 — Orange, sitting, close
+  {
+    cast: [orange38],
+    words: [byRight(orange38, "What\nRed said.", 100, faceC(orange38).x - 243, faceC(orange38).y + 60)],
+  },
   // 39 — end page: all four sitting in a row, Yellow waving at us
   {
     kind: "end",
     cast: [
-      green({ x: 300, scale: 1.1, sit: SIT, emotion: "happy" }),
-      yellow({ x: 620, scale: 1.1, sit: SIT, emotion: "happy", look: "camera" }),
-      red({ x: 960, scale: 1.1, sit: SIT }),
-      orange({ x: 1290, y: G, scale: 1.1, sit: SIT }),
+      green({ x: 260, scale: 1.65, ...sat, emotion: "happy" }),
+      yellow({ x: 620, scale: 1.65, ...sat, emotion: "happy", look: "camera" }),
+      red({ x: 980, scale: 1.65, ...sat }),
+      orange({ x: 1340, y: G, scale: 1.65, ...sat }),
     ],
     html: <SmallText text="The End" x={800} y={1112} size={64} />,
   },

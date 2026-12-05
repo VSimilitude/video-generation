@@ -10,7 +10,10 @@ import {
   Puddle,
   ROCK,
   SmallText,
+  SoundWord,
+  bookJsonOf,
   makeBook,
+  type BookDef,
   on,
   rectsOverlap,
   soundRect,
@@ -248,7 +251,7 @@ const BLUE_SET: CastAdapter<ShardPose> = {
       <>
         {pose.shake ? (
           <PageSvg>
-            <ShakeSide cx={h.cx} cy={h.cy + 20 * k} rx={100 * k} ry={90 * k} side={1} pairs={pose.shake > 0.5 ? 3 : 2} width={Math.max(5, 8 * pose.scale)} />
+            <ShakeSide cx={h.cx} cy={h.cy + 20 * k} rx={100 * k} ry={90 * k} side={1} pairs={2} width={Math.max(5, 8 * pose.scale)} />
           </PageSvg>
         ) : null}
         <BLUE.Draw pose={{ ...pose, shake: 0 }} speaking={speaking} />
@@ -259,6 +262,30 @@ const BLUE_SET: CastAdapter<ShardPose> = {
 const blue = (o: Partial<ShardPose> = {}): CastEntry => on(BLUE_SET, { ...BLUE_AT, emotion: "excited", look: "left", ...o } as ShardPose, { tint: TINT.blue });
 
 const R = rock();
+
+// --- speech bubbles ----------------------------------------------------------------
+//
+// The kit aims every tail beside the speaker's mouth; each bubble sits BESIDE
+// its speaker (just outside the body box) at face height. Where the set has
+// no side room, the page is a closer two-shot (or drops a character who is
+// not in the line), keeping the set order Puff, Drip, Blue, Rock.
+
+const SAFE = { x0: 64, x1: 1536 };
+const bW = (t: string, s: number) => Math.max(...t.split("\n").map((l) => l.length)) * s * 0.6 + s * 1.24;
+const bH = (t: string, s: number) => t.split("\n").length * s * 1.14 + s * 0.92;
+/** A bubble just outside `e`'s body box on `side`, its bottom `dy` px below the face centre. */
+function by(e: CastEntry, side: 1 | -1, text: string, size: number, dy = 0, o: Partial<Word> = {}): Word {
+  const c = e.adapter.face!(e.pose)!.c;
+  const b = e.adapter.body(e.pose);
+  const w = bW(text, size);
+  const edge = side > 0 ? b.x1 + 8 : b.x0 - 8;
+  const x = Math.max(SAFE.x0 + w / 2, Math.min(SAFE.x1 - w / 2, edge + (side * w) / 2));
+  return { who: e.id, text, x, y: c.y + dy - bH(text, size) / 2, size, ...o } as Word;
+}
+/** A closer shot's own puddle (the set's, nearer the camera). */
+const puddleAt = (cx: number, rx = 215) => () => <Puddle cx={cx} cy={G + 22} size={{ rx, ry: rx * 0.23 }} foam />;
+/** The puddle where it always is: just left of Drip, as on the set (316 px x her scale left of her, 174 px x scale across). */
+const puddleBy = (d: CastEntry) => puddleAt(d.pose.x - (316 * d.pose.scale), 174 * d.pose.scale);
 
 // --- page assembly ---------------------------------------------------------------
 
@@ -381,7 +408,7 @@ const dive = (page: 4 | 35, dripEmotion: DripPose["emotion"]): PageSpec =>
   close(
     page,
     [drip({ x: 1230, y: G + 90, scale: 1.75, emotion: dripEmotion, look: "left", quiet: dripEmotion !== "excited", arms: dripEmotion === "excited" ? "cheer" : undefined })],
-    [{ sound: "BLOOP.", x: 640, y: 280, size: 170, tilt: -6 }],
+    [{ sound: "BLOOP.", x: 640, y: 280, size: 170, tilt: -6, ring: 2.5 }],
     [],
     {
       ground: true,
@@ -519,7 +546,7 @@ const air = (o: Partial<ShardPose> = {}) => blue({ ...BLUE_AIR, lean: (o.dir ?? 
     ),
     html: (
       <>
-        <Lettering lines={["Sorry, Bubble!"]} x={800} y={250} size={215} color="#1f7fd6" ring={9} />
+        <Lettering lines={["Sorry, Bubble!"]} x={800} y={250} size={215} color="#1f7fd6" ring={9} openCounters={16} />
         <SmallText text="A Little Big World book" x={800} y={555} size={58} />
       </>
     ),
@@ -528,24 +555,49 @@ const air = (o: Partial<ShardPose> = {}) => blue({ ...BLUE_AIR, lean: (o.dir ?? 
 
 // 1 — Drip beside her soapy puddle (proud); Rock
 PAGES.push(
-  wide(1, [R, drip({ emotion: "proud", look: "camera" })], [{ who: "Drip", text: "This is\nmy puddle.\nIt is a\nsoapy puddle.", x: 700, y: 480, size: 76 }]),
+  (() => {
+    // a little closer: Drip and her puddle, Rock at the right edge
+    const d = drip({ x: 900, scale: 1.3, emotion: "proud", look: "camera" });
+    return wide(1, [rock({ x: 1440, scale: 1.2 }), d], [by(d, -1, "This is\nmy puddle.\nIt is a\nsoapy\npuddle.", 76, 20)], {
+      puddle: false,
+      under: puddleBy(d),
+    });
+  })(),
 );
 
-// 2 — Puff rushes in from the left (excited)
+// 2 — Puff rushes in from the left (excited); a little closer
+const P2 = puff({ x: 460, y: 640, scale: 1.2, emotion: "excited", look: "right", motion: 1, bank: 8 });
+const D2 = drip({ x: 1350, scale: 1.25, emotion: "neutral", look: "left" });
 PAGES.push(
   wide(
     2,
-    [R, drip({ emotion: "neutral", look: "left" }), puff({ x: 300, y: 760, emotion: "excited", look: "down", motion: 1, bank: 8 })],
-    [{ who: "Puff", text: "A puddle!\nCan I jump in?", x: 400, y: 470, size: 88 }],
+    [P2, D2],
+    [by(P2, 1, "A puddle!\nCan I\njump in?", 76, 20)],
+    { puddle: false, under: puddleBy(D2) },
   ),
 );
 
-// 3 — Drip (skeptical)
+// 3 — Drip (skeptical); the whole set (her words up at her right, over Rock's head)
+const P3 = drip({ emotion: "skeptical", look: "left", quiet: true });
+/**
+ * A bubble at Drip's right on the set, its bottom just above Rock's and
+ * Blue's heads. That is above her eye line, so the kit would end the tail on
+ * her shoulder; the tail is hand-aimed (`cheekTail`) down to her cheek.
+ */
+const OVER_SET = -65;
+/** Just outside Drip's outline on `side`, at her mouth's height (her cheek). */
+const cheekTail = (e: CastEntry, side: 1 | -1, pad = 14): Partial<Word> => {
+  const d = e.pose as DripPose;
+  const m = DRIP.mouth(d);
+  const h = DRIP.hull(d);
+  const u = Math.max(-1, Math.min(1, (m.y - 6 - h.cy) / h.ry));
+  return { tailTo: { x: Math.round(h.cx + side * (h.rx * Math.sqrt(1 - u * u) + pad)), y: Math.round(m.y - 6) } } as Partial<Word>;
+};
 PAGES.push(
   wide(
     3,
-    [R, drip({ emotion: "skeptical", look: "left", quiet: true }), puff({ emotion: "happy", look: "right" })],
-    [{ who: "Drip", text: "You are air.\nAir does not\njump in.", x: 760, y: 480, size: 84 }],
+    [R, P3, puff({ emotion: "happy", look: "right" })],
+    [by(P3, 1, "You are air.\nAir does not\njump in.", 84, OVER_SET, cheekTail(P3, 1))],
   ),
 );
 
@@ -567,7 +619,8 @@ PAGES.push(
   }),
 );
 
-const P6 = [R, drip({ emotion: "excited", look: "up" }), puff({ y: 850, emotion: "amazed", look: "up", quiet: true })];
+// a closer two-shot: Puff up out of the puddle at the left, Drip at the right
+const P6 = [puff({ x: 650, y: 850, scale: 1.0, emotion: "amazed", look: "up", quiet: true }), drip({ x: 950, scale: 1.0, emotion: "excited", look: "up" })];
 // 6 — Puff pops back up out of the puddle (amazed), looking up; Drip (excited); Puff first
 PAGES.push(
   wide(
@@ -575,29 +628,31 @@ PAGES.push(
     P6,
     [
       // short tails: the bubbles sit down close, each tail lands beside the speaker's mouth
-      { who: "Puff", text: "What are\nTHOSE?", x: 300, y: 530, size: 88, tailTo: edgeToward(P6[2], { x: 470, y: 620 }) },
-      { who: "Drip", text: "Bubbles!\nYou made\nbubbles!", x: 1000, y: 600, size: 84, tailTo: edgeToward(P6[1], { x: 900, y: 860 }) },
+      by(P6[0], -1, "What are\nTHOSE?", 76, 20),
+      by(P6[1], 1, "Bubbles!\nYou made\nbubbles!", 76),
     ],
     {
       over: () => (
         <>
-          <FallingDrops x={PUDDLE.cx - 130} y={780} r={80} />
-          <FallingDrops x={PUDDLE.cx + 140} y={790} r={70} />
+          <FallingDrops x={650 - 130} y={780} r={80} />
+          <FallingDrops x={650 + 140} y={790} r={70} />
         </>
       ),
+      puddle: false,
+      under: puddleBy(P6[1]),
     },
   ),
 );
 
 // 7 — close-up: Puff nose to nose with one bubble (amazed); the puff of air inside shows clearly
-const P7 = { ...PUFF_AT, x: 750, y: 800, scale: 2.0, emotion: "amazed", look: "right", quiet: true, opacity: 0.95, outline: 0.9 } as PuffPose;
+const P7 = { ...PUFF_AT, x: 860, y: 800, scale: 2.0, emotion: "amazed", look: "right", quiet: true, opacity: 0.95, outline: 0.9 } as PuffPose;
 PAGES.push(
   close(
     7,
     [on(PUFF, P7, { tint: TINT.puff })],
-    [{ who: "Puff", text: "There is\nair inside.\nThat is ME\nin there!", x: 300, y: 560, size: 76, tailTo: puffEdge(P7, -172) }],
+    [by(on(PUFF, P7, { tint: TINT.puff }), -1, "There is\nair inside.\nThat is ME\nin there!", 76, 40)],
     [
-      { id: "C", x: 1270, y: 600, r: 225, puff: 2.2 },
+      { id: "C", x: 1345, y: 600, r: 225, puff: 2.2 },
       // the other four, small and far off in the sky behind
       { id: "A", x: 560, y: 150, r: 34 },
       { id: "B", x: 900, y: 110, r: 30 },
@@ -607,37 +662,44 @@ PAGES.push(
   ),
 );
 
-// 8 — Drip beside the same bubble (proud)
+// 8 — Drip beside the same bubble (proud); Rock out of this shot
+const P8 = drip({ emotion: "proud", look: "upLeft" });
 PAGES.push(
   wide(
     8,
-    [R, drip({ emotion: "proud", look: "upLeft" }), puff({ emotion: "happy", look: "upRight" })],
-    [{ who: "Drip", text: "And water\noutside.\nThat is ME\nout there!", x: 880, y: 470, size: 76 }],
+    [R, puff({ emotion: "happy", look: "upRight" }), P8],
+    [by(P8, 1, "And water\noutside.\nThat is ME\nout there!", 76, OVER_SET, cheekTail(P8, 1))],
   ),
 );
 
 // 9 — Drip and Puff together under the five bubbles (both happy)
 PAGES.push(
-  wide(9, [R, drip({ emotion: "happy", look: "up" }), puff({ emotion: "happy", look: "up" })], [{ who: "Drip", text: "We made\nfive!", x: 780, y: 500, size: 104 }]),
+  (() => {
+    const d = drip({ emotion: "happy", look: "up" });
+    return wide(9, [R, puff({ emotion: "happy", look: "up" }), d], [by(d, 1, "We made\nfive!", 104, OVER_SET, cheekTail(d, 1))]);
+  })(),
 );
 
-// 10 — Puff (excited), waving up at them
+// 10 — Puff (excited), waving up at them; a closer two-shot
+const P10 = puff({ x: 730, y: 700, scale: 1.2, emotion: "excited", look: "up", arms: "wave" });
+const D10 = drip({ x: 1150, scale: 1.1, emotion: "happy", look: "up" });
 PAGES.push(
   wide(
     10,
-    [R, drip({ emotion: "happy", look: "up" }), puff({ emotion: "excited", look: "up", arms: "wave" })],
-    [{ who: "Puff", text: "Hi, me!\nHi, me!\nHi, other me!", x: 360, y: 470, size: 84 }],
+    [P10, D10],
+    [by(P10, -1, "Hi, me!\nHi, me!\nHi, other\nme!", 76, 20)],
+    { puddle: false, under: puddleBy(D10) },
   ),
 );
 
 // 11 — Blue streaks in from the right (excited)
 {
-  const b = air({ look: "upLeft" });
+  const b = air({ y: 760, look: "upLeft" });
   PAGES.push(
     wide(
       11,
       [R, drip({ emotion: "amazed", look: "right", quiet: true }), puff({ emotion: "amazed", look: "right", quiet: true }), b],
-      [{ who: "Blue", text: "First!\nI am first\nto see them!", x: 1265, y: 440, size: 80, tailTo: beside(b, 1) }],
+      [by(b, -1, "First! I am\nfirst to\nsee them!", 76, 40)],
       { under: () => <ZigZag pts={[{ x: 1640, y: 360 }, { x: 1470, y: 640 }, { x: 1560, y: 760 }, mid(b)]} /> },
     ),
   );
@@ -651,7 +713,8 @@ PAGES.push(
     wide(
       12,
       [R, drip({ emotion: "scared", look: "upRight", quiet: true }), puff({ emotion: "scared", look: "upRight", quiet: true }), b],
-      [{ sound: "POP.", x: 1320, y: 340, size: 130, tilt: 8 }],
+      // POP. beside the burst, clear of his zig-zag
+      [{ sound: "POP.", x: 1415, y: 330, size: 92, tilt: 8 }],
       { under: () => <ZigZag pts={[{ x: 1640, y: 600 }, { x: 1340, y: 500 }, d, mid(b)]} /> },
     ),
   );
@@ -667,7 +730,7 @@ PAGES.push(
     close(
       13,
       [b],
-      [{ who: "Blue", text: "Sorry,\nbubble!", x: 330, y: 440, size: 100, tailTo: edgeToward(b, { x: 560, y: 600 }) }],
+      [{ who: "Blue", text: "Sorry,\nbubble!", x: 330, y: 440, size: 100 }],
       // the four left, far off behind him
       [
         { id: "A", x: 520, y: 140, r: 40 },
@@ -683,11 +746,15 @@ PAGES.push(
 // 14 — Drip (scared), arms up; Blue zig-zagging about
 {
   const b = air({ x: 1040, y: 760, dir: 1, look: "left" });
+  // Puff is out of this shot: Drip's words take his place at her left
+  // arms up over her head (not by her cheeks), so her tail reaches her cheek
+  const P14 = drip({ emotion: "scared", look: "right", quiet: true, arms: "cheer" });
   PAGES.push(
     wide(
       14,
-      [R, drip({ emotion: "scared", arms: "cheer", look: "right", quiet: true }), puff({ emotion: "scared", look: "right", quiet: true }), b],
-      [{ who: "Drip", text: "Blue!\nSlow down!", x: 560, y: 480, size: 100 }],
+      [R, P14, b],
+      // shifted left, clear of her raised arm (the tail comes in under it to her cheek)
+      [(() => { const w = by(P14, -1, "Blue!\nSlow\ndown!", 88, 20) as Word & { x: number }; return { ...w, x: w.x - 45 } as Word; })()],
       { under: () => <ZigZag pts={[{ x: 1500, y: 330 }, { x: 1300, y: 600 }, { x: 1180, y: 380 }, mid(b)]} /> },
     ),
   );
@@ -696,20 +763,21 @@ PAGES.push(
 // 15 — Blue has bounced off the edge of the page and gone through another one
 {
   const bb = place("B", 15);
-  const b = air({ dir: 1, look: "upLeft", emotion: "amazed", quiet: true });
+  const b = air({ y: 700, dir: 1, look: "upLeft", emotion: "amazed", quiet: true });
   PAGES.push(
     wide(
       15,
       [R, drip({ emotion: "scared", look: "up", quiet: true }), puff({ emotion: "scared", look: "up", quiet: true }), b],
       [
-        { sound: "POP.", x: 380, y: 340, size: 110, tilt: -8 },
-        { who: "Blue", text: "Sorry,\nother\nbubble!", x: 1290, y: 430, size: 84, tailTo: beside(b, 1) },
+        // POP. inside the V of his zig-zag under the burst, clear of the lines
+        { sound: "POP.", x: 495, y: 400, size: 104, tilt: -8 },
+        by(b, 1, "Sorry,\nother\nbubble!", 76, 60),
       ],
       {
         under: () => (
           <>
-            <ZigZag pts={[{ x: 1640, y: 760 }, { x: 72, y: 460 }, bb, { x: 760, y: 560 }, mid(b)]} />
-            <BounceTicks x={72} y={460} dir={-1} />
+            <ZigZag pts={[{ x: 1640, y: 760 }, { x: 72, y: 600 }, bb, { x: 760, y: 560 }, mid(b)]} />
+            <BounceTicks x={72} y={600} dir={-1} />
           </>
         ),
       },
@@ -719,16 +787,21 @@ PAGES.push(
 
 // 16 — Puff (scared), Blue (scared) with the zig-zag behind him; Puff first
 {
-  const b = air({ emotion: "scared", look: "left", quiet: true });
+  // a two-shot: Puff and Blue, his zig-zag behind him low on the right
+  const b = air({ y: 760, emotion: "scared", look: "left", quiet: true });
+  const p = puff({ x: 640, y: 700, scale: 1.0, emotion: "scared", look: "right", quiet: true });
   PAGES.push(
     wide(
       16,
-      [R, drip({ emotion: "scared", look: "right", quiet: true }), puff({ emotion: "scared", look: "right", quiet: true }), b],
-      [
-        { who: "Puff", text: "Stop\nmoving!", x: 330, y: 440, size: 100 },
-        { who: "Blue", text: "I can not\nstop.\nI am Blue.", x: 1300, y: 440, size: 84, tailTo: beside(b, 1) },
-      ],
-      { under: () => <ZigZag pts={[{ x: 1640, y: 640 }, { x: 1480, y: 860 }, { x: 1300, y: 660 }, mid(b)]} /> },
+      [p, b],
+      // one row, level tops: Puff's question (left) reads first
+      (() => {
+        const q = by(p, -1, "Stop\nmoving!", 84, 20) as Word & { y: number };
+        const top = q.y - bH("Stop\nmoving!", 84) / 2;
+        const a = by(b, 1, "I can not\nstop.\nI am Blue.", 76, 0) as Word & { y: number };
+        return [q, { ...a, y: top + bH("I can not\nstop.\nI am Blue.", 76) / 2 } as Word];
+      })(),
+      { puddle: false, under: () => <>{puddleAt(640, 200)()}<ZigZag pts={[{ x: 1640, y: 980 }, { x: 1480, y: 820 }, { x: 1300, y: 960 }, mid(b)]} /></> },
     ),
   );
 }
@@ -743,8 +816,8 @@ PAGES.push(
       17,
       [R, drip({ emotion: "scared", look: "up", quiet: true }), puff({ emotion: "scared", look: "up", quiet: true }), b],
       [
-        { sound: "POP. POP.", x: 420, y: 300, size: 100, tilt: -5 },
-        { who: "Blue", text: "Sorry!\nSorry!", x: 1220, y: 470, size: 96, tailTo: beside(b, 1) },
+        { sound: "POP. POP.", x: 1150, y: 340, size: 100, tilt: -5 },
+        by(b, -1, "Sorry!\nSorry!", 88, 80),
       ],
       { under: () => <ZigZag pts={[{ x: -40, y: 420 }, a, { x: 620, y: 330 }, e, { x: 1540, y: 540 }, mid(b)]} /> },
     ),
@@ -762,36 +835,36 @@ const AT_MIDDLE = { drip: { x: 0.6, y: -1 }, puff: { x: 1, y: -0.8 }, blue: "upL
 PAGES.push(wide(18, stare(AT_MIDDLE)));
 
 // 19 — close-up: Puff (scared) beside the last bubble, the puff of air inside clear to see
-const P19 = { ...PUFF_AT, x: 1110, y: 820, scale: 2.3, flip: true, emotion: "scared", look: "left", quiet: true, opacity: 0.95, outline: 0.9 } as PuffPose;
+const P19 = { ...PUFF_AT, x: 1250, y: 820, scale: 2.3, flip: true, emotion: "scared", look: "left", quiet: true, opacity: 0.95, outline: 0.9 } as PuffPose;
 PAGES.push(
   close(
     19,
     [on(PUFF, P19, { tint: TINT.puff })],
-    [{ who: "Puff", text: "That is\nthe last me!", x: 1220, y: 300, size: 88, tailTo: puffEdge(P19, -55) }],
-    [{ id: "C", x: 520, y: 560, r: 250, puff: 2.2 }],
+    [by(on(PUFF, P19, { tint: TINT.puff }), -1, "That is\nthe last me!", 88, 120)],
+    [{ id: "C", x: 470, y: 380, r: 230, puff: 2.2 }],
   ),
 );
 
-// 20 — Drip (scared), whispering
-// (her bubble up and to her right, clear of her tip; a short tail in from the side to her mouth)
+// 20 — closer on Drip (scared), whispering, the last bubble right above her
+// (a close-up, like 19 and 21 either side of it)
 {
-  const cast = stare(AT_MIDDLE);
-  const d = cast[1].pose as DripPose;
-  const m = DRIP.mouth(d);
-  const h = DRIP.hull(d);
-  const u = Math.max(-1, Math.min(1, (m.y - h.cy) / h.ry));
-  const tailTo = { x: h.cx + h.rx * Math.sqrt(1 - u * u), y: m.y };
-  PAGES.push(wide(20, cast, [{ who: "Drip", text: "Nobody\nmove.", x: 960, y: 640, size: 76, tailTo }]));
+  const d = drip({ x: 1000, scale: 1.9, emotion: "scared", arms: "rest", look: { x: 0.1, y: -1 }, quiet: true });
+  PAGES.push(
+    close(20, [d], [by(d, -1, "Nobody\nmove.", 88, 40)], [{ id: "C", x: 1040, y: 220, r: 130, puff: 1.6 }], {
+      ground: true,
+      under: puddleBy(d),
+    }),
+  );
 }
 
 // 21 — close-up: Puff (scared), cheeks plainly puffed out, holding himself in
 {
-  const pose = { x: 880, y: 720, scale: 2.6, emotion: "scared", look: { x: 0.6, y: -0.6 }, quiet: true, swell: 1, opacity: 0.95, outline: 0.9 } as PuffPose;
+  const pose = { x: 950, y: 720, scale: 2.6, emotion: "scared", look: { x: 0.6, y: -0.6 }, quiet: true, swell: 1, opacity: 0.95, outline: 0.9 } as PuffPose;
   PAGES.push(
     close(
       21,
       [on(PUFF, pose, { tint: TINT.puff })],
-      [{ who: "Puff", text: "Nobody\nbreathe.", x: 330, y: 270, size: 104, tailTo: puffEdge(pose, -150) }],
+      [by(on(PUFF, pose, { tint: TINT.puff }), -1, "Nobody\nbreathe.", 88, 40)],
       [{ id: "C", x: 1380, y: 220, r: 110 }],
       { over: () => <FullCheeks m={PUFF.mouth(pose)} k={pose.scale} /> },
     ),
@@ -826,49 +899,49 @@ PAGES.push(
   );
 }
 
-// 24 — Drip (happy), sagging with relief
-PAGES.push(
-  wide(
-    24,
-    [R, drip({ emotion: "happy", look: "camera", lean: -8 }), puff({ emotion: "happy", look: { x: 1, y: -0.2 } }), blue({ emotion: "happy", look: "upRight", shake: 0.5 })],
-    [{ who: "Drip", text: "Phew.", x: 660, y: 540, size: 110 }],
-    { ballsOver: true },
-  ),
-);
+// 24 — Drip (happy), sagging with relief: a two-shot of her and Rock, the
+// bubble on him (the same framing as 26)
+const TWO_ROCK = { ...R_POSE, x: 1400, scale: 1.2 } as RockPose;
+const twoShotBall = () => {
+  const r = Math.round((HOME.C.r * TWO_ROCK.scale) / ROCK_AT.scale);
+  const at = onRockOf(TWO_ROCK, r, 0.45);
+  return { id: "C", x: at.x, y: at.y, r, puff: 1.4 };
+};
+{
+  const d = drip({ x: 230, scale: 1.0, emotion: "happy", arms: "rest", look: { x: 1, y: -0.4 }, lean: -8 });
+  PAGES.push(close(24, [rock(TWO_ROCK), d], [by(d, 1, "Phew.", 100, 10)], [twoShotBall()], { ground: true, ballsOver: true }));
+}
 
 // 25 and 30 — Rock, large: the same framing (25 with the bubble on him, 30 without)
 const BIG_ROCK = { ...R_POSE, x: 560, y: G + 60, scale: 1.7 } as RockPose;
 /** His tail ends on his dome up and to the right of his face (his face is low in the middle of him): the bubble sits close above. */
-const BIG_ROCK_TAIL = rockEdge(BIG_ROCK, -52);
+/** Rock's bubble beside him at face height (his tail comes in at his side). */
+const ROCK_DY = 30;
 
 // 25 — Rock, large (neutral), the bubble sitting on top of him
 {
   const r = Math.round(HOME.C.r * (BIG_ROCK.scale / ROCK_AT.scale) * 0.95);
   const at = onRockOf(BIG_ROCK, r);
   PAGES.push(
-    close(25, [rock(BIG_ROCK)], [{ who: "Rock", text: "Something\nis on me.", x: 1110, y: 500, size: 84, tailTo: BIG_ROCK_TAIL }], [{ id: "C", x: at.x, y: at.y, r, puff: 1.6 }], {
+    close(25, [rock(BIG_ROCK)], [by(rock(BIG_ROCK), 1, "Something\nis on me.", 76, ROCK_DY)], [{ id: "C", x: at.x, y: at.y, r, puff: 1.6 }], {
       ground: true,
       ballsOver: true,
     }),
   );
 }
 
-// 26 — Drip (scared), Rock (neutral); Drip first
+// 26 — Drip (scared), Rock (neutral); Drip first (her words high at her right, his low at his left)
+const P26 = drip({ x: 230, scale: 1.0, emotion: "scared", arms: "rest", look: { x: 1, y: -0.4 }, quiet: true });
 // (a two-shot, closer than the set: room for Rock's line beside his face, short tail, full-size text)
 {
-  const rk = { ...R_POSE, x: 1150, scale: 1.5 } as RockPose;
-  const r = Math.round((HOME.C.r * rk.scale) / ROCK_AT.scale);
-  const at = onRockOf(rk, r, 0.45);
+  const rk = TWO_ROCK;
   PAGES.push(
     close(
       26,
-      [rock(rk), drip({ x: 540, scale: 1.4, emotion: "scared", look: { x: 1, y: -0.4 }, quiet: true })],
-      [
-        { who: "Drip", text: "Do NOT\nmove!", x: 300, y: 380, size: 96 },
-        { who: "Rock", text: "I do not\nmove.", x: 1352, y: 470, size: 80, tailTo: rockEdge(rk, -62) },
-      ],
-      [{ id: "C", x: at.x, y: at.y, r, puff: 1.4 }],
-      { ground: true, ballsOver: true, under: () => <Puddle cx={170} cy={G + 50} size={{ rx: 200, ry: 46 }} foam /> },
+      [rock(rk), P26],
+      [by(P26, 1, "Do NOT\nmove!", 84, -60), by(rock(rk), -1, "I do not\nmove.", 84, 240)],
+      [twoShotBall()],
+      { ground: true, ballsOver: true },
     ),
   );
 }
@@ -877,24 +950,25 @@ const BIG_ROCK_TAIL = rockEdge(BIG_ROCK, -52);
 PAGES.push(watching(27), watching(28), watching(29));
 
 // 30 — Rock, large (neutral)
-PAGES.push(close(30, [rock(BIG_ROCK)], [{ who: "Rock", text: "Sorry,\nbubble.", x: 1080, y: 500, size: 96, tailTo: BIG_ROCK_TAIL }], [], { ground: true }));
+PAGES.push(close(30, [rock(BIG_ROCK)], [by(rock(BIG_ROCK), 1, "Sorry,\nbubble.", 88, ROCK_DY)], [], { ground: true }));
 
 // 31 — Puff (amazed), the tiny wisp drifting past his nose
 {
-  const pose = { x: 560, y: 760, scale: 1.9, emotion: "amazed", look: { x: 1, y: -0.2 }, quiet: true, opacity: 0.95, outline: 0.9 } as PuffPose;
+  const pose = { x: 900, y: 760, scale: 1.9, emotion: "amazed", look: { x: 1, y: -0.2 }, quiet: true, opacity: 0.95, outline: 0.9 } as PuffPose;
   PAGES.push(
-    close(31, [on(PUFF, pose, { tint: TINT.puff })], [{ who: "Puff", text: "Oh.\nI got out.", x: 360, y: 280, size: 104, tailTo: puffEdge(pose, -140) }], [], {
-      over: () => <Wisp x={820} y={1010} s={2.1} dir={1} />,
+    close(31, [on(PUFF, pose, { tint: TINT.puff })], [by(on(PUFF, pose, { tint: TINT.puff }), -1, "Oh.\nI got\nout.", 104, 40)], [], {
+      over: () => <Wisp x={1160} y={1010} s={2.1} dir={1} />,
     }),
   );
 }
 
-// 32 — Drip (sad), looking up at the empty sky
+// 32 — Drip (sad), looking up at the empty sky; the whole set (her words up at her right)
+const P32 = drip({ emotion: "sad", look: "up", quiet: true });
 PAGES.push(
   wide(
     32,
-    [R, drip({ emotion: "sad", look: "up", quiet: true }), puff({ emotion: "sad", look: "down", quiet: true }), blue({ emotion: "sad", look: "down", shake: 0.5, quiet: true })],
-    [{ who: "Drip", text: "But the bubbles\nare all gone.", x: 720, y: 500, size: 88 }],
+    [R, P32, puff({ emotion: "sad", look: "up", quiet: true }), blue({ emotion: "sad", look: "down", shake: 0.5, quiet: true })],
+    [by(P32, 1, "But the\nbubbles\nare all\ngone.", 84, OVER_SET, cheekTail(P32, 1))],
   ),
 );
 
@@ -905,7 +979,7 @@ PAGES.push(
   const pose = { x: 1080, y: G + 175, scale: 2.3, emotion: "sad", look: "down", quiet: true, lean: -7 } as ShardPose;
   const h = BLUE.hull(pose);
   PAGES.push(
-    close(33, [blue(pose)], [{ who: "Blue", text: "Sorry, Puff.\nSorry, Drip.", x: 430, y: 580, size: 96, tailTo: edgeToward(blue(pose), { x: 740, y: 700 }) }], [], {
+    close(33, [blue(pose)], [{ who: "Blue", text: "Sorry, Puff.\nSorry, Drip.", x: 430, y: 580, size: 96 }], [], {
       ground: true,
       over: () => <Tear x={h.cx - h.rx * 0.3} y={h.cy - h.ry * 0.05} s={2.2} />,
     }),
@@ -919,8 +993,9 @@ PAGES.push(
   PAGES.push(
     wide(
       34,
-      [R, d, puff({ emotion: "sad", look: "right", quiet: true }), blue({ emotion: "sad", look: "left", shake: 0.5, quiet: true })],
-      [{ who: "Drip", text: "Puff.\nJump in again.", x: 760, y: 470, size: 84 }],
+      // Puff and Drip only: her idea is about him and the puddle
+      [puff({ emotion: "sad", look: "right", quiet: true }), d],
+      [by(d, 1, "Puff.\nJump in\nagain.", 84)],
       { over: () => <ExclaimMark x={t.x - 110} y={t.y + 70} size={120} tilt={-12} /> },
     ),
   );
@@ -939,29 +1014,36 @@ const UP = (o: { blue?: Partial<ShardPose>; drip?: Partial<DripPose>; puff?: Par
 PAGES.push(lotsPage(36, UP(), []));
 
 // 37 — Blue (excited), shaking with the effort of not moving
-PAGES.push(lotsPage(37, UP({ blue: { emotion: "excited", look: "upLeft", shake: 1 } }), [{ who: "Blue", text: "Can I\npop ONE?", x: 1100, y: 560, size: 100 }]));
+{
+  // the whole set: Blue's words up at his right, over Rock's head
+  const cast = UP({ blue: { emotion: "excited", look: "upLeft", shake: 1, restRibbon: true } });
+  PAGES.push(lotsPage(37, cast, [by(cast[3], 1, "Can I\npop ONE?", 84, OVER_SET, { tailTo: beside(cast[3], 1) } as Partial<Word>)]));
+}
 
 // 38 — Drip (happy)
-PAGES.push(lotsPage(38, UP({ drip: { look: "right" }, blue: { emotion: "excited", shake: 1, look: "left" } }), [{ who: "Drip", text: "You can\npop one.", x: 720, y: 500, size: 100 }]));
+{
+  // the whole set: Drip's words up at her right, over Blue's head
+  const cast = UP({ drip: { look: "right" }, blue: { emotion: "excited", shake: 1, look: "left" } });
+  PAGES.push(lotsPage(38, cast, [by(cast[1], 1, "You can\npop one.", 80, OVER_SET, cheekTail(cast[1], 1))]));
+}
 
 // 39 — Blue's zig-zag goes through four; Drip and Puff laughing
 {
-  const b = air({ x: 1300, y: 700, dir: 1, emotion: "excited", look: "camera" });
+  // high at the right, over Rock (who is back in the shot)
+  const b = air({ x: 1380, y: 480, dir: 1, emotion: "excited", look: "camera" });
   const pops: Ball[] = [
     { id: "p1", x: 150, y: 520, r: 50 },
     { id: "p2", x: 400, y: 400, r: 46 },
-    { id: "p3", x: 690, y: 560, r: 52 },
-    { id: "p4", x: 980, y: 430, r: 48 },
+    { id: "p3", x: 690, y: 360, r: 52 },
+    { id: "p4", x: 980, y: 330, r: 48 },
   ];
   const ZAG = [{ x: -40, y: 380 }, ...pops, mid(b)];
   PAGES.push(
     lotsPage(
       39,
       [R, drip({ emotion: "excited", look: "up", arms: "cheer" }), puff({ emotion: "excited", look: "up", arms: "cheer" }), b],
-      [
-        { sound: "POP. POP. POP. POP.", x: 520, y: 230, size: 72, tilt: -3 },
-        { who: "Blue", text: "Sorry! Sorry!\nSorry! Sorry!", x: 1250, y: 300, size: 76 },
-      ],
+      // his bubble at his left under the zig-zag, its bottom above Drip's tip
+      [{ sound: "POP. POP. POP. POP.", x: 520, y: 230, size: 72, tilt: -3 }, by(b, -1, "Sorry! Sorry!\nSorry! Sorry!", 76, 355)],
       { pops, path: ZAG, under: () => <ZigZag pts={ZAG} /> },
     ),
   );
@@ -986,22 +1068,33 @@ PAGES.push(lotsPage(38, UP({ drip: { look: "right" }, blue: { emotion: "excited"
   );
 }
 
-/**
- * Tails to the side of the face, never the crown: any bubble that does not
- * aim its own tail ends on its speaker's outline at about eye height, on the
- * side the bubble is on (Drip's tip and Rock's dome were getting crown tails).
- */
-for (const page of PAGES) {
-  page.words = page.words?.map((w) => {
-    if ("sound" in w || w.tailTo || w.noTail) return w;
-    const e = page.cast?.find((c) => c.id === w.who);
-    if (!e) return w;
-    const h = e.adapter.hull(e.pose);
-    const side = w.x < h.cx ? -1 : 1;
-    const deg = e.adapter === ROCK ? -18 : -10;
-    const a = (deg * Math.PI) / 180;
-    return { ...w, tailTo: { x: h.cx + side * Math.cos(a) * h.rx, y: h.cy + Math.sin(a) * h.ry } };
-  });
-}
+// Tails: the kit aims every one beside the speaker's mouth (no hand-set tailTo).
 
-export const BOOK = makeBook({ slug: "sorry-bubble", title: "Sorry, Bubble!", pages: PAGES });
+// Drawing pages: the Bold face's "B" has a hairline gap at its middle bar
+// that the ink ring outlines as a dark shape in the counter, so BLOOP. is
+// drawn with `openCounters` (SoundWord: the ink ring only outside the
+// letters, small counters plain paper); its words are dropped from the drawn page, book.json still comes
+// from PAGES.
+const sealed = (p: PageSpec): PageSpec => {
+  const w = (p.words ?? []) as Word[];
+  const s = soundsOf(w);
+  return {
+    ...p,
+    words: w.filter((x) => !("sound" in x)),
+    html: (
+      <>
+        {p.html}
+        {s.map((x, i) => (
+          <SoundWord key={i} text={x.sound} x={x.x} y={x.y} size={x.size} rotate={x.tilt} color={x.color} ring={x.ring} ringColor={x.ringColor} openCounters={14} />
+        ))}
+      </>
+    ),
+  };
+};
+const DRAWN = PAGES.map((p, i) => (i === 4 || i === 35 ? sealed(p) : p));
+const META = { slug: "sorry-bubble", title: "Sorry, Bubble!" };
+
+export const BOOK: BookDef = {
+  ...makeBook({ ...META, pages: DRAWN }),
+  bookJson: () => bookJsonOf({ ...META, pages: PAGES }),
+};
