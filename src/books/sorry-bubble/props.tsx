@@ -399,7 +399,8 @@ export const DiveBackEnd: React.FC<{ x: number; waterY: number; s: number; flip?
         </g>
         {arms.map((a, i) => (
           <g key={i}>
-            <path d={a.d} stroke={kidTheme.airEdge} strokeWidth={15} strokeLinecap="round" fill="none" />
+            {/* his own arms: pale (the rig's edge colour, see-through), blue hands */}
+            <path d={a.d} stroke={kidTheme.airEdge} strokeWidth={15} strokeLinecap="round" fill="none" opacity={0.45} />
             <circle cx={a.hand[0]} cy={a.hand[1]} r={13} fill={kidTheme.airEdge} />
           </g>
         ))}
@@ -421,8 +422,8 @@ export const DiveBackEnd: React.FC<{ x: number; waterY: number; s: number; flip?
         <g transform={`rotate(${tilt}) rotate(-90) translate(${-sink} 0)`}>
           <path d={body} fill={kidTheme.air} opacity={0.95} />
           <path d={roundPuff(44, 0.6)} fill={kidTheme.airLight} opacity={0.7} transform="translate(40 -12)" />
-          <path d={body} fill="none" stroke={kidTheme.airEdge} strokeWidth={7} strokeLinejoin="round" opacity={0.9} />
-          <path d={body} fill="none" stroke={kidTheme.airEdge} strokeWidth={10} strokeLinecap="round" strokeDasharray="112 26 64 22 84 28" />
+          {/* his normal broken vapour edge (as the rig draws it), no solid outline */}
+          <path d={body} fill="none" stroke={kidTheme.airEdge} strokeWidth={10} strokeLinecap="round" strokeDasharray="112 26 64 22 84 28" opacity={0.7} />
         </g>
       </g>
     </g>

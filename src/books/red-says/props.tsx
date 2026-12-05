@@ -162,3 +162,73 @@ export const DizzyCurl: React.FC<{ x: number; y: number; s?: number }> = ({ x, y
     <path d={`M ${pts.join(" L ")}`} stroke={INK} strokeWidth={7 * s} strokeLinecap="round" fill="none" opacity={0.6} />
   );
 };
+
+/**
+ * Wobble marks for a headstander: little bracket ticks either side of the
+ * raised end of the body (the "legs" in the air), so the balance reads.
+ * (x, y) = the middle of the raised end, `w` = its width.
+ */
+export const WobbleMarks: React.FC<{ x: number; y: number; w: number; s?: number }> = ({ x, y, w, s = 1 }) => (
+  <g stroke={INK} strokeWidth={8 * s} strokeLinecap="round" fill="none" opacity={0.6}>
+    {[-1, 1].map((side) =>
+      [0, 1].map((k) => {
+        const bx = x + side * (w / 2 + (24 + k * 26) * s);
+        const h = (44 - k * 10) * s;
+        return <path key={`${side}${k}`} d={`M ${bx} ${y - h / 2} Q ${bx + side * 14 * s} ${y} ${bx} ${y + h / 2}`} />;
+      }),
+    )}
+  </g>
+);
+
+/**
+ * The flip arc: a big curved arrow from the ground on one side, up over the
+ * body and down the other side, so a reader sees the character turned over.
+ * `x` = the body's centre, `top` = the arc's highest y, `rx` = half its width,
+ * `dir` 1 = left to right.
+ */
+export const FlipArc: React.FC<{ x: number; top: number; rx: number; dir?: 1 | -1; s?: number; ground?: number }> = ({
+  x,
+  top,
+  rx,
+  dir = 1,
+  s = 1,
+  ground = G - 40,
+}) => {
+  const x0 = x - dir * rx;
+  const x1 = x + dir * rx;
+  const y1 = ground - 70 * s;
+  // A half-ellipse from (x0, ground) over the top to (x1, y1).
+  const d = `M ${x0} ${ground} C ${x0} ${top - 10 * s} ${x1} ${top - 10 * s} ${x1} ${y1}`;
+  const L = 34 * s;
+  return (
+    <g stroke={INK} strokeWidth={9 * s} strokeLinecap="round" strokeLinejoin="round" fill="none" opacity={0.55}>
+      <path d={d} strokeDasharray={`${26 * s} ${18 * s}`} />
+      <path d={`M ${x1 - L * 0.7} ${y1 - L * 0.8} L ${x1} ${y1} L ${x1 + L * 0.7} ${y1 - L * 0.8}`} />
+    </g>
+  );
+};
+
+/** Little dust puffs kicked up at the ground either side of someone sitting down hard. */
+export const DustPuffs: React.FC<{ x: number; w: number; s?: number }> = ({ x, w, s = 1 }) => (
+  <g fill="#e8dcc2" stroke="#c9b48a" strokeWidth={4 * s} opacity={0.95}>
+    {[-1, 1].map((side) =>
+      [0, 1, 2].map((k) => {
+        const cx = x + side * (w / 2 + (14 + k * 30) * s);
+        const r = (22 - k * 5) * s;
+        return <circle key={`${side}${k}`} cx={cx} cy={G - 8 * s - k * 12 * s} r={r} />;
+      }),
+    )}
+  </g>
+);
+
+/** Downward "plonk" ticks above a head that has just dropped (sitting down at once). */
+export const DropMarks: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
+  <g stroke={INK} strokeWidth={8 * s} strokeLinecap="round" fill="none" opacity={0.55}>
+    {[-1, 0, 1].map((k) => (
+      <g key={k}>
+        <line x1={x + k * 40 * s} y1={y - 70 * s + Math.abs(k) * 16 * s} x2={x + k * 40 * s} y2={y - 20 * s + Math.abs(k) * 16 * s} />
+        <path d={`M ${x + k * 40 * s - 12 * s} ${y - 32 * s + Math.abs(k) * 16 * s} L ${x + k * 40 * s} ${y - 18 * s + Math.abs(k) * 16 * s} L ${x + k * 40 * s + 12 * s} ${y - 32 * s + Math.abs(k) * 16 * s}`} />
+      </g>
+    ))}
+  </g>
+);

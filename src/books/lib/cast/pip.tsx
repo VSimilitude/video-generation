@@ -29,6 +29,15 @@ export type PipPose = Omit<Place, "slump"> & {
   shut?: boolean;
   /** Override the shut-eye shape (default happy "^ ^"; see core shutEyes). */
   shutShape?: ShutShape;
+  /**
+   * Ink round her white fluff, 0..1 (default 0 = none, the rig as drawn).
+   * Her strands are paper-white and vanish on cream paper; this rings every
+   * shape of her with a thin warm-brown edge (a CSS drop-shadow at zero
+   * offset), which reads as an outline on the strands and is lost under the
+   * ink everywhere else. Values above 1 (up to 2) ring her stronger: a
+   * darker edge, wider, three passes (reads on a phone at book scale).
+   */
+  fluffInk?: number;
 };
 
 const PHASE = 5.1;
@@ -66,7 +75,8 @@ export const PIP: CastAdapter<PipPose> = {
   ...geom,
   Draw: ({ pose, speaking: talk }) => {
     const speaking = talk && !pose.quiet;
-    return (
+    const ink = Math.max(0, Math.min(2, pose.fluffInk ?? 0));
+    const rig = (
       <Freeze frame={stillFrame(PHASE, speaking)}>
         <Pip
           x={pose.x}
@@ -88,6 +98,18 @@ export const PIP: CastAdapter<PipPose> = {
           eyeLife={0}
         />
       </Freeze>
+    );
+    if (!ink) return rig;
+    const strong = Math.max(0, ink - 1);
+    const edge = strong
+      ? `rgba(${Math.round(150 - 30 * strong)}, ${Math.round(112 - 26 * strong)}, ${Math.round(52 - 14 * strong)}, 0.95)`
+      : `rgba(150, 112, 52, ${(0.95 * ink).toFixed(2)})`;
+    const w = Math.max(1.2, 1.6 * pose.scale) * (1 + 0.5 * strong);
+    const extra = strong ? ` drop-shadow(0 0 ${(w * 0.35).toFixed(2)}px ${edge})` : "";
+    return (
+      <div style={{ position: "absolute", inset: 0, filter: `drop-shadow(0 0 ${w}px ${edge}) drop-shadow(0 0 ${w * 0.5}px ${edge})${extra}` }}>
+        {rig}
+      </div>
     );
   },
   sheet: ({ x, ground }) => {

@@ -41,6 +41,8 @@ export type ShardPose = Place & {
   look?: LookDirection;
   arms?: boolean;
   wave?: number;
+  /** Tiny arms down at rest instead of raised (Yellow's default is up, waving). Default off. */
+  armsDown?: boolean;
   sit?: number;
   speed?: number;
   dir?: 1 | -1;
@@ -50,6 +52,20 @@ export type ShardPose = Place & {
   shut?: boolean;
   shutShape?: ShutShape;
   flip?: boolean;
+  /**
+   * How far a full `sit` lowers the body, local units (default SIT_DROP, 20).
+   * Book-only, opt-in: a deeper sit (~60) sinks the ribbon behind the mound
+   * so "everybody sits" reads on a phone.
+   */
+  sitDrop?: number;
+  /**
+   * Speaking, but keep the ribbon of the resting frame (book-only, opt-in):
+   * the rig's talking frame is a different moment of the wave, and on some
+   * shards (Blue) it is visibly flatter than his ribbon everywhere else. The
+   * resting shard is drawn, then the talking face over it, clipped to the
+   * face disc.
+   */
+  restRibbon?: boolean;
 };
 
 const BOX = { halfH: 100, ground: 92 } as const;
@@ -77,7 +93,7 @@ function placed(who: ShardName, p: ShardPose): ShardPose {
   const speed = who === "blue" || p.speed ? p.speed ?? 0 : 0;
   return {
     ...p,
-    y: p.y + SIT_DROP * sit * p.scale,
+    y: p.y + (p.sitDrop ?? SIT_DROP) * sit * p.scale,
     lean: (p.lean ?? 0) + speed * 14 * (p.dir ?? 1),
   };
 }
@@ -159,7 +175,15 @@ function makeShardAdapter(who: ShardName, tint: string): CastAdapter<ShardPose> 
     name: SPECTRUM[i].name,
     tint,
     mouth: wrap(geom.mouth),
-    face: wrap(geom.face),
+    // Upside down (|lean| > 90, a headstand): the face spot is the true face
+    // centre turned with the body (faceAbove assumes an upright face, which
+    // put the spot up in the ribbon). Upright and tilted shards unchanged.
+    face: wrap((p) => {
+      const f = geom.face(p);
+      if (!f || Math.abs(p.lean ?? 0) <= 90) return f;
+      const fy = faceY(i, frameOf(false));
+      return { ...f, c: localToPage(BOX, p, { x: 0, y: fy }, p.flip) };
+    }),
     hull: wrap(geom.hull),
     body: wrap(geom.body),
     top: wrap(geom.top),
@@ -209,7 +233,9 @@ function makeShardAdapter(who: ShardName, tint: string): CastAdapter<ShardPose> 
           ) : null}
           <SitClip sit={pose.sit} groundY={raw.y + 6 * raw.scale}>
           <Posture p={pose}>
-            <Freeze frame={frameOf(speaking)}>
+            {(speaking && pose.restRibbon ? [false, true] : [speaking]).map((sp, layer) => {
+              const rig = (
+            <Freeze frame={frameOf(sp)}>
               <RayShard
                 color={i}
                 x={pose.x}
@@ -218,9 +244,9 @@ function makeShardAdapter(who: ShardName, tint: string): CastAdapter<ShardPose> 
                 phase={id.phase}
                 emotion={pose.emotion ?? "happy"}
                 look={pose.look ?? "camera"}
-                speaking={speaking}
+                speaking={sp}
                 arms={pose.arms ?? (yellow || pose.wave !== undefined)}
-                pose={yellow || pose.wave ? "wave" : "rest"}
+                pose={pose.armsDown ? "rest" : yellow || pose.wave ? "wave" : "rest"}
                 wave={pose.wave ?? YELLOW_WAVE}
                 smear={vib > 0 ? { dx: VIOLET_AMP * 0.85 * vib, dy: VIOLET_AMP * 0.24 * vib } : undefined}
                 flip={pose.flip}
@@ -230,6 +256,17 @@ function makeShardAdapter(who: ShardName, tint: string): CastAdapter<ShardPose> 
                 eyeLife={0}
               />
             </Freeze>
+              );
+              if (layer === 0) return <React.Fragment key={layer}>{rig}</React.Fragment>;
+              // the talking face only, over the resting shard
+              const f = localToPage(BOX, { ...pose, lean: 0, slump: 1 }, { x: 0, y: faceY(i, frameOf(true)) });
+              const clip = `ellipse(${66 * pose.scale}px ${58 * pose.scale}px at ${f.x}px ${f.y}px)`;
+              return (
+                <div key={layer} style={{ position: "absolute", inset: 0, clipPath: clip }}>
+                  {rig}
+                </div>
+              );
+            })}
           </Posture>
           </SitClip>
           {pose.sit ? <SitMound x={raw.x} y={raw.y} scale={raw.scale} sit={pose.sit} /> : null}

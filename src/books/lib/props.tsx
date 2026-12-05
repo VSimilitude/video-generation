@@ -243,6 +243,53 @@ export const Rain: React.FC<{
 // --- lettering ---------------------------------------------------------------
 
 /**
+ * Open counters (opt-in, `openCounters` = a radius in px, default 0 = off).
+ * The plain ring is a text-shadow, so it also rings every counter from the
+ * inside. Fredoka Bold's "B" has one small counter with the middle bar
+ * reaching into it from the right, and that ring draws the bar as a dark
+ * shape inside the letter. With `openCounters`, each "B" (only) gets its
+ * ring from an SVG filter instead: the glyph is closed (dilate then erode by
+ * the radius, which fills its counter), the ink is a band just outside that
+ * closed shape, and the letter is drawn on top, so its counter shows plain
+ * paper. Every other letter keeps the text-shadow ring. Per letter, so the
+ * closing never bridges the gap to a neighbour.
+ */
+const OPEN_LETTERS = /B/;
+function withOpenCounters(text: string, id: string, ring: number, ringColor: string, open: number): React.ReactNode {
+  if (!OPEN_LETTERS.test(text)) return text;
+  return (
+    <>
+      <svg width={0} height={0} style={{ position: "absolute" }} aria-hidden>
+        <filter id={id} x="-40%" y="-40%" width="180%" height="180%" colorInterpolationFilters="sRGB">
+          <feMorphology in="SourceAlpha" operator="dilate" radius={open} result="d" />
+          <feMorphology in="d" operator="erode" radius={open} result="closed" />
+          <feMorphology in="closed" operator="dilate" radius={ring} result="outer" />
+          <feComposite in="outer" in2="closed" operator="out" result="band" />
+          <feFlood floodColor={ringColor} />
+          <feComposite in2="band" operator="in" result="ink" />
+          <feMerge>
+            <feMergeNode in="ink" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </svg>
+      {[...text].map((c, i) =>
+        OPEN_LETTERS.test(c) ? (
+          <span key={i} style={{ filter: `url(#${id})`, textShadow: "none" }}>
+            {c}
+          </span>
+        ) : (
+          <React.Fragment key={i}>{c}</React.Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+const ringId = (text: string, x: number, y: number, size: number) =>
+  `ring-${Math.round(x)}-${Math.round(y)}-${Math.round(size)}-${text.replace(/[^A-Za-z0-9]/g, "").slice(0, 16)}`;
+
+/**
  * A sound word drawn in the picture (not a bubble): any text, size, tilt
  * (`rotate`, degrees) and colour; water blue with an ink ring by default.
  * On a page, prefer `sounds: SoundSpec[]` — it also keeps bubbles off it.
@@ -257,26 +304,26 @@ export const SoundWord: React.FC<{
   /** Ring width; 0 for none. */
   ring?: number;
   ringColor?: string;
-}> = ({ text, x, y, size, rotate = 0, color = kidTheme.water, ring = 7, ringColor = kidTheme.ink }) => (
-  <div
-    style={{
-      position: "absolute",
-      left: x,
-      top: y,
-      transform: `translate(-50%, -50%) rotate(${rotate}deg)`,
-      fontFamily: BOOK_FONT,
-      fontWeight: BOOK_WEIGHT_BOLD,
-      fontSize: size,
-      letterSpacing: 4,
-      color,
-      textShadow: ring > 0 ? kidInkOutline(ring, ringColor) : undefined,
-      whiteSpace: "nowrap",
-      lineHeight: 1,
-    }}
-  >
-    {text}
-  </div>
-);
+  /** Leave the Bold "B"'s counter free of ink: see `withOpenCounters`. Radius in px, default 0 = off. */
+  openCounters?: number;
+}> = ({ text, x, y, size, rotate = 0, color = kidTheme.water, ring = 7, ringColor = kidTheme.ink, openCounters = 0 }) => {
+  const style: React.CSSProperties = {
+    position: "absolute",
+    left: x,
+    top: y,
+    transform: `translate(-50%, -50%) rotate(${rotate}deg)`,
+    fontFamily: BOOK_FONT,
+    fontWeight: BOOK_WEIGHT_BOLD,
+    fontSize: size,
+    letterSpacing: 4,
+    color,
+    textShadow: ring > 0 ? kidInkOutline(ring, ringColor) : undefined,
+    whiteSpace: "nowrap",
+    lineHeight: 1,
+  };
+  const open = openCounters > 0 && ring > 0;
+  return <div style={style}>{open ? withOpenCounters(text, ringId(text, x, y, size), ring, ringColor, openCounters) : text}</div>;
+};
 
 /** Book title / end lettering, centred on x. */
 export const Lettering: React.FC<{
@@ -286,29 +333,28 @@ export const Lettering: React.FC<{
   size: number;
   color?: string;
   ring?: number;
-}> = ({ lines, x, y, size, color = kidTheme.water, ring = 4.5 }) => (
-  <div
-    style={{
-      position: "absolute",
-      left: x,
-      top: y,
-      transform: "translate(-50%, 0)",
-      fontFamily: BOOK_FONT,
-      fontWeight: BOOK_WEIGHT_BOLD,
-      fontSize: size,
-      lineHeight: 1.08,
-      letterSpacing: size * 0.02,
-      color,
-      textShadow: ring > 0 ? kidInkOutline(ring) : undefined,
-      textAlign: "center",
-      whiteSpace: "nowrap",
-    }}
-  >
-    {lines.map((l, i) => (
-      <div key={i}>{l}</div>
-    ))}
-  </div>
-);
+  /** See `SoundWord` (default 0 = off). */
+  openCounters?: number;
+}> = ({ lines, x, y, size, color = kidTheme.water, ring = 4.5, openCounters = 0 }) => {
+  const style: React.CSSProperties = {
+    position: "absolute",
+    left: x,
+    top: y,
+    transform: "translate(-50%, 0)",
+    fontFamily: BOOK_FONT,
+    fontWeight: BOOK_WEIGHT_BOLD,
+    fontSize: size,
+    lineHeight: 1.08,
+    letterSpacing: size * 0.02,
+    color,
+    textShadow: ring > 0 ? kidInkOutline(ring) : undefined,
+    textAlign: "center",
+    whiteSpace: "nowrap",
+  };
+  const open = openCounters > 0 && ring > 0;
+  const body = lines.map((l, i) => <div key={i}>{open ? withOpenCounters(l, ringId(l, x, y + i, size), ring, kidTheme.ink, openCounters) : l}</div>);
+  return <div style={style}>{body}</div>;
+};
 
 /** Plain small ink text (subtitle, "The End"). Use NIGHT_INK at night. */
 export const SmallText: React.FC<{ text: string; x: number; y: number; size: number; color?: string }> = ({

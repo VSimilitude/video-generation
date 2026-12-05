@@ -42,6 +42,11 @@ export type PuffPose = Place & {
   shut?: boolean;
   hidden?: "dotted" | "gone";
   hiddenFace?: "eyes" | "face" | "none";
+  /**
+   * Hidden Puff's shut-eye arcs at his grin's weight and colour (solid ink,
+   * thicker) instead of the default lighter arcs. Default off.
+   */
+  boldEyes?: boolean;
   /** Speed streaks behind him, 0..1 (on the side away from where he faces). */
   motion?: number;
   /**
@@ -214,7 +219,7 @@ const HiddenPuff: React.FC<{ pose: PuffPose; y: number; speaking: boolean }> = (
             <g clipPath={show === "eyes" ? `url(#${clip})` : undefined} opacity={0.9}>
               <Face rig={rig} x={FACE.x} y={FACE.y} size={FACE_SIZE} eyeScale={1.04} skin={kidTheme.airLight} blushStrength={0} />
             </g>
-            {show === "eyes" ? <HiddenEyeArcs scale={pose.scale} /> : null}
+            {show === "eyes" ? <HiddenEyeArcs scale={pose.scale} bold={pose.boldEyes} /> : null}
           </>
         )}
       </g>
@@ -227,12 +232,18 @@ const HiddenPuff: React.FC<{ pose: PuffPose; y: number; speaking: boolean }> = (
  * enough to read as a face at a glance on a phone (opacity, not colour, keeps
  * them "invisible"-light); the stroke has a floor so they survive small scales.
  */
-const HiddenEyeArcs: React.FC<{ scale: number }> = ({ scale }) => {
+const HiddenEyeArcs: React.FC<{ scale: number; bold?: boolean }> = ({ scale, bold }) => {
   const m = mouthBelow(FACE, FACE_SIZE);
   const ey = m.y - 32;
-  const w = 16;
+  const w = bold ? 18 : 16;
   return (
-    <g stroke={kidTheme.ink} strokeWidth={Math.max(7.5, 5 / scale)} strokeLinecap="round" fill="none" opacity={0.82}>
+    <g
+      stroke={kidTheme.ink}
+      strokeWidth={bold ? Math.max(10, 8 / scale) : Math.max(7.5, 5 / scale)}
+      strokeLinecap="round"
+      fill="none"
+      opacity={bold ? 1 : 0.82}
+    >
       {[-30, 30].map((dx) => (
         <path key={dx} d={`M ${m.x + dx - w} ${ey + 5} Q ${m.x + dx} ${ey - 12} ${m.x + dx + w} ${ey + 5}`} />
       ))}
