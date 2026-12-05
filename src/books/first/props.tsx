@@ -28,14 +28,17 @@ export const FinishTree: React.FC<{ x: number; s: number; leaves?: number; seed?
  * A blue streak across the page: a tapering smear from x0 to the face at
  * (x1, y), with long speed lines inside it.
  */
-export const LongStreak: React.FC<{ x0: number; x1: number; y: number; h: number }> = ({ x0, x1, y, h }) => (
+export const LongStreak: React.FC<{ x0: number; x1: number; y: number; h: number; strong?: boolean }> = ({ x0, x1, y, h, strong }) => (
   <g>
     <path
       d={`M ${x1} ${y - h / 2} Q ${(x0 + x1) / 2} ${y - h * 0.42} ${x0} ${y + h * 0.05} Q ${(x0 + x1) / 2} ${y + h * 0.55} ${x1} ${y + h / 2} Z`}
       fill={kidTheme.water}
-      opacity={0.28}
+      opacity={strong ? 0.6 : 0.28}
+      stroke={strong ? "#2f6fae" : undefined}
+      strokeWidth={strong ? 5 : undefined}
+      strokeOpacity={strong ? 0.6 : undefined}
     />
-    <g stroke="#2f6fae" strokeWidth={9} strokeLinecap="round" opacity={0.55}>
+    <g stroke="#2f6fae" strokeWidth={strong ? 11 : 9} strokeLinecap="round" opacity={strong ? 0.9 : 0.55}>
       {[-0.3, -0.1, 0.1, 0.3].map((k, i) => {
         const len = (x1 - x0) * (i % 2 ? 0.8 : 0.62);
         return <line key={k} x1={x1 - 140} y1={y + k * h} x2={x1 - 140 - len} y2={y + k * h} />;
@@ -100,13 +103,13 @@ export const Bump: React.FC<{ x: number; y: number; size?: number }> = ({ x, y, 
  * and wide over the path. `bottom` = the page y of the lowest leaves (where
  * the three arrivals' heads touch them); the canopy spans x0..x1.
  */
-export const ArrivalTree: React.FC<{ x0: number; x1: number; bottom: number }> = ({ x0, x1, bottom }) => {
+export const ArrivalTree: React.FC<{ x0: number; x1: number; bottom: number; trunkDx?: number }> = ({ x0, x1, bottom, trunkDx = 0 }) => {
   const w = x1 - x0;
   const r = w / 5.2;
   const low = [0.1, 0.3, 0.5, 0.7, 0.9].map((k, i) => ({ cx: x0 + k * w, cy: bottom - r + (i % 2 ? 6 : -10), r: r * (i % 2 ? 1.02 : 0.96) }));
   const high = [0.22, 0.5, 0.78].map((k, i) => ({ cx: x0 + k * w, cy: bottom - r * 2.15 - (i === 1 ? r * 0.35 : 0), r: r * 1.05 }));
   const puffs = [...high, ...low];
-  const mid = (x0 + x1) / 2;
+  const mid = (x0 + x1) / 2 + trunkDx;
   return (
     <g>
       <path d={`M ${mid - 34} ${G} L ${mid - 24} ${bottom - r} L ${mid + 24} ${bottom - r} L ${mid + 34} ${G} Z`} fill="#9a6a3e" stroke="#6b4423" strokeWidth={9} strokeLinejoin="round" />

@@ -51,9 +51,13 @@ export const SmokeRing: React.FC<{
   fill?: string;
   line?: string;
   part?: "all" | "back" | "front";
-}> = ({ cx, cy, r, opacity = 0.9, tilt = 0, seed = 1, fill = SMOKE_FILL, line = SMOKE_LINE, part = "all" }) => {
-  const ry = r * 0.45;
-  const thick = r * 0.36;
+  /** Height of the loop as a fraction of its width (default 0.45); lower = seen more edge-on (a hoop round a waist). */
+  flat?: number;
+  /** Thickness of the smoke as a fraction of r (default 0.36); a hoop reads better thinner. */
+  thick?: number;
+}> = ({ cx, cy, r, opacity = 0.9, tilt = 0, seed = 1, fill = SMOKE_FILL, line = SMOKE_LINE, part = "all", flat = 0.45, thick: thickK = 0.36 }) => {
+  const ry = r * flat;
+  const thick = r * thickK;
   const lw = Math.max(3, r * 0.07);
   const outer = wobblyEllipse(0, 0, r, ry, seed, 0.05);
   const inner = wobblyEllipse(0, ry * 0.04, r - thick, Math.max(ry - thick * 0.62, ry * 0.18), seed + 7, 0.07);

@@ -66,19 +66,25 @@ const HILLS: RollingSpec = {
 const FIRST_HILL = rollTop(HILLS, 0);
 const LAST_HILL = rollTop(HILLS, 2);
 
-const DRIP_AT = { x: 190, y: G, scale: 0.62 };
-const ROCK_AT = { x: 470, y: G, scale: 0.72 };
-const CLOUDIA_NIGHT = { x: 330, y: 380, scale: 0.56 };
-// Morning: Sunny comes up where she was; she has drifted over the rock.
-const CLOUDIA_DAY = { x: 720, y: 610, scale: 0.56 };
+// Drip sleeps on the left of Rock with open paper on her own left: room for
+// her bubbles level with her cheeks (Rock is too tall for a bubble beside her
+// on his side).
+const DRIP_AT = { x: 600, y: G, scale: 0.62 };
+const ROCK_AT = { x: 880, y: G, scale: 0.72 };
+// Cloudia keeps one spot, top left, all night and into the morning (pages 1,
+// 27, 29-35 match); big enough that her eyes read on a phone. Sunny comes up
+// further into the corner, behind her.
+const CLOUDIA_NIGHT = { x: 620, y: 300, scale: 0.7 };
+const CLOUDIA_DAY = CLOUDIA_NIGHT;
 
 /** Boom at each distance. NEAR beside the sleepers; NEAR_R on the closer shots. */
 const BOOM_AT = {
-  NEAR: { x: 940, y: G, scale: 2.4, soft: 0 },
+  NEAR: { x: 1240, y: G, scale: 2.4, soft: 0 },
   NEAR_R: { x: 1240, y: G, scale: 2.4, soft: 0 },
-  MID: { x: 1020, y: G, scale: 1.15, soft: 0.25 },
+  MID: { x: 1420, y: G, scale: 1.15, soft: 0.25 },
   FAR: { x: FIRST_HILL.x, y: FIRST_HILL.y + 2, scale: 0.62, soft: 0.65 },
-  VERY_FAR: { x: LAST_HILL.x, y: LAST_HILL.y + 2, scale: 0.3, soft: 1 },
+  // ~1.6x the first draft's 0.3: still clearly the smallest Boom, but his eyes and smile read.
+  VERY_FAR: { x: LAST_HILL.x, y: LAST_HILL.y + 2, scale: 0.48, soft: 0.9 },
 } as const;
 
 const drip = (o: Partial<DripPose> = {}) => on(DRIP, { ...DRIP_AT, emotion: "neutral", ...o } as DripPose);
@@ -132,6 +138,12 @@ const zBox = (e: CastEntry): Rect => {
   const t = top(e);
   return { x0: t.x - 10, y0: t.y - 140, x1: t.x + 140, y1: t.y };
 };
+/** Sleepers whose z marks a bubble would cover are drawn without them (no clipped fragments). */
+const clearOf = (sleepers: CastEntry[], laid: LaidBubble[]) =>
+  sleepers.filter((e) => {
+    const z = zBox(e);
+    return !laid.some(({ layout: { rect: r } }) => r.x0 < z.x1 && r.x1 > z.x0 && r.y0 < z.y1 && r.y1 > z.y0);
+  });
 
 type NightPage = {
   cast: CastEntry[];
@@ -159,7 +171,9 @@ function night(n: NightPage): PageSpec {
   const tinyRect: Rect[] = [];
   if (n.tiny) {
     // Generous box round the small bubble and its tail (stars keep clear).
-    tinyRect.push({ x0: n.tiny.x - 220, y0: n.tiny.y - 110, x1: n.tiny.x + 220, y1: LAST_HILL.y });
+    // The bubble itself, then a band down to Boom on the last hill for its tail.
+    tinyRect.push({ x0: n.tiny.x - 220, y0: n.tiny.y - 110, x1: n.tiny.x + 220, y1: n.tiny.y + 110 });
+    tinyRect.push({ x0: Math.min(n.tiny.x, LAST_HILL.x) - 40, y0: n.tiny.y, x1: Math.max(n.tiny.x, LAST_HILL.x) + 60, y1: LAST_HILL.y });
   }
   return {
     night: true,
@@ -180,7 +194,7 @@ function night(n: NightPage): PageSpec {
     ),
     over: (laid) => (
       <>
-        {marks({ zs, shock: n.shock })}
+        {marks({ zs: clearOf(zs, laid), shock: n.shock })}
         {n.extra ? n.extra(laid) : null}
         {n.tiny && boomE ? <TinyBubble {...n.tiny} size={VERY_FAR} speaker={boomE} /> : null}
       </>
@@ -202,13 +216,14 @@ const rockAlone = (): PageSpec => {
 };
 
 // Pages 23/24: Drip and Cloudia waiting, Boom tiny on the last hill.
+const TOWARD_BOOM = { x: 1, y: 0.4 };
 const waiting = (): CastEntry[] => [
   rockAsleep(),
-  drip({ emotion: "neutral", look: "right" }),
-  cloudia({ emotion: "neutral", look: "right" }),
+  drip({ emotion: "neutral", look: TOWARD_BOOM, lean: 6 }),
+  cloudia({ emotion: "neutral", look: TOWARD_BOOM }),
   boom("VERY_FAR", { emotion: "happy", look: "left" }),
 ];
-// Pages 29/30/31: everybody asleep, Boom tiny on the last hill, smiling.
+// Everybody asleep, Boom tiny on the last hill, smiling.
 const allAsleepFar = (): CastEntry[] => [
   rockAsleep(),
   asleepDrip(),
@@ -227,6 +242,7 @@ const boomMouthTip = (e: CastEntry, side: -1 | 1 = -1) => {
   const h = e.adapter.hull(e.pose);
   return { x: h.cx + side * h.rx * 0.7, y: h.cy + h.ry * 0.38 };
 };
+void boomMouthTip;
 
 // --- pages ----------------------------------------------------------------------------
 
@@ -282,7 +298,7 @@ const boomMouthTip = (e: CastEntry, side: -1 | 1 = -1) => {
   P.push(
     night({
       cast: [r, d, cl, boom("NEAR", { emotion: "happy", burst: 0.12 })],
-      words: [{ who: "Boom", text: "PRESENT!", x: 1050, y: 215, size: NEAR }],
+      words: [{ who: "Boom", text: "PRESENT!", x: 550, y: 630, size: NEAR }],
       zs: [r],
       shock: [d, cl],
     }),
@@ -315,7 +331,7 @@ const boomMouthTip = (e: CastEntry, side: -1 | 1 = -1) => {
   P.push(
     night({
       cast: [r, drip({ emotion: "grumpy", look: "upRight", arms: "hips", quiet: true }), boom("NEAR", { look: "left" })],
-      words: [{ who: "Drip", text: "Boom!\nWe were\nsleeping!", x: 320, y: 520, size: NORMAL }],
+      words: [{ who: "Drip", text: "Boom!\nWe were\nsleeping!", x: 300, y: 700, size: 76 }],
       zs: [r],
     }),
   );
@@ -327,7 +343,7 @@ const boomMouthTip = (e: CastEntry, side: -1 | 1 = -1) => {
   P.push(
     night({
       cast: [b],
-      words: [{ who: "Boom", text: "I KNOW.\nI CAME TO\nSAY GOOD\nNIGHT.", x: 560, y: 422, size: NEAR, tailTo: boomMouthTip(b) }],
+      words: [{ who: "Boom", text: "I KNOW.\nI CAME TO\nSAY GOOD\nNIGHT.", x: 560, y: 422, size: NEAR }],
       hills: false,
     }),
   );
@@ -340,12 +356,12 @@ const boomMouthTip = (e: CastEntry, side: -1 | 1 = -1) => {
   P.push(
     night({
       cast: [r, d, boom("NEAR", { lean: -14, look: "left" })],
-      words: [{ who: "Boom", text: "GOOD NIGHT,\nDRIP!", x: 560, y: 285, size: NEAR }],
+      words: [{ who: "Boom", text: "GOOD\nNIGHT,\nDRIP!", x: 650, y: 500, size: NEAR }],
       zs: [r],
       // The blast runs from Boom down-left to Drip, over Rock's z marks.
       extra: () => (
-        <g transform="rotate(-21 660 600)">
-          <Gust x={660} y={600} dir={-1} length={430} spread={80} />
+        <g transform="rotate(-21 800 700)">
+          <Gust x={800} y={700} dir={-1} length={330} spread={80} />
         </g>
       ),
       clear: [{ x0: 240, y0: 520, x1: 700, y1: 720 }],
@@ -360,7 +376,7 @@ const boomMouthTip = (e: CastEntry, side: -1 | 1 = -1) => {
   P.push(
     night({
       cast: [r, d, boom("NEAR", { look: "left" })],
-      words: [{ who: "Drip", text: "Too loud!", x: 290, y: 600, size: NORMAL }],
+      words: [{ who: "Drip", text: "Too loud!", x: 300, y: 780, size: 76 }],
       zs: [r],
       extra: () => <BentTip e={d} side={-1} />,
     }),
@@ -373,7 +389,7 @@ const boomMouthTip = (e: CastEntry, side: -1 | 1 = -1) => {
   P.push(
     night({
       cast: [b],
-      words: [{ who: "Boom", text: "THAT WAS\nMY QUIET\nONE.", x: 560, y: 400, size: NEAR, tailTo: boomMouthTip(b) }],
+      words: [{ who: "Boom", text: "THAT WAS\nMY QUIET\nONE.", x: 600, y: 600, size: NEAR }],
       hills: false,
     }),
   );
@@ -384,8 +400,8 @@ const boomMouthTip = (e: CastEntry, side: -1 | 1 = -1) => {
   const cl = cloudia({ x: 430, y: 660, scale: 0.8, emotion: "neutral", look: "down" });
   P.push(
     night({
-      cast: [cl, nearR({ look: "left" })],
-      words: [{ who: "Cloudia", text: "Darling.\nTry a whisper.", x: 500, y: 290, size: NORMAL }],
+      cast: [cl, nearR({ x: 1340, look: "left" })],
+      words: [{ who: "Cloudia", text: "Darling.\nTry a\nwhisper.", x: 836, y: 520, size: NORMAL }],
       extra: () => <CrookedBow e={cl} tilt={10} />,
       hills: false,
     }),
@@ -396,10 +412,11 @@ const boomMouthTip = (e: CastEntry, side: -1 | 1 = -1) => {
 P.push(
   night({
     cast: [
-      cloudia({ x: 660, y: 700, scale: 0.8, emotion: "neutral", look: "right" }),
-      nearR({ x: 1200, emotion: "skeptical", lean: -12, look: "left", quiet: true }),
+      // Floating, as on pages 10 and 13 (not sitting on the ground).
+      cloudia({ x: 172, y: 650, scale: 0.64, emotion: "neutral", look: "right" }),
+      nearR({ x: 1320, emotion: "skeptical", lean: -5, look: "left", quiet: true }),
     ],
-    words: [{ who: "Boom", text: "HERE IS\nMY WHISPER.", x: 760, y: 280, size: NEAR }],
+    words: [{ who: "Boom", text: "HERE IS\nMY\nWHISPER.", x: 712, y: 535, size: NEAR }],
     hills: false,
   }),
 );
@@ -407,9 +424,9 @@ P.push(
 // 12 — Boom (happy); Cloudia blown half off the page (scared). Same letters as page 7.
 P.push(
   night({
-    cast: [cloudia({ x: 40, y: 660, scale: 0.8, emotion: "scared" }), nearR({ x: 1200, lean: -14, look: "left" })],
-    words: [{ who: "Boom", text: "GOOD NIGHT,\nCLOUDIA!", x: 700, y: 290, size: NEAR }],
-    extra: () => <Gust x={900} y={680} dir={-1} length={480} spread={220} />,
+    cast: [cloudia({ x: 40, y: 660, scale: 0.8, emotion: "scared" }), nearR({ x: 1250, lean: -5, look: "left" })],
+    words: [{ who: "Boom", text: "GOOD\nNIGHT,\nCLOUDIA!", x: 620, y: 490, size: NEAR }],
+    extra: () => <Gust x={960} y={850} dir={-1} length={480} spread={160} />,
     clear: [{ x0: 380, y0: 550, x1: 920, y1: 810 }],
     hills: false,
   }),
@@ -417,11 +434,11 @@ P.push(
 
 // 13 — Cloudia (grumpy), drifting back in; her bow tie still crooked.
 {
-  const cl = cloudia({ x: 360, y: 660, scale: 0.8, emotion: "grumpy", look: "right", quiet: true });
+  const cl = cloudia({ x: 380, y: 660, scale: 1.0, emotion: "grumpy", look: "right", quiet: true });
   P.push(
     night({
-      cast: [cl, nearR({ look: "left" })],
-      words: [{ who: "Cloudia", text: "Darling.\nThat was not\na whisper.", x: 560, y: 300, size: NORMAL }],
+      cast: [cl, nearR({ x: 1360, look: "left" })],
+      words: [{ who: "Cloudia", text: "Darling.\nThat was\nnot a\nwhisper.", x: 860, y: 410, size: NORMAL }],
       extra: () => (
         <>
           <SpeedStreaks x={cl.pose.x - 210} y={cl.pose.y - 10} dir={1} length={150} spread={90} count={3} color={NIGHT_INK} opacity={0.5} />
@@ -440,7 +457,7 @@ P.push(
   P.push(
     night({
       cast: [b],
-      words: [{ who: "Boom", text: "IT WAS.\nI THINK YOUR\nEARS ARE\nTOO CLOSE.", x: 600, y: 420, size: NEAR, tailTo: boomMouthTip(b) }],
+      words: [{ who: "Boom", text: "IT WAS.\nI THINK YOUR\nEARS ARE\nTOO CLOSE.", x: 660, y: 600, size: NEAR }],
       hills: false,
     }),
   );
@@ -450,7 +467,7 @@ P.push(
 P.push(
   night({
     cast: [on(DRIP, { x: 1080, y: G, scale: 1.7, emotion: "grumpy", arms: "hips", quiet: true } as DripPose)],
-    words: [{ who: "Drip", text: "My ears are\nNOT too close!", x: 500, y: 280, size: 96 }],
+    words: [{ who: "Drip", text: "My ears are\nNOT too close!", x: 490, y: 700, size: 96 }],
     hills: false,
   }),
 );
@@ -464,7 +481,7 @@ P.push(rockAlone());
   P.push(
     night({
       cast: [b],
-      words: [{ who: "Boom", text: "I ONLY HAVE\nONE LOUD.\nIT IS\nTHIS ONE.", x: 560, y: 420, size: NEAR, tailTo: boomMouthTip(b) }],
+      words: [{ who: "Boom", text: "I ONLY HAVE\nONE LOUD.\nIT IS\nTHIS ONE.", x: 560, y: 600, size: NEAR }],
       hills: false,
     }),
   );
@@ -477,7 +494,7 @@ P.push(rockAlone());
   P.push(
     night({
       cast: [r, d, boom("NEAR", { look: "left" })],
-      words: [{ who: "Drip", text: "Then go far!\nFar is quiet!", x: 345, y: 560, size: NORMAL }],
+      words: [{ who: "Drip", text: "Then go\nfar! Far\nis quiet!", x: 290, y: 700, size: NORMAL }],
       zs: [r],
     }),
   );
@@ -489,7 +506,7 @@ P.push(rockAlone());
   P.push(
     night({
       cast: [b],
-      words: [{ who: "Boom", text: "FAR? YES.\nI AM\nVERY GOOD\nAT FAR.", x: 560, y: 420, size: NEAR, tailTo: boomMouthTip(b) }],
+      words: [{ who: "Boom", text: "FAR? YES.\nI AM\nVERY GOOD\nAT FAR.", x: 570, y: 600, size: NEAR }],
       hills: false,
     }),
   );
@@ -502,13 +519,16 @@ P.push(rockAlone());
     night({
       cast: [
         r,
-        drip({ look: "right" }),
-        cloudia({ look: "right" }),
-        boom("MID", { heading: 0, look: "right" }),
+        drip({ look: TOWARD_BOOM, lean: 6 }),
+        cloudia({ look: TOWARD_BOOM }),
+        // Leaving: seen from behind (no face), leaning into the walk, rings trailing back.
+        boom("MID", { heading: 0, face: false, lean: 10, rings: 0.6 }),
       ],
       zs: [r],
-      // He is walking off to the right: a few step lines behind him.
-      extra: () => <SpeedStreaks x={BOOM_AT.MID.x - 150} y={G - 70} dir={1} length={120} spread={80} count={3} color={NIGHT_INK} opacity={0.5} />,
+      // He is walking off to the right: step lines behind him.
+      extra: () => (
+        <SpeedStreaks x={BOOM_AT.MID.x - 200} y={G - 90} dir={1} length={150} spread={100} count={4} color={NIGHT_INK} opacity={0.6} />
+      ),
     }),
   );
 }
@@ -525,8 +545,8 @@ P.push(rockAlone());
         boom("MID", { look: "left" }),
       ],
       words: [
-        { who: "Boom", text: "Good night,\nDrip!", x: 1120, y: 410, size: MID },
-        { who: "Drip", text: "Still loud!", x: 430, y: 610, size: NORMAL },
+        { who: "Boom", text: "Good\nnight,\nDrip!", x: 995, y: 592, size: MID },
+        { who: "Drip", text: "Still loud!", x: 300, y: 822, size: 76 },
       ],
       zs: [r],
     }),
@@ -545,8 +565,8 @@ P.push(rockAlone());
         boom("FAR", { look: "left" }),
       ],
       words: [
-        { who: "Boom", text: "Good night,\nDrip!", x: 1150, y: 450, size: FAR },
-        { who: "Drip", text: "More far!", x: 430, y: 600, size: NORMAL },
+        { who: "Boom", text: "Good night,\nDrip!", x: 820, y: 640, size: FAR },
+        { who: "Drip", text: "More far!", x: 300, y: 780, size: NORMAL },
       ],
       zs: [r],
     }),
@@ -577,7 +597,7 @@ P.push(rockAlone());
         boom("VERY_FAR", { look: "left" }),
       ],
       // Her bubble sits right above her, as on page 21.
-      words: [{ who: "Drip", text: "Good night,\nBoom.", x: 330, y: 588, size: NORMAL }],
+      words: [{ who: "Drip", text: "Good night,\nBoom.", x: 300, y: 760, size: 68 }],
       zs: [r],
     }),
   );
@@ -590,9 +610,10 @@ P.push(rockAlone());
   P.push(
     night({
       cast: [r, d, cloudia({ emotion: "happy", shut: true, shutShape: "sleep" }), boom("VERY_FAR", { look: "left" })],
-      // Boom's tiny bubble first and high; Cloudia's reply lower, right of her.
-      tiny: { text: "good night,\ncloudia.", x: 1330, y: 420 },
-      words: [{ who: "Cloudia", text: "Good night,\ndarling.", x: 820, y: 665, size: NORMAL }],
+      // Boom's tiny bubble first, at the top of the page; Cloudia's reply
+      // lower, right of her at face height, clear of the sleepers' z's.
+      tiny: { text: "good night,\ncloudia.", x: 1340, y: 250 },
+      words: [{ who: "Cloudia", text: "Good night,\ndarling.", x: 1045, y: 492, size: 76 }],
       zs: [r, d],
     }),
   );
@@ -611,7 +632,7 @@ P.push(rockAlone());
 // Cloudia has drifted to where she will be in the morning (page 32 on), so
 // she does not jump when Sunny comes up.
 for (const k of [29, 30, 31]) {
-  const c = [rockAsleep(), asleepDrip(), cloudia({ ...CLOUDIA_DAY, emotion: "happy", wake: "asleep" }), boom("VERY_FAR", { emotion: "happy", look: "left" })];
+  const c = allAsleepFar();
   P.push(
     night({
       cast: c,
@@ -624,7 +645,7 @@ for (const k of [29, 30, 31]) {
 
 // --- morning ------------------------------------------------------------------------
 const dayHills = () => <RollingHills {...HILLS} />;
-const SUNNY_AT = { x: 170, y: 175, scale: 1.25 };
+const SUNNY_AT = { x: 130, y: 140, scale: 1.15 };
 const sunny = () => on(SUNNY, { ...SUNNY_AT, emotion: "proud", look: { x: 0.6, y: 0.5 } });
 const dayCloudia = (o: Partial<CloudiaPose>) => cloudia({ ...CLOUDIA_DAY, ...o });
 
@@ -634,14 +655,10 @@ const dayCloudia = (o: Partial<CloudiaPose>) => cloudia({ ...CLOUDIA_DAY, ...o }
   const d = asleepDrip();
   const cl = dayCloudia({ emotion: "happy", wake: "asleep" });
   P.push({
-    cast: [r, d, cl, sunny()],
-    words: [{ who: "Sunny", text: "GOOD MORNING,\nEVERYBODY!", x: 1000, y: 250, size: SUNNY_BIG }],
+    cast: [r, d, sunny(), cl, boom("VERY_FAR", { look: "left" })],
+    words: [{ who: "Sunny", text: "GOOD MORNING,\nEVERYBODY!", x: 570, y: 600, size: SUNNY_BIG }],
     under: dayHills,
-    over: () => (
-      <>
-        {marks({ zs: [r, d, cl], ink: kidTheme.ink })}
-      </>
-    ),
+    over: (laid) => <>{marks({ zs: clearOf([r, d, cl], laid), ink: kidTheme.ink })}</>,
   });
 }
 
@@ -649,7 +666,7 @@ const dayCloudia = (o: Partial<CloudiaPose>) => cloudia({ ...CLOUDIA_DAY, ...o }
 {
   const r = rockAsleep();
   P.push({
-    cast: [r, drip({ emotion: "grumpy", look: "upLeft", arms: "hips" }), dayCloudia({ emotion: "grumpy", look: "upLeft" }), sunny()],
+    cast: [r, drip({ emotion: "grumpy", look: "upLeft" }), sunny(), dayCloudia({ emotion: "grumpy", look: "upLeft" }), boom("VERY_FAR", { look: "left" })],
     under: dayHills,
     over: () => marks({ zs: [r], ink: kidTheme.ink }),
   });
@@ -657,8 +674,10 @@ const dayCloudia = (o: Partial<CloudiaPose>) => cloudia({ ...CLOUDIA_DAY, ...o }
 
 // 34 — Rock alone, large. His first and only words (no z z z, mouth open).
 P.push({
-  cast: [on(ROCK, { ...ROCK_BIG, emotion: "neutral" } as RockPose)],
-  words: [{ who: "Rock", text: "Good night,\nBoom.", x: 560, y: 290, size: 104 }],
+  // closeUp: Rock centred and big; the bubble up and to his left, mostly off
+  // his dome, with a short tail down to his left cheek.
+  cast: [on(ROCK, { ...ROCK_BIG, emotion: "neutral", closeUp: true } as RockPose)],
+  words: [{ who: "Rock", text: "Good night,\nBoom.", x: 322, y: 600, size: 80 }],
 });
 
 // 35 — end page: morning. Drip and Cloudia (skeptical) looking at Rock; Sunny (proud);
@@ -670,8 +689,8 @@ P.push({
     cast: [
       r,
       drip({ emotion: "skeptical", look: "right" }),
-      dayCloudia({ emotion: "skeptical", look: { x: -0.5, y: 0.8 } }),
       sunny(),
+      dayCloudia({ emotion: "skeptical", look: { x: 0.2, y: 0.8 } }),
       boom("VERY_FAR", { look: "left" }),
     ],
     under: dayHills,

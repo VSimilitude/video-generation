@@ -23,9 +23,9 @@ const SLOTS: Slot[] = [
   { x: 180, y: 115, r: 78, tilt: -6 },
   { x: 1400, y: 110, r: 78, tilt: 5 },
   { x: 600, y: 132, r: 148, tilt: -3 }, // the big one (page 11)
-  { x: 1270, y: 232, r: 76, tilt: 7 },
+  { x: 1150, y: 225, r: 76, tilt: 7 }, // clear of Cloudia, resting top right
   { x: 930, y: 105, r: 78, tilt: -5 },
-  { x: 1440, y: 315, r: 74, tilt: 4 },
+  { x: 1000, y: 300, r: 74, tilt: 4 },
 ];
 
 export const RING_R = SLOTS.map((s) => s.r);
@@ -45,12 +45,12 @@ export function ringAt(i: number, page: number): Slot {
 /** A ring that is somewhere else on this page. */
 export type RingMove =
   | { at: "rise"; x: number; y: number; r?: number; puff?: { x: number; y: number; r: number } } // just puffed out of the crater
-  | { at: "hoop"; hull: Ellipse; k?: number; dy?: number; tilt?: number } // worn round a middle
+  | { at: "hoop"; hull: Ellipse; k?: number; dy?: number; tilt?: number; flat?: number } // worn round a middle
   | { at: "free"; x: number; y: number; r?: number; tilt?: number };
 
 export type RingPlan = { page: number; count: number; moves?: Record<number, RingMove> };
 
-type Drawn = { cx: number; cy: number; r: number; tilt: number; seed: number; hoop: boolean };
+type Drawn = { cx: number; cy: number; r: number; tilt: number; seed: number; hoop: boolean; flat?: number };
 
 function plan(p: RingPlan): Drawn[] {
   const out: Drawn[] = [];
@@ -62,7 +62,7 @@ function plan(p: RingPlan): Drawn[] {
       out.push({ cx: s.x, cy: s.y, r: s.r, tilt: s.tilt, seed, hoop: false });
     } else if (m.at === "hoop") {
       const k = m.k ?? 1.15;
-      out.push({ cx: m.hull.cx, cy: m.hull.cy + (m.dy ?? 0), r: m.hull.rx * k, tilt: m.tilt ?? 0, seed, hoop: true });
+      out.push({ cx: m.hull.cx, cy: m.hull.cy + (m.dy ?? 0), r: m.hull.rx * k, tilt: m.tilt ?? 0, seed, hoop: true, flat: m.flat });
     } else {
       out.push({ cx: m.x, cy: m.y, r: m.r ?? RING_R[i], tilt: m.at === "free" ? (m.tilt ?? 0) : 0, seed, hoop: false });
     }
@@ -75,7 +75,7 @@ export const RingsUnder: React.FC<RingPlan> = (p) => (
   <>
     {plan(p).map((d, i) =>
       d.hoop ? (
-        <SmokeRing key={i} cx={d.cx} cy={d.cy} r={d.r} tilt={d.tilt} part="back" seed={d.seed} />
+        <SmokeRing key={i} cx={d.cx} cy={d.cy} r={d.r} tilt={d.tilt} part="back" seed={d.seed} flat={d.flat} thick={d.flat ? 0.22 : undefined} />
       ) : (
         <SmokeRing key={i} cx={d.cx} cy={d.cy} r={d.r} tilt={d.tilt} seed={d.seed} />
       ),
@@ -90,7 +90,7 @@ export const RingsOver: React.FC<RingPlan> = (p) => (
       m.at === "rise" && m.puff ? <SmokePuff key={`p${i}`} cx={m.puff.x} cy={m.puff.y} r={m.puff.r} seed={5} /> : null,
     )}
     {plan(p).map((d, i) =>
-      d.hoop ? <SmokeRing key={i} cx={d.cx} cy={d.cy} r={d.r} tilt={d.tilt} part="front" seed={d.seed} /> : null,
+      d.hoop ? <SmokeRing key={i} cx={d.cx} cy={d.cy} r={d.r} tilt={d.tilt} part="front" seed={d.seed} flat={d.flat} thick={d.flat ? 0.22 : undefined} /> : null,
     )}
   </>
 );
@@ -123,10 +123,53 @@ export const Pebble: React.FC<{ x: number; y: number; w: number; h: number }> = 
   </g>
 );
 
-/** Drip's own tiny hiccup: a ring of water drops just over her head. */
-export const DripHic: React.FC<{ e: CastEntry; r?: number }> = ({ e, r = 56 }) => {
+/** Drip's own tiny hiccup: one clear ring of water drops over her head (dx/dy: a drifting older one). */
+export const DripHic: React.FC<{ e: CastEntry; r?: number; dx?: number; dy?: number }> = ({ e, r = 80, dx = 0, dy = 0 }) => {
   const t = e.adapter.top(e.pose);
-  return <DropRing cx={t.x} cy={t.y - 34} r={r} count={9} />;
+  return <DropRing cx={t.x + dx} cy={t.y - 56 + dy} r={r} count={10} drop={Math.max(7, r * 0.17)} />;
+};
+
+/** Where a hopping Drip was standing: her contact shadow left on the ground, and gap dashes. */
+export const HopShadow: React.FC<{ x: number; y?: number; w?: number }> = ({ x, y = 1000, w = 62 }) => (
+  <g>
+    <ellipse cx={x} cy={y + 2} rx={w} ry={10} fill={kidTheme.ink} opacity={0.16} />
+    <g stroke={kidTheme.ink} strokeWidth={5} strokeLinecap="round" opacity={0.5}>
+      {[-0.5, 0, 0.5].map((k) => (
+        <line key={k} x1={x + k * w} y1={y - 12} x2={x + k * w} y2={y - 26} />
+      ))}
+    </g>
+  </g>
+);
+
+/**
+ * Creeping: a trail of little tiptoe prints behind a sneaking character and
+ * a few soft "creep" ticks over its back. `hull` is the sneaker's outline;
+ * it moves to the right (the prints trail off to the left).
+ */
+export const SneakMarks: React.FC<{ hull: Ellipse; ground: number }> = ({ hull, ground }) => {
+  const prints = [0, 1, 2, 3].map((i) => ({ x: hull.cx - hull.rx * 0.9 - 40 - i * 62, y: ground + 14 + (i % 2) * 14 }));
+  const back = hull.cx - hull.rx * 0.9;
+  return (
+    <g>
+      <g fill={kidTheme.ink} opacity={0.32}>
+        {prints.map((p, i) => (
+          <g key={i} transform={`translate(${p.x} ${p.y})`}>
+            <ellipse cx={0} cy={0} rx={13} ry={7} />
+            <circle cx={11} cy={-8} r={3.4} />
+            <circle cx={2} cy={-10} r={3.4} />
+            <circle cx={-7} cy={-9} r={3.4} />
+          </g>
+        ))}
+      </g>
+      <g stroke={kidTheme.ink} strokeWidth={6} strokeLinecap="round" fill="none" opacity={0.55}>
+        {[-0.55, -0.15, 0.25].map((k, i) => {
+          const y = hull.cy + k * hull.ry;
+          const x = back - 26 - i * 6;
+          return <path key={i} d={`M ${x} ${y} q -22 -8 -44 0`} />;
+        })}
+      </g>
+    </g>
+  );
 };
 
 // --- the volcano's open mouths ----------------------------------------------------

@@ -85,12 +85,13 @@ const level = (r: Place) => ({ x: RED_AT[r] + LEVEL.dx, y: G + LEVEL.dy });
 const level3 = () => ({ ...level(3), x: level(3).x + 40 });
 
 /**
- * Blue shaking on his LEFT side only (30: his right-hand lines ran into the
- * tree's canopy). The kit's own lines are turned off and the left half drawn
- * on the ellipse the kit draws them round (100 x 90 local units, centred 20
- * below the adapter hull's centre).
+ * Blue shaking on ONE side only. The kit's own lines are turned off and that
+ * half drawn on the ellipse the kit draws them round (100 x 90 local units,
+ * centred 20 below the adapter hull's centre). With his bubble up and to his
+ * left, the lines go on his right so the tail to his left cheek stays clear
+ * of them.
  */
-const BLUE_LEFT_SHAKE: CastAdapter<ShardPose> = {
+const blueShakeSide = (side: 1 | -1): CastAdapter<ShardPose> => ({
   ...BLUE,
   Draw: ({ pose, speaking }) => {
     const h = BLUE.hull(pose);
@@ -99,13 +100,42 @@ const BLUE_LEFT_SHAKE: CastAdapter<ShardPose> = {
       <>
         {pose.shake ? (
           <PageSvg>
-            <ShakeSide cx={h.cx} cy={h.cy + 20 * k} rx={100 * k} ry={90 * k} side={-1} pairs={pose.shake > 0.5 ? 3 : 2} width={Math.max(5, 8 * pose.scale)} />
+            <ShakeSide cx={h.cx} cy={h.cy + 20 * k} rx={100 * k} ry={90 * k} side={side} pairs={pose.shake > 0.5 ? 3 : 2} width={Math.max(5, 8 * pose.scale)} />
           </PageSvg>
         ) : null}
         <BLUE.Draw pose={{ ...pose, shake: 0 }} speaking={speaking} />
       </>
     );
   },
+});
+const BLUE_RIGHT_SHAKE = blueShakeSide(1);
+/** Blue with any shake lines on his right only (his bubble is up on his left). */
+const blueR = (o: Partial<ShardPose> & Pick<ShardPose, "x">): CastEntry =>
+  on(BLUE_RIGHT_SHAKE, { y: G, scale: S, emotion: "excited", look: "right", lean: 7, ...o } as ShardPose, { name: "Blue", id: "Blue" });
+
+/** Rough bubble width (Fredoka SemiBold ~0.5 em a character + padding). */
+const estW = (text: string, size: number) => Math.max(...text.split("\n").map((l) => l.length)) * 0.5 * size + 1.24 * size;
+const estH = (text: string, size: number) => size * (1.14 * text.split("\n").length + 0.92);
+/**
+ * Blue's bubble up and to his LEFT (over the walkers' heads, never over the
+ * tree he is racing to): its right edge over his head, its bottom just above
+ * his body box, the tail hand-aimed down to his left cheek, under his eyes
+ * (the kit would end it on his crown from up here). The page runs the kit's
+ * checks on it.
+ */
+const blueUpLeft = (b: CastEntry, text: string, size: number, o: { dx?: number; lift?: number } = {}) => {
+  const h = b.adapter.hull(b.pose);
+  const box = b.adapter.body(b.pose);
+  const f = b.adapter.face?.(b.pose);
+  const right = h.cx + (o.dx ?? 10);
+  return {
+    who: "Blue",
+    text,
+    size,
+    x: right - estW(text, size) / 2,
+    y: box.y0 - 8 - (o.lift ?? 0) - estH(text, size) / 2,
+    tailTo: { x: h.cx - h.rx - 12, y: (f ? f.c.y : h.cy) + 16 },
+  };
 };
 const pathOnly = () => <Path />;
 
@@ -151,10 +181,25 @@ const mouthSide = (e: CastEntry, side: 1 | -1, pad = 6) => {
 };
 
 /**
- * Two-shot (18, 25, 26): Blue on the left so his line, which comes first, is
- * on the left and highest; the one who answers on the right.
+ * Two-shot (18, 25, 26): Blue ahead on the RIGHT, as on the pages round
+ * them; the one who answers on the left. Blue's line comes first, so his
+ * bubble sits up and to his left, higher than the reply (which sits right of
+ * the other at face height).
  */
-const TWO = { left: 580, right: 1080, s: 1.6 };
+const TWO = { left: 210, right: 1390, s: 1.45, y: 700 };
+/**
+ * The two-shot bubbles' widths (Fredoka SemiBold, measured once): page data
+ * is built before the book face loads, so it cannot measure here.
+ */
+const TWO_W: Record<string, number> = {
+  "Did you\nsee\nTHAT one?": 503,
+  "No.": 297,
+  "This is\nso slow.": 459,
+  "Yes.": 340,
+  "Slow\nis hard.": 414,
+  "Red\nlikes it.": 387,
+};
+const measureW = (text: string, size: number) => TWO_W[text] ?? text.length * size * 0.5;
 const twoShot = (
   b: Partial<ShardPose>,
   other: CastEntry,
@@ -162,17 +207,27 @@ const twoShot = (
   reply: { who: string; text: string; size: number },
   walk: boolean,
 ): PageSpec => {
-  const bl = blue({ x: TWO.left, scale: TWO.s, lean: 0, look: "right", ...b });
+  const bl = blueR({ x: TWO.right, scale: TWO.s, lean: 0, look: "left", ...b });
+  const h = bl.adapter.hull(bl.pose);
+  const box = bl.adapter.body(bl.pose);
+  const f = bl.adapter.face?.(bl.pose);
+  const oh = other.adapter.hull(other.pose);
   return {
-    cast: [bl, other],
+    cast: [other, bl],
     words: [
-      { who: "Blue", ...first, x: 360, y: 450, tailTo: besideFace(bl, -1) },
-      { who: reply.who, text: reply.text, size: reply.size, x: 1320, y: 470, tailTo: besideFace(other, 1) },
+      {
+        who: "Blue",
+        ...first,
+        x: box.x0 - 8 - measureW(first.text, first.size) / 2,
+        y: box.y0 + 30 - estH(first.text, first.size) / 2,
+        tailTo: { x: h.cx - h.rx - 12, y: (f ? f.c.y : h.cy) + 16 },
+      },
+      { who: reply.who, text: reply.text, size: reply.size, x: oh.cx + oh.rx + 40 + measureW(reply.text, reply.size) / 2, y: TWO.y + 110 },
     ],
     under: () => (
       <>
         <Path />
-        {walk ? <Steps x={TWO.right} s={TWO.s} /> : null}
+        {walk ? <Steps x={TWO.left} s={TWO.s} /> : null}
       </>
     ),
   };
@@ -183,7 +238,9 @@ const twoShot = (
  * side, level, same size, all with their heads up in the low leaves (all
  * touching the tree), nobody ahead or nearer.
  */
-const ARRIVE = { s: 1.35, xs: [900, 1150, 1400], canopy: { x0: 760, x1: 1545, bottom: 730 } };
+// The trunk stands between Red and Orange (centred, it grew out of Red's head).
+// Red and Orange stand a little apart so the trunk's base shows between their ribbons.
+const ARRIVE = { s: 1.35, xs: [870, 1100, 1440], canopy: { x0: 760, x1: 1545, bottom: 730 }, trunkDx: 117 };
 const arrival = (b: Partial<ShardPose>, words: PageSpec["words"] = []): PageSpec => {
   const bl = blue({ x: ARRIVE.xs[0], scale: ARRIVE.s, lean: 0, look: "camera", ...b });
   return {
@@ -192,11 +249,11 @@ const arrival = (b: Partial<ShardPose>, words: PageSpec["words"] = []): PageSpec
       red({ x: ARRIVE.xs[1], scale: ARRIVE.s }),
       orange({ x: ARRIVE.xs[2], scale: ARRIVE.s, look: "camera", quiet: true }),
     ],
-    words: words.map((w) => ("sound" in w || w.tailTo ? w : { ...w, tailTo: besideFace(bl, -1) })),
+    words,
     under: () => (
       <>
         <Path />
-        <ArrivalTree {...ARRIVE.canopy} />
+        <ArrivalTree {...ARRIVE.canopy} trunkDx={ARRIVE.trunkDx} />
       </>
     ),
   };
@@ -204,6 +261,8 @@ const arrival = (b: Partial<ShardPose>, words: PageSpec["words"] = []): PageSpec
 
 /** The group under the tree (39, 40). */
 const UNDER = { tree: 1300, treeS: 1.5 };
+/** The end page's tree: shifted right so its trunk stands between Red and Green, not behind Red. */
+const END_TREE = 1338;
 
 // Pages 7 and 16: the same drawing except for Red's place.
 const streakPage = (r: Place): PageSpec => ({
@@ -222,7 +281,7 @@ const streakPage = (r: Place): PageSpec => ({
 const AT_TREE = { x: 1220, s: 1.35 };
 const bumpPage = (text: string, leaves: number): PageSpec => ({
   cast: [blue({ x: 1050, lean: -8, look: "camera" })],
-  words: [{ who: "Blue", text, x: 560, y: 420, size: 96 }],
+  words: [{ who: "Blue", text, x: 532, y: 650, size: 96 }],
   under: () => (
     <>
       <Path />
@@ -237,10 +296,10 @@ const bumpPage = (text: string, leaves: number): PageSpec => ({
 // (the tip is p2's); only the box grows for the longer line on 35. Red walks
 // on 2 and 13 (step ticks) and has arrived on 35 (none).
 const RED_BIG: CastEntry[] = [red({ x: 1020, scale: 2.4 })];
-const RED_TIP = { x: 775, y: 632 };
+
 const redAlone = (text: string, size: number, at: { x: number; y: number }, walks: boolean): PageSpec => ({
   cast: RED_BIG,
-  words: [{ who: "Red", text, ...at, size, tailTo: RED_TIP }],
+  words: [{ who: "Red", text, ...at, size }],
   under: () => (
     <>
       <Path />
@@ -250,29 +309,30 @@ const redAlone = (text: string, size: number, at: { x: number; y: number }, walk
 });
 
 // Red and Orange, closer (pages 4, 5, 14): one drawing, the bubble moves.
+// Far enough apart that a bubble fits between them at face height.
 const PAIR: CastEntry[] = [
-  orange({ x: 520, scale: 1.7, quiet: true }),
-  red({ x: 1110, scale: 1.7 }),
+  orange({ x: 400, scale: 1.5, quiet: true }),
+  red({ x: 1200, scale: 1.5 }),
 ];
 const pairPage = (who: "Red" | "Orange", text: string): PageSpec => ({
   cast: PAIR,
   words: [
     who === "Red"
-      ? { who, text, x: 1060, y: 330, size: 100 }
-      : { who, text, x: 520, y: 330, size: 100 },
+      ? { who, text: text.replace("I am walking\nto the tree.", "I am\nwalking to\nthe tree."), x: 800, y: 700, size: 76 }
+      : { who, text, x: 800, y: 700, size: 80 },
   ],
   under: () => (
     <>
       <Path />
-      <Steps x={520} s={1.7} />
-      <Steps x={1110} s={1.7} />
+      <Steps x={400} s={1.5} />
+      <Steps x={1200} s={1.5} />
     </>
   ),
 });
 
 // The flower on 27 (about 80px clear of Blue, big enough to see) and the
 // same flower in the close-up on 28 (scaled with Blue: 2.4 / 1.35).
-const FLOWER27 = { x: 1330, s: 0.88 };
+const FLOWER27 = { x: 918, s: 0.8 };
 const CLOSE = 2.4 / S;
 
 const END_S = 1.1; // the end page's group
@@ -289,8 +349,9 @@ const grass = (xs: number[]) => (
 );
 
 // Page 39: Blue streaks past low along the path, right in front of the four under the tree.
-const B39 = { x: 1470, y: G + 150 };
+const B39 = { x: 1410, y: G + 150 };
 const P39: PageSpec = (() => {
+  // Yellow left of Orange, as on the end page.
   const or = orange({ x: 930, scale: END_S, look: { x: 1, y: 0.6 }, quiet: true });
   const bl = blue({ ...B39, scale: 1.1, speed: 1, streak: true, lean: 0, look: "right" });
   const bh = BLUE.hull(bl.pose as ShardPose);
@@ -298,23 +359,34 @@ const P39: PageSpec = (() => {
   const sy = bh.cy - bh.ry * 0.2;
   return {
     cast: [
-      on(YELLOW, { x: 570, y: G, scale: END_S, emotion: "happy", look: { x: 1, y: 0.6 } }),
+      on(YELLOW, { x: 650, y: G, scale: END_S, emotion: "happy", look: { x: 1, y: 0.6 } }),
       or,
-      red({ x: 1140, scale: END_S, sit: 0.4 }),
-      green({ x: 1360, scale: END_S, sit: 0.4, look: { x: 1, y: 0.6 } }),
+      red({ x: 1150, scale: END_S, sit: 0.4 }),
+      green({ x: 1380, scale: END_S, sit: 0.4, look: { x: 1, y: 0.6 } }),
       bl,
     ],
-    // the tail comes down between Yellow's hand and Orange and ends at the side of Orange's mouth
-    words: [{ who: "Orange", text: "Red saw.", x: 540, y: 600, size: 110, tailTo: mouthSide(or, -1, -30) }],
+    // Orange second of the four: the bubble up on its left, over Yellow, the tail to its cheek
+    words: [{ who: "Orange", text: "Red saw.", x: 660, y: 643, size: 96, tailTo: { x: 814, y: 866 } }],
     under: () => (
       <>
         <Path />
-        <FinishTree x={UNDER.tree} s={UNDER.treeS} />
+        <FinishTree x={1265} s={UNDER.treeS} />
       </>
     ),
-    over: () => <LongStreak x0={-60} x1={bh.cx - bh.rx * 0.7} y={sy} h={150} />,
+    over: () => <LongStreak x0={-60} x1={bh.cx - bh.rx * 0.7} y={sy} h={150} strong />,
   };
 })();
+
+// Blue on the full-set pages whose bubble goes up on his left (the tree stays clear).
+const B1 = blue({ x: 800, speed: 0.25, lean: 2, look: "left" });
+const B3 = blue({ x: 800, lean: 12, look: "right" });
+const B6 = blueR({ x: 800, y: G + 24, lean: 16, shake: 0.6, look: "right" });
+const B12 = blue({ x: RED_AT[1] + AHEAD, speed: 0.45, dir: -1, lean: -2, look: "left" });
+const B15 = blue({ x: 960, y: G - 80, lean: 0, look: "left" });
+const B23 = blueR({ ...level3(), emotion: "scared", look: "camera", lean: 0, shake: 1, quiet: true });
+const B27 = blue({ ...level(4), emotion: "amazed", look: { x: -1, y: 1 }, lean: -8, quiet: true });
+const B29 = blue({ x: RED_AT[5] + AHEAD, look: "right", lean: 6 });
+const B30 = blueR({ ...level(5), emotion: "scared", look: "right", lean: 4, shake: 1, quiet: true });
 
 const PAGES: PageSpec[] = [
   // 0 — cover
@@ -335,18 +407,18 @@ const PAGES: PageSpec[] = [
       </>
     ),
   },
-  // 1 — Blue zooms in and stops beside Red
+  // 1 — Blue zooms in and stops beside Red (his bubble up on his left: the tree stays clear)
   {
-    cast: [...walkers(0), blue({ x: 900, speed: 0.25, lean: 2, look: "left" })],
-    words: [{ who: "Blue", text: "Red! Red!\nLet's race!", x: 1000, y: 470, size: 100 }],
+    cast: [...walkers(0), B1],
+    words: [blueUpLeft(B1, "Red! Red!\nLet's race!", 84)],
     under: set(0),
   },
   // 2
-  redAlone("No.", 140, { x: 440, y: 470 }, true),
+  redAlone("No.", 140, { x: 545, y: 580 }, true),
   // 3 — Blue points himself at the far tree
   {
-    cast: [...walkers(0), blue({ x: 880, lean: 12, look: "right" })],
-    words: [{ who: "Blue", text: "Race you\nto the tree!", x: 900, y: 440, size: 100 }],
+    cast: [...walkers(0), B3],
+    words: [blueUpLeft(B3, "Race you\nto the tree!", 84)],
     under: set(0),
   },
   // 4
@@ -355,8 +427,8 @@ const PAGES: PageSpec[] = [
   pairPage("Orange", "What\nRed said."),
   // 6 — Blue crouched to start: a forward lean, a little lower, shake marks (no squash)
   {
-    cast: [...walkers(0), blue({ x: 870, y: G + 24, lean: 16, shake: 0.6, look: "right" })],
-    words: [{ who: "Blue", text: "Ready? Set?\nGO!", x: 900, y: 490, size: 110 }],
+    cast: [...walkers(0), B6],
+    words: [blueUpLeft(B6, "Ready?\nSet? GO!", 100, { lift: 22 })],
     under: set(0),
   },
   // 7 — (no words) the streak
@@ -366,7 +438,7 @@ const PAGES: PageSpec[] = [
   // 9 — nobody
   {
     cast: [blue({ x: 930, emotion: "neutral", look: "left", lean: 0, quiet: true })],
-    words: [{ who: "Blue", text: "Hello?", x: 560, y: 600, size: 110 }],
+    words: [{ who: "Blue", text: "Hello?", x: 560, y: 690, size: 110 }],
     under: () => (
       <>
         <Path />
@@ -398,18 +470,18 @@ const PAGES: PageSpec[] = [
   },
   // 12 — streaked back, stops by Red
   {
-    cast: [...walkers(1), blue({ x: RED_AT[1] + AHEAD, speed: 0.45, dir: -1, lean: -2, look: "left" })],
-    words: [{ who: "Blue", text: "Red! I was first!\nDid you see?", x: 950, y: 480, size: 88 }],
+    cast: [...walkers(1), B12],
+    words: [blueUpLeft(B12, "Red! I was\nfirst! Did\nyou see?", 84)],
     under: set(1),
   },
   // 13
-  redAlone("No.", 140, { x: 440, y: 470 }, true),
+  redAlone("No.", 140, { x: 545, y: 580 }, true),
   // 14
   pairPage("Orange", "Red was\nwalking."),
   // 15 — bouncing in front of them
   {
-    cast: [...walkers(1), blue({ x: 960, y: G - 80, lean: 0, look: "left" })],
-    words: [{ who: "Blue", text: "I will do it again.\nWatch me! Watch!", x: 1040, y: 360, size: 88 }],
+    cast: [...walkers(1), B15],
+    words: [blueUpLeft(B15, "I will do\nit again.\nWatch me!\nWatch!", 76)],
     under: () => (
       <>
         <Path />
@@ -424,7 +496,7 @@ const PAGES: PageSpec[] = [
   // 17 — first again
   bumpPage("First!\nSorry, tree!\nFirst AGAIN!", 10),
   // 18 — back with Red (two-shot: Blue's question left and highest, Red's answer right)
-  twoShot({ emotion: "excited" }, red({ x: TWO.right, scale: TWO.s }), { text: "Did you see\nTHAT one?", size: 92 }, { who: "Red", text: "No.", size: 110 }, true),
+  twoShot({ emotion: "excited" }, red({ x: TWO.left, scale: TWO.s }), { text: "Did you\nsee\nTHAT one?", size: 80 }, { who: "Red", text: "No.", size: 110 }, true),
   // 19 — Green on his own
   {
     cast: [green({ x: GREEN_SPOT.x })],
@@ -433,16 +505,17 @@ const PAGES: PageSpec[] = [
   },
   // 20 — Blue rushes over to Green
   {
-    cast: [blue({ x: 800, look: "right", lean: 10 }), green({ x: GREEN_SPOT.x, look: "left" })],
+    // wide apart: the two bubbles side by side between them, Blue's first
+    cast: [blue({ x: 260, look: "right", lean: 10 }), green({ x: 1420, look: "left" })],
     words: [
-      { who: "Blue", text: "Green! Did\nYOU see me?", x: 500, y: 450, size: 92 },
-      { who: "Green", text: "I saw\na spot.", x: 1300, y: 500, size: 96 },
+      { who: "Blue", text: "Green!\nDid YOU\nsee me?", x: 660, y: 700, size: 84 },
+      { who: "Green", text: "I saw\na spot.", x: 1275 - 373 / 2, y: 790, size: 88 },
     ],
-    under: () => grass([1030, 1070, 1480, 1520, 1560]),
+    under: () => grass([1310, 1350, 1520, 1560]),
   },
   // 21 — small on a lot of empty page
   {
-    cast: [blue({ x: 1180, scale: 1.05, emotion: "grumpy", look: "camera", lean: 0, quiet: true })],
+    cast: [blue({ x: 1200, scale: 1.6, emotion: "grumpy", look: "camera", lean: 0, quiet: true })],
     words: [{ who: "Blue", text: "I was first\ntwo times.\nNobody saw!", x: 680, y: 560, size: 92 }],
     under: pathOnly,
   },
@@ -454,8 +527,8 @@ const PAGES: PageSpec[] = [
   },
   // 23 — going slow (it takes everything he has)
   {
-    cast: [...walkers(3), blue({ ...level3(), emotion: "scared", look: "camera", lean: 0, shake: 1, quiet: true })],
-    words: [{ who: "Blue", text: "I am\ngoing slow.", x: 1020, y: 430, size: 100 }],
+    cast: [...walkers(3), B23],
+    words: [blueUpLeft(B23, "I am\ngoing slow.", 88, { lift: 48 })],
     under: set(3),
   },
   // 24 — (no words) the three in a row
@@ -464,13 +537,13 @@ const PAGES: PageSpec[] = [
     under: set(3),
   },
   // 25 — two-shot: Blue (grumpy, looking at Red), Red walking on
-  twoShot({ emotion: "grumpy", shake: 0.5, quiet: true }, red({ x: TWO.right, scale: TWO.s }), { text: "This is\nso slow.", size: 96 }, { who: "Red", text: "Yes.", size: 110 }, true),
+  twoShot({ emotion: "grumpy", shake: 0.5, quiet: true }, red({ x: TWO.left, scale: TWO.s }), { text: "This is\nso slow.", size: 96 }, { who: "Red", text: "Yes.", size: 110 }, true),
   // 26 — two-shot: Blue (sad), Orange
-  twoShot({ emotion: "sad", look: "camera", shake: 0.5, quiet: true }, orange({ x: TWO.right, scale: TWO.s, quiet: true }), { text: "Slow\nis hard.", size: 100 }, { who: "Orange", text: "Red\nlikes it.", size: 96 }, true),
+  twoShot({ emotion: "sad", look: "camera", shake: 0.5, quiet: true }, orange({ x: TWO.left, scale: TWO.s, quiet: true }), { text: "Slow\nis hard.", size: 92 }, { who: "Orange", text: "Red\nlikes it.", size: 88 }, true),
   // 27 — a flower by the path
   {
-    cast: [...walkers(4), blue({ ...level(4), emotion: "amazed", look: { x: 1, y: 1 }, lean: 8, quiet: true })],
-    words: [{ who: "Blue", text: "Oh. A flower.\nHi, flower.", x: 930, y: 400, size: 96 }],
+    cast: [...walkers(4), B27],
+    words: [blueUpLeft(B27, "Oh. A flower.\nHi, flower.", 72, { lift: 30 })],
     under: () => (
       <>
         {set(4)()}
@@ -480,28 +553,27 @@ const PAGES: PageSpec[] = [
   },
   // 28 — close-up with the flower
   {
-    cast: [blue({ x: 620, scale: 2.4, emotion: "happy", look: { x: 1, y: 0.9 }, lean: 4 })],
-    words: [{ who: "Blue", text: "I never\nsaw that\nbefore.", x: 1220, y: 330, size: 100 }],
+    cast: [blue({ x: 780, scale: 2.4, emotion: "happy", look: { x: -1, y: 0.9 }, lean: -4 })],
+    words: [{ who: "Blue", text: "I never\nsaw that\nbefore.", x: 1268, y: 550, size: 88 }],
     under: () => (
       <>
         <Path />
-        <Flower x={620 + (FLOWER27.x - level(4).x) * CLOSE} y={G + 2} s={FLOWER27.s * CLOSE} />
+        <Flower x={780 + (FLOWER27.x - level(4).x) * CLOSE} y={G + 2} s={FLOWER27.s * CLOSE} />
       </>
     ),
   },
   // 29 — the tree is close
   {
-    cast: [...walkers(5), blue({ ...level(5), look: "right", lean: 6 })],
-    words: [{ who: "Blue", text: "Look!\nThe tree!", x: 1020, y: 380, size: 104 }],
+    // the full set again: Red and Orange walking, Blue ahead, the tree near at the right
+    cast: [...walkers(5), B29],
+    words: [blueUpLeft(B29, "Look!\nThe tree!", 96)],
     under: set(5),
   },
   // 30 — must not zoom
   {
-    cast: [
-      ...walkers(5),
-      on(BLUE_LEFT_SHAKE, { scale: S, ...level(5), emotion: "scared", look: "right", lean: 11, shake: 1, quiet: true } as ShardPose),
-    ],
-    words: [{ who: "Blue", text: "Must. Not.\nZoom.", x: 990, y: 370, size: 108 }],
+    // Blue shaking with the effort right beside the two calm walkers (his lines on his right, clear of his tail)
+    cast: [...walkers(5), B30],
+    words: [blueUpLeft(B30, "Must. Not.\nZoom.", 96, { lift: 30 })],
     under: set(5),
   },
   // 31 — (no words) all three reach the tree at the same moment: side by side, level, all touching it
@@ -522,16 +594,21 @@ const PAGES: PageSpec[] = [
   // 34 — Blue delighted with his answer (plain happy, eyes open: the rig's "proud" lids read smug or sleepy)
   arrival({ emotion: "happy", look: "camera" }, [{ who: "Blue", text: "Everybody.\nEverybody\nwas first!", x: 380, y: 610, size: 96 }]),
   // 35
-  redAlone("Very\ndramatic.", 100, { x: 354, y: 454 }, false),
+  redAlone("Very\ndramatic.", 100, { x: 490, y: 590 }, false),
   // 36 — Yellow arrives
   {
     cast: [
-      on(YELLOW, { x: 200, y: G, scale: S, emotion: "happy", look: "right" }),
+      on(YELLOW, { x: 190, y: G - 190, scale: S, emotion: "happy", look: "right" }),
       ...walkers(6),
       blue({ x: RED_AT[6] + AHEAD, emotion: "happy", look: "left", lean: 0 }),
     ],
-    words: [{ who: "Yellow", text: "Great race,\neverybody!", x: 400, y: 400, size: 96 }],
-    under: set(6),
+    words: [{ who: "Yellow", text: "Great race,\neverybody!", x: 650, y: 500, size: 88 }],
+    under: () => (
+      <>
+        {set(6)()}
+        <BounceMarks x={190} y={G - 60} w={260} />
+      </>
+    ),
   },
   // 37 — Green under the tree, the same line laid out the same
   {
@@ -547,16 +624,16 @@ const PAGES: PageSpec[] = [
   },
   // 38 — one more: Blue bouncing (his line first, left and highest); Red sitting under the tree
   {
-    cast: [red({ x: 1330, sit: 0.5 }), blue({ x: 620, y: G - 80, lean: 0, look: "right" })],
+    cast: [red({ x: 1330, sit: 0.5 }), blue({ x: 330, y: G - 80, lean: 0, look: "right" })],
     words: [
-      { who: "Blue", text: "One more.\nWill you\nwatch?", x: 400, y: 330, size: 100 },
-      { who: "Red", text: "Yes.", x: 1110, y: 560, size: 110, tailTo: besideFace(red({ x: 1330, sit: 0.5 }), -1) },
+      { who: "Blue", text: "One more.\nWill you\nwatch?", x: 730, y: 510, size: 88 },
+      { who: "Red", text: "Yes.", x: 1010, y: 840, size: 110 },
     ],
     under: () => (
       <>
         <Path />
         <FinishTree x={TREE[6].x} s={TREE[6].s} />
-        <BounceMarks x={620} y={G - 60} w={280} />
+        <BounceMarks x={330} y={G - 60} w={280} />
       </>
     ),
   },
@@ -572,12 +649,12 @@ const PAGES: PageSpec[] = [
       blue({ x: 760, scale: END_S, sit: 0.4, emotion: "happy", look: "camera", lean: 0 }),
       orange({ x: 980, scale: END_S, sit: 0.4 }),
       red({ x: 1200, scale: END_S, sit: 0.4 }),
-      green({ x: 1420, scale: END_S, sit: 0.4 }),
+      green({ x: 1495, scale: END_S, sit: 0.4 }),
     ],
     under: () => (
       <>
         <Path />
-        <FinishTree x={UNDER.tree} s={UNDER.treeS} />
+        <FinishTree x={END_TREE} s={UNDER.treeS} />
       </>
     ),
     html: <SmallText text="The End" x={800} y={1112} size={64} />,

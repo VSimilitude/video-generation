@@ -81,14 +81,6 @@ const DROOP_L: Pt = { x: 240, y: 520 };
 /** 37: low, just behind Drip's right shoulder, sneaking round her. */
 const SNEAK_R: Pt = { x: 740, y: 700 };
 
-/**
- * Drip's tails end at the edge of her face beside her mouth, not at the
- * kit's face hull (that put the tip on her eyes or tip from a high bubble).
- */
-const DRIP_CHEEK_R: Pt = { x: 655, y: 850 };
-const DRIP_CHEEK_L: Pt = { x: 465, y: 850 };
-/** The same, mid-hop (wake: "startled" lifts her ~50px). */
-const DRIP_HOP_CHEEK_R: Pt = { x: 652, y: 820 };
 
 const drip = (o: Partial<DripPose> = {}): CastEntry =>
   on(DRIP, { ...DRIP_AT, emotion: "happy", look: "left", ...o } as DripPose);
@@ -184,6 +176,23 @@ const Swoop: React.FC<{ at: Pt; from: "left" | "right" | "up" | "upRight" | "dow
   return <SpeedStreaks x={at.x + 130 * scale} y={at.y - 120 * scale} dir={-1} length={200} spread={120} count={3} rotate={-40} />;
 };
 
+/** A "turned right round" arrow: a half circle over Ray's head with an arrowhead. */
+const TurnArrow: React.FC<{ at: Pt; scale?: number }> = ({ at, scale = RAY_S }) => {
+  const r = 120 * scale;
+  const cx = at.x;
+  const cy = at.y - 150 * scale;
+  const ink = "#2a3346";
+  // from the right, over the top, round to the left: the way he turned
+  const x0 = cx + r;
+  const x1 = cx - r;
+  return (
+    <g stroke={ink} strokeWidth={9} strokeLinecap="round" fill="none" opacity={0.7}>
+      <path d={`M ${x0} ${cy} A ${r} ${r * 0.45} 0 0 0 ${x1} ${cy}`} />
+      <path d={`M ${x1 - 22} ${cy - 22} L ${x1} ${cy} L ${x1 + 26} ${cy - 14}`} />
+    </g>
+  );
+};
+
 /** A wide page: Ray at `at` (pose `r`), the friends `cast`, shadows from Ray. */
 function wide(
   at: Pt,
@@ -220,14 +229,15 @@ function closeLight(entry: CastEntry, wideOf: CastEntry, rayAt: Pt): Pt {
 }
 
 const R = rock();
-/** Rock's tails end just inside his outline above his brows (not on his crown). */
-const ROCK_FACE: Pt = { x: 1030, y: 800 };
 
-/** Pages 6 and 28: one drawing. Rock alone, large; bubble at his face's side. */
+/**
+ * Pages 6 and 28: one drawing. Rock alone, large and centred (closeUp); the
+ * bubble up and to his left, mostly off his dome, a short tail to his cheek.
+ */
 const ROCK_YES: PageSpec = (() => {
-  const big = rock({ x: 1000, scale: 1.7 });
+  const big = rock({ x: 800, scale: 1.7, closeUp: true } as Partial<RockPose>);
   const light = closeLight(big, R, LEFT);
-  return { cast: withShadows(light, [big]), words: [{ who: "Rock", text: "Yes.", x: 300, y: 690, size: 110 }] };
+  return { cast: withShadows(light, [big]), words: [{ who: "Rock", text: "Yes.", x: 420, y: 660, size: 110 }] };
 })();
 
 /** A close-up of Ray alone over his pool (9, 15, 24). */
@@ -323,12 +333,12 @@ const PAGES: PageSpec[] = [
     { who: "Ray", text: "What is that\ndark thing?", x: 690, y: 330, size: 80 },
   ]),
   // 3 — Drip, proud, looking at her shadow
-  wide(LEFT, { emotion: "happy", look: { x: 0.7, y: 0.6 } }, [drip({ emotion: "proud", look: { x: 0.6, y: 0.8 } }), R], [
-    { who: "Drip", text: "That is\nmy shadow.\nIt goes\nwhere I go.", x: 950, y: 540, size: 76, tailTo: DRIP_CHEEK_R },
+  wide(LEFT, { emotion: "happy", look: { x: 0.7, y: 0.7 } }, [drip({ emotion: "proud", look: { x: 0.6, y: 0.8 } }), R], [
+    { who: "Drip", text: "That is\nmy shadow.\nIt goes\nwhere I go.", x: 1030, y: 560, size: 72 },
   ]),
   // 4 — Drip mid-hop; her shadow slid out from under her feet
   wide(LEFT, { emotion: "happy", look: { x: 0.7, y: 0.6 } }, [drip({ emotion: "excited", wake: "startled", arms: "cheer", look: { x: 0.5, y: 0.8 } }), R], [
-    { who: "Drip", text: "See?", x: 900, y: 640, size: 110, tailTo: DRIP_HOP_CHEEK_R },
+    { who: "Drip", text: "See?", x: 270, y: 730, size: 110 },
   ]),
   // 5 — Ray, amazed, looking at Rock's shadow
   wide(LEFT, { emotion: "amazed", look: { x: 0.9, y: 0.4 }, quiet: true }, [drip({ emotion: "happy", look: "left" }), R], [
@@ -341,14 +351,16 @@ const PAGES: PageSpec[] = [
     { who: "Ray", text: "Where is\nmine?", x: 690, y: 320, size: 96 },
   ]),
   // 8 — (no words) Ray flipped right round to look behind himself
-  wide(LEFT, { emotion: "neutral", flip: true, look: { x: 1, y: 0.5 }, lean: -10 }, [drip({ emotion: "neutral", look: "left" }), R], [], {
+  // upright (no tilt), facing the other way, with a turn arrow over him
+  wide(LEFT, { emotion: "neutral", flip: true, look: { x: -1, y: 0.1 } }, [drip({ emotion: "neutral", look: "left" }), R], [], {
     under: () => <Pool at={LEFT} strength={1.15} />,
+    over: () => <TurnArrow at={LEFT} />,
   }),
   // 9 — Ray, close-up (sad), over his pool of light
   rayAlone({ x: 980, y: 560 }, 1.5, { emotion: "sad", quiet: true }, [{ who: "Ray", text: "I do not\nhave a\nshadow.", x: 450, y: 420, size: 100 }]),
   // 10 — Drip (excited)
-  wide(LEFT, { emotion: "neutral", look: { x: 0.7, y: 0.5 } }, [drip({ emotion: "excited", look: "left" }), R], [
-    { who: "Drip", text: "Maybe it is\nhiding.\nLook behind\nRock!", x: 950, y: 530, size: 76, tailTo: DRIP_CHEEK_R },
+  wide(LEFT, { emotion: "neutral", look: { x: 0.7, y: 0.6 } }, [drip({ emotion: "excited", look: "left" }), R], [
+    { who: "Drip", text: "Maybe it\nis hiding.\nLook behind\nRock!", x: 1050, y: 560, size: 72 },
   ]),
   // 11 — (no words) Ray far right of Rock, looking at the ground; shadows point left
   wide(RIGHT, { emotion: "neutral", look: { x: -0.3, y: 1 } }, [drip({ emotion: "neutral", look: "right" }), R]),
@@ -358,14 +370,14 @@ const PAGES: PageSpec[] = [
   ]),
   // 13 — Drip (amazed) looking at her shadow, on the wrong side of her now
   wide(RIGHT, { emotion: "neutral", look: { x: -0.7, y: 0.6 } }, [drip({ emotion: "amazed", look: { x: -1, y: 1 }, quiet: true }), R], [
-    { who: "Drip", text: "Hey.\nMy shadow\nmoved.", x: 950, y: 550, size: 84, tailTo: DRIP_CHEEK_R },
+    { who: "Drip", text: "Hey.\nMy\nshadow\nmoved.", x: 274, y: 682, size: 76 },
   ]),
   // 14 — Ray (neutral): quite sure
   wide(RIGHT, { emotion: "neutral", look: { x: -0.8, y: 0.2 }, quiet: true }, [drip({ emotion: "skeptical", look: "right" }), R], [
     { who: "Ray", text: "I did not\ntouch it.", x: 960, y: 320, size: 92 },
   ]),
   // 15 — Ray, close-up (excited): an idea
-  rayAlone({ x: 1080, y: 580 }, 1.5, { emotion: "excited" }, [{ who: "Ray", text: "But I will!\nI will\ncatch one!", x: 470, y: 400, size: 100 }]),
+  rayAlone({ x: 1080, y: 580 }, 1.5, { emotion: "excited" }, [{ who: "Ray", text: "But I will!\nI will\ncatch one!", x: 510, y: 440, size: 100 }]),
   // 16 — (no words) the swoop left, right over where Drip's shadow was; it has swung right
   wide(SWOOP_L, { emotion: "excited", lean: -10, look: { x: 0.2, y: 1 } }, [drip({ emotion: "amazed", look: { x: -0.4, y: 0.6 }, quiet: true }), R], [], { swoop: "right" }),
   // 17 — Ray (amazed), lower, looking at the bare ground under him
@@ -376,20 +388,25 @@ const PAGES: PageSpec[] = [
   wide(SWOOP_R, { emotion: "excited", lean: 10, look: { x: -0.2, y: 1 } }, [drip({ emotion: "excited", look: { x: -0.6, y: 0.8 } }), R], [], { swoop: "left" }),
   // 19 — Drip (excited) first; Ray (grumpy) scolding the shadow
   wide(SCOLD_R, { emotion: "grumpy", look: { x: -0.9, y: 0.7 }, quiet: true }, [drip({ emotion: "excited", arms: "rest", look: { x: -0.6, y: 0.8 } }), R], [
-    { who: "Drip", text: "It jumped\nagain!", x: 275, y: 580, size: 76, tailTo: DRIP_CHEEK_L },
-    { who: "Ray", text: "Stand still,\nshadow!", x: 950, y: 570, size: 88 },
+    { who: "Drip", text: "It\njumped\nagain!", x: 260, y: 700, size: 86 },
+    { who: "Ray", text: "Stand still,\nshadow!", x: 950, y: 592, size: 88 },
   ]),
   // 20 — Ray high over their heads (skeptical); the shadows tiny, straight underneath
   wide(ABOVE, { emotion: "skeptical", look: { x: 0, y: 1 }, quiet: true }, [drip({ emotion: "excited", look: { x: 0.4, y: -0.8 } }), R], [
     { who: "Ray", text: "Now it is\nhiding\nunder you!", x: 1240, y: 300, size: 84 },
   ], { swoop: "down" }),
   // 21 — Ray low at the far left (amazed); the shadows stretch right across the page
-  wide(LOW_LEFT, { emotion: "amazed", look: { x: 1, y: 0.3 }, quiet: true }, [drip({ emotion: "excited", look: "left" }), R], [
-    { who: "Ray", text: "Now it is\nrunning!", x: 470, y: 470, size: 96 },
-  ], { swoop: "upRight" }),
+  // Drip listens with her mouth shut; Ray's bubble sits up and right of him, clear of her tip.
+  wide(LOW_LEFT, { emotion: "amazed", look: { x: 1, y: 0.3 }, quiet: true }, [drip({ emotion: "happy", look: "left", quiet: true }), R], [
+    // Hand-aimed (BOOKS.md: same checks as the kit's): Ray's body box (his
+    // wave) and Drip leave no room beside his face, so the bubble sits up
+    // and right of him and the tail comes down to his right cheek, below the
+    // eyes, instead of the kit's shoulder tip.
+    { who: "Ray", text: "Now it is\nrunning!", x: 285, y: 570, size: 76, tailTo: { x: 322, y: 790 } },
+  ]),
   // 22 — Drip (excited), bouncing; her long shadow bounces too
   wide(LOW_LEFT_2, { emotion: "happy", look: { x: 1, y: 0 } }, [drip({ emotion: "excited", wake: "startled", arms: "cheer", look: "left" }), R], [
-    { who: "Drip", text: "Do it\nagain!", x: 950, y: 590, size: 110, tailTo: DRIP_HOP_CHEEK_R },
+    { who: "Drip", text: "Do it\nagain!", x: 980, y: 568, size: 110 },
   ]),
   // 23 — Ray (sad), drooping a little, not playing
   wide(DROOP_L, { emotion: "sad", lean: -8, brightness: 0.8, look: { x: 0.3, y: 0.8 }, quiet: true }, [drip({ emotion: "neutral", look: "left" }), R], [
@@ -419,33 +436,37 @@ const PAGES: PageSpec[] = [
   },
   // 30 — Drip's question; Ray still at the left, above
   wide(P30_AT, { emotion: "happy", look: { x: 0.6, y: 0.7 } }, [drip({ emotion: "amazed", look: { x: -0.6, y: -0.6 }, quiet: true }), R], [
-    { who: "Drip", text: "You made\nmine?", x: 265, y: 605, size: 68, tailTo: DRIP_CHEEK_L },
+    { who: "Drip", text: "You made\nmine?", x: 1000, y: 650, size: 68 },
   ]),
   // 31 — the same picture; Ray's reply
-  wide(P30_AT, { emotion: "happy", look: { x: 0.6, y: 0.7 } }, [drip({ emotion: "amazed", look: { x: -0.6, y: -0.6 } }), R], [
+  // Drip listening: mouth shut (a pleased smile, not the amazed O)
+  wide(P30_AT, { emotion: "happy", look: { x: 0.6, y: 0.7 } }, [drip({ emotion: "happy", look: { x: -0.6, y: -0.6 } }), R], [
     { who: "Ray", text: "You stand.\nI shine.", x: 740, y: 400, size: 84 },
   ]),
   // 31 — Drip (proud)
   wide(LEFT_HI, { emotion: "happy", look: { x: 0.6, y: 0.4 } }, [drip({ emotion: "proud", look: "left" }), R], [
-    { who: "Drip", text: "Good\nteam.", x: 830, y: 550, size: 100 },
+    { who: "Drip", text: "Good\nteam.", x: 270, y: 690, size: 100 },
   ]),
-  // 32 — Ray close beside Drip, low: her shadow a giant Drip right across the page
+  // 33 — Ray close beside Drip, low: her shadow a giant Drip right across the page, behind Rock
   wide(CLOSE_DRIP, { emotion: "happy", look: { x: 0.8, y: -0.2 } }, [drip({ emotion: "excited", arms: "cheer", look: { x: 0.8, y: -0.4 } }), R], [
-    { who: "Drip", text: "Look!\nI am BIG!", x: 320, y: 450, size: 96 },
+    // Hand-aimed: up and left over Ray, the tail drops steeply between her
+    // raised left hand and her head to her cheek (the kit would end it on
+    // her shoulder, above the eyes).
+    { who: "Drip", text: "Look!\nI am BIG!", x: 308, y: 556, size: 96, tailTo: { x: 470, y: 866 } },
   ], {}, { Drip: 3.2 }),
   // 33 — Rock (neutral)
-  wide(LEFT_HI, { emotion: "neutral", look: { x: 0.8, y: 0.3 } }, [drip({ emotion: "excited", look: "right" }), R], [
-    { who: "Rock", text: "Make\nmine big.", x: 900, y: 540, size: 92, tailTo: ROCK_FACE },
+  wide(LEFT_HI, { emotion: "neutral", look: { x: 0.8, y: 0.3 } }, [drip({ emotion: "happy", look: "right", quiet: true }), rock({ closeUp: true } as Partial<RockPose>)], [
+    { who: "Rock", text: "Make\nmine\nbig.", x: 1385, y: 650, size: 84 },
   ]),
   // 34 — (no words) Ray close beside Rock, low: Rock's shadow the biggest thing in the book
   wide(CLOSE_ROCK, { emotion: "happy", look: { x: -0.8, y: -0.2 }, scale: 0.85 }, [drip({ emotion: "excited", arms: "cheer", look: { x: 0.4, y: -0.8 } }), R], [], {}, { Rock: 2.1 }),
   // 35 — Rock alone, large (neutral); Ray close at his right, off the page: a giant shadow behind
   (() => {
-    const big = rock({ x: 1060, scale: 1.6 });
+    const big = rock({ x: 1060, scale: 1.6, closeUp: true } as Partial<RockPose>);
     const light = { x: 1660, y: 900 };
     return {
       cast: withShadows(light, [big], { Rock: 1.6 }),
-      words: [{ who: "Rock", text: "Big.", x: 370, y: 600, size: 130 }],
+      words: [{ who: "Rock", text: "Big.", x: 690, y: 640, size: 130 }],
       under: () => <LightPool cx={1600} cy={G + 40} rx={200} ry={50} color="#ffc23d" core="#fff6d0" />,
     };
   })(),
@@ -458,10 +479,10 @@ const PAGES: PageSpec[] = [
   {
     cast: withShadows(SNEAK_R, [
       ray(SNEAK_R, { emotion: "happy", look: { x: -1, y: 0.3 }, lean: -8, scale: 0.8 }),
-      drip({ emotion: "grumpy", wake: "startled", arms: "hips", lean: -14, look: { x: -0.8, y: 0.8 }, quiet: true }),
+      drip({ x: 640, emotion: "grumpy", wake: "startled", arms: "hips", lean: -14, look: { x: -0.8, y: 0.8 }, quiet: true }),
       R,
     ]),
-    words: [{ who: "Drip", text: "Stand\nstill,\nshadow!", x: 250, y: 470, size: 76 }],
+    words: [{ who: "Drip", text: "Stand\nstill,\nshadow!", x: 285, y: 700, size: 72 }],
     under: () => <Pool at={SNEAK_R} scale={0.8} maxRx={110} />,
   },
   // 38 — end page: Ray ABOVE; Drip and Rock making shapes with their shadows

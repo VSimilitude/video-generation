@@ -2,10 +2,10 @@ import React from "react";
 import { Freeze } from "remotion";
 import type { ShutShape } from "../../../lib/kid/Character";
 import { makeVolcano, volcanoFace } from "../../../lib/kid/characters/Volcano";
-import { VOLCANO_SHAPE } from "../../../lib/kid/props";
+import { VOLCANO_BODY, VOLCANO_SHAPE } from "../../../lib/kid/props";
 import type { Emotion, LookDirection } from "../../../lib/kid/rig";
 import { makeWideLayer } from "../../../lib/kid/staging";
-import { kidTheme } from "../../../lib/kid/theme";
+import { kidTheme, mixHex } from "../../../lib/kid/theme";
 import { stillFrame } from "../cast";
 import { PageSvg } from "../frame";
 import { SHUT_FACE_UNITS, SHUT_MIN_PX, type CastAdapter, type Pt } from "./core";
@@ -34,6 +34,10 @@ import { ALL_EMOTIONS } from "./sheets";
 // SmokePuff props at `volcanoCrater(pose)`), rim (0..1: warm rim light for
 // the night page), lit (0..1, default 1: the warm glow in his crater — "awake,
 // summit gently lit"; 0 = the bare episode mountain).
+// puff (0..1, book kit, default off): holding his breath drawn as two FILLED
+// cheeks low on his face, bulging either side of a pressed mouth (the rig's
+// `cheeks` outlines read as goggles on a phone); more puff = rounder, pinker
+// cheeks. Pair with strain for "more so". Replaces `cheeks`.
 // Bubble tails go to his MOUTH: the hull is a small ellipse round the mouth
 // (never the eye), and the body box is his FACE only — a bubble may sit on
 // his empty flank, it must not sit on his face.
@@ -57,6 +61,8 @@ export type VolcanoPose = {
   lit?: number;
   strain?: number;
   talk?: boolean;
+  /** Book-drawn puffed cheeks (0..1), see the header. */
+  puff?: number;
 };
 
 const V = VOLCANO_SHAPE;
@@ -152,6 +158,59 @@ const StrainMarks: React.FC<{ p: VolcanoPose }> = ({ p }) => {
   );
 };
 
+/** Puffed cheeks: filled, low beside the mouth, with a pressed mouth between them. */
+const PuffCheeks: React.FC<{ p: VolcanoPose }> = ({ p }) => {
+  const k = clamp01(p.puff ?? 0);
+  if (k <= 0.01) return null;
+  const f = faceOf(p);
+  const u = (f.mouthY - f.eyeY) / 38; // one face unit, page px
+  const grow = 1 + 0.28 * k;
+  const rx = 21 * u * grow;
+  const ry = 17 * u * grow;
+  const dx = 31 * u + rx * 0.55;
+  const cy = f.mouthY - 1 * u;
+  const fill = mixHex(VOLCANO_BODY, "#e98a7c", 0.3 + 0.35 * k);
+  const lit = mixHex(fill, "#ffffff", 0.35);
+  const ink = kidTheme.ink;
+  const w = Math.max(4, 3.2 * u);
+  const panel = mixHex(VOLCANO_BODY, kidTheme.paper, 0.2);
+  return (
+    <PageSvg>
+      {/* the rig's own mouth, painted out */}
+      <ellipse cx={f.mouthX} cy={f.mouthY} rx={24 * u} ry={9 * u} fill={panel} />
+      {[-1, 1].map((side) => {
+        const cx = f.mouthX + side * dx;
+        // outline on the outer, lower side only: a bulge, not a ring
+        const a0 = side === 1 ? -50 : 230;
+        const a1 = side === 1 ? 110 : 70;
+        const pt = (deg: number) => {
+          const r = (deg * Math.PI) / 180;
+          return `${cx + Math.cos(r) * rx} ${cy + Math.sin(r) * ry}`;
+        };
+        return (
+          <g key={side}>
+            <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={fill} />
+            <ellipse cx={cx - side * rx * 0.15} cy={cy - ry * 0.38} rx={rx * 0.42} ry={ry * 0.26} fill={lit} opacity={0.75} />
+            <path d={`M ${pt(a0)} A ${rx} ${ry} 0 0 ${side === 1 ? 1 : 0} ${pt(a1)}`} stroke={ink} strokeWidth={w} strokeLinecap="round" fill="none" opacity={0.85} />
+          </g>
+        );
+      })}
+      {/* the pressed mouth: short, tight, with creased corners */}
+      <path d={`M ${f.mouthX - 9 * u} ${f.mouthY} L ${f.mouthX + 9 * u} ${f.mouthY}`} stroke={ink} strokeWidth={w * 1.1} strokeLinecap="round" />
+      {[-1, 1].map((side) => (
+        <path
+          key={side}
+          d={`M ${f.mouthX + side * 11 * u} ${f.mouthY - 3 * u} Q ${f.mouthX + side * 13 * u} ${f.mouthY} ${f.mouthX + side * 11 * u} ${f.mouthY + 3 * u}`}
+          stroke={ink}
+          strokeWidth={w * 0.7}
+          strokeLinecap="round"
+          fill="none"
+        />
+      ))}
+    </PageSvg>
+  );
+};
+
 /** The warm glow sitting in his crater (book-side; the rig has none at rest). */
 const SummitGlow: React.FC<{ p: VolcanoPose }> = ({ p }) => {
   const lit = clamp01(p.lit ?? 1);
@@ -204,7 +263,7 @@ export const VOLCANO: CastAdapter<VolcanoPose> = {
   top: (p) => ({ x: p.x, y: baseOf(p) - V.h * p.scale }),
   gap: (p) => 10 * p.scale,
   Draw: ({ pose, speaking: talk }) => {
-    const speaking = (talk || !!pose.talk) && !pose.quiet && !pose.cheeks;
+    const speaking = (talk || !!pose.talk) && !pose.quiet && !pose.cheeks && !pose.puff;
     const strain = clamp01(pose.strain ?? 0);
     const f = stillFrame(PHASE, speaking);
     const shut = pose.shut
@@ -242,6 +301,7 @@ export const VOLCANO: CastAdapter<VolcanoPose> = {
           />
         </Freeze>
         <SummitGlow p={pose} />
+        <PuffCheeks p={pose} />
         </div>
         <StrainMarks p={pose} />
       </>
@@ -261,6 +321,7 @@ export const VOLCANO: CastAdapter<VolcanoPose> = {
       { label: "cheeks 1, strain 1", pose: { ...at, cheeks: 1, strain: 1 } },
       { label: "talk (no bubble)", pose: { ...at, emotion: "neutral" as Emotion, talk: true } },
       { label: "cheeks 1 (hold)", pose: { ...at, cheeks: 1 } },
+      { label: "puff 1, strain 0.8 (book)", pose: { ...at, puff: 1, strain: 0.8 } },
       { label: "plume 0.6", pose: { ...at, emotion: "happy" as Emotion, plume: 0.6 } },
       { label: "lit 0 (bare)", pose: { ...at, lit: 0 } },
       { label: "close-up 6.5, talking", pose: { ...close, emotion: "happy" as Emotion }, speaking: true },
