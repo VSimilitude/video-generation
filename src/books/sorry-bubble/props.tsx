@@ -1,5 +1,6 @@
 import React from "react";
-import { kidTheme } from "../../lib/kid/theme";
+import { kidInkOutline, kidTheme } from "../../lib/kid/theme";
+import { BOOK_FONT, BOOK_WEIGHT_BOLD, DEFAULT_PAPER } from "../lib/frame";
 
 // "Sorry, Bubble!" props (SVG, page px; draw in `under` / `over`).
 
@@ -503,4 +504,105 @@ export const ShakeSide: React.FC<{ cx: number; cy: number; rx: number; ry: numbe
       return <path key={i} d={`M ${x} ${cy - h} Q ${x + side * 16} ${cy} ${x} ${cy + h}`} />;
     })}
   </g>
+);
+
+// --- lettering with a plain "B" ------------------------------------------------
+//
+// Fredoka's "B" (Bold and SemiBold alike) joins its two counters into one
+// bracket-shaped hole, so under an ink ring it reads as a boxed "E". This
+// book's title and BLOOP draw each "B" as an SVG letter of the same size and
+// weight with two separate counters, inked inside like every other letter's
+// (an ink band round each counter, a little paper in the middle, as in the "o").
+
+/** Glyph box in 1/100 em: Fredoka Bold's cap height (0.68 em), a "B"'s advance (0.63 em). */
+const B_W = 63;
+const B_H = 68;
+const B_OUTER =
+  "M 5 9 Q 5 0 14 0 H 34 C 49 0 56 8 56 18 C 56 25 52 30 47 32 C 54 35 59 41 59 50 C 59 61 51 68 37 68 H 14 Q 5 68 5 59 Z";
+const B_COUNTERS = [
+  { x: 20, y: 12, w: 19, h: 14 },
+  { x: 20, y: 38, w: 22, h: 17 },
+];
+
+const SvgB: React.FC<{ size: number; color: string; ring: number; spacing: number }> = ({ size, color, ring, spacing }) => {
+  const u = size / 100; // px per glyph unit
+  const r = ring / u; // ring in glyph units
+  return (
+    <svg
+      width={B_W * u}
+      height={B_H * u}
+      viewBox={`0 0 ${B_W} ${B_H}`}
+      style={{ display: "inline-block", verticalAlign: "baseline", overflow: "visible", marginRight: spacing }}
+      aria-hidden
+    >
+      {ring > 0 ? <path d={B_OUTER} fill={kidTheme.ink} stroke={kidTheme.ink} strokeWidth={2 * r} strokeLinejoin="round" /> : null}
+      <path d={B_OUTER} fill={color} />
+      {B_COUNTERS.map((c, i) => (
+        <g key={i}>
+          <rect x={c.x} y={c.y} width={c.w} height={c.h} rx={Math.min(c.w, c.h) / 2} fill={ring > 0 ? kidTheme.ink : DEFAULT_PAPER} />
+          {ring > 0 && c.w > 2 * r && c.h > 2 * r ? (
+            <rect x={c.x + r} y={c.y + r} width={c.w - 2 * r} height={c.h - 2 * r} rx={Math.max(0, Math.min(c.w, c.h) / 2 - r)} fill={DEFAULT_PAPER} />
+          ) : null}
+        </g>
+      ))}
+    </svg>
+  );
+};
+
+const softB = (text: string, size: number, color: string, ring: number, spacing: number): React.ReactNode =>
+  [...text].map((c, i) =>
+    c === "B" ? <SvgB key={i} size={size} color={color} ring={ring} spacing={spacing} /> : <React.Fragment key={i}>{c}</React.Fragment>,
+  );
+
+/** The kit's `Lettering` (one line), with a plain "B". */
+export const TitleB: React.FC<{ text: string; x: number; y: number; size: number; color: string; ring: number }> = ({ text, x, y, size, color, ring }) => (
+  <div
+    style={{
+      position: "absolute",
+      left: x,
+      top: y,
+      transform: "translate(-50%, 0)",
+      fontFamily: BOOK_FONT,
+      fontWeight: BOOK_WEIGHT_BOLD,
+      fontSize: size,
+      lineHeight: 1.08,
+      letterSpacing: size * 0.02,
+      color,
+      textShadow: kidInkOutline(ring),
+      textAlign: "center",
+      whiteSpace: "nowrap",
+    }}
+  >
+    {softB(text, size, color, ring, size * 0.02)}
+  </div>
+);
+
+/** The kit's `SoundWord`, with a plain "B" (draw it in `html`; the page's own sound word is kept, unseen, for book.json). */
+export const SoundB: React.FC<{ text: string; x: number; y: number; size: number; rotate?: number; color?: string; ring?: number }> = ({
+  text,
+  x,
+  y,
+  size,
+  rotate = 0,
+  color = kidTheme.water,
+  ring = 7,
+}) => (
+  <div
+    style={{
+      position: "absolute",
+      left: x,
+      top: y,
+      transform: `translate(-50%, -50%) rotate(${rotate}deg)`,
+      fontFamily: BOOK_FONT,
+      fontWeight: BOOK_WEIGHT_BOLD,
+      fontSize: size,
+      letterSpacing: 4,
+      color,
+      textShadow: ring > 0 ? kidInkOutline(ring, kidTheme.ink) : undefined,
+      whiteSpace: "nowrap",
+      lineHeight: 1,
+    }}
+  >
+    {softB(text, size, color, ring, 4)}
+  </div>
 );

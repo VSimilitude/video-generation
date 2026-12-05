@@ -41,22 +41,25 @@ import { BlowMouth, HoldBug, RaysTo, Splash, WetTop, WindLines } from "./props";
 // place on every page and scales with a close-up.
 
 
-// Restaged 2026-12-04: Rock a little smaller on wide pages (1.2) so the gap
-// between Drip (left) and him holds the words; every bubble sits BESIDE its
-// speaker, just outside the body box, so the kit's tails stay short.
+// Restaged 2026-12-04 (second pass): Rock back at his first-edition size and
+// spot on every wide page (1.45 at x 980) and in his close-ups (2.3, centred),
+// with `closeUp` so his bubble sits on the empty dome up and to one side of his
+// face with a short tail to that cheek. Drip's bubbles sit above-left of her.
 
-const ROCK_AT = { x: 1050, y: G, scale: 1.2 };
-/** Rock's close-ups: big, right of frame (partly off the right edge), room at his left for his words. */
-const ROCK_BIG = { x: 1150, y: G + 30, scale: 2.0 };
+const ROCK_AT = { x: 980, y: G, scale: 1.45, closeUp: true };
+/** Rock's close-ups: big and centred, whole on the page. */
+const ROCK_BIG = { x: 820, y: G + 30, scale: 2.3, closeUp: true };
 /** The scale the ladybug's places on Rock were measured at. */
 const REF = 1.45;
-const DRIP_AT = { x: 180, y: G, scale: 0.7 };
+const DRIP_AT = { x: 420, y: G, scale: 0.7 };
+/** Drip on 31–36: hopped down from Rock's top to her old spot at his left. */
+const DRIP_DOWN = DRIP_AT;
 /** Puff's wide-page spot: floating up at Rock's left, above everybody's words. */
 const PUFF_AT = { x: 470, y: 330, scale: 0.8 };
-/** Where Puff blows from on page 15: level with Rock's left side. */
-const BLOW_AT = { x: 430, y: 640 };
-/** Where Puff blows from on page 23 (and stays, frozen, 25–29): right of Rock, at the ladybug's side. */
-const BLOW_R = { x: 1460, y: 640 };
+/** Where Puff blows from on page 15: up and to the left of Rock's left side. */
+const BLOW_AT = { x: 330, y: 560 };
+/** Where Puff blows from on page 23 (and stays, 25–36): right of Rock, at the ladybug's side. */
+const BLOW_R = { x: 1462, y: 880, scale: 0.62 };
 const SUNNY_AT = { x: 1440, y: 220, scale: 0.85 };
 /** Wide-page ladybug size (≈105 px); a close-up scales it with Rock. */
 const BUG_S = 1.8;
@@ -75,13 +78,14 @@ const sunny = (o: Partial<SunnyPose> = {}): CastEntry =>
 
 /** Drip standing on the very top of Rock (pages 11, 23, 25–29). */
 const dripOnTop = (o: Partial<DripPose> = {}): CastEntry => {
-  const t = ROCK.top(ROCK_AT as RockPose);
+  const t = ROCK.top(R.pose as RockPose);
   return drip({ x: t.x - 30, y: t.y + 8, ...o });
 };
 
 /** Where the ladybug sits on a Rock entry (feet point + tilt). */
 function bugAt(r: CastEntry, place: Place): { x: number; y: number; tilt: number } {
-  const p = r.pose as RockPose;
+  // The ladybug stands on his real outline, not the close-up face hull.
+  const p = { ...(r.pose as RockPose), closeUp: false } as RockPose;
   const k = p.scale / REF;
   if (place === "TOP") {
     const t = ROCK.top(p);
@@ -178,7 +182,7 @@ const page = (cast: CastEntry[], words: Word[] = [], over?: PageSpec["over"], o:
 
 const SAFE = { x0: 64, x1: 1536 };
 const bubbleW = (text: string, size: number) =>
-  Math.max(...text.split("\n").map((l) => l.length)) * size * 0.56 + size * 1.24;
+  Math.max(...text.split("\n").map((l) => l.length)) * size * 0.52 + size * 1.24;
 const bubbleH = (text: string, size: number) => text.split("\n").length * size * 1.14 + size * 0.92;
 /** A bubble just outside `e`'s body box on `side`, its bottom `dy` px below the face centre. */
 function beside(e: CastEntry, side: 1 | -1, text: string, size: number, dy: number): Word {
@@ -202,12 +206,47 @@ const wet = (r: CastEntry) => {
 };
 
 const R = rock();
-/** Rock's words on a wide page: at his left, low, in the gap between Drip and him. */
-const rockSays = (text: string, size = 84, r: CastEntry = R) => beside(r, -1, text, size, 60);
-/** Rock's close-up words: at his left. */
-const bigSays = (r: CastEntry, text: string, size: number) => beside(r, -1, text, size, 150);
-/** Drip's words on a wide page: at her right, in the same gap. */
-const dripSays = (d: CastEntry, text: string, size: number) => beside(d, 1, text, size, 0);
+
+/**
+ * Rock's words (closeUp): on the empty dome up and to `side` of his face, the
+ * bubble's bottom `lift` px above his brows, its near edge `inset` px over his
+ * face box (0 = just beside it), so the kit's tail is short and ends beside
+ * that cheek. Wide pages: up-right unless Puff or Sunny's rays are there.
+ */
+function rockSays(text: string, size = 84, side: 1 | -1 = 1, r: CastEntry = R, o: { lift?: number; inset?: number } = {}): Word {
+  const b = ROCK.body(r.pose as RockPose);
+  const w = bubbleW(text, size);
+  const h = bubbleH(text, size);
+  const inset = o.inset ?? -10;
+  let bottom = b.y0 - (o.lift ?? -15);
+  let x = side > 0 ? b.x1 - inset + w / 2 : b.x0 + inset - w / 2;
+  x = Math.max(SAFE.x0 + w / 2, Math.min(SAFE.x1 - w / 2, x));
+  // Pushed back over his face by the page edge: keep it above his brows.
+  if (side > 0 ? x - w / 2 < b.x1 + 4 : x + w / 2 > b.x0 - 4) bottom = Math.min(bottom, b.y0 - 6);
+  return { who: r.id, text, x, y: bottom - h / 2, size };
+}
+/** Rock's close-up words: beside his face, the bubble's bottom level with his eyes. */
+const bigSays = (r: CastEntry, side: 1 | -1, text: string, size: number) => {
+  const c = ROCK.face!(r.pose as RockPose)!.c;
+  const b = ROCK.body(r.pose as RockPose);
+  return rockSays(text, size, side, r, { lift: b.y0 - (c.y + 25), inset: -10 });
+};
+/** Drip's words on a wide page: above her head and to her left, tail to her left cheek. */
+function dripSays(d: CastEntry, text: string, size: number): Word {
+  const b = DRIP.body(d.pose as DripPose);
+  const c = DRIP.face!(d.pose as DripPose)!.c;
+  const w = bubbleW(text, size);
+  const h = bubbleH(text, size);
+  let x = c.x - 40 - w / 2;
+  x = Math.max(SAFE.x0 + w / 2, Math.min(SAFE.x1 - w / 2, x));
+  // No room for the whole bubble at her left at face height (Rock's spot and
+  // the page edge fix that gap), so it sits just above her tip, mostly to her
+  // left, and the tail comes down her left side to the cheek. Left to itself the
+  // kit takes the short way to her shoulder above the eyes, so it is aimed by hand.
+  const hull = DRIP.hull(d.pose as DripPose);
+  const tailTo = { x: hull.cx - hull.rx - 16, y: c.y + 6 };
+  return { who: d.id, text, x, y: b.y0 - 8 - h / 2, size, tailTo };
+}
 
 // 25–29: everybody frozen where they were on 23 (Drip on top, Puff at the
 // right where he was blowing, Sunny top-right).
@@ -231,8 +270,32 @@ const frozen = (emotion: "amazed" | "neutral", bugPose: "walk" | "open" | null) 
   );
 };
 
-// "Wait." on 26 and 35: the same lettering in the same place beside Rock.
+// "Wait." on 26 and 35: the same lettering in the same place, up-right on his
+// dome (Puff is low at his right on both pages, under it).
 const WAIT = rockSays("Wait.", 96);
+
+// 31–36: Puff stays at Rock's right where he was on 23–29; Drip has hopped
+// down off Rock's top to the ground at his left.
+const puffR = (o: Partial<PuffPose> = {}) => puff({ ...BLOW_R, flip: true, look: { x: -0.7, y: 0.6 }, outline: 1, ...o });
+const dripDown = (o: Partial<DripPose> = {}) => drip({ ...DRIP_DOWN, ...o });
+
+/** Page 31: the hop Drip just made, a dotted arc from Rock's top down to her and two landing ticks. */
+const HopMark: React.FC<{ d: CastEntry }> = ({ d }) => {
+  const t = ROCK.top(R.pose as RockPose);
+  const dt = DRIP.top(d.pose as DripPose);
+  const p = d.pose as DripPose;
+  const x0 = t.x - 90;
+  const y0 = t.y - 20;
+  const x1 = dt.x + 50;
+  const y1 = dt.y - 30;
+  return (
+    <g stroke={kidTheme.ink} strokeWidth={7} strokeLinecap="round" fill="none" opacity={0.5}>
+      <path d={`M ${x0} ${y0} Q ${(x0 + x1) / 2} ${Math.min(y0, y1) - 170} ${x1} ${y1}`} strokeDasharray="2 22" />
+      <path d={`M ${p.x - 105} ${p.y - 18} l -26 -16`} />
+      <path d={`M ${p.x + 105} ${p.y - 18} l 26 -16`} />
+    </g>
+  );
+};
 
 const PAGES: PageSpec[] = [
   // 0 — cover
@@ -253,15 +316,15 @@ const PAGES: PageSpec[] = [
   page(ALONE, [], () => bug(R, "TOP")),
   // 3
   page([R], [rockSays("Hm.", 96)], () => bug(R, "TOP")),
-  // 4 — Rock, large
+  // 4 — Rock, large; his words up-right (the ladybug is on his top-left)
   (() => {
     const r = rockBig();
-    return page([r], [bigSays(r, "I have\nan itch.", 96)], () => bug(r, "TOP"));
+    return page([r], [bigSays(r, 1, "I have\nan itch.", 80)], () => bug(r, "TOP"));
   })(),
   // 5 — Drip arrives from the left
   (() => {
     const d = drip({ emotion: "happy" });
-    return page([R, d], [dripSays(d, "Hi,\nRock!\nWhat is\nan itch?", 76)], () => (
+    return page([R, d], [dripSays(d, "Hi, Rock!\nWhat is\nan itch?", 80)], () => (
       <>
         <SpeedStreaks x={DRIP_AT.x - 90} y={G - 100} dir={1} length={110} spread={90} count={3} />
         {bug(R, "TOP")}
@@ -273,19 +336,17 @@ const PAGES: PageSpec[] = [
   // 7
   (() => {
     const d = drip({ emotion: "excited" });
-    return page([R, d], [dripSays(d, "Scratch\nit!", 84)], () => bug(R, "TOP"));
+    return page([R, d], [dripSays(d, "Scratch\nit!", 88)], () => bug(R, "TOP"));
   })(),
   // 8
-  page([R, drip({ emotion: "neutral" })], [rockSays("I have\nno arms.")], () => bug(R, "TOP")),
-  // 9 — Drip wiggles to show him; two bubbles in a row (Drip's, then
-  // Rock's). The camera pans right a little so both fit between them.
+  page([R, drip({ emotion: "neutral" })], [rockSays("I have\nno arms.", 80)], () => bug(R, "TOP")),
+  // 9 — Drip wiggles to show him; two bubbles in a row (Drip's, then Rock's)
   (() => {
     const d = drip({ emotion: "excited", lean: 10, arms: "cheer" });
-    const r = rock({}, { ...ROCK_AT, x: 1480 });
-    return page([r, d], [dripSays(d, "Wiggle!", 84), beside(r, -1, "I do not\nwiggle.", 72, 60)], () => (
+    return page([R, d], [dripSays(d, "Wiggle!", 88), rockSays("I do not\nwiggle.", 80)], () => (
       <>
         <ShakeLines {...DRIP.hull(d.pose as DripPose)} />
-        {bug(r, "TOP")}
+        {bug(R, "TOP")}
       </>
     ));
   })(),
@@ -297,7 +358,7 @@ const PAGES: PageSpec[] = [
   // 11 — PLIP: Drip lands on top; the ladybug walks down his left side
   (() => {
     const d = dripOnTop({ emotion: "happy", look: "camera" });
-    const t = ROCK.top(ROCK_AT as RockPose);
+    const t = ROCK.top(R.pose as RockPose);
     return page([R, d], [{ sound: "PLIP.", x: 1300, y: 500, size: 130, tilt: 8 }], () => (
       <>
         <Splash x={t.x - 30} y={t.y + 10} s={1.1} />
@@ -306,14 +367,14 @@ const PAGES: PageSpec[] = [
     ));
   })(),
   // 12 — a little wet on top; Drip beside him again, pleased
-  page([R, drip({ emotion: "proud" })], [rockSays("Now the\nitch is\nwet.")], () => (
+  page([R, drip({ emotion: "proud" })], [rockSays("Now the\nitch is\nwet.", 80)], () => (
     <>
       {wet(R)}
       {bug(R, "LEFT")}
     </>
   )),
   // 13 — the same picture; Drip's face has fallen
-  page([R, drip({ emotion: "sad", look: "right", quiet: true })], [rockSays("And it\nmoved.")], () => (
+  page([R, drip({ emotion: "sad", look: "right", quiet: true })], [rockSays("And it\nmoved.", 80)], () => (
     <>
       {wet(R)}
       {bug(R, "LEFT")}
@@ -321,8 +382,8 @@ const PAGES: PageSpec[] = [
   )),
   // 14 — Puff rushes in from the right (high, clear of Rock)
   (() => {
-    const p = on(PUFF, { x: 1400, y: 520, scale: PUFF_AT.scale, emotion: "excited", flip: true, motion: 1, bank: -6, look: "left" } as PuffPose);
-    return page([R, drip({ emotion: "sad", quiet: true }), p], [beside(p, -1, "Did somebody\nsay itch?\nI can blow\nit off!", 74, 20)], () => (
+    const p = on(PUFF, { x: 1400, y: 480, scale: PUFF_AT.scale, emotion: "excited", flip: true, motion: 1, bank: -6, look: "left" } as PuffPose);
+    return page([R, drip({ emotion: "sad", quiet: true }), p], [beside(p, -1, "Did somebody\nsay itch?\nI can blow\nit off!", 74, 0)], () => (
       <>
         {wet(R)}
         {bug(R, "LEFT")}
@@ -347,7 +408,7 @@ const PAGES: PageSpec[] = [
   // 16 — the ladybug has walked round to his front; Puff out of breath
   (() => {
     const p = puff({ emotion: "neutral", outline: 1, bank: 10, look: { x: 0.4, y: 0.9 } });
-    return page([R, drip({ emotion: "neutral" }), p], [rockSays("Now the\nitch is\ncold.")], () => (
+    return page([R, drip({ emotion: "neutral" }), p], [rockSays("Now the\nitch is\ncold.", 80)], () => (
       <>
         <Huffs p={p} />
         {bug(R, "NOSE", { marks: true })}
@@ -357,7 +418,7 @@ const PAGES: PageSpec[] = [
   // 17 — the same picture; Puff (sad)
   (() => {
     const p = puff({ emotion: "sad", outline: 1, bank: 10, look: { x: 0.4, y: 0.9 }, quiet: true });
-    return page([R, drip({ emotion: "neutral" }), p], [rockSays("And it\nmoved.")], () => (
+    return page([R, drip({ emotion: "neutral" }), p], [rockSays("And it\nmoved.", 80)], () => (
       <>
         <Huffs p={p} />
         {bug(R, "NOSE", { marks: true })}
@@ -369,7 +430,7 @@ const PAGES: PageSpec[] = [
     const s = sunny({ emotion: "proud", look: { x: -0.8, y: 0.3 } });
     return page(
       [R, drip({ emotion: "neutral" }), puff({ emotion: "neutral", outline: 1 }), s],
-      [beside(s, -1, "An itch?\nI will warm it.\nI am very\ngood at warm.", 74, 360)],
+      [beside(s, -1, "An itch?\nI will warm it.\nI am very\ngood at warm.", 74, 380)],
       () => bug(R, "NOSE"),
     );
   })(),
@@ -381,19 +442,23 @@ const PAGES: PageSpec[] = [
       {bug(R, "NOSE")}
     </>
   )),
-  // 20
-  page([R, drip({ emotion: "happy" }), puff({ emotion: "happy", outline: 1 }), sunny({ emotion: "happy" })], [rockSays("Now the\nitch is\nwarm.")], () => (
-    <>
-      {raysOnBug(R)}
-      <Warm r={R} />
-      {bug(R, "NOSE")}
-    </>
-  )),
-  // 21 — Rock, large; the ladybug, close, basking in the rays
+  // 20 — Rock's words up-left on his dome (Sunny's rays are at his right)
+  page(
+    [R, drip({ emotion: "happy" }), puff({ emotion: "happy", outline: 1 }), sunny({ emotion: "happy" })],
+    [rockSays("Now the\nitch is\nwarm.", 76, -1)],
+    () => (
+      <>
+        {raysOnBug(R)}
+        <Warm r={R} />
+        {bug(R, "NOSE")}
+      </>
+    ),
+  ),
+  // 21 — Rock, large; the ladybug, close, basking in the rays; his words up-left
   (() => {
     const r = rockBig();
     const at = bugAt(r, "NOSE");
-    return page([r], [bigSays(r, "The itch\nlikes it.", 80)], () => (
+    return page([r], [bigSays(r, -1, "The itch\nlikes it.", 84)], () => (
       <>
         <RaysTo from={{ x: 1590, y: 40 }} to={[-50, 0, 50].map((dx) => ({ x: at.x + dx, y: at.y - 60 }))} />
         <Warm r={r} />
@@ -401,29 +466,42 @@ const PAGES: PageSpec[] = [
       </>
     ));
   })(),
-  // 22 — all at once: three small bubbles in a row, each beside its speaker,
-  // read left to right (a closer shot of the three friends)
+  // 22 — all at once: a closer shot of the three friends side by side, faces
+  // level, each small bubble just beside (right of) its speaker at face
+  // height (Puff and Sunny a little higher, still one row), read left to right.
   (() => {
-    const d = drip({ x: 150, scale: 0.8, emotion: "excited", look: "right" });
-    const p = puff({ x: 760, y: 580, scale: 0.9, emotion: "excited", look: "camera" });
-    const s = sunny({ x: 1290, y: 540, emotion: "excited", look: "camera" });
-    const row = (e: CastEntry, text: string): Word => {
-      const w = bubbleW(text, 68);
-      const c = e.adapter.face!(e.pose)!.c;
-      return { who: e.id, text, x: e === d ? d.adapter.body(d.pose).x1 + 8 + w / 2 : c.x, y: 860, size: 68 };
+    const SIZE = 64;
+    const w = (text: string) => Math.max(...text.split("\n").map((l) => l.length)) * SIZE * 0.5 + SIZE * 1.24;
+    const d = drip({ x: 150, scale: 0.75, emotion: "excited", look: "right" });
+    const rowY = DRIP.face!(d.pose as DripPose)!.c.y - 10;
+    const words: Word[] = [];
+    const say = (e: CastEntry, text: string, up = 0) => {
+      const x0 = e.adapter.body(e.pose).x1 + 4;
+      words.push({ who: e.id, text, x: x0 + w(text) / 2, y: rowY - up, size: SIZE });
+      return x0 + w(text);
     };
-    return page([d, p, s], [row(d, "Scratch!"), row(p, "Blow!"), row(s, "Shine!")]);
+    /** The next speaker, placed so its body box starts `gap` px right of `after`. */
+    const next = (make: (x: number) => CastEntry, after: number, gap = 10) => {
+      const probe = make(0);
+      return make(after + gap - probe.adapter.body(probe.pose).x0);
+    };
+    let edge = say(d, "Scratch!");
+    const p = next((x) => puff({ x, y: rowY + 5 - 30, scale: 0.8, emotion: "excited", look: "camera", outline: 1 }), edge);
+    edge = say(p, "Blow!", 30);
+    const s = next((x) => sunny({ x, y: rowY - 10 - 60, scale: 0.62, emotion: "excited", look: "camera" }), edge);
+    say(s, "Shine!", 60);
+    return page([d, p, s], words);
   })(),
   // 23 — everybody at it at the same time: Drip landing on top, Puff blowing
   // at the ladybug's side (his right), Sunny blazing on it; the ladybug holds on
   (() => {
-    const t = ROCK.top(ROCK_AT as RockPose);
+    const t = ROCK.top(R.pose as RockPose);
     const at = bugAt(R, "NOSE");
     const p = blower({ x: at.x + 30, y: at.y - 30 }, BLOW_R, true);
     return page(
       [R, dripOnTop({ emotion: "excited", look: "down" }), p.entry, sunny({ emotion: "excited" })],
       [
-        { sound: "PLIP.", x: 700, y: 520, size: 110, tilt: -8 },
+        { sound: "PLIP.", x: 640, y: 520, size: 110, tilt: -8 },
         { sound: "WHOOSH.", x: 1250, y: 1090, size: 90, tilt: 4, color: "#a9cbe6" },
       ],
       () => (
@@ -440,7 +518,7 @@ const PAGES: PageSpec[] = [
   // 24 — Rock alone, large: his biggest letters, which is not very big
   (() => {
     const r = rockBig();
-    return page([r], [bigSays(r, "Stop.", 120)], () => bug(r, "NOSE"));
+    return page([r], [bigSays(r, -1, "Stop.", 120)], () => bug(r, "NOSE"));
   })(),
   // 25 — (no words) everybody has stopped, frozen where they were, looking at Rock
   frozen("amazed", "walk"),
@@ -452,20 +530,25 @@ const PAGES: PageSpec[] = [
   frozen("neutral", "open"),
   // 29 — the same picture; it flies up and away to the left
   frozen("neutral", null),
-  // 30 — Rock, large: his face changes for the first time
+  // 30 — Rock, large and centred: his face changes for the first time
   (() => {
     const r = rockBig({ emotion: "happy", quiet: false });
-    return page([r], [bigSays(r, "The itch\nis gone.", 88)]);
+    return page([r], [bigSays(r, -1, "The itch\nis gone.", 88)]);
   })(),
-  // 31
+  // 31 — Drip has hopped down off his top to the ground at his left
   (() => {
-    const d = drip({ emotion: "amazed", quiet: true });
-    return page([rock({ emotion: "happy" }), d, puff({ emotion: "happy", outline: 1 }), sunny({ emotion: "happy" })], [dripSays(d, "How did\nyou DO\nthat?", 84)]);
+    const d = dripDown({ emotion: "amazed", quiet: true });
+    return page([rock({ emotion: "happy" }), d, puffR({ emotion: "happy" }), sunny({ emotion: "happy" })], [dripSays(d, "How did\nyou DO\nthat?", 84)], () => (
+      <HopMark d={d} />
+    ));
   })(),
-  // 32
+  // 32 — Drip listening, mouth shut
   (() => {
     const r = rock({ emotion: "happy", quiet: false });
-    return page([r, drip({ emotion: "amazed" }), puff({ emotion: "happy", outline: 1 }), sunny({ emotion: "happy" })], [rockSays("I waited.\nI am very\ngood at\nwaiting.", 70, r)]);
+    return page(
+      [r, dripDown({ emotion: "happy", quiet: true }), puffR({ emotion: "happy" }), sunny({ emotion: "happy" })],
+      [rockSays("I waited.\nI am very\ngood at\nwaiting.", 64, 1, r)],
+    );
   })(),
   // 33 — Drip, eyes rolled up toward her own tip; the ladybug has landed there
   (() => {
@@ -479,19 +562,19 @@ const PAGES: PageSpec[] = [
   })(),
   // 35 — Rock (happy), Drip (scared); "Wait." as on 26
   (() => {
-    const d = drip({ emotion: "scared", look: "up" });
+    const d = dripDown({ emotion: "scared", look: "up", quiet: true });
     return page(
-      [rock({ emotion: "happy", quiet: false }), d, puff({ emotion: "happy", outline: 1 }), sunny({ emotion: "happy" })],
+      [rock({ emotion: "happy", quiet: false }), d, puffR({ emotion: "happy" }), sunny({ emotion: "happy" })],
       [WAIT],
       () => bugOnDrip(d, 1.5),
     );
   })(),
   // 36 — end page: Drip as still as she can (grumpy, shaking with the effort)
   (() => {
-    const d = drip({ emotion: "grumpy", look: "camera" });
+    const d = dripDown({ emotion: "grumpy", look: "camera" });
     return {
       kind: "end" as const,
-      cast: [rock({ emotion: "happy" }), d, puff({ emotion: "happy", outline: 1, look: { x: -0.4, y: 0.7 } }), sunny({ emotion: "happy", look: { x: -0.8, y: 0.5 } })],
+      cast: [rock({ emotion: "happy" }), d, puffR({ emotion: "happy" }), sunny({ emotion: "happy", look: { x: -0.8, y: 0.5 } })],
       over: () => (
         <>
           <ShakeLines {...DRIP.hull(d.pose as DripPose)} pairs={2} />
