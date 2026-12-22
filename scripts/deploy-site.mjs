@@ -15,7 +15,8 @@ run("git -C dist-site init -b gh-pages -q");
 run("git -C dist-site add -A");
 try {
   run(
-    'git -C dist-site -c user.name="Mike Verb" -c user.email="mikeverb@gmail.com" commit -q -m "Deploy player site"',
+    // the machine's own git identity, so no personal email lands in a public branch
+    'git -C dist-site commit -q -m "Deploy player site"',
   );
 } catch {
   console.log("No changes since last deploy.");
