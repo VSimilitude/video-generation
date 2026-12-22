@@ -81,15 +81,23 @@ export const DripArt: React.FC<{ id: string; light: Light; mood?: Mood; wave?: n
   </g>
 );
 
+/**
+ * The lit part of a ball of radius R whose light goes round it: half the rim
+ * plus half an ellipse. phase 0 = lit face to us, .5 = lit face away, 1 = back
+ * to full; after .5 the light is on the right. Exact, never drawn by eye.
+ */
+export function litPath(phase: number, R: number): string {
+  const p = ((phase % 1) + 1) % 1;
+  const c = Math.cos(p * Math.PI * 2);
+  const right = p > 0.5;
+  return `M 0 ${-R} A ${R} ${R} 0 0 ${right ? 1 : 0} 0 ${R} A ${Math.max(0.01, Math.abs(c) * R)} ${R} 0 0 ${c > 0 === right ? 1 : 0} 0 ${-R} Z`;
+}
+
 /** Moon, radius 100. `phase` is the Sun's angle round her: 0 = full, .5 = new; lit side from `side`. */
 export const MoonArt: React.FC<{ id: string; phase: number; mood?: Mood }> = ({ id, phase, mood }) => {
-  // the lit part of a ball seen from here: half the rim plus a half ellipse. True, not decorative.
-  const a = phase * Math.PI * 2;
-  const right = phase > 0.5; // growing moon: lit on the right
-  const c = Math.cos(a); // 1 full .. -1 new
-  const R = 101;
+  const right = ((phase % 1) + 1) % 1 > 0.5;
   const s = right ? 1 : -1;
-  const lit = `M 0 ${-R} A ${R} ${R} 0 0 ${right ? 1 : 0} 0 ${R} A ${Math.abs(c) * R} ${R} 0 0 ${(c > 0) === right ? 1 : 0} 0 ${-R} Z`;
+  const lit = litPath(phase, 101);
   return (
     <g>
       <defs>
@@ -132,5 +140,66 @@ export const KidArt: React.FC<{ id: string; light: Light; wave?: number }> = ({ 
     <Soft id={`${id}h`} size={92} light={light} fill="#7a4a35" d="M 0 -184 C 14 -204 40 -196 30 -178 C 74 -172 96 -132 92 -88 C 90 -34 50 -8 0 -8 C -50 -8 -90 -34 -92 -88 C -96 -138 -62 -178 -14 -180 C -20 -196 -8 -200 0 -184 Z">
       <path d="M -20 -150 q 22 34 6 70 M 24 -140 q 22 30 14 64 M -56 -112 q 12 24 4 50" stroke="#63392a" strokeWidth={7} strokeLinecap="round" fill="none" opacity={0.7} />
     </Soft>
+  </g>
+);
+
+const spike = (r0: number, r1: number, w: number) => `M ${-w} ${-r0} Q ${-w * 0.5} ${-(r0 + r1) / 2} ${-w * 0.16} ${-r1 + 5} Q 0 ${-r1 - 4} ${w * 0.16} ${-r1 + 5} Q ${w * 0.5} ${-(r0 + r1) / 2} ${w} ${-r0} Z`;
+/** Sunny, disc radius 120. He is the light, so nothing shades him. */
+export const SunnyArt: React.FC<{ id: string; mood?: Mood; t?: number; flare?: number }> = ({ id, mood, t = 0, flare = 0 }) => (
+  <g>
+    <defs>
+      <radialGradient id={`${id}h`}><stop offset=".3" stopColor="#ffd76a" stopOpacity=".6" /><stop offset="1" stopColor="#ffd76a" stopOpacity="0" /></radialGradient>
+      <radialGradient id={`${id}g`} cx=".4" cy=".34" r=".75"><stop offset="0" stopColor="#ffee9c" /><stop offset=".6" stopColor="#ffd152" /><stop offset="1" stopColor="#ffb338" /></radialGradient>
+    </defs>
+    <circle r={300 + flare * 60} fill={`url(#${id}h)`} />
+    <g transform={`rotate(${t * 0.25})`}>
+      {Array.from({ length: 14 }, (_, i) => <path key={i} transform={`rotate(${(i * 360) / 14})`} d={spike(112, (i % 2 ? 166 : 188) + flare * 26 + Math.sin(t / 9 + i * 1.7) * 4, i % 2 ? 23 : 28)} fill={i % 2 ? "#ffb23e" : "#ff9a3a"} />)}
+    </g>
+    <circle r={122} fill={`url(#${id}g)`} />
+    <path d="M -84 -62 q 22 -34 58 -44" stroke="#fffbe0" strokeWidth={13} strokeLinecap="round" fill="none" opacity={0.85} />
+    <CuteFace y={-10} gap={47} r={19} blush="#ff8a5c" ink="#5a2a1c" mood={{ open: 0.6, brow: 0.2, ...mood }} mouth={2.5} />
+  </g>
+);
+
+const CLOUD_D = "M -128 66 C -186 66 -196 -8 -140 -20 C -150 -78 -84 -104 -52 -74 C -34 -130 58 -132 72 -76 C 116 -98 164 -62 146 -14 C 194 0 184 66 132 66 Q 0 84 -128 66 Z";
+export const CloudiaArt: React.FC<{ id: string; light: Light; mood?: Mood; tint?: string }> = ({ id, light, mood, tint = "#f4f1fb" }) => (
+  <g>
+    <Soft id={id} size={120} light={light} fill={tint} d={CLOUD_D}>
+      <path d="M -112 44 q 34 26 72 4 q 40 26 78 2 q 40 22 70 -8 L 150 90 L -150 90 Z" fill="#c9c4e6" opacity={0.6} />
+    </Soft>
+    <g stroke="#4a3a6b" strokeWidth={5} strokeLinecap="round">
+      {[-1, 1].map((s) => [0, 1, 2].map((i) => <path key={`${s}${i}`} d={`M ${s * (52 + i * 6)} ${-26 + i * 6} l ${s * (6 + i * 4)} ${-12 + i * 5}`} />))}
+    </g>
+    <CuteFace y={-12} gap={42} r={17} blush="#ff9fc4" ink="#4a3a6b" mood={mood} mouth={0.9} />
+    <g transform="translate(0 66)"><path d="M 0 0 C -20 -26 -50 -26 -46 0 C -50 26 -20 26 0 0 C 20 -26 50 -26 46 0 C 50 26 20 26 0 0 Z" fill="#ff6fa3" /><circle r={11} fill="#e84f8a" /></g>
+  </g>
+);
+
+const ROCK_D = "M -118 92 C -142 34 -118 -52 -62 -84 C -16 -110 50 -104 88 -62 C 128 -18 138 48 120 92 Q 0 110 -118 92 Z";
+/** Rock. With `phase` he is lit like the moon, for the scene that explains her. */
+export const RockArt: React.FC<{ id: string; light: Light; mood?: Mood; phase?: number }> = ({ id, light, mood, phase }) => {
+  const spots = <g opacity={0.5}><ellipse cx={-70} cy={-28} rx={17} ry={12} fill="#8d7f94" /><ellipse cx={74} cy={52} rx={21} ry={14} fill="#8d7f94" /><ellipse cx={46} cy={-64} rx={11} ry={8} fill="#8d7f94" /></g>;
+  const moss = <path d="M -78 -78 C -30 -120 60 -112 92 -62 q -14 22 -30 4 q -16 24 -36 0 q -18 24 -40 2 q -20 18 -32 -6 q -18 10 -32 -16 Z" fill="#7fbf7a" />;
+  if (phase === undefined)
+    return <g><Soft id={id} size={118} light={light} fill="#b3a4b6" d={ROCK_D}>{spots}{moss}</Soft><CuteFace y={4} gap={46} r={15} blush="#e79aa6" mood={mood} mouth={0.8} /></g>;
+  return (
+    <g>
+      <defs><clipPath id={`${id}c`}><path d={ROCK_D} /></clipPath><filter id={`${id}b`} x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation={7} /></filter><mask id={`${id}m`}><path d={litPath(phase, 140)} fill="#fff" filter={`url(#${id}b)`} /></mask></defs>
+      <g clipPath={`url(#${id}c)`}>
+        <path d={ROCK_D} fill="#4c4274" /><g opacity={0.5}>{spots}</g>
+        <g mask={`url(#${id}m)`}><path d={ROCK_D} fill="#ffcf9e" />{spots}{moss}</g>
+      </g>
+      <CuteFace y={4} gap={46} r={15} blush="#e79aa6" mood={mood} mouth={0.8} />
+    </g>
+  );
+};
+
+export const VolcanoArt: React.FC<{ id: string; light: Light; mood?: Mood; t?: number }> = ({ id, light, mood, t = 0 }) => (
+  <g>
+    {[0, 1, 2].map((i) => { const k = ((t / 90 + i / 3) % 1); return <circle key={i} cx={Math.sin(k * 5 + i) * 12} cy={-180 - k * 90} r={12 + k * 20} fill="#f6d9e4" opacity={0.5 * (1 - k)} />; })}
+    <Soft id={id} size={150} light={light} fill="#7c65a6" d="M -190 4 C -122 -28 -78 -156 -46 -176 Q 0 -160 46 -176 C 78 -156 122 -28 190 4 Q 0 16 -190 4 Z">
+      <path d="M -50 -182 Q 0 -160 50 -182 L 44 -150 Q 32 -118 20 -140 Q 8 -96 -8 -134 Q -26 -108 -36 -144 Z" fill="#ff9a5c" />
+    </Soft>
+    <CuteFace y={-78} gap={26} r={9.5} blush="#ff9f8f" mood={mood} />
   </g>
 );
