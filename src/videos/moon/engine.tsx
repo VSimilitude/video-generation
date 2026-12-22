@@ -25,7 +25,7 @@ export function place(defs: SceneDef[]): { scenes: Placed[]; total: number } {
       const clip = NARRATION[it];
       if (!clip) throw new Error(`moon: no clip for ${it}`);
       // time the voice, not the file: engines pad clips with silence at both ends
-      const env = MOUTHS[it], lead = Math.max(0, env.search(/[1-9]/) - 1), tail = env.match(/0*$/)![0].length;
+      const env = MOUTHS[it], lead = Math.max(0, env.search(/[1-9]/) - 3), tail = env.match(/0*$/)![0].length;
       const dur = Math.max(6, Math.ceil(clip.durationSeconds * FPS) - lead - Math.max(0, tail - 3));
       lines.push({ key: it, speaker: it.split("_")[2], from: t, dur, lead });
       t += dur + 9;

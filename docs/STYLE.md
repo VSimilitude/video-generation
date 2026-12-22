@@ -310,6 +310,22 @@ lives in `src/lib/kid/` and imports neither `src/lib/theme.ts` nor
 `src/lib/components/`; keep it that way, so a kid scene can never half-inherit
 slate-and-cyan. First audience: a six-year-old.
 
+## The look from ep 7 on (`src/lib/cute/`)
+
+Approved by Mike on 2026-12-22 from the ep-7 stills. Episodes 1–6 keep the old kit.
+
+- **Cast:** `cast.tsx`. Eyes are solid and dark with two highlights: no whites, no
+  sliding lids. Moods are `look`, `open`, `smile`, `brow`, `shut`.
+- **One light per scene:** a `Sky` from `stage.tsx` colours the set and lights every
+  body (`lightOf(sky)`). Never light a character by hand.
+- **The unlit side of the moon is never darker than the sky around it** (`darkOf`).
+- **Compass:** the lawn camera looks south. West and sunset are frame right, east and
+  sunrise frame left. A growing moon is lit on the right.
+- **Bubbles** are placed per speaker with `near(cam, x, y, dx, dy)`; none may cover a
+  face. Text is the spoken words, in Fredoka, the books' font.
+- **Close-ups of sky things** enlarge the thing itself, not the camera: sky layers
+  barely respond to zoom.
+
 ## Where the kit lives
 
 An episode is `src/videos/<slug>/scenes/`: `common.tsx` binds the shared kit to

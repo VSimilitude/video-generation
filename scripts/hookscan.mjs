@@ -3,7 +3,7 @@
 //   (A) a hook call reached through a conditional/loop/callback path inside that body
 //   (B) a hook call positioned after an early `return` (a return that is not the
 //       function body's final statement)
-import ts from "/home/mike/projects/video_generation/node_modules/typescript/lib/typescript.js";
+import ts from "typescript";
 import fs from "fs";
 import path from "path";
 

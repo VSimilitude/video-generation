@@ -156,7 +156,7 @@ export const Scene10: React.FC = () => {
       <g transform={`translate(${ORBIT.x} ${ORBIT.y}) scale(${pop(f, up, 24)})`}><World id="w" f={f} r={118} /></g>
       <g transform={`translate(${mx} ${my}) scale(.76)`}><MoonArt id="m" phase={0.25} mood={{ look, smile: 0.6, shut: blink(f, 1) }} /></g>
       <g transform={`translate(1625 660) scale(${win * 1.32})`}>
-        <circle r={192} fill="#fffaf0" /><g clipPath="url(#win)"><rect x={-180} y={-180} width={360} height={360} fill="url(#wsk)" /><g transform="translate(0 -14) scale(1.12)"><MoonArt id="mw" phase={lp} {...darkOf(wsky)} darkK={nightK < 0.12 ? 0.12 : wsky.stars > 0.5 ? 0.9 : 0.35} mood={{ smile: 0.6, shut: blink(f, 1) }} face={nightK > 0.12} />{nightK < 0.2 ? <circle r={101} fill="none" stroke="#fff" strokeWidth={4} strokeDasharray="10 12" opacity={ramp(0.2 - nightK, 0, 0.12)} /> : null}</g><path d="M -190 140 Q 0 92 190 146 V 200 H -190 Z" fill={wsky.hillA} /></g>
+        <circle r={192} fill="#fffaf0" /><g clipPath="url(#win)"><rect x={-180} y={-180} width={360} height={360} fill="url(#wsk)" /><g transform="translate(0 -14) scale(1.12)"><MoonArt id="mw" phase={lp} {...darkOf(wsky)} darkK={nightK < 0.12 ? 0.12 : wsky.stars > 0.5 ? 0.9 : 0.35} mood={{ smile: 0.6, shut: blink(f, 1) }} face={nightK > 0.12} />{nightK < 0.2 ? <circle r={101} fill="none" stroke="#fff" strokeWidth={7} strokeDasharray="14 14" opacity={ramp(0.2 - nightK, 0, 0.12)} /> : null}</g><path d="M -190 140 Q 0 92 190 146 V 200 H -190 Z" fill={wsky.hillA} /></g>
         <g transform="translate(0 208)"><rect x={-172} y={-30} width={344} height={62} rx={31} fill="#fffaf0" /><text y={14} textAnchor="middle" fontFamily="LBW Book Fredoka" fontWeight={600} fontSize={40} fill="#2b2440">from our lawn</text></g>
       </g>
       <Grain />
@@ -194,7 +194,7 @@ export const Scene11: React.FC = () => {
   const s = useS(); const { f } = s;
   const L = lightOf(GOLD);
   const wave = s.end("a2_43") + 36, moon = s.at("a2_44"), rock = s.at("a2_45");
-  const cam = track(f, [[0, { x: 1100, y: 600, z: 1.2 }], [s.at("a2_43"), { x: 1100, y: 600, z: 1.22 }], [wave - 14, { x: 1060, y: 560, z: 1.12 }], [moon - 10, { x: 1130, y: 500, z: 1.26 }], [rock - 18, { x: 1130, y: 500, z: 1.28 }], [rock + 2, { x: 1500, y: 760, z: 1.9 }]]);
+  const cam = track(f, [[0, { x: 1100, y: 600, z: 1.2 }], [s.at("a2_43"), { x: 1100, y: 600, z: 1.22 }], [wave - 14, { x: 1060, y: 570, z: 1.12 }], [moon - 10, { x: 1090, y: 560, z: 1.14 }], [rock - 18, { x: 1090, y: 560, z: 1.16 }], [rock + 2, { x: 1500, y: 760, z: 1.9 }]]);
   const walk = ramp(f, s.end("a2_43"), wave - 4);
   return (
     <Svg>
@@ -234,7 +234,7 @@ export const Scene12: React.FC = () => {
         <Stand x={1190} foot={135} sq={breathe(f, 2)} lift={hop(f, s.at("a3_02"), 90)}><DripArt id="d" light={L} hat={1} wave={f > s.at("a3_02") && f < s.at("a3_03") ? f / 4 : 0} mood={live(s, "drip", 3, { look: [0.7, -0.8] })} /></Stand>
       </Lawn>
       <Grain />
-      <Says by={{ a3_02: near(cam, 1230, 790, 380, -70), drip: near(cam, 1230, 790, 400, -60, 1, { max: 22 }), moon: near(cam, mx, my + 100, -560, -140, SKY_DEPTH) }} />
+      <Says by={{ a3_02: near(cam, 1230, 790, 380, -70), a3_04: { x: 1660, y: 800, tx: 1310, ty: 850, max: 18 }, drip: near(cam, 1230, 790, 400, -60), moon: near(cam, mx, my + 100, -560, -140, SKY_DEPTH) }} />
     </Svg>
   );
 };

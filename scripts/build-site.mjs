@@ -35,6 +35,12 @@ const narrationSrc = path.join(root, "public", "narration");
 const narrationOut = path.join(outDir, "narration");
 const backgroundsSrc = path.join(root, "public", "backgrounds");
 const backgroundsOut = path.join(outDir, "backgrounds");
+// Finished films (ep 7 on): too heavy to draw live in the player. Not cached by
+// the service worker, so the browser streams them with ordinary range requests.
+const filmsSrc = path.join(root, "public", "films");
+const filmsOut = path.join(outDir, "films");
+await rm(filmsOut, { recursive: true, force: true });
+if (await stat(filmsSrc).then(() => true, () => false)) await cp(filmsSrc, filmsOut, { recursive: true });
 
 async function exists(p) {
   try {

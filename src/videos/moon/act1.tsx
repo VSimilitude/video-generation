@@ -1,4 +1,5 @@
 import React from "react";
+import { interpolateColors } from "remotion";
 import { CloudiaArt, CuteFace, DripArt, KidArt, MoonArt, RockArt, SunnyArt, type Mood } from "../../lib/cute/cast";
 import { Grain, groundY, Lawn, SKY_DEPTH, Stand } from "../../lib/cute/lawn";
 import { blink, lightOf, mixSky, pop, ramp, SKIES, toScreen, track, WIDE, type Cam, type Sky } from "../../lib/cute/stage";
@@ -10,7 +11,7 @@ export const halo = (r: number, k = 1, c = "#fff2c2") => (
   <g><defs><radialGradient id="mhalo"><stop offset="0" stopColor={c} stopOpacity={0.7 * k} /><stop offset=".4" stopColor={c} stopOpacity={0.22 * k} /><stop offset="1" stopColor={c} stopOpacity="0" /></radialGradient></defs><circle r={r} fill="url(#mhalo)" /></g>
 );
 /** The moon's unlit side is never darker than the sky she is in. */
-export const darkOf = (sky: Sky) => (sky.stars > 0.5 ? { dark: sky.mid, darkCrater: sky.top, darkK: 0.9 } : { dark: sky.mid, darkCrater: sky.top, darkK: 0.35 });
+export const darkOf = (sky: Sky) => (sky.stars > 0.5 ? { dark: sky.mid, darkCrater: interpolateColors(0.45, [0, 1], [sky.mid, sky.top]), darkK: 0.9 } : { dark: sky.mid, darkCrater: interpolateColors(0.45, [0, 1], [sky.mid, sky.top]), darkK: 0.35 });
 /** Bubble anchor for something at stage (x, y) under a camera; (dx, dy) places the bubble from it. */
 export const near = (cam: Cam, x: number, y: number, dx: number, dy: number, depth = 1, extra: Partial<Anchor> = {}): Anchor => {
   const [tx, ty] = toScreen(cam, x, y, depth);
@@ -198,7 +199,7 @@ export const Scene6: React.FC = () => {
         <Stand x={1240} foot={135} sq={breathe(f, 2)} lift={hop(f, half, 90) + hop(f, idea, 70)}><DripArt id="d" light={L} hat={1} wave={f > half ? f / 4 : 0} mood={live(s, "drip", 3, { look: [-0.1, f > idea + 20 ? 0 : -0.9], brow: f < idea ? -0.6 : 0.8, smile: f < idea ? -0.2 : 1 })} /></Stand>
       </Lawn>
       <Grain />
-      <Says by={{ sunny: near(cam, 560, sy + 40, 380, 130, SKY_DEPTH, { max: 24 }), moon: near(cam, 1180, 290, 420, 10, SKY_DEPTH), drip: near(cam, 1240, 800, 400, -190), a1_20: { x: 1560, y: 330, tx: 1130, ty: 610, max: 22 } }} />
+      <Says by={{ sunny: near(cam, 560, sy + 40, 380, 130, SKY_DEPTH, { max: 24 }), moon: near(cam, 1180, 290, 500, 10, SKY_DEPTH), drip: near(cam, 1240, 800, 400, -190), a1_20: { x: 1610, y: 420, tx: 1130, ty: 640, max: 20 } }} />
     </Svg>
   );
 };

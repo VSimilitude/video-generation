@@ -1,4 +1,5 @@
 import React from "react";
+import { AbsoluteFill, getRemotionEnvironment, staticFile, Video } from "remotion";
 import { BookFontGate } from "../../books/lib/frame";
 import { Scene1, Scene2, Scene3, Scene4, Scene5, Scene6, Scene6b, Title } from "./act1";
 import { Scene10, Scene11, Scene12, Scene13, Scene14, Scene15, Scene7, Scene8, Scene9, Scene9b } from "./act2";
@@ -29,4 +30,15 @@ const PLACED = place([
 ]);
 export const SCENES = PLACED.scenes;
 export const timeline = () => ({ durationInFrames: PLACED.total });
-export const MissingMoonVideo: React.FC = () => <BookFontGate><Film scenes={PLACED.scenes} /></BookFontGate>;
+/**
+ * Rendering draws the film. The gallery's player shows the finished film
+ * instead: these lit drawings take about 0.2 s a frame, far too slow to draw
+ * live on a phone. After any change: render, then copy the 720p cut to
+ * public/films/MissingMoon.mp4 (scripts/publish-film.sh).
+ */
+export const MissingMoonVideo: React.FC = () =>
+  getRemotionEnvironment().isPlayer ? (
+    <AbsoluteFill style={{ background: "#1b1a45" }}><Video src={staticFile("films/MissingMoon.mp4")} pauseWhenBuffering style={{ width: "100%", height: "100%" }} /></AbsoluteFill>
+  ) : (
+    <BookFontGate><Film scenes={PLACED.scenes} /></BookFontGate>
+  );
