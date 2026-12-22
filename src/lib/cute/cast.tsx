@@ -115,30 +115,35 @@ export function litPath(phase: number, R: number): string {
 export const CRATER_AT: [number, number, number][] = [[-58, -46, 17], [-32, -72, 9], [58, -56, 13], [62, 54, 16], [-73, 34, 12], [-20, 77, 10]];
 /** Crater indexes by name; Doug has eyes, if you look hard. */
 export const DOUG = 4;
-export const MoonArt: React.FC<{ id: string; phase: number; mood?: Mood; darkK?: number; dark?: string; darkCrater?: string; hi?: number[]; doug?: number; face?: boolean; pale?: number }> = ({ id, phase, mood, darkK = 1, dark = "#4d4a86", darkCrater = "#403d76", hi = [], doug = 0, face = true, pale = 1 }) => {
-  const right = ((phase % 1) + 1) % 1 > 0.5;
-  const s = right ? 1 : -1;
-  const holes = (fill: string) => CRATER_AT.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r * (1 + (hi[i] ?? 0) * 0.35)} fill={fill} />);
+/** Her far side has its own craters: nobody on the lawn ever sees these. */
+const BACK_AT: [number, number, number][] = [[-40, -38, 22], [30, -66, 12], [52, 10, 18], [-62, 26, 10], [-8, 48, 15], [38, 66, 9], [-24, -80, 8], [72, -34, 8]];
+/**
+ * Craters and face never move or turn on her, in any scene; `tilt` (degrees)
+ * turns only the light. Doug's face shows wherever he is lit (doug = 0 hides it).
+ */
+export const MoonArt: React.FC<{ id: string; phase: number; tilt?: number; mood?: Mood; darkK?: number; dark?: string; darkCrater?: string; hi?: number[]; doug?: number; face?: boolean; back?: boolean; pale?: number }> = ({ id, phase, tilt = 0, mood, darkK = 1, dark = "#4d4a86", darkCrater = "#403d76", hi = [], doug = 0.85, face = true, back = false, pale = 1 }) => {
+  const s = ((phase % 1) + 1) % 1 > 0.5 ? 1 : -1;
+  const at = back ? BACK_AT : CRATER_AT;
+  const holes = (fill: string) => at.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r * (1 + (hi[i] ?? 0) * 0.35)} fill={fill} />);
+  const hidden = darkK === 0 ? `url(#${id}m)` : undefined;
   return (
     <g>
       <defs>
         <clipPath id={`${id}c`}><circle r={100} /></clipPath>
         <filter id={`${id}b`} x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation={4} /></filter>
-        <mask id={`${id}m`}><path d={litPath(phase, 101)} fill="#fff" filter={`url(#${id}b)`} /></mask>
+        <mask id={`${id}m`}><g transform={`rotate(${tilt})`}><path d={litPath(phase, 101)} fill="#fff" filter={`url(#${id}b)`} /></g></mask>
       </defs>
       <g clipPath={`url(#${id}c)`}>
-        <g opacity={darkK}><circle r={100} fill={dark} />
-        {holes(darkCrater)}</g>
+        <g opacity={darkK}><circle r={100} fill={dark} />{holes(darkCrater)}</g>
         <g mask={`url(#${id}m)`} opacity={pale}>
           <circle r={100} fill="#fff0c4" />
-          <circle cx={-s * 26} cy={16} r={98} fill="#f7dfa2" opacity={0.65} />
-          <circle cx={s * 14} cy={-8} r={88} fill="#fff6d8" opacity={0.8} />
+          <g transform={`rotate(${tilt})`}><circle cx={-s * 26} cy={16} r={98} fill="#f7dfa2" opacity={0.65} /><circle cx={s * 14} cy={-8} r={88} fill="#fff6d8" opacity={0.8} /></g>
           {holes("#ecce8c")}
         </g>
-        {hi.map((h, i) => (h > 0.01 ? <circle key={i} cx={CRATER_AT[i][0]} cy={CRATER_AT[i][1]} r={CRATER_AT[i][2] * 1.35 + 5} fill="none" stroke="#fff" strokeWidth={4} opacity={h} /> : null))}
+        {hi.map((h, i) => (h > 0.01 ? <circle key={i} cx={at[i][0]} cy={at[i][1]} r={at[i][2] * 1.35 + 5} fill="none" stroke="#fff" strokeWidth={4} opacity={h} /> : null))}
       </g>
-      {doug > 0.01 ? <g opacity={doug} transform={`translate(${CRATER_AT[DOUG][0]} ${CRATER_AT[DOUG][1]})`}><circle cx={-4.5} r={2.6} fill="#2d2850" /><circle cx={4.5} r={2.6} fill="#2d2850" /><path d="M -3 5 q 3 3 6 0" stroke="#2d2850" strokeWidth={1.6} fill="none" strokeLinecap="round" /></g> : null}
-      {face ? <g mask={darkK === 0 ? `url(#${id}m)` : undefined}><CuteFace y={6} gap={36} r={14} blush="#ffab8f" ink="#2d2850" mood={mood} /></g> : null}
+      {doug > 0.01 && !back ? <g mask={hidden}><g opacity={doug} transform={`translate(${CRATER_AT[DOUG][0]} ${CRATER_AT[DOUG][1]})`}><circle cx={-4.5} r={2.6} fill="#2d2850" /><circle cx={4.5} r={2.6} fill="#2d2850" /><path d="M -3 5 q 3 3 6 0" stroke="#2d2850" strokeWidth={1.6} fill="none" strokeLinecap="round" /></g></g> : null}
+      {face && !back ? <g mask={hidden}><CuteFace y={6} gap={36} r={14} blush="#ffab8f" ink="#2d2850" mood={mood} /></g> : null}
     </g>
   );
 };

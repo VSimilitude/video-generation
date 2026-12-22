@@ -30,7 +30,7 @@ export const Scene7: React.FC = () => {
   return (
     <Svg>
       <Lawn f={f + 2700} cam={cam} sky={sky} house={false} glint={{ x: 760, k: 0.35 }} clear={{ x: 860, y: 330, r: 200 }}
-        inSky={<><Glow x={560} y={720} r={520} k={0.8} /><g transform="translate(860 330) rotate(-24) scale(1.35)"><MoonArt id="m" phase={0.4} {...darkOf(sky)} mood={live(s, "moon", 1, { look: [0.6, 0.6], smile: 0.4 })} /></g></>}>
+        inSky={<><Glow x={560} y={720} r={520} k={0.8} /><g transform="translate(860 330) scale(1.35)"><MoonArt id="m" phase={0.4} tilt={-24} {...darkOf(sky)} mood={live(s, "moon", 1, { look: [0.6, 0.6], smile: 0.4 })} /></g></>}>
         <Stand x={1330} foot={135} s={1.05} sq={breathe(f, 2)} lift={hop(f, cut + 4, 40)}><DripArt id="d" light={L} hat={1} mood={live(s, "drip", 3, { look: [-0.7, -0.8], smile: -0.1, brow: -0.6 })} /></Stand>
       </Lawn>
       <Grain />
@@ -261,7 +261,7 @@ const BackOfHead: React.FC = () => {
       <rect width={1920} height={1080} fill="#1f1c52" /><Stars f={f} />
       <g transform={`translate(960 540) scale(${z}) translate(-960 -540)`}>
         <g transform="translate(1560 300)"><World id="w" f={f} r={92} lit={150} /></g>
-        <g transform="translate(1130 600) scale(3.1) rotate(200)">{halo(150, 0.8)}<MoonArt id="m" phase={0} face={false} /></g>
+        <g transform="translate(1130 600) scale(3.1)">{halo(150, 0.8)}<MoonArt id="m" phase={0} back /></g>
         <g transform={`translate(250 680) scale(1.7)`}><SunnyArt id="s" t={f} flare={s.mouth("sunny") * 0.5} mood={live(s, "sunny", 6, { look: [0.95, -0.1], brow: 0.8 })} /></g>
       </g>
       <Grain />
@@ -278,6 +278,24 @@ const PhaseCard: React.FC<{ f: number; say: number }> = ({ f, say }) => (
     <Grain />
   </Svg>
 );
+
+/** Time passing, between days: a quiet night sky, and the moon changing above the words. */
+const TimeCard: React.FC<{ text: string; from: number; to: number; tilt?: [number, number] }> = ({ text, from, to, tilt = [0, 0] }) => {
+  const s = useS(); const { f } = s;
+  const t = ramp(f, 10, s.dur - 8), phase = from + (to - from) * t, lit = Math.abs((phase % 1) - 0.5) * 2;
+  return (
+    <Svg>
+      <defs><linearGradient id="tc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1d1b4c" /><stop offset="1" stopColor="#4a4089" /></linearGradient></defs>
+      <rect width={1920} height={1080} fill="url(#tc)" /><Stars f={f} n={110} />
+      <g transform={`translate(${900 + t * 120} ${400 - Math.sin(t * Math.PI) * 26}) scale(1.75)`}><circle r={128} fill="#2c2966" opacity={0.9} />{halo(230, lit * 0.55)}<MoonArt id="m" phase={phase} tilt={tilt[0] + (tilt[1] - tilt[0]) * t} darkK={0} mood={{ smile: 0.6, look: [0, 0.5], shut: blink(f, 2) }} /></g>
+      <text x={960} y={800} textAnchor="middle" fontFamily="LBW Book Fredoka" fontWeight={600} fontSize={104} fill="#fff6d8" opacity={ramp(f, 4, 20)}>{text}</text>
+      <Grain />
+    </Svg>
+  );
+};
+export const Later1: React.FC = () => <TimeCard text="Three nights later" from={0} to={0.13} tilt={[0, 8]} />;
+export const Later2: React.FC = () => <TimeCard text="A few mornings later" from={0.17} to={0.25} />;
+export const Later3: React.FC = () => <TimeCard text="Two evenings later" from={0.5} to={0.6} tilt={[22, 22]} />;
 
 // 11. A wave at nothing.
 export const Scene11: React.FC = () => {
@@ -320,7 +338,7 @@ export const Scene12: React.FC = () => {
   return (
     <Svg>
       <Lawn f={f + 4900} cam={cam} sky={sky} glint={{ x: 1360, k: 0.35 }} clear={{ x: mx - 60, y: my, r: 200 + close * 230 }}
-        inSky={<g transform={`translate(${mx} ${my}) scale(${mz})`}><g transform="rotate(22)"><MoonArt id="m" phase={0.6} dark="#a48cbc" darkCrater="#7f6ca6" darkK={Math.max(0.0001, faint)} hi={hi.map((h) => h)} mood={{ look: [0, 0], smile: 0 }} doug={shy} face={false} /></g><g opacity={ramp(f, look, look + 40) * 0.8}><CuteMoonFace s={s} f={f} look={[0, 0]} /></g></g>}>
+        inSky={<g transform={`translate(${mx} ${my}) scale(${mz})`}><g><MoonArt id="m" phase={0.6} tilt={22} dark="#a48cbc" darkCrater="#7f6ca6" darkK={Math.max(0.0001, faint)} hi={hi.map((h) => h)} mood={{ look: [0, 0], smile: 0 }} doug={shy} face={false} /></g><g opacity={ramp(f, look, look + 40) * 0.8}><CuteMoonFace s={s} f={f} look={[0, 0]} /></g></g>}>
         <WashingLine f={f} n={5} />
         <Stand x={900} foot={172} s={0.92} sq={breathe(f)}><KidArt id="k" light={L} up={f > s.at("a3_02") + 20 ? 1 : 0} wave={f / 4.5} /></Stand>
         <Stand x={1190} foot={135} sq={breathe(f, 2)} lift={hop(f, s.at("a3_02"), 90)}><DripArt id="d" light={L} hat={1} wave={f > s.at("a3_02") && f < s.at("a3_03") ? f / 4 : 0} mood={live(s, "drip", 3, { look: [0.7, -0.8] })} /></Stand>
@@ -346,7 +364,7 @@ export const Scene13: React.FC = () => {
     return (
       <Svg>
         <Lawn f={f + 5200 + i * 300} cam={{ x: 960, y: 560, z: 1.06 + Math.max(0, lf) * 0.0004 }} sky={sky} glint={{ x: pos[0] - 30, k: 0.5 }} clear={{ x: pos[0], y: pos[1], r: 210 }}
-          inSky={<g transform={`translate(${pos[0]} ${pos[1]}) scale(1.4)`}><g transform={`translate(${[88, 45, 10][i]} ${[34, 0, 0][i]})`}>{halo([150, 220, 260][i], [0.35, 0.55, 0.6][i])}</g><g transform={`rotate(${[22, 0, -8][i]})`}><MoonArt id="m" phase={P} {...darkOf(sky)} mood={{ look: [-0.5, 0.7], smile: 0.8, shut: blink(f, 1) }} /></g></g>}>
+          inSky={<g transform={`translate(${pos[0]} ${pos[1]}) scale(1.4)`}><g transform={`translate(${[88, 45, 10][i]} ${[34, 0, 0][i]})`}>{halo([150, 220, 260][i], [0.35, 0.55, 0.6][i])}</g><g><MoonArt id="m" phase={P} tilt={[22, 0, -8][i]} {...darkOf(sky)} mood={{ look: [-0.5, 0.7], smile: 0.8, shut: blink(f, 1) }} /></g></g>}>
           <WashingLine f={f} n={5 + i} list={[0, 0.13, 0.25, 0.4, 0.6, 0.75, 0.88, 0]} />
           <Stand x={900} foot={172} s={0.95} sq={breathe(f)}><KidArt id="k" light={L} up={1.3} wave={f / 4.2} /></Stand>
           <Stand x={1200} foot={135} sq={breathe(f, 2)}><DripArt id="d" light={L} hat={1} wave={f / 4.6} mood={{ look: [0.1, -0.9], shut: blink(f, 3) }} /></Stand>
@@ -361,7 +379,7 @@ export const Scene13: React.FC = () => {
   return (
     <Svg>
       <Lawn f={f + 6200} cam={cam} sky={sky} glint={{ x: 1000, k: 0.9 }}
-        inSky={<g transform="translate(1100 300) scale(1.62)">{halo(300)}<MoonArt id="m" phase={0} {...darkOf(sky)} doug={0.8} mood={live(s, "moon", 1, { look: [-0.1, 0.6], smile: 1 })} /></g>}>
+        inSky={<g transform="translate(1100 300) scale(1.62)">{halo(300)}<MoonArt id="m" phase={0} {...darkOf(sky)} mood={live(s, "moon", 1, { look: [-0.1, 0.6], smile: 1 })} /></g>}>
         <WashingLine f={f} n={7 + ramp(f, cut + 20, cut + 34)} list={[0, 0.13, 0.25, 0.4, 0.6, 0.75, 0.88, 0]} />
         <Stand x={960} foot={172} s={0.95} sq={breathe(f)}><KidArt id="k" light={L} up={1.3} wave={f / 4.5} /></Stand>
         <Stand x={1270} foot={135} sq={breathe(f, 2)}><DripArt id="d" light={L} hat={1} wave={f > s.at("a3_13") ? f / 4.5 : 0} mood={live(s, "drip", 3, { look: [-0.4, -0.9] })} /></Stand>
@@ -434,7 +452,7 @@ export const Scene15: React.FC = () => {
   return (
     <Svg>
       <Lawn f={f + 7600} cam={{ x: 960, y: 550, z: 1.04 + (f - go) * 0.0003 }} sky={sky} glint={{ x: i ? 1400 : 1060, k: i === 2 ? 0 : 0.6 }} clear={i === 1 ? { x: 1440, y: 420, r: 200 } : undefined}
-        inSky={i === 2 ? null : <g transform={i ? "translate(1440 420) scale(1.35)" : "translate(1090 290) scale(1.6)"}><g transform={i ? "translate(88 34)" : undefined}>{halo(i ? 150 : 280, i ? 0.35 : 0.9)}</g><g transform={`rotate(${i ? 22 : 0})`}><MoonArt id="m" phase={i ? 0.6 : 0} {...darkOf(sky)} mood={{ look: [-0.4, 0.6], smile: 1, shut: blink(f, 1) }} /></g></g>}>
+        inSky={i === 2 ? null : <g transform={i ? "translate(1440 420) scale(1.35)" : "translate(1090 290) scale(1.6)"}><g transform={i ? "translate(88 34)" : undefined}>{halo(i ? 150 : 280, i ? 0.35 : 0.9)}</g><g><MoonArt id="m" phase={i ? 0.6 : 0} tilt={i ? 22 : 0} {...darkOf(sky)} mood={{ look: [-0.4, 0.6], smile: 1, shut: blink(f, 1) }} /></g></g>}>
         <Stand x={940} foot={172} s={0.95} sq={breathe(f)}><KidArt id="k" light={L} up={1.3} wave={f / 4.5} /></Stand>
         <Stand x={1240} foot={135} sq={breathe(f, 2)}><DripArt id="d" light={L} hat={1} wave={f / 4.2} mood={{ look: [0, -0.9], shut: blink(f, 3) }} /></Stand>
         <Stand x={1540} foot={98} dy={90} w={140}><RockArt id="r" light={L} mood={{ look: [-0.2, -0.7], smile: 0.5, shut: blink(f, 5) }} /></Stand>

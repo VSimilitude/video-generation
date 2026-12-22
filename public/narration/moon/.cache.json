@@ -144,6 +144,11 @@
     "outFile": "a1_12_rock.mp3",
     "durationSeconds": 1.692
   },
+  "a1_12b_drip": {
+    "hash": "db1dd81390e1d826",
+    "outFile": "a1_12b_drip.mp3",
+    "durationSeconds": 2.772
+  },
   "a1_13_sunny": {
     "hash": "98ccc379c9920824",
     "outFile": "a1_13_sunny.mp3",
@@ -155,9 +160,14 @@
     "durationSeconds": 3.456
   },
   "a1_15_narrator": {
-    "hash": "78349cbadafd8a66",
+    "hash": "d5e1836420231841",
     "outFile": "a1_15_narrator.mp3",
-    "durationSeconds": 3.95
+    "durationSeconds": 1.85
+  },
+  "a1_15c_narrator": {
+    "hash": "20cfb831e6b4382c",
+    "outFile": "a1_15c_narrator.mp3",
+    "durationSeconds": 2.8
   },
   "a1_15a_sunny": {
     "hash": "4d5326a79f991b0b",

@@ -41,7 +41,7 @@ export const Scene1: React.FC = () => {
   return (
     <Svg>
       <Lawn f={f} cam={cam} sky={sky} glint={{ x: 990, k: ramp(f, 40, 120) }}
-        inSky={<g transform={`translate(${mx} ${my}) scale(${ms})`}>{halo(300)}<MoonArt id="m" phase={0} {...darkOf(sky)} hi={hi} doug={hi[4]} mood={live(s, "moon", 1, { look: f > roll ? [0, 0] : [-0.1, 0.5], smile: 0.8 })} /></g>}>
+        inSky={<g transform={`translate(${mx} ${my}) scale(${ms})`}>{halo(300)}<MoonArt id="m" phase={0} {...darkOf(sky)} hi={hi} doug={0.85 * ramp(f, s.at("co_08"), s.at("co_08") + 6)} mood={live(s, "moon", 1, { look: f > roll ? [0, 0] : [-0.1, 0.5], smile: 0.8 })} /></g>}>
         <WashingLine f={f} n={ramp(f, s.end("co_09") + 14, s.end("co_09") + 28)} />
         <Stand x={940} foot={172} s={0.95} sq={breathe(f)}><KidArt id="k" light={L} up={waving || f > s.at("co_03b") ? ramp(f, wv, wv + 10) * (1 - ramp(f, roll - 14, roll)) : 0} wave={f / 4} /></Stand>
         <Stand x={dripX} foot={135} sq={breathe(f, 2) + s.mouth("drip") * 0.03} lift={Math.abs(Math.sin(arrive * Math.PI * 3)) * 34 + hop(f, s.at("co_03b"), 40)}><DripArt id="d" light={L} wave={waving || (talk && f < roll) ? f / 4 : 0} mood={live(s, "drip", 3, { look: f < s.at("co_03b") ? [-0.6, 0] : [-0.5, -0.9] })} /></Stand>
@@ -64,7 +64,7 @@ export const Scene2: React.FC = () => {
   return (
     <Svg>
       <Lawn f={f + 900} cam={cam} sky={sky} glint={{ x: 900, k: 0.6 }} clear={{ x: 890, y: 290, r: 230 }}
-        inSky={<g transform="translate(880 290) rotate(8) scale(1.55)">{halo(290, 0.8)}<MoonArt id="m" phase={0.13} {...darkOf(sky)} mood={live(s, "moon", 1, { look: [0.4, 0.7], smile: 0.5, brow: f > cry ? 0.6 : undefined })} /></g>}>
+        inSky={<g transform="translate(880 290) scale(1.55)">{halo(290, 0.8)}<MoonArt id="m" phase={0.13} tilt={8} {...darkOf(sky)} mood={live(s, "moon", 1, { look: [0.4, 0.7], smile: 0.5, brow: f > cry ? 0.6 : undefined })} /></g>}>
         <WashingLine f={f} n={1} />
         <Stand x={x} foot={135} sq={breathe(f, 2) + (scared ? Math.sin(f) * 0.03 : 0)} lift={f < see - 22 ? Math.abs(Math.sin(f / 6)) * 22 : hop(f, cry, 90, 18)} rot={f < see - 22 ? Math.sin(f / 6) * 5 : 0}>
           <DripArt id="d" light={L} hat={f >= hat ? 1 : 0} hatY={(1 - pop(f, hat, 16)) * 260} wave={scared || f > s.at("co_17") ? f / 3 : 0} mood={live(s, "drip", 3, { look: f < see - 14 ? [-0.7, 0.1] : f > hat ? [0, 0] : [-0.8, -0.9], brow: f > see - 14 && f < hat ? -0.7 : undefined, smile: f > see - 14 && f < hat ? -0.3 : 1 })} />
@@ -134,21 +134,21 @@ export const Scene4: React.FC = () => {
   const slide = s.at("a1_06"), over = ramp(f, slide + 8, slide + 40), off = ramp(f, slide + 62, slide + 92);
   
   const rockTalk = s.at("a1_07"), sun = s.at("a1_13"), glow = ramp(f, sun - 6, sun + 8) * (1 - ramp(f, s.end("a1_14") - 10, s.end("a1_14") + 10) * 0.5);
-  const cam = track(f, [[0, { x: 1050, y: 560, z: 1.12 }], [rockTalk - 10, { x: 1050, y: 540, z: 1.12 }], [rockTalk + 14, { x: 1290, y: 700, z: 1.6 }], [s.end("a1_12") + 30, { x: 1290, y: 700, z: 1.68 }], [sun, { x: 1000, y: 560, z: 1.1 }], [s.dur, { x: 1000, y: 560, z: 1.12 }]]);
+  const cam = track(f, [[0, { x: 1050, y: 560, z: 1.12 }], [rockTalk - 10, { x: 1050, y: 540, z: 1.12 }], [rockTalk + 14, { x: 1290, y: 700, z: 1.6 }], [s.end("a1_12_"), { x: 1290, y: 700, z: 1.68 }], [s.at("a1_12b") - 2, { x: 1180, y: 720, z: 1.85 }], [s.end("a1_12b") + 4, { x: 1180, y: 720, z: 1.87 }], [sun + 2, { x: 1000, y: 560, z: 1.1 }], [s.dur, { x: 1000, y: 560, z: 1.12 }]]);
   const [msx, msy] = toScreen(cam, 1240, 300, SKY_DEPTH), hx = (msx - 960) / cam.z + cam.x, hy = (msy - 540) / cam.z + cam.y;
   const k = over - off, cx = 800 + (hx - 800) * k, cy = 330 + (hy - 330) * k + Math.sin(f / 16) * 8;
-  const dripLook: [number, number] = f < rockTalk ? [-0.5, -0.8] : f < sun ? [0.9, 0] : [-0.8, -0.1];
+  const dripLook: [number, number] = f < rockTalk ? [-0.5, -0.8] : f > s.at("a1_12b") - 12 && f < sun ? [0, 0] : f < sun ? [0.9, 0] : [-0.8, -0.1];
   return (
     <Svg>
       <Lawn f={f + 1200} cam={cam} sky={sky} glint={{ x: 1200, k: 0.5 }} clear={{ x: 1240, y: 300, r: 220 }}
-        inSky={<><g transform="translate(1240 300) rotate(10) scale(1.35)">{halo(290, 0.8)}<MoonArt id="m" phase={0.15} {...darkOf(sky)} mood={{ look: [-0.3, 0.7], smile: 0.1, brow: 0.5, shut: blink(f, 1) }} /></g><Glow x={560} y={740} r={430 + Math.sin(f / 5) * 16} k={glow} /></>}>
+        inSky={<><g transform="translate(1240 300) scale(1.35)">{halo(290, 0.8)}<MoonArt id="m" phase={0.15} tilt={10} {...darkOf(sky)} mood={{ look: [-0.3, 0.7], smile: 0.1, brow: 0.5, shut: blink(f, 1) }} /></g><Glow x={560} y={740} r={430 + Math.sin(f / 5) * 16} k={glow} /></>}>
         <g transform={`translate(1560 ${groundY(1560) + 60})`}><rect x={-190} y={-380} width={380} height={380} rx={14} fill="#e9dcc4" /><rect x={-190} y={-380} width={380} height={380} rx={14} fill={sky.shade} opacity={0.3} />{[0, 1, 2, 3].map((i) => <g key={i}><path d={`M -176 ${-70 - i * 88} H 176`} stroke="#8a7a94" strokeWidth={6} /><text x={-168} y={-80 - i * 88} fontSize={34} fontWeight={700} fill="#8a7a94" fontFamily="LBW Book Fredoka">{i + 1}</text></g>)}</g>
         <Stand x={1560} foot={98} s={1.15} dy={90} w={140}><RockArt id="r" light={L} mood={live(s, "rock", 5, { look: [-0.7, 0], smile: 0 })} /></Stand>
         <Stand x={1190} foot={135} sq={breathe(f, 2)} lift={hop(f, rockTalk - 4, 30)}><DripArt id="d" light={L} hat={1} wave={s.talking("drip") ? 5 + Math.sin(f / 8) : 0} mood={live(s, "drip", 3, { look: dripLook, smile: 0.2, brow: -0.4 })} /></Stand>
         <g transform={`translate(${cx} ${cy}) scale(${1.05 + k * 0.25})`}><CloudiaArt id="c" light={L} tint="#dcd7f0" mood={live(s, "cloudia", 7, { look: f < rockTalk ? [0.6, 0.6] : [0.8, 0.6], smile: 0.6 })} /></g>
       </Lawn>
       <Grain />
-      <Says by={{ cloudia: near(cam, cx - 90, cy + 40, f > slide ? -420 : -330, f > slide ? 190 : 150, 1, { max: 24 }), drip: near(cam, 1150, 800, -430, -40, 1, { max: 24 }), rock: near(cam, 1560, 850, -40, -330), sunny: { x: 420, y: 470, tx: 560, ty: 700 } }} />
+      <Says by={{ cloudia: near(cam, cx - 90, cy + 40, f > slide ? -420 : -330, f > slide ? 190 : 150, 1, { max: 24 }), drip: near(cam, 1150, 800, -430, -40, 1, { max: 24 }), a1_12b: near(cam, 1190, 800, -520, -200, 1, { max: 18 }), rock: near(cam, 1560, 850, -40, -330), sunny: { x: 420, y: 470, tx: 560, ty: 700 } }} />
     </Svg>
   );
 };
@@ -164,7 +164,7 @@ export const Scene5: React.FC = () => {
   return (
     <Svg>
       <Lawn f={f * 3 + 1500} cam={{ x: 1100, y: 640, z: 1.35 + f * 0.0003 }} sky={sky} house={false} glint={{ x: 900 + mt * 700, k: 0.5 }} clear={{ x: 900 + mt * 640, y: 330, r: 200 }}
-        inSky={<g transform={`translate(${900 + mt * 640} ${360 - Math.sin(mt * Math.PI) * 60}) rotate(${10 + mt * 20}) scale(1.05)`}>{halo(290, 0.8)}<MoonArt id="m" phase={0.17} {...darkOf(sky)} mood={{ look: [0.1, 0.9], smile: 0.3, brow: 0.4, shut: blink(f, 1) }} /></g>}>
+        inSky={<g transform={`translate(${900 + mt * 640} ${360 - Math.sin(mt * Math.PI) * 60}) scale(1.05)`}>{halo(290, 0.8)}<MoonArt id="m" phase={0.17} tilt={10 + mt * 20} {...darkOf(sky)} mood={{ look: [0.1, 0.9], smile: 0.3, brow: 0.4, shut: blink(f, 1) }} /></g>}>
         <Stand x={990} foot={135} s={1.15} rot={-droop * 9 + (awake ? Math.sin(f * 1.4) * Math.max(0, 1 - (f - SNAP) / 26) * 8 : 0)} lift={hop(f, SNAP, 130, 22)} sq={breathe(f) + droop * 0.05}>
           <DripArt id="d" light={L} hat={awake ? 0 : 1} mood={{ look: awake ? [0.8, 0.6] : [0.1, -0.7 + droop], shut: droop > 0.75 && !awake, open: awake ? 0.8 : f > 118 && f < 150 ? 0.5 : 0, brow: awake ? -0.9 : 0.4, smile: 0.1 }} />
         </Stand>

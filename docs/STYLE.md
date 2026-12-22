@@ -321,6 +321,13 @@ Approved by Mike on 2026-12-22 from the ep-7 stills. Episodes 1–6 keep the old
 - **From the ground, the moon's unlit side is not there at all** (`darkOf`, Mike
   2026-12-22: "very very hard to tell the dark side is there"). The face is cut by
   the same edge. It shows faintly only when the scene is about finding it.
+- **Nothing on a character's face or body moves to suit a shot.** Craters and Doug
+  sit in the same place in every scene; `tilt` turns only the light on the moon.
+- **No hard cuts** (Mike, 2026-12-22: jumps between days were "very jolty"). Every cut
+  melts over 20 frames (`engine.tsx`); picture cuts inside a scene are listed in the
+  scene's `cuts`. A jump in time gets a card in words with the moon changing above it.
+- **An answer needs a question right before it.** Sunny's "I CAN ANSWER THAT ONE!"
+  confused Mike until Drip asked first.
 - **To show somebody walking round something, move them, not the world.** Fixed camera,
   a real ground plane with flat drawings on it sized by distance, footprints, and a
   round window for what the walker sees (`RockWalk` in `src/videos/moon/act2.tsx`).
