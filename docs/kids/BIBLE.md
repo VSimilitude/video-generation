@@ -32,6 +32,7 @@ document disagrees with the tweak-round state, the tweak-round state wins.
 | 4 | `plants` | Pip and the Sunshine Kitchen | 15:36.2 | Pip the dandelion seed — total ambition, zero legs — builds "the biggest thing in the world" from one spot by ordering light, water and air: photosynthesis, at Sunny's absolute peak. |
 | 5 | `volcano` | Ember and the Mountain That Said Good Morning | 14:02.8 (25284f) | Ember, a one-minute-old drop of lava who wants everything now, rides the eruption out of the mountain that has slept on the horizon for four shows — and learns rock time from Rock. The volcano speaks (seven lines), Sunny is wrong for the first time (the ceremony), a new island is born, and the ep-4 dirt debt is graded. |
 | 6 | `storm` | Boom and the One, Two, Three | 15:35 (28049f) | Boom the thunder — born in the Cloud Hotel's lobby in the same instant as silent Flash — wants to be ON TIME and is counted at a window by a kid on ten fingers: six, three, two, one, zero (the break), then three, six, nine, ten-and-nothing. He is not late, he is FAR, and far is a ruler (three counts a kilometre). Cloudia's hotel goes vertical, Drip freezes big, Blue is finally first, the volcano says one line, and the end card hangs a half moon over the island. |
+| 7 | `moon` | The Case of the Missing Moon | 8:16 (14886f) | Somebody is eating the moon. Detective Drip takes the case while the victim insists "I am all here" with less and less of her showing, and Sunny keeps offering the answer to a detective who is busy. Walking round Rock solves it. First episode in the new look (`src/lib/cute/`). |
 | — | `drip-fork` | DripChooses (CYOA, phase 1.5) | 4:41–5:20/path | **Non-canon.** Branching Drip mini-adventure built from ep-1 assets (`docs/CYOA.md`). |
 | — | `drip-again` | DripAgain — Drip Goes Up Again | 5:11–5:55/path | **Non-canon.** Sequel CYOA pitched by the 8-year-old (beaver's dam, a mountain that is really a volcano, obsidian). |
 
@@ -1114,3 +1115,19 @@ scheduled.
 the whole tide ("That one is me! All of it! HA! HA!"), the Narrator corrects him ("About a
 third of it is you.") and the Moon takes the rest. Mike asked for it because it is
 funnier. A false claim is allowed when he is corrected in the very next line.
+
+**Ep 7 = THE MOON — SHIPPED 2026-12-22.** "The Case of the Missing Moon" (`MissingMoon`,
+8:16). Design of record: `src/videos/moon/script.md` + `narration.mjs`. Reviewed by Mike
+over four rounds ("one of the best I think"). The kids' verdict is still to come.
+- **The Moon** (new): MiniMax `English_Wiselady`, 0.95, `auto`; Mike's pick. Composed, dry,
+  exact. Her line "I am all here." is one recording, always. Want: to be waved at when she
+  is not full. From the lawn her unlit side is invisible. Craters never move.
+- **Doug**: her small crater at the left edge, with a face; the odd one out in the crater
+  roll call. He is shy. Silent.
+- **Drip's detective cap**: ep 7's costume, "Hi! It's me! I'm the detective!"
+- **Bananas**: the episode's running joke (the moon is one; Banana Rock; two thousand of
+  them; one held up in silence). Spent here; bring it back only if the kids ask.
+- **Fun fact:** twelve moonwalkers, 382 kg of rock (over two thousand bananas), footprints,
+  a piece you can touch. **Myth:** it is not the Earth's shadow. **Roll call:** craters.
+- **Arc spent:** the victim who says she is fine.
+- **Ep 8 tease on the card:** "WHY DOES THE SEA GO IN AND OUT?" The kids can see it now.

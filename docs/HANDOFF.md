@@ -5,6 +5,13 @@ work), then this (where we are). Memory auto-loads the decision record.
 Everything below is committed and pushed on `main` unless marked otherwise.
 This file is CURRENT STATE, not a journal — git log holds the history.
 
+## EP 7 SHIPPED 2026-12-22 — `MissingMoon`, live on the gallery and the hub
+
+New look (`src/lib/cute/`), new way of working (one session, one second writer, no crew);
+read the top entry of docs/LEARNINGS.md and "The look from ep 7 on" in docs/STYLE.md
+before starting ep 8 (tides). Waiting on: Claire's and Math's verdicts. The gallery plays
+`public/films/MissingMoon.mp4`. The look package of the ep-1 remaster is not adopted.
+
 ## MODE: LOOK-PACKAGE CAMPAIGN — ep-1 remaster SHIPPED 2026-11-15, parked for Mike's pass
 
 **Status 2026-11-15:** the remaster is built, gated, unhidden (61de620) and
