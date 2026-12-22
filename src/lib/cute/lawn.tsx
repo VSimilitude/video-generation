@@ -39,15 +39,14 @@ export const Lawn: React.FC<LawnProps> = ({ f, cam, sky, inSky, glint, volcano, 
   return (
     <g>
       <defs>
-        <linearGradient id="Lsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={sky.top} /><stop offset=".55" stopColor={sky.mid} /><stop offset="1" stopColor={sky.low} /></linearGradient>
+        <linearGradient id="Lsky" gradientUnits="userSpaceOnUse" x1="0" y1="-40" x2="0" y2={HORIZON + 10}><stop offset="0" stopColor={sky.top} /><stop offset=".55" stopColor={sky.mid} /><stop offset="1" stopColor={sky.low} /></linearGradient>
         <linearGradient id="Lsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={sky.seaA} /><stop offset="1" stopColor={sky.seaB} /></linearGradient>
         <linearGradient id="Lhill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={sky.hillA} /><stop offset=".6" stopColor={sky.hillB} /><stop offset="1" stopColor={sky.hillA} /></linearGradient>
-        <radialGradient id="Lwin"><stop offset="0" stopColor="#ffd98a" stopOpacity=".7" /><stop offset="1" stopColor="#ffd98a" stopOpacity="0" /></radialGradient>
+        <radialGradient id="Lglow"><stop offset="0" stopColor="#ffd98a" stopOpacity=".85" /><stop offset=".5" stopColor="#ffb95e" stopOpacity=".35" /><stop offset="1" stopColor="#ffb95e" stopOpacity="0" /></radialGradient><radialGradient id="Lwin"><stop offset="0" stopColor="#ffd98a" stopOpacity=".7" /><stop offset="1" stopColor="#ffd98a" stopOpacity="0" /></radialGradient>
         <filter id="Lb5"><feGaussianBlur stdDeviation="5" /></filter>
       </defs>
       <Layer cam={cam} depth={0.12}>
-        <rect x={-800} y={-900} width={3520} height={900 + HORIZON + 60} fill="url(#Lsky)" />
-        <rect x={-800} y={-900} width={3520} height={910} fill={sky.top} />
+        <rect x={-800} y={-900} width={3520} height={2600} fill="url(#Lsky)" />
         {sky.stars > 0.02 ? Array.from({ length: 110 }, (_, i) => <circle key={i} cx={-300 + rnd(i, 1) * 2520} cy={-500 + rnd(i, 2) * 980} r={1.6 + rnd(i, 3) ** 3 * 4} fill="#fff3cf" opacity={sky.stars * (0.45 + 0.4 * Math.sin(f / 14 + i))} />) : null}
       </Layer>
       <Layer cam={cam} depth={SKY_DEPTH}>{inSky}</Layer>
@@ -75,6 +74,13 @@ export const Lawn: React.FC<LawnProps> = ({ f, cam, sky, inSky, glint, volcano, 
     </g>
   );
 };
+/** Standing on the lawn at x; `lift` raises it, the shadow stays down. */
+export const Stand: React.FC<React.PropsWithChildren<{ x: number; dy?: number; foot: number; s?: number; lift?: number; w?: number; rot?: number; sq?: number; flip?: boolean }>> = ({ x, dy = 65, foot, s = 1, lift = 0, w = 120, rot = 0, sq = 0, flip, children }) => (
+  <g transform={`translate(${x} ${groundY(x) + dy})`}>
+    <Under w={w * s * (1 - Math.min(0.5, lift / 500))} k={1 - Math.min(0.7, lift / 300)} />
+    <g transform={`translate(0 ${-lift}) rotate(${rot}) scale(${s * (1 + sq) * (flip ? -1 : 1)} ${s * (1 - sq)}) translate(0 ${-foot})`}>{children}</g>
+  </g>
+);
 /** Soft shadow under anything that stands on the lawn. */
 export const Under: React.FC<{ w?: number; k?: number }> = ({ w = 130, k = 1 }) => <ellipse rx={w} ry={w * 0.14} fill="#1e2456" opacity={0.32 * k} filter="url(#Lb5)" />;
 /** Film grain, last. */

@@ -53,6 +53,7 @@ export const SKIES = {
   dawn: { top: "#4d5aa8", mid: "#b18fc6", low: "#ffd0a6", seaA: "#d5a9c4", seaB: "#6f7fbc", hillA: "#4c8c80", hillB: "#7dbb8b", edge: "#ffeeb8", grass: "#37766c", stars: 0.35, shade: "#4a3f86", rim: "#ffe6bd", lx: -0.9, ly: -0.3, win: 0.3 },
   day: { top: "#5fb6e8", mid: "#9ad8f0", low: "#e4f6ee", seaA: "#7fd3dc", seaB: "#3f9fc4", hillA: "#63b878", hillB: "#93d481", edge: "#eaf7b0", grass: "#4a9a66", stars: 0, shade: "#6a62b0", rim: "#fffbe6", lx: -0.75, ly: -0.8, win: 0 },
   sunset: { top: "#4b4a9e", mid: "#d9809f", low: "#ffc27a", seaA: "#f0a08c", seaB: "#6a5aa6", hillA: "#4e7d70", hillB: "#8fae72", edge: "#ffdf9a", grass: "#3a6660", stars: 0.15, shade: "#4a2f72", rim: "#ffd9a0", lx: 0.95, ly: -0.2, win: 0.5 },
+  gold: { top: "#6f9fd8", mid: "#f6c79a", low: "#ffe2a0", seaA: "#f2b98f", seaB: "#5f8fb8", hillA: "#5a9a72", hillB: "#a9c76c", edge: "#fff0a8", grass: "#47856a", stars: 0, shade: "#5a3f80", rim: "#ffe3a8", lx: 0.95, ly: -0.35, win: 0.2 },
 } satisfies Record<string, Sky>;
 export function mixSky(a: Sky, b: Sky, t: number): Sky {
   const out = {} as Record<string, string | number>;
@@ -67,11 +68,14 @@ export const lightOf = (s: Sky, k = 0.95): Light => ({ x: s.lx, y: s.ly, shade: 
 // --- bubbles ---------------------------------------------------------------
 
 export const FONT = BOOK_FONT; // Fredoka, shared with the picture books; mount BookFontGate
+const wrapRaw = (t: string, max: number): string[] => { const out: string[] = []; let line = ""; for (const w of t.split(" ")) { if (line && (line + " " + w).length > max) { out.push(line); line = w; } else line = line ? line + " " + w : w; } if (line) out.push(line); return out; };
 export function wrapText(t: string, max: number): string[] {
   const out: string[] = []; let line = "";
   for (const w of t.split(" ")) { if (line && (line + " " + w).length > max) { out.push(line); line = w; } else line = line ? line + " " + w : w; }
   if (line) out.push(line);
   // never leave one short word alone on the last line
+  // same number of lines, as even as they can be
+  if (out.length > 1 && max > 8) { const tighter = wrapRaw(t, max - 1); if (tighter.length === out.length && Math.max(...tighter.map((l) => l.length)) <= max) return wrapText(t, max - 1); }
   if (out.length > 1 && out[out.length - 1].length < 5) { const p = out[out.length - 2].split(" "); if (p.length > 1) { const m = p.pop()!; out[out.length - 2] = p.join(" "); out[out.length - 1] = m + " " + out[out.length - 1]; } }
   return out;
 }

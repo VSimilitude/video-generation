@@ -66,18 +66,30 @@ export const CuteFace: React.FC<{ y?: number; gap: number; r: number; ink?: stri
   );
 };
 
-export const DripArt: React.FC<{ id: string; light: Light; mood?: Mood; wave?: number }> = ({ id, light, mood, wave = 0 }) => (
+export const DripArt: React.FC<{ id: string; light: Light; mood?: Mood; wave?: number; hat?: number; hatY?: number; belly?: React.ReactNode; drop?: string }> = ({ id, light, mood, wave = 0, hat = 0, hatY = 0, belly }) => (
   <g>
     <g stroke="#35a5d8" strokeWidth={24} strokeLinecap="round" fill="none">
       <path d="M -86 34 q -30 14 -36 40" />
       <path d={wave ? `M 86 26 q 42 -14 ${46 + Math.sin(wave) * 10} -62` : "M 86 34 q 30 14 36 40"} />
     </g>
     <ellipse cx={-36} cy={118} rx={30} ry={17} fill="#2f98cb" /><ellipse cx={36} cy={118} rx={30} ry={17} fill="#2f98cb" />
-    <Soft id={id} size={110} light={light} fill="#5ccdf0" d="M 22 -142 C 26 -96 112 -52 112 22 C 112 84 62 120 0 120 C -62 120 -112 84 -112 22 C -112 -40 -26 -78 22 -142 Z">
+    <Soft id={id} size={110} light={light} fill="#5ccdf0" d={hat > 0.5 && hatY < 30 ? "M 4 -96 C 60 -92 112 -46 112 22 C 112 84 62 120 0 120 C -62 120 -112 84 -112 22 C -112 -46 -56 -92 4 -96 Z" : "M 22 -142 C 26 -96 112 -52 112 22 C 112 84 62 120 0 120 C -62 120 -112 84 -112 22 C -112 -40 -26 -78 22 -142 Z"}>
       <ellipse cx={0} cy={96} rx={86} ry={34} fill="#a5ebfb" opacity={0.55} />
       <ellipse cx={-52} cy={-38} rx={13} ry={26} transform="rotate(34 -52 -38)" fill="#fff" opacity={0.75} />
     </Soft>
-    <CuteFace y={20} gap={47} r={20} blush="#ff9fb4" ink="#173a5e" mood={mood} />
+    {belly}
+    <CuteFace y={belly ? -26 : 20} gap={belly ? 34 : 47} r={belly ? 15 : 20} blush="#ff9fb4" ink="#173a5e" mood={mood} />
+    {hat > 0.01 ? <g transform={`translate(4 ${-66 - hatY}) rotate(${-5 + hatY * 0.05}) scale(${hat})`}><Hat /></g> : null}
+  </g>
+);
+/** A detective's cap. */
+export const Hat: React.FC = () => (
+  <g>
+    <path d="M -84 14 Q -118 26 -108 34 Q -70 38 -46 20 Z M 84 14 Q 118 26 108 34 Q 70 38 46 20 Z" fill="#7d5138" />
+    <path d="M -76 18 C -80 -34 -40 -62 0 -62 C 40 -62 80 -34 76 18 Q 0 34 -76 18 Z" fill="#a9714a" />
+    <path d="M -28 -57 Q -44 -20 -38 24 M 28 -57 Q 44 -20 38 24 M -74 -8 Q 0 10 74 -8" stroke="#8a5839" strokeWidth={6} fill="none" opacity={0.8} />
+    <path d="M -78 16 Q 0 36 78 16 Q 78 28 72 30 Q 0 48 -72 30 Q -78 28 -78 16 Z" fill="#7d5138" />
+    <circle cy={-62} r={8} fill="#e8b04a" />
   </g>
 );
 
@@ -94,44 +106,46 @@ export function litPath(phase: number, R: number): string {
 }
 
 /** Moon, radius 100. `phase` is the Sun's angle round her: 0 = full, .5 = new; lit side from `side`. */
-export const MoonArt: React.FC<{ id: string; phase: number; mood?: Mood }> = ({ id, phase, mood }) => {
+export const CRATER_AT: [number, number, number][] = [[-58, -46, 17], [-32, -72, 9], [58, -56, 13], [62, 54, 16], [-73, 34, 12], [-20, 77, 10]];
+/** Crater indexes by name; Doug has eyes, if you look hard. */
+export const DOUG = 4;
+export const MoonArt: React.FC<{ id: string; phase: number; mood?: Mood; darkK?: number; dark?: string; darkCrater?: string; hi?: number[]; doug?: number; face?: boolean; pale?: number }> = ({ id, phase, mood, darkK = 1, dark = "#4d4a86", darkCrater = "#403d76", hi = [], doug = 0, face = true, pale = 1 }) => {
   const right = ((phase % 1) + 1) % 1 > 0.5;
   const s = right ? 1 : -1;
-  const lit = litPath(phase, 101);
+  const holes = (fill: string) => CRATER_AT.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r * (1 + (hi[i] ?? 0) * 0.35)} fill={fill} />);
   return (
     <g>
       <defs>
         <clipPath id={`${id}c`}><circle r={100} /></clipPath>
-        <filter id={`${id}b`} x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation={5} /></filter>
-        <mask id={`${id}m`}><path d={lit} fill="#fff" filter={`url(#${id}b)`} /></mask>
+        <filter id={`${id}b`} x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation={4} /></filter>
+        <mask id={`${id}m`}><path d={litPath(phase, 101)} fill="#fff" filter={`url(#${id}b)`} /></mask>
       </defs>
       <g clipPath={`url(#${id}c)`}>
-        <circle r={100} fill="#4d4a86" />
-        <Craters dark />
-        <g mask={`url(#${id}m)`}>
+        <g opacity={darkK}><circle r={100} fill={dark} />
+        {holes(darkCrater)}</g>
+        <g mask={`url(#${id}m)`} opacity={pale}>
           <circle r={100} fill="#fff0c4" />
           <circle cx={-s * 26} cy={16} r={98} fill="#f7dfa2" opacity={0.65} />
           <circle cx={s * 14} cy={-8} r={88} fill="#fff6d8" opacity={0.8} />
-          <Craters />
+          {holes("#ecce8c")}
         </g>
+        {hi.map((h, i) => (h > 0.01 ? <circle key={i} cx={CRATER_AT[i][0]} cy={CRATER_AT[i][1]} r={CRATER_AT[i][2] * 1.35 + 5} fill="none" stroke="#fff" strokeWidth={4} opacity={h} /> : null))}
       </g>
-      <CuteFace y={6} gap={36} r={14} blush="#ffab8f" ink="#2d2850" mood={mood} />
+      {doug > 0.01 ? <g opacity={doug} transform={`translate(${CRATER_AT[DOUG][0]} ${CRATER_AT[DOUG][1]})`}><circle cx={-4.5} r={2.6} fill="#2d2850" /><circle cx={4.5} r={2.6} fill="#2d2850" /><path d="M -3 5 q 3 3 6 0" stroke="#2d2850" strokeWidth={1.6} fill="none" strokeLinecap="round" /></g> : null}
+      {face ? <CuteFace y={6} gap={36} r={14} blush="#ffab8f" ink="#2d2850" mood={mood} /> : null}
     </g>
   );
 };
-const Craters: React.FC<{ dark?: boolean }> = ({ dark }) => (
-  <g fill={dark ? "#403d76" : "#ecce8c"}>
-    <circle cx={-58} cy={-46} r={17} /><circle cx={-32} cy={-70} r={8} /><circle cx={56} cy={-56} r={12} />
-    <circle cx={64} cy={52} r={16} /><circle cx={-22} cy={76} r={11} /><circle cx={-74} cy={36} r={8} />
-  </g>
-);
 
-export const KidArt: React.FC<{ id: string; light: Light; wave?: number }> = ({ id, light, wave = 0 }) => (
+/** The kid: always from behind, never speaks. `up` lifts the right arm. */
+export const KidArt: React.FC<{ id: string; light: Light; wave?: number; up?: number }> = ({ id, light, wave = 0, up = 1 }) => {
+  const hx = 74 + (102 - 74) * up + Math.sin(wave) * 12 * up, hy = 82 - 170 * up;
+  return (
   <g>
     <g stroke="#ef7468" strokeWidth={34} strokeLinecap="round" fill="none">
-      <path d="M -52 8 q -26 34 -24 66" /><path d={`M 52 4 q 44 -20 ${50 + Math.sin(wave) * 12} -84`} />
+      <path d="M -52 8 q -26 34 -24 66" /><path d={`M 48 12 Q ${88 - up * 4} ${34 - up * 40} ${hx} ${hy}`} />
     </g>
-    <circle cx={102 + Math.sin(wave) * 12} cy={-88} r={19} fill="#f3b58e" /><circle cx={-76} cy={82} r={17} fill="#f3b58e" />
+    <circle cx={hx} cy={hy} r={19} fill="#f3b58e" /><circle cx={-76} cy={82} r={17} fill="#f3b58e" />
     <ellipse cx={-30} cy={158} rx={30} ry={15} fill="#f3b58e" /><ellipse cx={30} cy={158} rx={30} ry={15} fill="#f3b58e" />
     <Soft id={`${id}p`} size={90} light={light} fill="#f58a7b" d="M -50 -24 C -74 40 -76 110 -66 150 Q 0 168 66 150 C 76 110 74 40 50 -24 Z">
       {[[-34, 26], [22, 8], [-6, 62], [42, 74], [-40, 104], [18, 118]].map(([x, y], i) => <path key={i} transform={`translate(${x} ${y}) scale(.9)`} d="M0 -9 L2.6 -2.8 9 -2.5 4 1.8 5.6 8.4 0 4.8 -5.6 8.4 -4 1.8 -9 -2.5 -2.6 -2.8Z" fill="#ffe08f" />)}
@@ -141,7 +155,8 @@ export const KidArt: React.FC<{ id: string; light: Light; wave?: number }> = ({ 
       <path d="M -20 -150 q 22 34 6 70 M 24 -140 q 22 30 14 64 M -56 -112 q 12 24 4 50" stroke="#63392a" strokeWidth={7} strokeLinecap="round" fill="none" opacity={0.7} />
     </Soft>
   </g>
-);
+  );
+};
 
 const spike = (r0: number, r1: number, w: number) => `M ${-w} ${-r0} Q ${-w * 0.5} ${-(r0 + r1) / 2} ${-w * 0.16} ${-r1 + 5} Q 0 ${-r1 - 4} ${w * 0.16} ${-r1 + 5} Q ${w * 0.5} ${-(r0 + r1) / 2} ${w} ${-r0} Z`;
 /** Sunny, disc radius 120. He is the light, so nothing shades him. */

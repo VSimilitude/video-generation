@@ -10,8 +10,13 @@
     "durationSeconds": 1.9
   },
   "co_03_drip": {
-    "hash": "5481984f8a8825ca",
+    "hash": "b446f8b1ca6ae53d",
     "outFile": "co_03_drip.mp3",
+    "durationSeconds": 2.325
+  },
+  "co_03b_drip": {
+    "hash": "5481984f8a8825ca",
+    "outFile": "co_03b_drip.mp3",
     "durationSeconds": 2.475
   },
   "co_04_moon": {
@@ -140,19 +145,29 @@
     "durationSeconds": 2.625
   },
   "a1_13_sunny": {
-    "hash": "eca497e98faa13c2",
+    "hash": "98ccc379c9920824",
     "outFile": "a1_13_sunny.mp3",
-    "durationSeconds": 1.825
+    "durationSeconds": 1.85
   },
   "a1_14_drip": {
-    "hash": "c76cf5632b30e2d8",
+    "hash": "810fa932afa3666c",
     "outFile": "a1_14_drip.mp3",
-    "durationSeconds": 3.125
+    "durationSeconds": 3.075
   },
   "a1_15_narrator": {
-    "hash": "1068bd4d7ae963dc",
+    "hash": "78349cbadafd8a66",
     "outFile": "a1_15_narrator.mp3",
-    "durationSeconds": 2.275
+    "durationSeconds": 3.95
+  },
+  "a1_15a_sunny": {
+    "hash": "4d5326a79f991b0b",
+    "outFile": "a1_15a_sunny.mp3",
+    "durationSeconds": 1.9
+  },
+  "a1_15b_sunny": {
+    "hash": "e6c70547cf0aff76",
+    "outFile": "a1_15b_sunny.mp3",
+    "durationSeconds": 1.85
   },
   "a1_16_drip": {
     "hash": "d87806bbf09e8594",
@@ -185,9 +200,14 @@
     "durationSeconds": 4.525
   },
   "a1_22_narrator": {
-    "hash": "f56c72d9d02d4bea",
+    "hash": "2de1d06bcbc6419f",
     "outFile": "a1_22_narrator.mp3",
-    "durationSeconds": 5.575
+    "durationSeconds": 4.025
+  },
+  "a1_22b_sunny": {
+    "hash": "cbcf3ea5f2ebf558",
+    "outFile": "a1_22b_sunny.mp3",
+    "durationSeconds": 2.35
   },
   "a1_23_narrator": {
     "hash": "80ddab0d061985b0",
@@ -200,9 +220,9 @@
     "durationSeconds": 1.9
   },
   "a1_25_sunny": {
-    "hash": "f3abcdd99fd77c43",
+    "hash": "3f7bb8753daea626",
     "outFile": "a1_25_sunny.mp3",
-    "durationSeconds": 1.825
+    "durationSeconds": 1.85
   },
   "a1_26_drip": {
     "hash": "a998e05f10aa0a7c",
@@ -235,9 +255,9 @@
     "durationSeconds": 2.475
   },
   "a2_06_narrator": {
-    "hash": "f92ccebf607ededa",
+    "hash": "34e7ae76da75035f",
     "outFile": "a2_06_narrator.mp3",
-    "durationSeconds": 2.8
+    "durationSeconds": 5.3
   },
   "a2_07_drip": {
     "hash": "ed73348498deb08e",
@@ -255,9 +275,9 @@
     "durationSeconds": 1.9
   },
   "a2_10_moon": {
-    "hash": "5047d1e4ccf6b779",
+    "hash": "4b3cc7b773f394b3",
     "outFile": "a2_10_moon.mp3",
-    "durationSeconds": 3.125
+    "durationSeconds": 3.3
   },
   "a2_11_drip": {
     "hash": "0a2b119c331ff873",
@@ -340,14 +360,19 @@
     "durationSeconds": 1.575
   },
   "a2_27_sunny": {
-    "hash": "c7884a3999040329",
+    "hash": "48c2b3ea79bf00ef",
     "outFile": "a2_27_sunny.mp3",
-    "durationSeconds": 4.55
+    "durationSeconds": 3.475
+  },
+  "a2_27b_sunny": {
+    "hash": "cc06c59e4569c34f",
+    "outFile": "a2_27b_sunny.mp3",
+    "durationSeconds": 1.925
   },
   "a2_28_narrator": {
-    "hash": "f5aa53d5597244ba",
+    "hash": "a11a2f3d39b99319",
     "outFile": "a2_28_narrator.mp3",
-    "durationSeconds": 2.575
+    "durationSeconds": 2.775
   },
   "a2_29_sunny": {
     "hash": "125f4000a311b783",
@@ -360,9 +385,9 @@
     "durationSeconds": 2.45
   },
   "a2_31_sunny": {
-    "hash": "dc6f39d816e3cfd8",
+    "hash": "90bb898b505896f9",
     "outFile": "a2_31_sunny.mp3",
-    "durationSeconds": 2.35
+    "durationSeconds": 3.2
   },
   "a2_32_narrator": {
     "hash": "f61bb14caad00734",
@@ -385,9 +410,9 @@
     "durationSeconds": 2.5
   },
   "a2_36_narrator": {
-    "hash": "913205459cbc435a",
+    "hash": "500cc62f33065180",
     "outFile": "a2_36_narrator.mp3",
-    "durationSeconds": 4.1
+    "durationSeconds": 6.3
   },
   "a2_37_moon": {
     "hash": "dbecad95e660571b",
@@ -419,10 +444,15 @@
     "outFile": "a2_42_narrator.mp3",
     "durationSeconds": 3.075
   },
+  "a2_42b_narrator": {
+    "hash": "b443e83e36e4dafe",
+    "outFile": "a2_42b_narrator.mp3",
+    "durationSeconds": 4.425
+  },
   "a2_43_drip": {
-    "hash": "9f9738620952e777",
+    "hash": "695469454aa5f14d",
     "outFile": "a2_43_drip.mp3",
-    "durationSeconds": 2.475
+    "durationSeconds": 3.425
   },
   "a2_44_moon": {
     "hash": "cfe69d2c7923c177",
@@ -445,9 +475,9 @@
     "durationSeconds": 3
   },
   "a3_03_narrator": {
-    "hash": "150dd0623cff291e",
+    "hash": "559ee3c59bd3edb0",
     "outFile": "a3_03_narrator.mp3",
-    "durationSeconds": 8.7
+    "durationSeconds": 11.825
   },
   "a3_04_drip": {
     "hash": "6e76ee535dcd74a0",
@@ -524,10 +554,15 @@
     "outFile": "rc_05_drip.mp3",
     "durationSeconds": 2.45
   },
+  "rc_05b_narrator": {
+    "hash": "47a7537599017b3a",
+    "outFile": "rc_05b_narrator.mp3",
+    "durationSeconds": 7.525
+  },
   "rc_06_narrator": {
-    "hash": "2b1b0a9e67feed36",
+    "hash": "8729c03f5c127104",
     "outFile": "rc_06_narrator.mp3",
-    "durationSeconds": 7.725
+    "durationSeconds": 6.85
   },
   "rc_07_moon": {
     "hash": "dbecad95e660571b",

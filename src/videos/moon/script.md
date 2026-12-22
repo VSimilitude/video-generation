@@ -19,14 +19,18 @@ sunrise frame LEFT. Growing moon lit right, shrinking lit left.
 | 5 | silent | Stake-out: Drip guards the moon beside a mousetrap with cheese. Eyes droop. Snap: her hat. |
 | 6 | a1_15–26 | Morning. Sunny up at left, half moon high, lit left. View from above: shadow goes out the back, moon is up here. MYTH stamp. Sunny rises behind Drip, enormous. |
 | 7 | a2_01–05 | The washing line fills: egg, half, banana. Dawn, thin moon low at left. |
-| 8 | a2_06–11 | Just after sunset. Empty sky. Drip takes off her hat. The voice. |
+| 8 | a2_06–11 | Bright afternoon. Sunny up, blue sky, nothing else in it (new moon is up all day beside him, unseen). Drip takes off her hat. The voice. |
 | 9 | a2_12–31 | Rock against the last of Sunny. One walk round him; Sunny swings from behind Rock to behind us; Rock goes dark, banana, half, nearly, all. Sunny confesses, meets the drawings. |
 | 10 | a2_32–42 | Up to space. Sunny left, our world centre, the moon walks round; a round window shows the real view from the lawn, live. PHASE card. |
-| 11 | a2_43–45 | The same empty sky. The kid walks forward and waves at nothing. Three seconds. |
+| 11 | a2_42b–45 | The same golden afternoon, Sunny low. Safety line first. The kid walks forward and waves at nothing. Three seconds. |
 | 12 | a3_01–09 | Two evenings on, thin moon low at right, lit right, the rest faintly there. Roll call as an inventory. |
 | 13 | a3_10–13 | The moon fattens night by night, the kid waves at each. Full: scene 1 again. CASE CLOSED. |
 | 14 | rc_01–05 | On the moon: a footprint, our world small and blue. Drip's hat pops up. |
-| 15 | rc_06–11 | The kid waves at an empty sky. Card: WHY DOES THE SEA GO IN AND OUT? |
+| 15 | rc_05b–11 | Ball test: an orange beside the morning half moon. The kid waves at an empty blue sky. Card: WHY DOES THE SEA GO IN AND OUT? |
 
 Fun fact: Apollo, twelve moonwalkers, 382 kg returned (NASA). Myth: Earth's shadow.
 Home checks: a water-drop magnifier; the faint rest of a thin moon; the moon by day.
+
+Review by Fable of the merged script, 2026-12-22: all twelve points taken. The big
+one: an empty sky at dusk proves nothing (after full there is no early-evening moon
+for two weeks), so the missing moon is staged by day.

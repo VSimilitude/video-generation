@@ -1,0 +1,375 @@
+import React from "react";
+import { interpolateColors } from "remotion";
+import { DripArt, Hat, KidArt, MoonArt, RockArt, SunnyArt, VolcanoArt } from "../../lib/cute/cast";
+import { Grain, groundY, HORIZON, House, Lawn, SKY_DEPTH, Stand } from "../../lib/cute/lawn";
+import { blink, lightOf, mixSky, pop, ramp, SKIES, track, WIDE } from "../../lib/cute/stage";
+import { breathe, darkOf, Glow, halo, hop, live, moonAt, near, ORBIT, Svg } from "./act1";
+import { Says, useS } from "./engine";
+import { Letters, Stamp, Stars, WashingLine, World } from "./props";
+
+/** Golden late afternoon: Sunny low at right, still up. */
+const GOLD = SKIES.gold;
+
+// 7. Less every morning. A banana.
+export const Scene7: React.FC = () => {
+  const s = useS(); const { f } = s;
+  const sky = SKIES.dawn; const L = lightOf(sky);
+  const cut = s.end("a2_01") + 26;
+  if (f < cut) {
+    const n = 3 + ramp(f, 24, 36) + ramp(f, 56, 68);
+    return (
+      <Svg>
+        <Lawn f={f + 2700} cam={{ x: 700 + f * 0.3, y: 780, z: 1.8 }} sky={sky} glint={{ x: 560, k: 0.4 }}>
+          <WashingLine f={f} n={n} />
+          <Stand x={1000} foot={172} s={0.92} sq={breathe(f)}><KidArt id="k" light={L} up={0.45 + 0.4 * Math.sin(f / 9)} /></Stand>
+        </Lawn>
+        <Grain />
+      </Svg>
+    );
+  }
+  const cam = track(f, [[cut, { x: 1000, y: 560, z: 1.12 }], [s.at("a2_04") - 4, { x: 960, y: 540, z: 1.14 }], [s.at("a2_04") + 10, { x: 1120, y: 660, z: 1.45 }], [s.at("a2_05") - 2, { x: 1120, y: 660, z: 1.45 }], [s.at("a2_05") + 12, { x: 860, y: 460, z: 1.25 }]]);
+  return (
+    <Svg>
+      <Lawn f={f + 2700} cam={cam} sky={sky} house={false} glint={{ x: 760, k: 0.35 }}
+        inSky={<><Glow x={560} y={720} r={520} k={0.8} /><g transform="translate(860 330) rotate(-24) scale(1.35)"><MoonArt id="m" phase={0.4} {...darkOf(sky)} mood={live(s, "moon", 1, { look: [0.6, 0.6], smile: 0.4 })} /></g></>}>
+        <Stand x={1330} foot={135} s={1.05} sq={breathe(f, 2)} lift={hop(f, cut + 4, 40)}><DripArt id="d" light={L} hat={1} mood={live(s, "drip", 3, { look: [-0.7, -0.8], smile: -0.1, brow: -0.6 })} /></Stand>
+      </Lawn>
+      <Grain />
+      <Says by={{ moon: near(cam, 860, 360, -420, -60, SKY_DEPTH), drip: near(cam, 1330, 790, 230, -320) }} />
+    </Svg>
+  );
+};
+
+// 8. Nothing. Then the voice.
+export const Scene8: React.FC = () => {
+  const s = useS(); const { f } = s;
+  const sky = SKIES.day; const L = lightOf({ ...sky, lx: 0.7 });
+  const off = s.at("a2_07") - 36, voice = s.at("a2_08");
+  const cam = track(f, [[0, { x: 900, y: 420, z: 1.1 }], [off, WIDE], [voice - 40, { x: 1040, y: 600, z: 1.18 }], [voice, { x: 1040, y: 600, z: 1.18 }], [s.at("a2_09") - 6, WIDE], [s.at("a2_11") - 8, WIDE], [s.at("a2_11") + 8, { x: 1080, y: 760, z: 1.9 }]]);
+  const look: [number, number] = f < voice ? [-0.1, 0.8] : f < voice + 22 ? [0, -0.2] : f < s.at("a2_10") ? [Math.sin((f - voice) / 7), -0.7] : f < s.at("a2_11") ? [0.3, -0.9] : [0, 0];
+  const hatOff = ramp(f, off, off + 18);
+  return (
+    <Svg>
+      <Lawn f={f + 3200} cam={cam} sky={sky} volcano={{ smile: 0.1 }}
+        inSky={<g transform="translate(1560 210) scale(.9)"><SunnyArt id="s" t={f} mood={{ open: 0, smile: f > voice ? 1 : 0.3, look: [-0.6, 0.6], shut: blink(f, 6), brow: 0.6 }} /></g>}>
+        <WashingLine f={f} n={5} />
+        <Stand x={900} foot={172} s={0.92} sq={breathe(f)}><KidArt id="k" light={L} up={0} /></Stand>
+        <Stand x={1120} foot={135} sq={breathe(f, 2)} lift={hop(f, voice + 12, 34, 10)}><DripArt id="d" light={L} hat={hatOff < 0.98 || f > s.at("a2_11") - 6 ? 1 : 0} hatY={f > s.at("a2_11") - 6 ? 0 : hatOff * 20} mood={live(s, "drip", 3, { look, smile: f < voice ? -0.4 : 0.1, brow: f < voice ? 0.9 : -0.7 })} />{hatOff >= 0.98 && f < s.at("a2_11") - 6 ? <g transform="translate(0 100) scale(.66)"><Hat /></g> : null}</Stand>
+      </Lawn>
+      <Grain />
+      {/* her voice has no body: the tail points at empty sky beside Sunny */}
+      <Says by={{ drip: near(cam, 1120, 790, 370, -190), a2_11: { x: 1500, y: 330, tx: 1120, ty: 540, max: 24 }, moon: { x: 940, y: 230, tx: 1240, ty: 175 } }} />
+    </Svg>
+  );
+};
+
+// 9a. Rock, one walk round him. The world turns behind; Sunny goes from behind him to behind us.
+export const Scene9: React.FC = () => {
+  const s = useS(); const { f } = s;
+  const stops: [string, number][] = [["a2_16", 0], ["a2_17", 40], ["a2_18", 90], ["a2_19", 138], ["a2_20", 180]];
+  const keys: [number, { v: number }][] = [[0, { v: 0 }]];
+  stops.forEach(([k, v], i) => { if (i) keys.push([s.at(k) - 34, { v: stops[i - 1][1] }]); keys.push([s.at(k) - 2, { v }]); });
+  // while the Narrator says it, we walk back to the half
+  const say = s.at("a2_23"); keys.push([say + 20, { v: 180 }], [say + 110, { v: 90 }], [say + 160, { v: 90 }], [s.end("a2_23") - 30, { v: 40 }], [s.dur, { v: 40 }]);
+  const v = track(f, keys).v;
+  const phase = Math.min(0.9999, 0.5 + v / 360);
+  const X = (deg: number) => { let d = ((deg + v + 180) % 360 + 360) % 360 - 180; return 960 + d * 21; };
+  const walking = keys.some(([a], i) => i > 0 && i % 2 === 0 && f > keys[i - 1][0] && f < a);
+  const start = s.at("a2_12") - 4, sad = f < start;
+  const L = { x: v < 100 ? 0.9 : 0, y: -0.6, shade: "#4a2f72", rim: "#ffd9a0", k: 0.9 - (v / 180) * 0.35 };
+  const zoom = 1 + ramp(f, s.at("a2_13") - 4, s.at("a2_13") + 10) * 0.12 - ramp(f, s.at("a2_15"), s.at("a2_15") + 20) * 0.12;
+  return (
+    <Svg>
+      <defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={GOLD.top} /><stop offset=".6" stopColor={GOLD.mid} /><stop offset="1" stopColor={GOLD.low} /></linearGradient><linearGradient id="ge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={GOLD.seaA} /><stop offset="1" stopColor={GOLD.seaB} /></linearGradient><linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={GOLD.hillB} /><stop offset="1" stopColor={GOLD.hillA} /></linearGradient><filter id="Lb5"><feGaussianBlur stdDeviation="5" /></filter></defs>
+      <g transform={`translate(960 620) scale(${zoom}) translate(-960 -620)`}>
+        <rect y={-200} x={-200} width={2320} height={900} fill="url(#gs)" />
+        {[-150, -95, 60, 120, 170].map((d, i) => <ellipse key={d} cx={X(d)} cy={210 + (i % 3) * 80} rx={150} ry={26} fill="#fff" opacity={0.45} filter="url(#Lb5)" />)}
+        <rect y={600} x={-200} width={2320} height={300} fill="url(#ge)" />
+        <g transform={`translate(${X(0)} 470) scale(1.25)`}><SunnyArt id="s" t={f} mood={{ open: 0, smile: 0.8, look: [0, 0.6], shut: blink(f, 6), brow: 0.5 }} /></g>
+        <g transform={`translate(${X(-75)} 612) scale(.9)`}><VolcanoArt id="v" light={L} t={f} mood={{ smile: 0.5, shut: blink(f, 9) }} /></g>
+        <path d={`M -200 720 Q 400 640 960 690 Q 1500 640 2120 720 V 1300 H -200 Z`} fill="url(#gh)" /><path d="M -200 720 Q 400 640 960 690 Q 1500 640 2120 720" stroke={GOLD.edge} strokeWidth={9} fill="none" opacity={0.7} />
+        <g transform={`translate(${X(165)} 750) scale(1.1)`}><House light={L} lit={0.2} /></g>
+        {[-120, -40, 30, 100, 140, -165].map((d, i) => <g key={d} transform={`translate(${X(d)} ${742 + (i % 3) * 16}) scale(${1 + (i % 2) * 0.3})`}><path d="M -9 0 V -60 H 9 V 0 Z" fill="#8a5a48" /><circle cy={-104} r={58} fill="#5f9a72" /><circle cx={-34} cy={-76} r={36} fill="#5f9a72" /><circle cx={36} cy={-78} r={38} fill="#6fae7c" /></g>)}
+        {Array.from({ length: 46 }, (_, i) => { const x = X(i * 7.8 - 180); return <path key={i} transform={`translate(${960 + (x - 960) * 1.25} ${850 + (i % 5) * 50}) scale(1.4)`} d="M 0 0 q -3 -14 -9 -20 M 0 0 q 1 -16 1 -26 M 0 0 q 4 -14 10 -19" stroke={i % 2 ? GOLD.grass : GOLD.edge} strokeWidth={4} strokeLinecap="round" fill="none" opacity={0.6} />; })}
+        <ellipse cx={960} cy={866} rx={330} ry={34} fill="#1e2456" opacity={0.35} filter="url(#Lb5)" />
+        <g transform="translate(960 640) scale(2.35)"><RockArt id="r" light={L} phase={phase} mood={live(s, "rock", 5, { look: [f > start && v < 5 ? 0.6 : Math.max(-0.7, 0.7 - v / 100), 0.5], smile: 0 })} /></g>
+        <g transform={`translate(1420 ${960 - (walking ? Math.abs(Math.sin(f / 4.5)) * 24 : 0) - hop(f, start, 60) - hop(f, s.at("a2_20"), 70)}) rotate(${walking ? Math.sin(f / 4.5) * 5 : 0}) scale(${1.22 * (1 + breathe(f))} ${1.22 * (1 - breathe(f))}) translate(0 -120)`}>
+          <DripArt id="d" light={{ ...L, x: 0.6 }} hat={1} wave={f > s.at("a2_20") && f < s.end("a2_20") ? f / 3 : 0} mood={live(s, "drip", 3, { look: sad ? [-0.1, 0.9] : f > s.at("a2_14") && f < s.at("a2_15") ? [0, 0] : [-0.9, -0.4], smile: sad ? -0.5 : v > 60 ? 0.9 : 0, brow: sad ? 0.9 : -0.5 })} />
+        </g>
+      </g>
+      <Grain />
+      <Says by={{ drip: { x: 1560, y: 360, tx: 1440, ty: 850, max: 18 }, rock: { x: 460, y: 330, tx: 850, ty: 650 } }} />
+    </Svg>
+  );
+};
+
+// 9b. May I? He meets the drawings.
+export const Scene9b: React.FC = () => {
+  const s = useS(); const { f } = s;
+  const L = lightOf(GOLD);
+  const meet = s.at("a2_29"), ask = s.at("a2_25"), yes = s.at("a2_27_");
+  const cam = track(f, [[0, { x: 1260, y: 640, z: 1.35 }], [ask - 24, { x: 1260, y: 640, z: 1.35 }], [ask - 2, { x: 1300, y: 560, z: 1.18 }], [meet - 20, { x: 1200, y: 540, z: 1.06 }], [meet + 6, { x: 700, y: 700, z: 1.5 }], [s.at("a2_31") - 14, { x: 700, y: 700, z: 1.55 }], [s.at("a2_31"), { x: 1150, y: 540, z: 1.08 }]]);
+  const turn = f > ask - 30;
+  const joy = ramp(f, yes, yes + 10) * (1 - ramp(f, s.end("a2_27b") + 6, s.end("a2_27b") + 20));
+  return (
+    <Svg>
+      <Lawn f={f + 3600} cam={cam} sky={GOLD} glint={{ x: 1600, k: 0.8 }}
+        inSky={<g transform={`translate(1580 ${470 - joy * 90}) scale(${1.05 + joy * 0.25})`}><SunnyArt id="s" t={f * (1 + joy)} flare={joy * 0.8 + s.mouth("sunny") * 0.3} mood={live(s, "sunny", 6, { look: f > meet ? [-0.9, 0.5] : [-0.7, 0.5], brow: f > ask && f < yes ? 1.2 : 0.4 })} /></g>}>
+        <WashingLine f={f} n={5} />
+        <Stand x={1010} foot={98} s={1.15} dy={80} w={140}><RockArt id="r" light={L} phase={0.75} mood={{ look: [0.5, 0], smile: 0, shut: blink(f, 5) }} /></Stand>
+        <Stand x={1280} foot={135} sq={breathe(f, 2)} lift={hop(f, yes, 40)}><DripArt id="d" light={L} hat={1} mood={live(s, "drip", 3, { look: turn ? (f > meet ? [-0.9, 0] : [0.7, -0.6]) : [-0.7, 0], smile: turn ? 0.7 : 0.2, brow: turn ? 0.8 : -0.4 })} /></Stand>
+      </Lawn>
+      <Grain />
+      <Says by={{ drip: near(cam, 1250, 780, -400, -330, 1, { max: 24 }), sunny: near(cam, 1580, 450, -640, -160, SKY_DEPTH, { max: 24 }), a2_29: { x: 1300, y: 240, tx: 1900, ty: 330 } }} />
+    </Svg>
+  );
+};
+
+// 10. Up. The whole month, from outside, with the view from the lawn in a round window.
+export const Scene10: React.FC = () => {
+  const s = useS(); const { f } = s;
+  const up = 62;
+  const back = s.at("a2_37") - 6, word = s.at("a2_40") - 6;
+  if (f < up) {
+    const z = 1 - ramp(f, 0, up) * 0.42;
+    return <Svg><g transform={`translate(0 ${ramp(f, 10, up) * 620})`}><Lawn f={f + 4000} cam={{ x: 960, y: 540, z: 1 }} sky={GOLD} glint={{ x: 1600, k: 0.8 }}><g transform={`scale(${z})`} /><Stand x={1280} foot={135}><DripArt id="d" light={lightOf(GOLD)} hat={1} mood={{ look: [0, -1], open: 0.5 }} /></Stand><Stand x={900} foot={172} s={0.92}><KidArt id="k" light={lightOf(GOLD)} up={0} /></Stand></Lawn></g><rect width={1920} height={1080} fill="#201d55" opacity={ramp(f, 22, up)} /></Svg>;
+  }
+  if (f >= word) return <PhaseCard f={f - word} say={s.at("a2_41") - word} />;
+  if (f >= back) return <BackOfHead />;
+  const t0 = s.at("a2_33"), full = s.at("a2_34"), side = s.at("a2_35"), nw = s.at("a2_36");
+  // one lap while the lesson is said, then on to the three stops
+  const ph = track(f, [[0, { p: -0.62 }], [t0 + 60, { p: -0.62 + 0.06 }], [full - 4, { p: 1 }], [s.end("a2_34") - 4, { p: 1.0 }], [side + 16, { p: 1.25 }], [s.end("a2_35"), { p: 1.25 }], [nw + 34, { p: 1.5 }], [s.dur, { p: 1.5 }]]).p;
+  const [mx, my] = moonAt(ph);
+  const lp = ((ph % 1) + 1) % 1;
+  const look: [number, number] = [(ORBIT.x - mx) / ORBIT.r * 0.9, (ORBIT.y - my) / ORBIT.r * 0.9];
+  const win = pop(f, t0 + 20, 20);
+  const nightK = Math.abs(lp - 0.5) * 2; // how far from new: how dark the hour she is seen at
+  const wsky = mixSky(SKIES.day, SKIES.night, ramp(nightK, 0.1, 0.55));
+  return (
+    <Svg>
+      <defs><radialGradient id="sp"><stop offset="0" stopColor="#3b3580" /><stop offset="1" stopColor="#17153f" /></radialGradient><clipPath id="win"><circle r={176} /></clipPath><linearGradient id="wsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={wsky.top} /><stop offset="1" stopColor={wsky.mid} /></linearGradient></defs>
+      <rect width={1920} height={1080} fill="url(#sp)" /><Stars f={f} />
+      <circle cx={ORBIT.x} cy={ORBIT.y} r={ORBIT.r} fill="none" stroke="#cfc8ff" strokeWidth={5} strokeDasharray="4 20" strokeLinecap="round" opacity={0.6} />
+      <g transform="translate(205 540) scale(1.2)"><SunnyArt id="s" t={f} mood={{ look: [0.9, look[1] * -0.6], open: 0, smile: 1, shut: blink(f, 6) }} /></g>
+      {/* our line of sight */}
+      <path d={`M ${ORBIT.x} ${ORBIT.y} L ${mx} ${my}`} stroke="#fff6d8" strokeWidth={5} strokeDasharray="3 15" strokeLinecap="round" opacity={0.55 * win} />
+      <g transform={`translate(${ORBIT.x} ${ORBIT.y}) scale(${pop(f, up, 24)})`}><World id="w" f={f} r={118} /></g>
+      <g transform={`translate(${mx} ${my}) scale(.76)`}><MoonArt id="m" phase={0.25} mood={{ look, smile: 0.6, shut: blink(f, 1) }} /></g>
+      <g transform={`translate(1625 660) scale(${win * 1.32})`}>
+        <circle r={192} fill="#fffaf0" /><g clipPath="url(#win)"><rect x={-180} y={-180} width={360} height={360} fill="url(#wsk)" /><g transform="translate(0 -14) scale(1.12)"><MoonArt id="mw" phase={lp} {...darkOf(wsky)} darkK={nightK < 0.12 ? 0.12 : wsky.stars > 0.5 ? 0.9 : 0.35} mood={{ smile: 0.6, shut: blink(f, 1) }} face={nightK > 0.12} />{nightK < 0.2 ? <circle r={101} fill="none" stroke="#fff" strokeWidth={4} strokeDasharray="10 12" opacity={ramp(0.2 - nightK, 0, 0.12)} /> : null}</g><path d="M -190 140 Q 0 92 190 146 V 200 H -190 Z" fill={wsky.hillA} /></g>
+        <g transform="translate(0 208)"><rect x={-172} y={-30} width={344} height={62} rx={31} fill="#fffaf0" /><text y={14} textAnchor="middle" fontFamily="LBW Book Fredoka" fontWeight={600} fontSize={40} fill="#2b2440">from our lawn</text></g>
+      </g>
+      <Grain />
+    </Svg>
+  );
+};
+const BackOfHead: React.FC = () => {
+  const s = useS(); const { f } = s; const at = s.at("a2_37") - 6;
+  const z = 1 + (f - at) * 0.0006;
+  return (
+    <Svg>
+      <rect width={1920} height={1080} fill="#1f1c52" /><Stars f={f} />
+      <g transform={`translate(960 540) scale(${z}) translate(-960 -540)`}>
+        <g transform="translate(1560 300)"><World id="w" f={f} r={92} lit={150} /></g>
+        <g transform="translate(1130 600) scale(3.1) rotate(200)">{halo(150, 0.8)}<MoonArt id="m" phase={0} face={false} /></g>
+        <g transform={`translate(250 680) scale(1.7)`}><SunnyArt id="s" t={f} flare={s.mouth("sunny") * 0.5} mood={live(s, "sunny", 6, { look: [0.95, -0.1], brow: 0.8 })} /></g>
+      </g>
+      <Grain />
+      <Says by={{ a2_37: { x: 1560, y: 900, tx: 1300, ty: 640 }, sunny: { x: 560, y: 180, tx: 290, ty: 520, max: 24 }, moon: { x: 1560, y: 900, tx: 1300, ty: 640 } }} />
+    </Svg>
+  );
+};
+const PhaseCard: React.FC<{ f: number; say: number }> = ({ f, say }) => (
+  <Svg>
+    <defs><radialGradient id="tbg"><stop offset="0" stopColor="#6457ae" /><stop offset="1" stopColor="#1f1c52" /></radialGradient></defs>
+    <rect width={1920} height={1080} fill="url(#tbg)" /><Stars f={f} />
+    {Array.from({ length: 8 }, (_, i) => { const k = pop(f, 6 + i * 6, 16); return <g key={i} transform={`translate(${190 + i * 220} ${300 + Math.sin(i * 0.9 + f / 26) * 22}) scale(${0.88 * k})`}><MoonArt id={`c${i}`} phase={i / 8} dark="#4d4696" darkCrater="#443e8a" mood={{ smile: 0.6, shut: blink(f, i), look: [0, 0.5] }} /></g>; })}
+    <Letters f={f} at={say - 2} text="PHASE" x={960} y={800} size={330} fill="#ffd45e" step={0} />
+    <Grain />
+  </Svg>
+);
+
+// 11. A wave at nothing.
+export const Scene11: React.FC = () => {
+  const s = useS(); const { f } = s;
+  const L = lightOf(GOLD);
+  const wave = s.end("a2_43") + 36, moon = s.at("a2_44"), rock = s.at("a2_45");
+  const cam = track(f, [[0, { x: 1100, y: 600, z: 1.2 }], [s.at("a2_43"), { x: 1100, y: 600, z: 1.22 }], [wave - 14, { x: 1060, y: 560, z: 1.12 }], [moon - 10, { x: 1130, y: 500, z: 1.26 }], [rock - 18, { x: 1130, y: 500, z: 1.28 }], [rock + 2, { x: 1500, y: 760, z: 1.9 }]]);
+  const walk = ramp(f, s.end("a2_43"), wave - 4);
+  return (
+    <Svg>
+      <Lawn f={f + 4500} cam={cam} sky={GOLD} glint={{ x: 1690, k: 0.8 }} volcano={{ look: [0.8, -0.3] }}
+        inSky={<g transform="translate(1680 540) scale(.95)"><SunnyArt id="s" t={f} mood={{ look: f > moon ? [-0.8, -0.3] : [-0.5, 0.5], open: 0, smile: 0.9, shut: blink(f, 6) }} /></g>}>
+        <Stand x={840 + walk * 170} foot={172} s={0.95} sq={breathe(f)} lift={walk > 0 && walk < 1 ? Math.abs(Math.sin(f / 5)) * 10 : 0}><KidArt id="k" light={L} up={ramp(f, wave, wave + 10)} wave={f > wave ? f / 4.5 : 0} /></Stand>
+        <Stand x={1260} foot={135} sq={breathe(f, 2)}><DripArt id="d" light={L} hat={1} wave={f > wave + 40 && f < rock ? f / 4 : 0} mood={live(s, "drip", 3, { look: f < wave ? [-0.6, -0.4] : [-0.1, -0.9], smile: 1 })} /></Stand>
+        <Stand x={1540} foot={98} s={1.05} dy={90} w={140}><RockArt id="r" light={L} phase={0.75} mood={live(s, "rock", 5, { look: [-0.3, f > rock - 18 ? 0 : -0.8], smile: 0.35 })} /></Stand>
+      </Lawn>
+      <Grain />
+      <Says by={{ drip: near(cam, 1260, 780, 60, -400, 1, { max: 22 }), moon: { x: 640, y: 250, tx: 1080, ty: 210, max: 22 }, rock: near(cam, 1540, 820, 40, -330) }} />
+    </Svg>
+  );
+};
+
+// 12. Two evenings later. An inventory.
+export const Scene12: React.FC = () => {
+  const s = useS(); const { f } = s;
+  const sky = mixSky(SKIES.sunset, SKIES.night, 0.62); const L = lightOf({ ...sky, lx: 0.8 });
+  const look = s.at("a3_03") + 90, count = s.at("a3_04"), len = s.end("a3_04") - count;
+  const starts = [0.3, 0.47, 0.64, 0.82].map((k) => count + k * len);
+  const doug = s.at("a3_08");
+  const hi = starts.map((a) => ramp(f, a, a + 6) * (1 - ramp(f, a + 24, a + 34))); hi.push(ramp(f, doug - 6, doug + 2) * (1 - ramp(f, doug + 60, doug + 70)));
+  const shy = ramp(f, s.end("a3_07") - 6, s.end("a3_07") + 8);
+  const close = ramp(f, look - 30, look + 10) * (1 - ramp(f, s.at("a3_09") + 40, s.at("a3_09") + 74));
+  const mx = 1330 - close * 250, my = 400 - close * 20;
+  const cam = track(f, [[0, WIDE], [look - 30, WIDE], [look + 10, { x: 960, y: 545, z: 1.06 }], [s.dur, { x: 960, y: 545, z: 1.08 }]]);
+  // the faint rest of her: our light on her dark side. Drawn a little stronger than life while we look for it.
+  const glow = ramp(f, look, look + 40);
+  const mz = 1.35 + close * 1.75;
+  return (
+    <Svg>
+      <Lawn f={f + 4900} cam={cam} sky={sky} glint={{ x: 1360, k: 0.35 }}
+        inSky={<g transform={`translate(${mx} ${my}) scale(${mz})`}><g transform="rotate(22)"><MoonArt id="m" phase={0.6} dark={interpolateColors(glow, [0, 1], [sky.mid, "#a78fc0"])} darkCrater={interpolateColors(glow, [0, 1], [sky.mid, "#8874ad"])} hi={hi.map((h) => h)} mood={{ look: [0, 0], smile: 0 }} doug={shy} face={false} /></g><g><CuteMoonFace s={s} f={f} look={f > look ? [0, 0] : [-0.6, 0.6]} /></g></g>}>
+        <WashingLine f={f} n={5} />
+        <Stand x={900} foot={172} s={0.92} sq={breathe(f)}><KidArt id="k" light={L} up={f > s.at("a3_02") + 20 ? 1 : 0} wave={f / 4.5} /></Stand>
+        <Stand x={1190} foot={135} sq={breathe(f, 2)} lift={hop(f, s.at("a3_02"), 90)}><DripArt id="d" light={L} hat={1} wave={f > s.at("a3_02") && f < s.at("a3_03") ? f / 4 : 0} mood={live(s, "drip", 3, { look: [0.7, -0.8] })} /></Stand>
+      </Lawn>
+      <Grain />
+      <Says by={{ a3_02: near(cam, 1230, 790, 380, -70), drip: near(cam, 1230, 790, 400, -60, 1, { max: 22 }), moon: near(cam, mx, my + 100, -560, -140, SKY_DEPTH) }} />
+    </Svg>
+  );
+};
+import { CuteFace } from "../../lib/cute/cast";
+import type { S } from "./engine";
+const CuteMoonFace: React.FC<{ s: S; f: number; look: [number, number] }> = ({ s, look }) => <CuteFace y={6} gap={36} r={14} blush="#ffab8f" ink="#2d2850" mood={live(s, "moon", 1, { look, smile: 0.5 })} />;
+
+// 13. Every night after that. Then the first shot again.
+export const Scene13: React.FC = () => {
+  const s = useS(); const { f } = s;
+  const cut = s.end("a3_10") + 18;
+  if (f < cut) {
+    const n = 3, seg = (s.end("a3_10") - 50) / n, i = Math.min(n - 1, Math.max(0, Math.floor((f - 50) / seg)));
+    const P = [0.6, 0.75, 0.88][i], pos = [[1420, 430], [1080, 250], [860, 270]][i];
+    const sky = mixSky(SKIES.sunset, SKIES.night, [0.62, 0.8, 1][i]); const L = lightOf(sky);
+    const lf = f - 50 - i * seg;
+    return (
+      <Svg>
+        <Lawn f={f + 5200 + i * 300} cam={{ x: 960, y: 560, z: 1.06 + Math.max(0, lf) * 0.0004 }} sky={sky} glint={{ x: pos[0] - 30, k: 0.5 }}
+          inSky={<g transform={`translate(${pos[0]} ${pos[1]}) scale(1.4)`}>{halo(260, 0.6)}<g transform={`rotate(${[22, 0, -8][i]})`}><MoonArt id="m" phase={P} {...darkOf(sky)} mood={{ look: [-0.5, 0.7], smile: 0.8, shut: blink(f, 1) }} /></g></g>}>
+          <WashingLine f={f} n={5 + i} list={[0, 0.13, 0.25, 0.4, 0.6, 0.75, 0.88, 0]} />
+          <Stand x={900} foot={172} s={0.95} sq={breathe(f)}><KidArt id="k" light={L} up={1.3} wave={f / 4.2} /></Stand>
+          <Stand x={1200} foot={135} sq={breathe(f, 2)}><DripArt id="d" light={L} hat={1} wave={f / 4.6} mood={{ look: [0.1, -0.9], shut: blink(f, 3) }} /></Stand>
+          {i === 1 ? <Stand x={1520} foot={98} dy={90} w={140}><RockArt id="r" light={L} mood={{ look: [-0.2, -0.7], smile: 0.4 }} /></Stand> : null}
+        </Lawn>
+        <Grain />
+      </Svg>
+    );
+  }
+  const sky = SKIES.night; const L = lightOf({ ...sky, lx: -0.5 });
+  const cam = track(f, [[cut, { x: 960, y: 540, z: 1.0 }], [s.dur, { x: 980, y: 545, z: 1.08 }]]);
+  return (
+    <Svg>
+      <Lawn f={f + 6200} cam={cam} sky={sky} glint={{ x: 1000, k: 0.9 }}
+        inSky={<g transform="translate(1100 300) scale(1.62)">{halo(300)}<MoonArt id="m" phase={0} {...darkOf(sky)} doug={0.8} mood={live(s, "moon", 1, { look: [-0.1, 0.6], smile: 1 })} /></g>}>
+        <WashingLine f={f} n={7 + ramp(f, cut + 20, cut + 34)} list={[0, 0.13, 0.25, 0.4, 0.6, 0.75, 0.88, 0]} />
+        <Stand x={960} foot={172} s={0.95} sq={breathe(f)}><KidArt id="k" light={L} up={1.3} wave={f / 4.5} /></Stand>
+        <Stand x={1270} foot={135} sq={breathe(f, 2)}><DripArt id="d" light={L} hat={1} wave={f > s.at("a3_13") ? f / 4.5 : 0} mood={live(s, "drip", 3, { look: [-0.4, -0.9] })} /></Stand>
+      </Lawn>
+      <Stamp f={f} at={s.end("a3_13") + 16} x={1590} y={560} top="CASE CLOSED" color="#3f9f7a" s={0.62} />
+      <Grain />
+      <Says by={{ moon: near(cam, 1100, 340, 420, 0, SKY_DEPTH), drip: near(cam, 1270, 800, 330, -190) }} />
+    </Svg>
+  );
+};
+
+// 14. Somebody did take a piece.
+export const Scene14: React.FC = () => {
+  const s = useS(); const { f } = s;
+  const prints = s.at("rc_04"), pop1 = s.end("rc_01") - 40, open = s.at("rc_05_");
+  const cam = track(f, [[0, { x: 1000, y: 500, z: 1 }], [prints - 20, { x: 940, y: 520, z: 1.05 }], [prints + 30, { x: 840, y: 860, z: 2.0 }], [open - 24, { x: 850, y: 860, z: 2.1 }], [open, { x: 1240, y: 740, z: 1.45 }]]);
+  const T = (d: number) => { const z = 1 + (cam.z - 1) * d; return `translate(960 540) scale(${z}) translate(${-(960 + (cam.x - 960) * d)} ${-(540 + (cam.y - 540) * d)})`; };
+  const print = (x: number, y: number, r: number, k: number) => <g key={`${x}`} transform={`translate(${x} ${y}) rotate(${r}) scale(${k} ${k * 0.62})`}><path d="M -46 -92 Q -52 -150 0 -154 Q 52 -150 46 -92 L 40 74 Q 36 120 0 122 Q -36 120 -40 74 Z" fill="#8f87a6" /><path d="M -46 -92 Q -52 -150 0 -154 Q 52 -150 46 -92 L 40 74 Q 36 120 0 122 Q -36 120 -40 74 Z" fill="none" stroke="#efe9f4" strokeWidth={7} opacity={0.6} transform="translate(5 7)" />{Array.from({ length: 8 }, (_, i) => <rect key={i} x={-36} y={-128 + i * 29} width={72} height={13} rx={6} fill="#655d82" />)}</g>;
+  return (
+    <Svg>
+      <rect width={1920} height={1080} fill="#121033" />
+      <g transform={T(0.1)}><Stars f={0} n={190} /></g>
+      <g transform={T(0.25)}><g transform="translate(1640 250)"><World id="w" f={f} r={120} lit={150} /></g></g>
+      <g transform={T(0.7)}><path d="M -400 700 Q 100 540 560 640 Q 1000 700 1400 610 Q 1900 520 2500 700 V 1500 H -400 Z" fill="#a69ebb" /><path d="M -400 700 Q 100 540 560 640 Q 1000 700 1400 610 Q 1900 520 2500 700" stroke="#efe9f4" strokeWidth={8} fill="none" opacity={0.6} /></g>
+      <g transform={T(1)}>
+        {/* the bit they left behind */}
+        <g transform="translate(470 660) scale(1.35)">
+          <path d="M -86 -20 L -160 108 M 86 -20 L 160 108 M -60 20 L -160 108 M 60 20 L 160 108" stroke="#b98a3a" strokeWidth={9} strokeLinecap="round" /><path d="M -26 40 L -40 74 H 40 L 26 40 Z" fill="#6f6a86" />
+          <path d="M -104 -48 L -70 -78 H 70 L 104 -48 V 14 L 70 44 H -70 L -104 14 Z" fill="#e8b85a" /><path d="M -104 -48 L -70 -78 V 44 L -104 14 Z" fill="#c9963f" /><path d="M 70 -78 L 104 -48 V 14 L 70 44 Z" fill="#ffd98a" />
+          <path d="M -60 -60 L -30 -20 L -56 10 M -10 -70 L 14 -30 L -14 6 L 10 36 M 40 -64 L 56 -24 L 34 14" stroke="#ffe6a8" strokeWidth={4} fill="none" opacity={0.7} />
+          <path d="M 116 -30 L 142 104 M 138 -34 L 162 100 M 122 0 h 22 M 127 26 h 22 M 132 52 h 22 M 137 78 h 22" stroke="#efe9f4" strokeWidth={6} strokeLinecap="round" />
+          {[-160, 160].map((x) => <ellipse key={x} cx={x} cy={112} rx={34} ry={10} fill="#d9d2e6" />)}
+        </g>
+        <path d="M -600 900 Q 200 760 900 800 Q 1500 830 2600 760 V 1800 H -600 Z" fill="#c4bcd4" /><path d="M -600 900 Q 200 760 900 800 Q 1500 830 2600 760" stroke="#fbf6ff" strokeWidth={9} fill="none" opacity={0.8} />
+        {[[1500, 965, 270], [180, 1010, 110], [1130, 1050, 70]].map(([x, y, r]) => <g key={x}><ellipse cx={x} cy={y} rx={r} ry={r * 0.32} fill="#a69ebb" /><path d={`M ${x - r} ${y} A ${r} ${r * 0.32} 0 0 0 ${x + r} ${y}`} stroke="#fbf6ff" strokeWidth={6} fill="none" opacity={0.7} /></g>)}
+        {print(660, 900, 12, 0.62)}{print(780, 960, 12, 0.74)}{print(890, 880, 14, 0.58)}{print(1010, 930, 14, 0.68)}
+        <g transform={`translate(1500 ${1130 - pop(f, pop1, 18) * 240}) scale(1.05)`}><g clipPath="url(#hole)"><DripArt id="d" light={{ x: -0.8, y: -0.6, shade: "#2a2466", rim: "#ffffff", k: 0.9 }} hat={1} mood={live(s, "drip", 3, { look: f > open - 10 ? [0, 0] : [-0.8, -0.1], brow: -0.8, smile: 0 })} /></g></g>
+        
+        <path d="M 1250 1010 Q 1500 950 1750 1010 V 1500 H 1250 Z" fill="#c4bcd4" />
+        <path d="M 1250 1010 Q 1500 950 1750 1010" stroke="#fbf6ff" strokeWidth={8} fill="none" opacity={0.7} />
+      </g>
+      <defs><clipPath id="hole"><rect x={-400} y={-400} width={800} height={800} /></clipPath></defs>
+      {f > s.at("rc_02") + 20 && f < prints - 6 ? <g><Letters f={f} at={s.at("rc_02") + 6} text="12 people" x={830} y={230} size={120} fill="#fff6d8" step={1} /><Letters f={f} at={s.at("rc_02") + 0.52 * (s.end("rc_02") - s.at("rc_02"))} text="382 kilograms" x={830} y={390} size={140} fill="#ffd45e" step={1} /></g> : null}
+      <Grain />
+      <Says by={{ moon: { x: 1120, y: 600, tx: 1000, ty: 1300 }, drip: { x: 820, y: 330, tx: 1330, ty: 700 } }} />
+    </Svg>
+  );
+};
+
+// 15. Go and find her.
+export const Scene15: React.FC = () => {
+  const s = useS(); const { f } = s;
+  const go = s.at("rc_06"), gone = go + 0.66 * (s.end("rc_06") - go), card = s.at("rc_08") - 16;
+  if (f >= card) return <NextTime from={card} />;
+  if (f < go - 6) {
+    const L = lightOf(SKIES.day), up = ramp(f, 40, 60);
+    return (
+      <Svg>
+        <Lawn f={f + 7000} cam={{ x: 1060, y: 620, z: 1.3 + f * 0.0003 }} sky={SKIES.day} inSky={<><g transform="translate(300 330) scale(.8)"><SunnyArt id="s" t={f} mood={{ open: 0, smile: 1, look: [0.8, 0], shut: blink(f, 6) }} /></g><g transform="translate(1210 270) scale(1.05)"><MoonArt id="m" phase={0.25} {...darkOf(SKIES.day)} mood={{ look: [-0.4, 0.6], smile: 0.8, shut: blink(f, 1) }} /></g></>}>
+          <Stand x={900} foot={172} s={1.0} sq={breathe(f)}><KidArt id="k" light={L} up={up * 1.6} wave={0} />
+            <g opacity={up} transform="translate(120 -232)"><circle r={42} fill="#8a6a5a" /><path d="M 0 -40 A 40 40 0 0 0 0 40 Z" fill="#ffab3d" /><path d="M -3 -40 q 8 -10 18 -8" stroke="#5a9a5a" strokeWidth={7} strokeLinecap="round" fill="none" /></g></Stand>
+          <Stand x={1240} foot={135} sq={breathe(f, 2)}><DripArt id="d" light={L} hat={1} mood={{ look: [-0.8, -0.7], shut: blink(f, 3) }} /></Stand>
+        </Lawn><Grain />
+      </Svg>
+    );
+  }
+  const len = s.end("rc_06") - go;
+  const i = f < go + 0.4 * len ? 0 : f < gone ? 1 : 2;
+  const sky = [SKIES.night, mixSky(SKIES.sunset, SKIES.night, 0.62), SKIES.day][i]; const L = lightOf(sky);
+  return (
+    <Svg>
+      <Lawn f={f + 7600} cam={{ x: 960, y: 550, z: 1.04 + (f - go) * 0.0003 }} sky={sky} glint={{ x: i ? 1400 : 1060, k: i === 2 ? 0 : 0.6 }}
+        inSky={i === 2 ? null : <g transform={i ? "translate(1440 420) scale(1.35)" : "translate(1090 290) scale(1.6)"}>{halo(280, i ? 0.4 : 0.9)}<g transform={`rotate(${i ? 22 : 0})`}><MoonArt id="m" phase={i ? 0.6 : 0} {...darkOf(sky)} mood={{ look: [-0.4, 0.6], smile: 1, shut: blink(f, 1) }} /></g></g>}>
+        <Stand x={940} foot={172} s={0.95} sq={breathe(f)}><KidArt id="k" light={L} up={1.3} wave={f / 4.5} /></Stand>
+        <Stand x={1240} foot={135} sq={breathe(f, 2)}><DripArt id="d" light={L} hat={1} wave={f / 4.2} mood={{ look: [0, -0.9], shut: blink(f, 3) }} /></Stand>
+        <Stand x={1540} foot={98} dy={90} w={140}><RockArt id="r" light={L} mood={{ look: [-0.2, -0.7], smile: 0.5, shut: blink(f, 5) }} /></Stand>
+      </Lawn>
+      <Grain />
+      <Says by={{ moon: { x: 1380, y: 230, tx: 1000, ty: 160 } }} />
+    </Svg>
+  );
+};
+const NextTime: React.FC<{ from: number }> = ({ from }) => {
+  const s = useS(); const { f } = s; const g = f - from;
+  const sky = SKIES.night; const L = lightOf({ ...sky, lx: 0.5 });
+  const tide = (Math.sin(g / 30) + 1) * 95;
+  return (
+    <Svg>
+      <Lawn f={g + 8200} cam={{ x: 1000, y: 560, z: 1.05 }} sky={sky} glint={{ x: 1400, k: 0.9 }}
+        inSky={<g transform="translate(1610 270) scale(1.45)">{halo(280)}<MoonArt id="m" phase={0.8} {...darkOf(sky)} mood={live(s, "moon", 1, { look: [-0.4, 0.7], smile: 0.9 })} /></g>}
+        front={<path d={`M -400 ${1130 - tide} ${Array.from({ length: 16 }, () => "q 45 -34 90 0 q 45 34 90 0").join(" ")} V 1500 H -400 Z`} fill="#5f74c4" opacity={0.92} />}>
+        <Stand x={520} foot={98} dy={60} w={140}><RockArt id="r" light={L} mood={{ look: [0.4, 0.4], smile: 0, shut: blink(g, 5) }} /></Stand>
+      </Lawn>
+      {s.talking("sunny") || f > s.at("rc_10") ? <Glow x={1940} y={720} r={420} k={ramp(f, s.at("rc_10") - 4, s.at("rc_10") + 8)} /> : null}
+      <Letters f={g} at={10} text="Next time:" x={720} y={170} size={70} step={1} />
+      <Letters f={g} at={20} text="Why does the sea" x={720} y={310} size={112} fill="#ffd45e" step={1} />
+      <Letters f={g} at={34} text="go in and out?" x={720} y={440} size={112} fill="#ffd45e" step={1} />
+      <Grain />
+      <Says by={{ moon: { x: 1330, y: 560, tx: 1590, ty: 380 }, sunny: { x: 1400, y: 760, tx: 1900, ty: 690 } }} />
+    </Svg>
+  );
+};
+export { groundY, HORIZON };

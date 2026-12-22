@@ -71,6 +71,13 @@ import {
   HEIGHT as VOLCANO_HEIGHT,
 } from "./volcano/Video";
 import {
+  MissingMoonVideo,
+  timeline as missingMoonTimeline,
+  FPS as MOON_FPS,
+  WIDTH as MOON_WIDTH,
+  HEIGHT as MOON_HEIGHT,
+} from "./moon/Video";
+import {
   StormVideo,
   timeline as stormTimeline,
   FPS as STORM_FPS,
@@ -315,6 +322,17 @@ export const VIDEOS: VideoEntry[] = [
     width: STORM_WIDTH,
     height: STORM_HEIGHT,
     durationInFrames: stormTimeline().durationInFrames,
+  },
+  {
+    id: "MissingMoon",
+    title: "The Case of the Missing Moon",
+    description:
+      "Somebody is eating the moon, a little more every night, and Detective Drip is on the case. The moon says she is fine. Why does the moon change shape? Episode seven of Little Big World.",
+    component: MissingMoonVideo,
+    fps: MOON_FPS,
+    width: MOON_WIDTH,
+    height: MOON_HEIGHT,
+    durationInFrames: missingMoonTimeline().durationInFrames,
   },
   {
     id: "DripChooses",
