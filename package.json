@@ -18,10 +18,17 @@
     "check:branching": "node scripts/check-branching.mjs"
   },
   "dependencies": {
+    "@react-three/fiber": "8.17.10",
+    "@react-three/postprocessing": "2.16.6",
+    "@remotion/three": "4.0.498",
+    "@types/three": "0.170.0",
+    "n8ao": "1.9.4",
     "perfect-freehand": "1.2.3",
+    "postprocessing": "6.36.7",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "remotion": "4.0.498"
+    "remotion": "4.0.498",
+    "three": "0.170.0"
   },
   "devDependencies": {
     "@breezystack/lamejs": "^1.2.7",

@@ -1102,3 +1102,15 @@ then little [Ember] will turn into little obsidian." The dictation said
 "Amber"; Ember is ep 5's hero (canon folded above, 2026-10-26).
 Pitch, not canon: a Little Ember who becomes Little Obsidian when the lava
 hits the pond. Mike has not ruled; do not build it unasked.
+
+**Banked episode idea (Mike, 2026-12-22): the 3D episode.** "Might be fun for a
+3d episode where it's specifically about 3d somehow, and they become 3d just for
+that ep." One episode only, about 3D itself. A working clay kit is kept in
+`src/lib/clay/` with a look test (`MoonLookTest`). Mike found those first models
+"a tad creepy and less cutesy", so the designs need another pass before use. Not
+scheduled.
+
+**Ep 7 exception to Sunny's PRECISION (Mike, 2026-12-22).** On the end card Sunny claims
+the whole tide ("That one is me! All of it! HA! HA!"), the Narrator corrects him ("About a
+third of it is you.") and the Moon takes the rest. Mike asked for it because it is
+funnier. A false claim is allowed when he is corrected in the very next line.

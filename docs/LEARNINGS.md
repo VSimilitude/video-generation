@@ -12,6 +12,42 @@ and abandoned. Newest entries at the top.
 
 ---
 
+## 2026-12-22 — ep 7 build notes (The Case of the Missing Moon): a new look and a smaller process
+
+First episode built on the Mac, by Opus 5.6 in one session, with one Fable
+sub-agent. Mike on the look, from one still: "This is cute yes"; on the first
+contact sheets: "a huge step up". The kids have not seen it yet.
+
+- **What was wrong was the pictures, not the paint.** The remaster added paper,
+  boil, ink and planes to the same staging: small characters spread over empty
+  rooms, one shared face with white eyeballs, a black cut-out for the kid. Texture
+  cannot fix that. The new cast (`src/lib/cute/`) changes proportion and light:
+  solid dark eyes set low and wide, tiny mouth, big blush, every body lit from the
+  scene's one direction. No AI plates: the lawn is drawn in code and takes a `Sky`.
+- **3D was tried first and rejected in one look** ("a tad creepy and less cutesy").
+  It cost under an hour because it was three stills, shown at once. Show a style
+  still before building on it. The clay kit is banked for a 3D episode (BIBLE §5).
+- **Two independent scripts, then a merge, then a hostile review by the other
+  writer.** A had the engine (a detective case), B had the better jokes and
+  geometry. The review of the MERGED script found what neither draft had: after a
+  full moon there is no early-evening moon for two weeks, so an empty dusk sky
+  proves nothing. The missing moon moved to broad daylight.
+- **Compute the lesson.** `litPath(phase, R)` draws the lit part of a ball exactly;
+  the moon, Rock, the kid's drawings and the "from our lawn" window all use it, so
+  no shape can be on the wrong side by accident.
+- **Mouths follow the recording** (`scripts/build-mouths.mjs`): one loudness digit
+  per frame. The same data trims the silence engines pad clips with.
+- **Contact sheets of the whole film** (`scripts/film-sheets.sh`), one frame about
+  every two seconds, found some 25 faults in one pass: bubbles over faces, a gap at
+  the horizon under a vertical camera move, a hat over eyes.
+- **Transcribe every clip** (`scripts/voice-check.py`) when nobody can listen. It
+  caught "Here." heard as "Yeah." and "Doug!" as "Duck!", both punchlines. One- and
+  two-word lines are the risk: give them a word or two more.
+- **Mike's notes on the first film** (2026-12-22): the dark side of the moon was too
+  visible; walking round Rock read as the world turning. Both fixed as above.
+- **Speed.** The eight-and-a-half-minute film renders at half size in about four
+  and a half minutes on the Mac.
+
 ## 2026-11-15 — remaster retro (Drip's Big Adventure re-animated — look-package campaign)
 
 `DripWaterCycleRemaster` (src/videos/water-cycle-remaster, 18341 f = 10:11),

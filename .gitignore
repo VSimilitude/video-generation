@@ -22,6 +22,9 @@ dist-site/
 
 # API keys for build-time asset generation (image gen); never commit
 .env
+.env.*
+*.swp
+!.env.example
 tmp/
 
 # Review stills and other throwaway output

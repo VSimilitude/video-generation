@@ -310,6 +310,44 @@ lives in `src/lib/kid/` and imports neither `src/lib/theme.ts` nor
 `src/lib/components/`; keep it that way, so a kid scene can never half-inherit
 slate-and-cyan. First audience: a six-year-old.
 
+## The look from ep 7 on (`src/lib/cute/`)
+
+Approved by Mike on 2026-12-22 from the ep-7 stills. Episodes 1–6 keep the old kit.
+
+- **Cast:** `cast.tsx`. Eyes are solid and dark with two highlights: no whites, no
+  sliding lids. Moods are `look`, `open`, `smile`, `brow`, `shut`.
+- **One light per scene:** a `Sky` from `stage.tsx` colours the set and lights every
+  body (`lightOf(sky)`). Never light a character by hand.
+- **From the ground, the moon's unlit side is not there at all** (`darkOf`, Mike
+  2026-12-22: "very very hard to tell the dark side is there"). The face is cut by
+  the same edge. It shows faintly only when the scene is about finding it.
+- **Nothing on a character's face or body moves to suit a shot.** Craters and Doug
+  sit in the same place in every scene; `tilt` turns only the light on the moon.
+- **No hard cuts** (Mike, 2026-12-22: jumps between days were "very jolty"). Every cut
+  melts over 20 frames (`engine.tsx`); picture cuts inside a scene are listed in the
+  scene's `cuts`. A jump in time gets a card in words with the moon changing above it.
+- **Big hits get a sound** (Mike, 2026-12-22): stamps, cracks, a trap. Effects are made
+  in code (`scripts/make-sfx.py`) and placed in a scene's `sfx`. Nothing under talk.
+- **The fun fact has a fixed way in** (from ep 7): `AmazingPart` in `src/lib/cute/wow.tsx`
+  plus the `amazing` chime. The Narrator says "Now here is the amazing part." and nothing
+  else, on its own card. Then the fact one step at a time with the picture moving along,
+  a reaction for the audience, and one thing a kid can go and do. Wind's Sahara scene is
+  the model (Mike: it "really nailed that"). Put big numbers in a unit the episode has
+  already made funny (382 kg = two thousand bananas).
+- **Bring a good joke back once, silently.** Drip holds up a banana beside the thin moon
+  and nobody mentions it (Mike's idea; "funniest without even saying anything").
+- **An answer needs a question right before it.** Sunny's "I CAN ANSWER THAT ONE!"
+  confused Mike until Drip asked first.
+- **To show somebody walking round something, move them, not the world.** Fixed camera,
+  a real ground plane with flat drawings on it sized by distance, footprints, and a
+  round window for what the walker sees (`RockWalk` in `src/videos/moon/act2.tsx`).
+- **Compass:** the lawn camera looks south. West and sunset are frame right, east and
+  sunrise frame left. A growing moon is lit on the right.
+- **Bubbles** are placed per speaker with `near(cam, x, y, dx, dy)`; none may cover a
+  face. Text is the spoken words, in Fredoka, the books' font.
+- **Close-ups of sky things** enlarge the thing itself, not the camera: sky layers
+  barely respond to zoom.
+
 ## Where the kit lives
 
 An episode is `src/videos/<slug>/scenes/`: `common.tsx` binds the shared kit to
