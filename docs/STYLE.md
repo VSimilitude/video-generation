@@ -328,6 +328,12 @@ Approved by Mike on 2026-12-22 from the ep-7 stills. Episodes 1–6 keep the old
   scene's `cuts`. A jump in time gets a card in words with the moon changing above it.
 - **Big hits get a sound** (Mike, 2026-12-22): stamps, cracks, a trap. Effects are made
   in code (`scripts/make-sfx.py`) and placed in a scene's `sfx`. Nothing under talk.
+- **The fun fact has a fixed way in** (from ep 7): `AmazingPart` in `src/lib/cute/wow.tsx`
+  plus the `amazing` chime. The Narrator says "Now here is the amazing part." and nothing
+  else, on its own card. Then the fact one step at a time with the picture moving along,
+  a reaction for the audience, and one thing a kid can go and do. Wind's Sahara scene is
+  the model (Mike: it "really nailed that"). Put big numbers in a unit the episode has
+  already made funny (382 kg = two thousand bananas).
 - **Bring a good joke back once, silently.** Drip holds up a banana beside the thin moon
   and nobody mentions it (Mike's idea; "funniest without even saying anything").
 - **An answer needs a question right before it.** Sunny's "I CAN ANSWER THAT ONE!"

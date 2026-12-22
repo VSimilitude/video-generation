@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, getRemotionEnvironment, staticFile, Video } from "remotion";
 import { BookFontGate } from "../../books/lib/frame";
 import { Scene1, Scene2, Scene3, Scene4, Scene5, Scene6, Scene6b, Title } from "./act1";
-import { Scene10, Later1, Later2, Later3, Scene11, Scene12, Scene13, Scene14, Scene15, Scene7, Scene8, Scene9, Scene9b } from "./act2";
+import { Scene10, Later1, Later2, Later3, Wow, Scene11, Scene12, Scene13, Scene14, Scene15, Scene7, Scene8, Scene9, Scene9b } from "./act2";
 import { Film, FPS, place } from "./engine";
 
 export { FPS };
@@ -28,7 +28,8 @@ const PLACED = place([
   { id: "later3", Comp: Later3, items: [[0.8], "a3_01_narrator", [1.1]] },
   { id: "s12", Comp: Scene12, items: [[1.4], "a3_02_drip", [0.4], "a3_03_narrator", [0.8], "a3_04_drip", [1], "a3_05_drip", [1.6], "a3_06_drip", [0.8], "a3_07_moon", [1.3], "a3_08_drip", [0.5], "a3_09_narrator", [1.1]] },
   { id: "s13", Comp: Scene13, sfx: (_, end) => [[end("a3_13") + 16 + 5, "stamp", 0.85]], cuts: (_, end) => { const g = (end("a3_10") - 50) / 3; return [50 + g, 50 + 2 * g, end("a3_10") + 18]; }, items: [[0.4], "a3_10_narrator", [1.4], "a3_11_moon", [0.4], "a3_12_moon", [0.6], "a3_13_drip", [2.4]] },
-  { id: "s14", Comp: Scene14, items: [[0.8], "rc_01_narrator", [1.2], "rc_02_narrator", [2.2], "rc_03_moon", [0.9], "rc_04_narrator", [2.2], "rc_05_drip", [1]] },
+  { id: "wow", Comp: Wow, sfx: () => [[4, "amazing", 0.75]], items: [[1.1], "rc_01_narrator", [1.1]] },
+  { id: "s14", Comp: Scene14, items: [[1], "rc_01b_narrator", [1.5], "rc_02_narrator", [0.8], "rc_02b_narrator", [0.9], "rc_02c_narrator", [2.8], "rc_03_moon", [1], "rc_04_narrator", [1.6], "rc_04b_narrator", [1], "rc_05_drip", [1.2]] },
   { id: "s15", Comp: Scene15, cuts: (at) => [at("rc_06_") - 6, at("rc_06b") - 14, at("rc_06c") - 10, at("rc_08") - 16], items: [[0.5], "rc_05b_narrator", [1], "rc_06_narrator", [1], "rc_06b_narrator", [3.1], "rc_06c_narrator", [0.7], "rc_07_moon", [1.5], "rc_08_narrator", [0.5], "rc_09_sunny", [0.8], "rc_10_narrator", [0.8], "rc_11_moon", [2.8]] },
 ]);
 export const SCENES = PLACED.scenes;

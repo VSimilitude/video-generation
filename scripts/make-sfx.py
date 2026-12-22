@@ -41,3 +41,12 @@ def snap():  # mousetrap: tick, wooden clap, spring
     add(o, 0.02, np.sin(2 * np.pi * np.cumsum(205 * wob) / SR + 1.6 * np.sin(2 * np.pi * np.cumsum(410 * wob) / SR)) * env(x, 0.004, 0.2), 0.42)
     return room(o)
 save("stamp", thud(), -5); save("stamp-big", thud(1.5), -4); save("crack", crack(), -8); save("trap", snap(), -5)
+def amazing():  # the way into the fun fact, every episode: four rising bells and a shimmer
+    o = np.zeros(int(2.6 * SR)); x = t(1.9)
+    for i, (f, g) in enumerate(((783.99, 0.7), (1046.5, 0.75), (1318.5, 0.8), (1568.0, 1.0))):
+        bell = sum(k * np.sin(2 * np.pi * f * m * x) * np.exp(-x / d) for m, k, d in ((1, 1, 0.55), (2, 0.35, 0.3), (3.01, 0.16, 0.16), (4.2, 0.07, 0.08)))
+        add(o, i * 0.105, bell * np.minimum(1, x / 0.003), g)
+    for i in range(16):
+        y = t(0.5); add(o, 0.45 + i * 0.045, np.sin(2 * np.pi * rng.choice([2093, 2637, 3136, 4186]) * y) * env(y, 0.002, 0.09), 0.1 * (1 - i / 20))
+    return room(o, 0.22)
+save("amazing", amazing(), -9)

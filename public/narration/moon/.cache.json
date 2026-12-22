@@ -540,14 +540,29 @@
     "durationSeconds": 0.864
   },
   "rc_01_narrator": {
-    "hash": "c9bf7d1ab2a95350",
+    "hash": "1081edc523fbb246",
     "outFile": "rc_01_narrator.mp3",
-    "durationSeconds": 4.825
+    "durationSeconds": 2.475
+  },
+  "rc_01b_narrator": {
+    "hash": "2095d1e26e7d2dee",
+    "outFile": "rc_01b_narrator.mp3",
+    "durationSeconds": 2.7
   },
   "rc_02_narrator": {
-    "hash": "75ebc8944a482d81",
+    "hash": "06cd7508299828fe",
     "outFile": "rc_02_narrator.mp3",
-    "durationSeconds": 6.75
+    "durationSeconds": 2.375
+  },
+  "rc_02b_narrator": {
+    "hash": "d07d281733139b6d",
+    "outFile": "rc_02b_narrator.mp3",
+    "durationSeconds": 4.875
+  },
+  "rc_02c_narrator": {
+    "hash": "9b92dd7b66001700",
+    "outFile": "rc_02c_narrator.mp3",
+    "durationSeconds": 2.825
   },
   "rc_03_moon": {
     "hash": "22d51926f4b3b02f",
@@ -558,6 +573,11 @@
     "hash": "ca655d7552eb59e8",
     "outFile": "rc_04_narrator.mp3",
     "durationSeconds": 6.55
+  },
+  "rc_04b_narrator": {
+    "hash": "096941a6c4fbd90b",
+    "outFile": "rc_04b_narrator.mp3",
+    "durationSeconds": 4.75
   },
   "rc_05_drip": {
     "hash": "49ecdfca266c9c20",

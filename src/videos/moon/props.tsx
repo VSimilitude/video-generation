@@ -63,7 +63,7 @@ export const Stamp: React.FC<{ f: number; at: number; x: number; y: number; top:
 
 /** Bouncy lettering, one letter after another. */
 export const Letters: React.FC<{ f: number; at: number; text: string; x: number; y: number; size: number; fill?: string; edge?: string; step?: number }> = ({ f, at, text, x, y, size, fill = "#fff6d8", edge = "#2b2558", step = 2 }) => {
-  const adv = [...text].map((c) => (c === " " ? 0.34 : "ilI'.".includes(c) ? 0.36 : "mMwW".includes(c) ? 0.92 : c === c.toUpperCase() ? 0.7 : 0.6) * size);
+  const adv = [...text].map((c) => (c === " " ? 0.34 : "ilI'.,!:".includes(c) ? 0.34 : "mMwW".includes(c) ? 0.92 : c === c.toUpperCase() ? 0.7 : 0.6) * size);
   const total = adv.reduce((a, b) => a + b, 0);
   let cx = x - total / 2;
   return (

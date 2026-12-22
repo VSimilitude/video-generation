@@ -1,5 +1,6 @@
 import React from "react";
 import { Banana, DripArt, Hat, KidArt, MoonArt, RockArt, SunnyArt, VolcanoArt } from "../../lib/cute/cast";
+import { AmazingPart } from "../../lib/cute/wow";
 import { Grain, groundY, HORIZON, House, Lawn, SKY_DEPTH, Stand } from "../../lib/cute/lawn";
 import { blink, lightOf, mixSky, pop, ramp, rnd, SKIES, track, WIDE } from "../../lib/cute/stage";
 import { breathe, darkOf, Glow, halo, hop, live, moonAt, near, ORBIT, Svg } from "./act1";
@@ -391,11 +392,24 @@ export const Scene13: React.FC = () => {
   );
 };
 
+export const Wow: React.FC = () => { const { f } = useS(); return <Svg><AmazingPart f={f} /><Grain /></Svg>; };
+
+/** Two thousand is a lot to draw: a heap that keeps growing says it. Moon gravity, so they float down. */
+const HEAP = Array.from({ length: 74 }, (_, i) => {
+  // rows of 17, 15, 13 ... 1 hold 81: never ask for more
+  let row = 0, left = i, n = 17; while (left >= n && n > 1) { left -= n; n -= 2; row++; }
+  return { x: (left - (n - 1) / 2) * 23 + (rnd(i, 71) - 0.5) * 16, y: -row * 25 + (rnd(i, 72) - 0.5) * 8, rot: (rnd(i, 73) - 0.5) * 230, wait: i * 1.15 + rnd(i, 74) * 8 };
+});
+const BananaRain: React.FC<{ f: number; at: number }> = ({ f, at }) => (
+  <g>{f < at ? null : HEAP.map((b, i) => { const t = Math.min(1, Math.max(0, (f - at - b.wait) / 44)); return t <= 0 ? null : <g key={i} transform={`translate(${b.x * (1 + (1 - t) * 0.5)} ${b.y - (1 - t * t) * 1000 - Math.sin(Math.min(1, Math.max(0, (f - at - b.wait - 44) / 14)) * Math.PI) * 12}) rotate(${b.rot + (1 - t) * 160}) scale(.42)`}><g transform="translate(34 62)"><Banana /></g></g>; })}</g>
+);
+
 // 14. Somebody did take a piece.
 export const Scene14: React.FC = () => {
   const s = useS(); const { f } = s;
-  const prints = s.at("rc_04"), pop1 = s.end("rc_01") - 40, open = s.at("rc_05_");
-  const cam = track(f, [[0, { x: 1000, y: 500, z: 1 }], [prints - 20, { x: 940, y: 520, z: 1.05 }], [prints + 30, { x: 840, y: 860, z: 2.0 }], [open - 24, { x: 850, y: 860, z: 2.1 }], [open, { x: 1240, y: 740, z: 1.45 }]]);
+  const rain = s.at("rc_02c") + 8, museum = s.at("rc_04b");
+  const prints = s.at("rc_04_"), pop1 = s.end("rc_01b") - 30, open = s.at("rc_05_");
+  const cam = track(f, [[0, { x: 1000, y: 500, z: 1 }], [prints - 20, { x: 940, y: 520, z: 1.05 }], [prints + 30, { x: 760, y: 860, z: 2.0 }], [museum - 26, { x: 770, y: 860, z: 2.1 }], [museum + 4, { x: 1130, y: 600, z: 1.12 }], [open - 20, { x: 1130, y: 600, z: 1.13 }], [open, { x: 1240, y: 740, z: 1.45 }]]);
   const T = (d: number) => { const z = 1 + (cam.z - 1) * d; return `translate(960 540) scale(${z}) translate(${-(960 + (cam.x - 960) * d)} ${-(540 + (cam.y - 540) * d)})`; };
   const print = (x: number, y: number, r: number, k: number) => <g key={`${x}`} transform={`translate(${x} ${y}) rotate(${r}) scale(${k} ${k * 0.62})`}><path d="M -46 -92 Q -52 -150 0 -154 Q 52 -150 46 -92 L 40 74 Q 36 120 0 122 Q -36 120 -40 74 Z" fill="#8f87a6" /><path d="M -46 -92 Q -52 -150 0 -154 Q 52 -150 46 -92 L 40 74 Q 36 120 0 122 Q -36 120 -40 74 Z" fill="none" stroke="#efe9f4" strokeWidth={7} opacity={0.6} transform="translate(5 7)" />{Array.from({ length: 8 }, (_, i) => <rect key={i} x={-36} y={-128 + i * 29} width={72} height={13} rx={6} fill="#655d82" />)}</g>;
   return (
@@ -415,16 +429,26 @@ export const Scene14: React.FC = () => {
         </g>
         <path d="M -600 900 Q 200 760 900 800 Q 1500 830 2600 760 V 1800 H -600 Z" fill="#c4bcd4" /><path d="M -600 900 Q 200 760 900 800 Q 1500 830 2600 760" stroke="#fbf6ff" strokeWidth={9} fill="none" opacity={0.8} />
         {[[1500, 965, 270], [180, 1010, 110], [1130, 1050, 70]].map(([x, y, r]) => <g key={x}><ellipse cx={x} cy={y} rx={r} ry={r * 0.32} fill="#a69ebb" /><path d={`M ${x - r} ${y} A ${r} ${r * 0.32} 0 0 0 ${x + r} ${y}`} stroke="#fbf6ff" strokeWidth={6} fill="none" opacity={0.7} /></g>)}
-        {print(660, 900, 12, 0.62)}{print(780, 960, 12, 0.74)}{print(890, 880, 14, 0.58)}{print(1010, 930, 14, 0.68)}
-        <g transform={`translate(1500 ${1130 - pop(f, pop1, 18) * 240}) scale(1.05)`}><g clipPath="url(#hole)"><DripArt id="d" light={{ x: -0.8, y: -0.6, shade: "#2a2466", rim: "#ffffff", k: 0.9 }} hat={1} mood={live(s, "drip", 3, { look: f > open - 10 ? [0, 0] : [-0.8, -0.1], brow: -0.8, smile: 0 })} /></g></g>
+        {print(560, 895, 12, 0.6)}{print(670, 955, 12, 0.74)}{print(775, 880, 14, 0.58)}{print(885, 935, 14, 0.68)}
+        <g transform="translate(1195 868) scale(.94)"><ellipse cy={14} rx={230} ry={24} fill="#6f6788" opacity={ramp(f, rain + 40, rain + 90) * 0.5} /><BananaRain f={f} at={rain} /></g>
+        <g transform={`translate(1500 ${1130 - pop(f, pop1, 18) * 240}) scale(1.05)`}><g clipPath="url(#hole)"><DripArt id="d" light={{ x: -0.8, y: -0.6, shade: "#2a2466", rim: "#ffffff", k: 0.9 }} hat={1} mood={live(s, "drip", 3, { look: f > open - 10 ? [0, 0] : f > museum ? [-0.7, -0.8] : f > rain + 110 ? [0, 0] : f > rain ? [-0.7, -0.9 + ramp(f, rain + 30, rain + 90) * 0.9] : [-0.8, -0.1], brow: f > rain && f < s.at("rc_03") ? 0.9 : -0.8, smile: 0 })} /></g></g>
         
         <path d="M 1250 1010 Q 1500 950 1750 1010 V 1500 H 1250 Z" fill="#c4bcd4" />
         <path d="M 1250 1010 Q 1500 950 1750 1010" stroke="#fbf6ff" strokeWidth={8} fill="none" opacity={0.7} />
       </g>
       <defs><clipPath id="hole"><rect x={-400} y={-400} width={800} height={800} /></clipPath></defs>
-      {f > s.at("rc_02") + 20 && f < prints - 6 ? <g><Letters f={f} at={s.at("rc_02") + 6} text="12 people" x={830} y={230} size={120} fill="#fff6d8" step={1} /><Letters f={f} at={s.at("rc_02") + 0.52 * (s.end("rc_02") - s.at("rc_02"))} text="382 kilograms" x={830} y={390} size={140} fill="#ffd45e" step={1} /></g> : null}
+      {f > s.at("rc_02_") && f < s.at("rc_03") - 4 ? <g><Letters f={f} at={s.at("rc_02_") + 6} text="12 people" x={800} y={200} size={108} fill="#fff6d8" step={1} /><Letters f={f} at={s.at("rc_02b") + 30} text="382 kilograms" x={800} y={350} size={124} fill="#fff6d8" step={1} /><Letters f={f} at={s.at("rc_02c") + 16} text="2,000 bananas!" x={790} y={515} size={146} fill="#ffd45e" step={1} /></g> : null}
+      {/* where the evidence is kept */}
+      {f > museum && f < open - 2 ? <g transform={`translate(640 400) scale(${pop(f, museum + 8, 20) * 1.35 * (1 - ramp(f, open - 14, open - 2))})`}>
+        <circle r={236} fill="#fffaf0" /><clipPath id="mus"><circle r={220} /></clipPath>
+        <g clipPath="url(#mus)"><rect x={-230} y={-230} width={460} height={460} fill="#e9c7a0" /><path d="M -230 -90 H 230" stroke="#d9ae82" strokeWidth={10} /><rect x={-230} y={120} width={460} height={120} fill="#b98a6a" />
+          <path d="M -40 -230 L 40 -230 L 150 40 H -20 Z" fill="#fff3cf" opacity={0.35} />
+          <path d="M 10 150 L 24 30 H 136 L 150 150 Z" fill="#8d6aa0" /><rect x={10} y={14} width={140} height={24} rx={8} fill="#a883bb" /><path d="M 44 14 L 62 -22 L 96 -30 L 120 -4 L 118 14 Z" fill="#8f87a6" /><path d="M 62 -22 L 96 -30 L 88 -6 Z" fill="#b8b0cc" />
+          <rect x={36} y={62} width={88} height={36} rx={8} fill="#fffaf0" /><text x={80} y={89} textAnchor="middle" fontFamily="LBW Book Fredoka" fontWeight={600} fontSize={27} fill="#2b2440">MOON</text>
+          <g transform="translate(-72 62) scale(.92)"><KidArt id="km" light={{ x: 0.6, y: -0.8, shade: "#7a4a5a", rim: "#fff3cf", k: 0.7 }} up={0.42 + ramp(f, museum + 30, museum + 50) * 0.16} /></g></g>
+      </g> : null}
       <Grain />
-      <Says by={{ moon: { x: 1120, y: 600, tx: 1000, ty: 1300 }, drip: { x: 820, y: 330, tx: 1330, ty: 700 } }} />
+      <Says by={{ moon: { x: 700, y: 560, tx: 760, ty: 1300 }, drip: { x: 820, y: 330, tx: 1330, ty: 700 } }} />
     </Svg>
   );
 };

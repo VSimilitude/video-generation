@@ -139,10 +139,16 @@ export default {
     a3_12_moon: HERE,
     a3_13_drip: drip("I know."),
     // RECAP
-    rc_01_narrator: n("Now here is the amazing part. Somebody did take a piece of the moon."),
-    rc_02_narrator: n("Twelve people have walked up here. And they carried home three hundred and eighty-two kilograms of moon rock."),
+    rc_01_narrator: n("Now here is the amazing part."),
+    rc_01b_narrator: n("Somebody did take a piece of the moon."),
+    rc_02_narrator: n("Twelve people have walked up here."),
+    rc_02b_narrator: n("And they carried home three hundred and eighty-two kilograms of moon rock."),
+    // 382 kg over about 180 g for a whole banana is a little over 2,100
+    rc_02c_narrator: n("That is more than two thousand bananas."),
     rc_03_moon: moon("They were very polite."),
     rc_04_narrator: n("Their footprints are still there. There is no wind, and no rain, so they could last for millions of years."),
+    // true: the Smithsonian (Washington), Space Center Houston and a few others
+    rc_04b_narrator: n("And in a few museums, you can touch a real piece of the moon yourself."),
     rc_05_drip: drip("This case. Is open again."),
     rc_05b_narrator: n("And try this. When the moon and Sunny are both out, hold a ball up beside her. The ball will be her shape exactly."),
     rc_06_narrator: n("Go and find her. If she is round, wave."),
