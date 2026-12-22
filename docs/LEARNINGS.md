@@ -40,6 +40,11 @@ contact sheets: "a huge step up". The kids have not seen it yet.
 - **Contact sheets of the whole film** (`scripts/film-sheets.sh`), one frame about
   every two seconds, found some 25 faults in one pass: bubbles over faces, a gap at
   the horizon under a vertical camera move, a hat over eyes.
+- **Transcribe every clip** (`scripts/voice-check.py`) when nobody can listen. It
+  caught "Here." heard as "Yeah." and "Doug!" as "Duck!", both punchlines. One- and
+  two-word lines are the risk: give them a word or two more.
+- **Mike's notes on the first film** (2026-12-22): the dark side of the moon was too
+  visible; walking round Rock read as the world turning. Both fixed as above.
 - **Speed.** The eight-and-a-half-minute film renders at half size in about four
   and a half minutes on the Mac.
 

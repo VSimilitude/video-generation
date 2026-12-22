@@ -66,7 +66,13 @@ export const CuteFace: React.FC<{ y?: number; gap: number; r: number; ink?: stri
   );
 };
 
-export const DripArt: React.FC<{ id: string; light: Light; mood?: Mood; wave?: number; hat?: number; hatY?: number; belly?: React.ReactNode; drop?: string }> = ({ id, light, mood, wave = 0, hat = 0, hatY = 0, belly }) => (
+/** A drawn face on a round body that turns: it slides, narrows and goes out of sight. */
+export const Turned: React.FC<React.PropsWithChildren<{ yaw: number; reach: number }>> = ({ yaw, reach, children }) => {
+  const c = Math.cos((yaw * Math.PI) / 180), s = Math.sin((yaw * Math.PI) / 180);
+  return c < 0.06 ? null : <g opacity={Math.min(1, (c - 0.06) * 6)} transform={`translate(${s * reach} 0) scale(${0.34 + 0.66 * c} 1)`}>{children}</g>;
+};
+
+export const DripArt: React.FC<{ id: string; light: Light; mood?: Mood; wave?: number; hat?: number; hatY?: number; belly?: React.ReactNode; yaw?: number }> = ({ id, light, mood, wave = 0, hat = 0, hatY = 0, belly, yaw = 0 }) => (
   <g>
     <g stroke="#35a5d8" strokeWidth={24} strokeLinecap="round" fill="none">
       <path d="M -86 34 q -30 14 -36 40" />
@@ -78,7 +84,7 @@ export const DripArt: React.FC<{ id: string; light: Light; mood?: Mood; wave?: n
       <ellipse cx={-52} cy={-38} rx={13} ry={26} transform="rotate(34 -52 -38)" fill="#fff" opacity={0.75} />
     </Soft>
     {belly}
-    <CuteFace y={belly ? -26 : 20} gap={belly ? 34 : 47} r={belly ? 15 : 20} blush="#ff9fb4" ink="#173a5e" mood={mood} />
+    <Turned yaw={yaw} reach={74}><CuteFace y={belly ? -26 : 20} gap={belly ? 34 : 47} r={belly ? 15 : 20} blush="#ff9fb4" ink="#173a5e" mood={mood} /></Turned>
     {hat > 0.01 ? <g transform={`translate(4 ${-66 - hatY}) rotate(${-5 + hatY * 0.05}) scale(${hat})`}><Hat /></g> : null}
   </g>
 );
@@ -132,7 +138,7 @@ export const MoonArt: React.FC<{ id: string; phase: number; mood?: Mood; darkK?:
         {hi.map((h, i) => (h > 0.01 ? <circle key={i} cx={CRATER_AT[i][0]} cy={CRATER_AT[i][1]} r={CRATER_AT[i][2] * 1.35 + 5} fill="none" stroke="#fff" strokeWidth={4} opacity={h} /> : null))}
       </g>
       {doug > 0.01 ? <g opacity={doug} transform={`translate(${CRATER_AT[DOUG][0]} ${CRATER_AT[DOUG][1]})`}><circle cx={-4.5} r={2.6} fill="#2d2850" /><circle cx={4.5} r={2.6} fill="#2d2850" /><path d="M -3 5 q 3 3 6 0" stroke="#2d2850" strokeWidth={1.6} fill="none" strokeLinecap="round" /></g> : null}
-      {face ? <CuteFace y={6} gap={36} r={14} blush="#ffab8f" ink="#2d2850" mood={mood} /> : null}
+      {face ? <g mask={darkK === 0 ? `url(#${id}m)` : undefined}><CuteFace y={6} gap={36} r={14} blush="#ffab8f" ink="#2d2850" mood={mood} /></g> : null}
     </g>
   );
 };
@@ -192,7 +198,7 @@ export const CloudiaArt: React.FC<{ id: string; light: Light; mood?: Mood; tint?
 
 const ROCK_D = "M -118 92 C -142 34 -118 -52 -62 -84 C -16 -110 50 -104 88 -62 C 128 -18 138 48 120 92 Q 0 110 -118 92 Z";
 /** Rock. With `phase` he is lit like the moon, for the scene that explains her. */
-export const RockArt: React.FC<{ id: string; light: Light; mood?: Mood; phase?: number }> = ({ id, light, mood, phase }) => {
+export const RockArt: React.FC<{ id: string; light: Light; mood?: Mood; phase?: number; yaw?: number }> = ({ id, light, mood, phase, yaw = 0 }) => {
   const spots = <g opacity={0.5}><ellipse cx={-70} cy={-28} rx={17} ry={12} fill="#8d7f94" /><ellipse cx={74} cy={52} rx={21} ry={14} fill="#8d7f94" /><ellipse cx={46} cy={-64} rx={11} ry={8} fill="#8d7f94" /></g>;
   const moss = <path d="M -78 -78 C -30 -120 60 -112 92 -62 q -14 22 -30 4 q -16 24 -36 0 q -18 24 -40 2 q -20 18 -32 -6 q -18 10 -32 -16 Z" fill="#7fbf7a" />;
   if (phase === undefined)
@@ -204,7 +210,7 @@ export const RockArt: React.FC<{ id: string; light: Light; mood?: Mood; phase?: 
         <path d={ROCK_D} fill="#4c4274" /><g opacity={0.5}>{spots}</g>
         <g mask={`url(#${id}m)`}><path d={ROCK_D} fill="#ffcf9e" />{spots}{moss}</g>
       </g>
-      <CuteFace y={4} gap={46} r={15} blush="#e79aa6" mood={mood} mouth={0.8} />
+      <Turned yaw={yaw} reach={66}><CuteFace y={4} gap={46} r={15} blush="#e79aa6" mood={mood} mouth={0.8} /></Turned>
     </g>
   );
 };

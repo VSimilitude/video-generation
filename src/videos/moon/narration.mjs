@@ -14,7 +14,7 @@ const n = (text, speed = 0.95) => ({ text, voice: "af_heart", speed });
 const sunny = (text) => ({ text, voice: "am_puck", speed: 1.0 });
 const mm = (cast, standIn) => (text, over = {}) =>
   LIVE ? { text, engine: "minimax", ...cast, ...over } : { text, ...standIn };
-export const MOON_VOICE = "Wise_Woman"; // PROVISIONAL until auditioned
+export const MOON_VOICE = "English_Wiselady"; // approved by Mike 2026-12-22; picked by measurement 2026-12-22 of eight; 152 Hz, clear of Cloudia and the Narrator (~190) and Sunny (~113)
 const moon = mm({ voiceId: MOON_VOICE, emotion: "auto", speed: 0.95 }, { voice: "bf_isabella", speed: 0.88 });
 const drip = mm({ voiceId: "Lively_Girl", emotion: "happy", speed: 1.0 }, { voice: "af_bella", speed: 1.1 });
 const cloudia = mm({ voiceId: "Abbess", emotion: "auto", speed: 1.0 }, { voice: "bf_emma", speed: 1.0 });
@@ -52,7 +52,7 @@ export default {
     a1_05_drip: drip("Did you eat her?"),
     a1_06_cloudia: cloudia("Darling. I can hide her. I cannot chew her."),
     a1_07_drip: drip("Rock. Where were you on Monday?"),
-    a1_08_rock: rock("Here."),
+    a1_08_rock: rock("Right here."),
     a1_09_drip: drip("And on Tuesday?"),
     a1_10_rock: { sameAs: "a1_08_rock" },
     a1_11_drip: drip("And ten thousand years ago?"),
@@ -92,9 +92,9 @@ export default {
     a2_15_narrator: n("Go on, then. Walk around him."),
     a2_16_drip: drip("Dark Rock."),
     a2_17_drip: drip("Banana Rock."),
-    a2_18_drip: drip("Half a Rock."),
+    a2_18_drip: drip("Now, half of Rock."),
     a2_19_drip: drip("Nearly Rock."),
-    a2_20_drip: drip("All of Rock!"),
+    a2_20_drip: drip("And now, all of Rock!"),
     a2_21_rock: rock("Did I move."),
     a2_22_drip: drip("No. I did."),
     a2_23_narrator: n("Nobody took a bite out of Rock. Half of him is in the light, and half of him is in the dark. What you see depends on where you stand."),
@@ -130,7 +130,7 @@ export default {
     a3_05_drip: drip("Doug?"),
     a3_06_drip: { sameAs: "a3_05_drip" },
     a3_07_moon: moon("He is shy."),
-    a3_08_drip: drip("Doug!"),
+    a3_08_drip: drip("Doug! Hi, Doug!"),
     a3_09_narrator: n("Nothing missing. Not even a hole."),
     a3_10_narrator: n("After that, the kid waved every night. At the thin one. At the half one. At the lumpy one."),
     a3_11_moon: { sameAs: "co_02_moon" },

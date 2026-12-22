@@ -1,5 +1,4 @@
 import React from "react";
-import { interpolateColors } from "remotion";
 import { CloudiaArt, CuteFace, DripArt, KidArt, MoonArt, RockArt, SunnyArt, type Mood } from "../../lib/cute/cast";
 import { Grain, groundY, Lawn, SKY_DEPTH, Stand } from "../../lib/cute/lawn";
 import { blink, lightOf, mixSky, pop, ramp, SKIES, toScreen, track, WIDE, type Cam, type Sky } from "../../lib/cute/stage";
@@ -10,8 +9,8 @@ export const Svg: React.FC<React.PropsWithChildren> = ({ children }) => <svg vie
 export const halo = (r: number, k = 1, c = "#fff2c2") => (
   <g><defs><radialGradient id="mhalo"><stop offset="0" stopColor={c} stopOpacity={0.7 * k} /><stop offset=".4" stopColor={c} stopOpacity={0.22 * k} /><stop offset="1" stopColor={c} stopOpacity="0" /></radialGradient></defs><circle r={r} fill="url(#mhalo)" /></g>
 );
-/** The moon's unlit side is never darker than the sky she is in. */
-export const darkOf = (sky: Sky) => (sky.stars > 0.5 ? { dark: sky.mid, darkCrater: interpolateColors(0.45, [0, 1], [sky.mid, sky.top]), darkK: 0.9 } : { dark: sky.mid, darkCrater: interpolateColors(0.45, [0, 1], [sky.mid, sky.top]), darkK: 0.35 });
+/** Seen from the lawn, her unlit side is simply not there (Mike, 2026-12-22). */
+export const darkOf = (sky: Sky) => ({ dark: sky.mid, darkCrater: sky.mid, darkK: 0 });
 /** Bubble anchor for something at stage (x, y) under a camera; (dx, dy) places the bubble from it. */
 export const near = (cam: Cam, x: number, y: number, dx: number, dy: number, depth = 1, extra: Partial<Anchor> = {}): Anchor => {
   const [tx, ty] = toScreen(cam, x, y, depth);
@@ -64,7 +63,7 @@ export const Scene2: React.FC = () => {
   const scared = f > cry && f < s.end("co_14");
   return (
     <Svg>
-      <Lawn f={f + 900} cam={cam} sky={sky} glint={{ x: 900, k: 0.6 }}
+      <Lawn f={f + 900} cam={cam} sky={sky} glint={{ x: 900, k: 0.6 }} clear={{ x: 890, y: 290, r: 230 }}
         inSky={<g transform="translate(880 290) rotate(8) scale(1.55)">{halo(290, 0.8)}<MoonArt id="m" phase={0.13} {...darkOf(sky)} mood={live(s, "moon", 1, { look: [0.4, 0.7], smile: 0.5, brow: f > cry ? 0.6 : undefined })} /></g>}>
         <WashingLine f={f} n={1} />
         <Stand x={x} foot={135} sq={breathe(f, 2) + (scared ? Math.sin(f) * 0.03 : 0)} lift={f < see - 22 ? Math.abs(Math.sin(f / 6)) * 22 : hop(f, cry, 90, 18)} rot={f < see - 22 ? Math.sin(f / 6) * 5 : 0}>
@@ -85,7 +84,7 @@ export const Title: React.FC = () => {
     <Svg>
       <defs><radialGradient id="tbg" cy=".45"><stop offset="0" stopColor="#6457ae" /><stop offset="1" stopColor="#1f1c52" /></radialGradient></defs>
       <rect width={1920} height={1080} fill="url(#tbg)" /><Stars f={f} />
-      <g transform={`translate(960 330) scale(${2.5 + f * 0.0015})`}>{halo(230)}<MoonArt id="m" phase={eat} dark="#4d4696" darkCrater="#443e8a" mood={{ look: [0, 0.3], smile: 0.4, shut: blink(f, 2) }} /></g>
+      <g transform={`translate(960 330) scale(${2.5 + f * 0.0015})`}>{halo(230, 1 - eat)}<MoonArt id="m" phase={eat} darkK={0} mood={{ look: [0, 0.3], smile: 0.4, shut: blink(f, 2) }} /></g>
       <Letters f={f} at={4} text="The Case of the" x={960} y={740} size={104} />
       <Letters f={f} at={16} text="Missing Moon" x={960} y={920} size={186} fill="#ffd45e" />
       <g transform={`translate(${1560 + (1 - pop(f, 34, 20)) * 500} 400) rotate(-8) scale(1.5)`}><DripArt id="d" light={{ x: -0.6, y: -0.8, shade: "#2a2466", rim: "#fff3cf", k: 0.8 }} hat={1} mood={{ look: [-0.7, -0.6], smile: 0.5, shut: blink(f, 4) }} /></g>
@@ -141,7 +140,7 @@ export const Scene4: React.FC = () => {
   const dripLook: [number, number] = f < rockTalk ? [-0.5, -0.8] : f < sun ? [0.9, 0] : [-0.8, -0.1];
   return (
     <Svg>
-      <Lawn f={f + 1200} cam={cam} sky={sky} glint={{ x: 1200, k: 0.5 }}
+      <Lawn f={f + 1200} cam={cam} sky={sky} glint={{ x: 1200, k: 0.5 }} clear={{ x: 1240, y: 300, r: 220 }}
         inSky={<><g transform="translate(1240 300) rotate(10) scale(1.35)">{halo(290, 0.8)}<MoonArt id="m" phase={0.15} {...darkOf(sky)} mood={{ look: [-0.3, 0.7], smile: 0.1, brow: 0.5, shut: blink(f, 1) }} /></g><Glow x={560} y={740} r={430 + Math.sin(f / 5) * 16} k={glow} /></>}>
         <g transform={`translate(1560 ${groundY(1560) + 60})`}><rect x={-190} y={-380} width={380} height={380} rx={14} fill="#e9dcc4" /><rect x={-190} y={-380} width={380} height={380} rx={14} fill={sky.shade} opacity={0.3} />{[0, 1, 2, 3].map((i) => <g key={i}><path d={`M -176 ${-70 - i * 88} H 176`} stroke="#8a7a94" strokeWidth={6} /><text x={-168} y={-80 - i * 88} fontSize={34} fontWeight={700} fill="#8a7a94" fontFamily="LBW Book Fredoka">{i + 1}</text></g>)}</g>
         <Stand x={1560} foot={98} s={1.15} dy={90} w={140}><RockArt id="r" light={L} mood={live(s, "rock", 5, { look: [-0.7, 0], smile: 0 })} /></Stand>
@@ -164,7 +163,7 @@ export const Scene5: React.FC = () => {
   const mt = ramp(f, 40, 190);
   return (
     <Svg>
-      <Lawn f={f * 3 + 1500} cam={{ x: 1100, y: 640, z: 1.35 + f * 0.0003 }} sky={sky} house={false} glint={{ x: 900 + mt * 700, k: 0.5 }}
+      <Lawn f={f * 3 + 1500} cam={{ x: 1100, y: 640, z: 1.35 + f * 0.0003 }} sky={sky} house={false} glint={{ x: 900 + mt * 700, k: 0.5 }} clear={{ x: 900 + mt * 640, y: 330, r: 200 }}
         inSky={<g transform={`translate(${900 + mt * 640} ${360 - Math.sin(mt * Math.PI) * 60}) rotate(${10 + mt * 20}) scale(1.05)`}>{halo(290, 0.8)}<MoonArt id="m" phase={0.17} {...darkOf(sky)} mood={{ look: [0.1, 0.9], smile: 0.3, brow: 0.4, shut: blink(f, 1) }} /></g>}>
         <Stand x={990} foot={135} s={1.15} rot={-droop * 9 + (awake ? Math.sin(f * 1.4) * Math.max(0, 1 - (f - SNAP) / 26) * 8 : 0)} lift={hop(f, SNAP, 130, 22)} sq={breathe(f) + droop * 0.05}>
           <DripArt id="d" light={L} hat={awake ? 0 : 1} mood={{ look: awake ? [0.8, 0.6] : [0.1, -0.7 + droop], shut: droop > 0.75 && !awake, open: awake ? 0.8 : f > 118 && f < 150 ? 0.5 : 0, brow: awake ? -0.9 : 0.4, smile: 0.1 }} />

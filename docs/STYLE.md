@@ -318,7 +318,12 @@ Approved by Mike on 2026-12-22 from the ep-7 stills. Episodes 1–6 keep the old
   sliding lids. Moods are `look`, `open`, `smile`, `brow`, `shut`.
 - **One light per scene:** a `Sky` from `stage.tsx` colours the set and lights every
   body (`lightOf(sky)`). Never light a character by hand.
-- **The unlit side of the moon is never darker than the sky around it** (`darkOf`).
+- **From the ground, the moon's unlit side is not there at all** (`darkOf`, Mike
+  2026-12-22: "very very hard to tell the dark side is there"). The face is cut by
+  the same edge. It shows faintly only when the scene is about finding it.
+- **To show somebody walking round something, move them, not the world.** Fixed camera,
+  a real ground plane with flat drawings on it sized by distance, footprints, and a
+  round window for what the walker sees (`RockWalk` in `src/videos/moon/act2.tsx`).
 - **Compass:** the lawn camera looks south. West and sunset are frame right, east and
   sunrise frame left. A growing moon is lit on the right.
 - **Bubbles** are placed per speaker with `near(cam, x, y, dx, dy)`; none may cover a

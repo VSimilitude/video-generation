@@ -31,10 +31,12 @@ export type LawnProps = {
   inSky?: React.ReactNode;
   /** A light on the water: where it stands (x) and how strong. */
   glint?: { x: number; k: number; color?: string };
+  /** Nothing shines through the moon: no stars within r of (x, y) in the sky layer. */
+  clear?: { x: number; y: number; r: number };
   volcano?: Mood; house?: boolean; children?: React.ReactNode; front?: React.ReactNode;
 };
 export const SKY_DEPTH = 0.35;
-export const Lawn: React.FC<LawnProps> = ({ f, cam, sky, inSky, glint, volcano, house = true, children, front }) => {
+export const Lawn: React.FC<LawnProps> = ({ f, cam, sky, inSky, glint, clear, volcano, house = true, children, front }) => {
   const light = lightOf(sky);
   return (
     <g>
@@ -47,7 +49,7 @@ export const Lawn: React.FC<LawnProps> = ({ f, cam, sky, inSky, glint, volcano, 
       </defs>
       <Layer cam={cam} depth={0.12}>
         <rect x={-800} y={-900} width={3520} height={2600} fill="url(#Lsky)" />
-        {sky.stars > 0.02 ? Array.from({ length: 110 }, (_, i) => <circle key={i} cx={-300 + rnd(i, 1) * 2520} cy={-500 + rnd(i, 2) * 980} r={1.6 + rnd(i, 3) ** 3 * 4} fill="#fff3cf" opacity={sky.stars * (0.45 + 0.4 * Math.sin(f / 14 + i))} />) : null}
+        {sky.stars > 0.02 ? Array.from({ length: 110 }, (_, i) => clear && Math.hypot(-300 + rnd(i, 1) * 2520 - clear.x, -500 + rnd(i, 2) * 980 - clear.y) < clear.r ? null : <circle key={i} cx={-300 + rnd(i, 1) * 2520} cy={-500 + rnd(i, 2) * 980} r={1.6 + rnd(i, 3) ** 3 * 4} fill="#fff3cf" opacity={sky.stars * (0.45 + 0.4 * Math.sin(f / 14 + i))} />) : null}
       </Layer>
       <Layer cam={cam} depth={SKY_DEPTH}>{inSky}</Layer>
       <Layer cam={cam} depth={0.4}>
