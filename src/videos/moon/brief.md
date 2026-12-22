@@ -40,10 +40,11 @@ text = spoken words exactly). Math, 8: true big facts, myth-busts, catches
 errors. Funny first. No sarcasm a six-year-old cannot parse, no peril.
 
 ## What is DIFFERENT this time (Mike asked for a rethink)
-- **The picture is now a real 3D model world, lit by real lamps** (a hand-made
-  tabletop look). Sunny can actually light the moon, a camera can actually walk
-  around a ball, or lift off a lawn and look down at the island, the moon and
-  Sunny in one move. Phases are never drawn: they happen. Write FOR that.
+- **The picture is 2D, redrawn** (Mike, 2026-12-22: the 3D clay test was "a tad
+  creepy and less cutesy"; "let's focus on better versions of the current
+  visuals"). Same world and cast, cuter designs, lit by a direction, in layered
+  painted sets with parallax. The Moon's lit part is computed from where Sunny
+  is, never drawn by eye.
 - **Fewer words, more happening.** Eps 5–6 ran ~190 spoken lines over 14–15
   minutes, mostly characters standing in a room talking. Aim for 85–115 spoken
   lines and let the length fall out (likely 7–9 minutes). Every scene needs a

@@ -4,6 +4,7 @@ import { VIDEOS } from "./videos/registry";
 import { BOOKS } from "./books";
 import { CastSheet, CAST_SHEET } from "./books/castsheet";
 import { MoonLookTest, LOOK_TEST_FRAMES } from "./videos/moon/LookTest";
+import { MoonLookTest2 } from "./videos/moon/LookTest2";
 
 // One <Composition> per registered video. Everything — id, component, size and
 // duration — comes from src/videos/registry.ts, which derives each duration
@@ -27,6 +28,7 @@ export const RemotionRoot: React.FC = () => {
       ))}
       {/* 3D episodes render here only, never in the site bundle: the site plays
           the finished film (docs/PIPELINE-3D.md). */}
+      <Composition id="MoonLookTest2" component={MoonLookTest2} durationInFrames={180} fps={30} width={1920} height={1080} />
       <Composition id="MoonLookTest" component={MoonLookTest} durationInFrames={LOOK_TEST_FRAMES} fps={30} width={1920} height={1080} />
       {/* Picture books: one frame per page (docs/books/BOOKS.md); register a
           book in src/books/registry.ts, not here. */}
