@@ -10,8 +10,8 @@ import { MOUTHS, WORDS } from "./mouths";
 export const FPS = 30;
 /** A line key, or [seconds of silence]. Lines are followed by 0.3 s. */
 export type Item = string | [number];
-export type SceneDef = { id: string; items: Item[]; Comp: React.FC; /** Frames inside the scene where the picture cuts: they dissolve too. */ cuts?: (at: (k: string) => number, end: (k: string) => number) => number[] };
-export type Placed = { id: string; from: number; dur: number; lines: { key: string; speaker: string; from: number; dur: number; lead: number }[]; cuts: number[]; Comp: React.FC };
+export type SceneDef = { id: string; items: Item[]; Comp: React.FC; /** Frames inside the scene where the picture cuts: they dissolve too. */ cuts?: (at: (k: string) => number, end: (k: string) => number) => number[]; /** Sound effects: [frame, public/sfx name, volume]. */ sfx?: (at: (k: string) => number, end: (k: string) => number) => [number, string, number][] };
+export type Placed = { id: string; from: number; dur: number; lines: { key: string; speaker: string; from: number; dur: number; lead: number }[]; cuts: number[]; sfx: [number, string, number][]; Comp: React.FC };
 
 export const textOf = (key: string): string => WORDS[key];
 
@@ -31,8 +31,9 @@ export function place(defs: SceneDef[]): { scenes: Placed[]; total: number } {
       t += dur + 9;
     }
     const line = (k: string) => { const l = lines.find((x) => x.key.startsWith(k)); if (!l) throw new Error(`${d.id}: no line ${k}`); return l; };
-    const cuts = (d.cuts?.((k) => line(k).from, (k) => line(k).from + line(k).dur) ?? []).map(Math.ceil);
-    const s = { id: d.id, from, dur: t, lines, cuts, Comp: d.Comp };
+    const at = (k: string) => line(k).from, end = (k: string) => line(k).from + line(k).dur;
+    const cuts = (d.cuts?.(at, end) ?? []).map(Math.ceil), sfx = d.sfx?.(at, end) ?? [];
+    const s = { id: d.id, from, dur: t, lines, cuts, sfx, Comp: d.Comp };
     from += t;
     return s;
   });
@@ -111,6 +112,7 @@ export const Film: React.FC<{ scenes: Placed[] }> = ({ scenes }) => (
       <Sequence key={p.id} from={p.from} durationInFrames={p.dur} name={p.id}>
         <Ctx.Provider value={p}><p.Comp /></Ctx.Provider>
         {p.lines.map((l) => <Sequence key={l.key} from={l.from} durationInFrames={l.dur + 6}><Audio volume={LEVEL[l.speaker] ?? 1} startFrom={l.lead} src={staticFile(NARRATION[l.key].file)} /></Sequence>)}
+        {p.sfx.map(([at, name, v]) => <Sequence key={name + at} from={at}><Audio volume={v} src={staticFile(`sfx/${name}.mp3`)} /></Sequence>)}
       </Sequence>
     ))}
     {scenes.flatMap((p, i) => [...p.cuts, ...(i < scenes.length - 1 ? [p.dur] : [])].map((c) => (

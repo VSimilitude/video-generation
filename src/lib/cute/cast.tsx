@@ -72,11 +72,11 @@ export const Turned: React.FC<React.PropsWithChildren<{ yaw: number; reach: numb
   return c < 0.06 ? null : <g opacity={Math.min(1, (c - 0.06) * 6)} transform={`translate(${s * reach} 0) scale(${0.34 + 0.66 * c} 1)`}>{children}</g>;
 };
 
-export const DripArt: React.FC<{ id: string; light: Light; mood?: Mood; wave?: number; hat?: number; hatY?: number; belly?: React.ReactNode; yaw?: number }> = ({ id, light, mood, wave = 0, hat = 0, hatY = 0, belly, yaw = 0 }) => (
+export const DripArt: React.FC<{ id: string; light: Light; mood?: Mood; wave?: number; hat?: number; hatY?: number; belly?: React.ReactNode; /** Something held up in her right hand; `lift` 0..1 raises it. */ hold?: React.ReactNode; lift?: number; yaw?: number }> = ({ id, light, mood, wave = 0, hat = 0, hatY = 0, belly, hold, lift = 0, yaw = 0 }) => (
   <g>
     <g stroke="#35a5d8" strokeWidth={24} strokeLinecap="round" fill="none">
       <path d="M -86 34 q -30 14 -36 40" />
-      <path d={wave ? `M 86 26 q 42 -14 ${46 + Math.sin(wave) * 10} -62` : "M 86 34 q 30 14 36 40"} />
+      <path d={lift > 0.01 ? `M 86 26 Q ${124 + lift * 8} ${40 - lift * 50} ${122 + lift * 6} ${74 - lift * 170}` : wave ? `M 86 26 q 42 -14 ${46 + Math.sin(wave) * 10} -62` : "M 86 34 q 30 14 36 40"} />
     </g>
     <ellipse cx={-36} cy={118} rx={30} ry={17} fill="#2f98cb" /><ellipse cx={36} cy={118} rx={30} ry={17} fill="#2f98cb" />
     <Soft id={id} size={110} light={light} fill="#5ccdf0" d={hat > 0.5 && hatY < 30 ? "M 4 -96 C 60 -92 112 -46 112 22 C 112 84 62 120 0 120 C -62 120 -112 84 -112 22 C -112 -46 -56 -92 4 -96 Z" : "M 22 -142 C 26 -96 112 -52 112 22 C 112 84 62 120 0 120 C -62 120 -112 84 -112 22 C -112 -40 -26 -78 22 -142 Z"}>
@@ -84,8 +84,18 @@ export const DripArt: React.FC<{ id: string; light: Light; mood?: Mood; wave?: n
       <ellipse cx={-52} cy={-38} rx={13} ry={26} transform="rotate(34 -52 -38)" fill="#fff" opacity={0.75} />
     </Soft>
     {belly}
+    {hold && lift > 0.01 ? <g transform={`translate(${122 + lift * 6} ${74 - lift * 170})`}>{hold}<circle r={14} fill="#35a5d8" /></g> : null}
     <Turned yaw={yaw} reach={74}><CuteFace y={belly ? -26 : 20} gap={belly ? 34 : 47} r={belly ? 15 : 20} blush="#ff9fb4" ink="#173a5e" mood={mood} /></Turned>
     {hat > 0.01 ? <g transform={`translate(4 ${-66 - hatY}) rotate(${-5 + hatY * 0.05}) scale(${hat})`}><Hat /></g> : null}
+  </g>
+);
+/** A banana, standing up in the hand, curved the way a young moon is lit. */
+export const Banana: React.FC = () => (
+  <g transform="translate(-34 -62) rotate(22)">
+    <path d="M -22 -92 L -10 -96 C 58 -74 92 6 40 74 C 28 92 -6 98 -16 84 C -20 76 -8 70 2 60 C 34 26 26 -44 -20 -78 Z" fill="#ffd84a" />
+    <path d="M -14 -82 C 50 -52 70 14 14 78" stroke="#f0b52e" strokeWidth={7} fill="none" strokeLinecap="round" />
+    <path d="M -26 -104 L -10 -100 L -9 -82 L -21 -77 Z" fill="#8a6a3a" /><path d="M -16 84 C -20 76 -12 72 -6 67 L 8 86 C 0 92 -12 92 -16 84 Z" fill="#7a5230" />
+    <path d="M 40 -34 C 54 -10 54 14 46 36" stroke="#fff3b0" strokeWidth={8} fill="none" strokeLinecap="round" opacity={0.8} />
   </g>
 );
 /** A detective's cap. */

@@ -1109,3 +1109,8 @@ that ep." One episode only, about 3D itself. A working clay kit is kept in
 `src/lib/clay/` with a look test (`MoonLookTest`). Mike found those first models
 "a tad creepy and less cutesy", so the designs need another pass before use. Not
 scheduled.
+
+**Ep 7 exception to Sunny's PRECISION (Mike, 2026-12-22).** On the end card Sunny claims
+the whole tide ("That one is me! All of it! HA! HA!"), the Narrator corrects him ("About a
+third of it is you.") and the Moon takes the rest. Mike asked for it because it is
+funnier. A false claim is allowed when he is corrected in the very next line.

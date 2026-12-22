@@ -1,5 +1,5 @@
 import React from "react";
-import { DripArt, Hat, KidArt, MoonArt, RockArt, SunnyArt, VolcanoArt } from "../../lib/cute/cast";
+import { Banana, DripArt, Hat, KidArt, MoonArt, RockArt, SunnyArt, VolcanoArt } from "../../lib/cute/cast";
 import { Grain, groundY, HORIZON, House, Lawn, SKY_DEPTH, Stand } from "../../lib/cute/lawn";
 import { blink, lightOf, mixSky, pop, ramp, rnd, SKIES, track, WIDE } from "../../lib/cute/stage";
 import { breathe, darkOf, Glow, halo, hop, live, moonAt, near, ORBIT, Svg } from "./act1";
@@ -432,7 +432,7 @@ export const Scene14: React.FC = () => {
 // 15. Go and find her.
 export const Scene15: React.FC = () => {
   const s = useS(); const { f } = s;
-  const go = s.at("rc_06"), gone = go + 0.66 * (s.end("rc_06") - go), card = s.at("rc_08") - 16;
+  const go = s.at("rc_06_"), thin = s.at("rc_06b") - 14, gone = s.at("rc_06c") - 10, card = s.at("rc_08") - 16;
   if (f >= card) return <NextTime from={card} />;
   if (f < go - 6) {
     const L = lightOf(SKIES.day), up = ramp(f, 40, 60);
@@ -446,15 +446,18 @@ export const Scene15: React.FC = () => {
       </Svg>
     );
   }
-  const len = s.end("rc_06") - go;
-  const i = f < go + 0.4 * len ? 0 : f < gone ? 1 : 2;
+  const i = f < thin ? 0 : f < gone ? 1 : 2;
   const sky = [SKIES.night, mixSky(SKIES.sunset, SKIES.night, 0.62), SKIES.day][i]; const L = lightOf(sky);
+  // the banana: up it goes, beside the moon; a look at it, a look at her, a look at us
+  const up = s.end("rc_06b") + 6, lift = i === 1 ? ramp(f, up, up + 16) : 0;
+  const eyes: [number, number] = i !== 1 || f < up ? [0, -0.9] : f < up + 26 ? [0.9, -0.5] : f < up + 44 ? [0.6, -1] : [0, 0];
+  const cam = i === 1 ? track(f, [[up - 4, { x: 960, y: 550, z: 1.05 }], [up + 26, { x: 1190, y: 590, z: 1.32 }], [gone + 1, { x: 1195, y: 590, z: 1.35 }]]) : { x: 960, y: 550, z: 1.04 + (f - go) * 0.0002 };
   return (
     <Svg>
-      <Lawn f={f + 7600} cam={{ x: 960, y: 550, z: 1.04 + (f - go) * 0.0003 }} sky={sky} glint={{ x: i ? 1400 : 1060, k: i === 2 ? 0 : 0.6 }} clear={i === 1 ? { x: 1440, y: 420, r: 200 } : undefined}
+      <Lawn f={f + 7600} cam={cam} sky={sky} glint={{ x: i ? 1400 : 1060, k: i === 2 ? 0 : 0.6 }} clear={i === 1 ? { x: 1440, y: 420, r: 200 } : undefined}
         inSky={i === 2 ? null : <g transform={i ? "translate(1440 420) scale(1.35)" : "translate(1090 290) scale(1.6)"}><g transform={i ? "translate(88 34)" : undefined}>{halo(i ? 150 : 280, i ? 0.35 : 0.9)}</g><g><MoonArt id="m" phase={i ? 0.6 : 0} tilt={i ? 22 : 0} {...darkOf(sky)} mood={{ look: [-0.4, 0.6], smile: 1, shut: blink(f, 1) }} /></g></g>}>
         <Stand x={940} foot={172} s={0.95} sq={breathe(f)}><KidArt id="k" light={L} up={1.3} wave={f / 4.5} /></Stand>
-        <Stand x={1240} foot={135} sq={breathe(f, 2)}><DripArt id="d" light={L} hat={1} wave={f / 4.2} mood={{ look: [0, -0.9], shut: blink(f, 3) }} /></Stand>
+        <Stand x={1240} foot={135} sq={breathe(f, 2)}><DripArt id="d" light={L} hat={1} wave={f / 4.2} hold={<Banana />} lift={lift} mood={{ look: eyes, smile: lift > 0.5 ? 1.3 : 1, shut: lift === 0 && blink(f, 3) }} /></Stand>
         <Stand x={1540} foot={98} dy={90} w={140}><RockArt id="r" light={L} mood={{ look: [-0.2, -0.7], smile: 0.5, shut: blink(f, 5) }} /></Stand>
       </Lawn>
       <Grain />
@@ -469,11 +472,11 @@ const NextTime: React.FC<{ from: number }> = ({ from }) => {
   return (
     <Svg>
       <Lawn f={g + 8200} cam={{ x: 1000, y: 560, z: 1.05 }} sky={sky} glint={{ x: 1400, k: 0.9 }} clear={{ x: 1610, y: 270, r: 210 }}
-        inSky={<g transform="translate(1610 270) scale(1.45)">{halo(280)}<MoonArt id="m" phase={0.8} {...darkOf(sky)} mood={live(s, "moon", 1, { look: [-0.4, 0.7], smile: 0.9 })} /></g>}
+        inSky={<g transform="translate(1610 270) scale(1.45)">{halo(280)}<MoonArt id="m" phase={0.8} {...darkOf(sky)} mood={live(s, "moon", 1, { look: f > s.at("rc_09") && f < s.at("rc_11") - 8 ? [0.9, 0.8] : [-0.3, 0.5], smile: f > s.at("rc_11") ? 1 : 0.4 })} /></g>}
         front={<path d={`M -400 ${1130 - tide} ${Array.from({ length: 16 }, () => "q 45 -34 90 0 q 45 34 90 0").join(" ")} V 1500 H -400 Z`} fill="#5f74c4" opacity={0.92} />}>
         <Stand x={520} foot={98} dy={60} w={140}><RockArt id="r" light={L} mood={{ look: [0.4, 0.4], smile: 0, shut: blink(g, 5) }} /></Stand>
       </Lawn>
-      {s.talking("sunny") || f > s.at("rc_10") ? <Glow x={1940} y={720} r={420} k={ramp(f, s.at("rc_10") - 4, s.at("rc_10") + 8)} /> : null}
+      {f > s.at("rc_09") - 6 ? <Glow x={1940} y={720} r={420} k={ramp(f, s.at("rc_09") - 6, s.at("rc_09") + 8) * (1 - ramp(f, s.at("rc_10"), s.at("rc_10") + 20) * 0.65)} /> : null}
       <Letters f={g} at={10} text="Next time:" x={720} y={170} size={70} step={1} />
       <Letters f={g} at={20} text="Why does the sea" x={720} y={310} size={112} fill="#ffd45e" step={1} />
       <Letters f={g} at={34} text="go in and out?" x={720} y={440} size={112} fill="#ffd45e" step={1} />

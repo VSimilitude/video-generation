@@ -326,6 +326,10 @@ Approved by Mike on 2026-12-22 from the ep-7 stills. Episodes 1–6 keep the old
 - **No hard cuts** (Mike, 2026-12-22: jumps between days were "very jolty"). Every cut
   melts over 20 frames (`engine.tsx`); picture cuts inside a scene are listed in the
   scene's `cuts`. A jump in time gets a card in words with the moon changing above it.
+- **Big hits get a sound** (Mike, 2026-12-22): stamps, cracks, a trap. Effects are made
+  in code (`scripts/make-sfx.py`) and placed in a scene's `sfx`. Nothing under talk.
+- **Bring a good joke back once, silently.** Drip holds up a banana beside the thin moon
+  and nobody mentions it (Mike's idea; "funniest without even saying anything").
 - **An answer needs a question right before it.** Sunny's "I CAN ANSWER THAT ONE!"
   confused Mike until Drip asked first.
 - **To show somebody walking round something, move them, not the world.** Fixed camera,

@@ -145,11 +145,15 @@ export default {
     rc_04_narrator: n("Their footprints are still there. There is no wind, and no rain, so they could last for millions of years."),
     rc_05_drip: drip("This case. Is open again."),
     rc_05b_narrator: n("And try this. When the moon and Sunny are both out, hold a ball up beside her. The ball will be her shape exactly."),
-    rc_06_narrator: n("Go and find her. If she is round, wave. If she is thin, wave. And if you cannot see her at all..."),
+    rc_06_narrator: n("Go and find her. If she is round, wave."),
+    rc_06b_narrator: n("If she is thin, wave."),
+    // (Drip holds up a banana. Nobody mentions it.)
+    rc_06c_narrator: n("And if you cannot see her at all..."),
     rc_07_moon: HERE,
     rc_08_narrator: n("Next time. Why does the sea go in and out?"),
-    rc_09_moon: moon("That one is mine."),
-    rc_10_sunny: sunny("A third of it is mine!"),
-    rc_11_narrator: n("About a third. I checked."),
+    // Mike, 2026-12-22: Sunny claims it all and is corrected (his one untrue claim since ep 5)
+    rc_09_sunny: sunny("That one is me! All of it! HA! HA!"),
+    rc_10_narrator: n("About a third of it is you.", 0.92),
+    rc_11_moon: moon("The rest is mine."),
   },
 };

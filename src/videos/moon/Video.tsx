@@ -15,10 +15,10 @@ const PLACED = place([
   { id: "title", Comp: Title, items: [[0.5], "co_18_narrator", [1.8]] },
   { id: "s03", Comp: Scene3, items: [[0.6], "a1_01_drip", [0.3], "a1_02_narrator", [1.4]] },
   { id: "s04", Comp: Scene4, items: [[1.1], "a1_03_drip", "a1_04_cloudia", "a1_05_drip", [0.4], "a1_06_cloudia", [1.1], "a1_07_drip", [0.5], "a1_08_rock", "a1_09_drip", [0.5], "a1_10_rock", "a1_11_drip", [1.6], "a1_12_rock", [1.5], "a1_12b_drip", [0.5], "a1_13_sunny", "a1_14_drip", [0.8]] },
-  { id: "s05", Comp: Scene5, items: [[8.4]] },
+  { id: "s05", Comp: Scene5, sfx: () => [[196, "trap", 0.8]], items: [[8.4]] },
   { id: "later2", Comp: Later2, items: [[0.8], "a1_15_narrator", [0.9]] },
   { id: "s06", Comp: Scene6, items: [[0.9], "a1_15c_narrator", "a1_15a_sunny", "a1_15b_sunny", [0.5], "a1_16_drip", [0.4], "a1_17_moon", [0.3], "a1_18_drip", "a1_19_moon", [0.9], "a1_20_drip", [0.3]] },
-  { id: "s06b", Comp: Scene6b, cuts: (at) => [at("a1_24") - 10], items: [[0.4], "a1_21_narrator", [0.3], "a1_22_narrator", [0.2], "a1_22b_sunny", [1.9], "a1_23_narrator", [0.8], "a1_24_drip", [0.8], "a1_25_sunny", [0.6], "a1_26_drip", [0.8]] },
+  { id: "s06b", Comp: Scene6b, sfx: (_, end) => [[end("a1_22b") + 12 + 5, "stamp-big", 0.85], [end("a1_22b") + 12 + 14, "crack", 0.7]], cuts: (at) => [at("a1_24") - 10], items: [[0.4], "a1_21_narrator", [0.3], "a1_22_narrator", [0.2], "a1_22b_sunny", [1.9], "a1_23_narrator", [0.8], "a1_24_drip", [0.8], "a1_25_sunny", [0.6], "a1_26_drip", [0.8]] },
   { id: "s07", Comp: Scene7, cuts: (_, end) => [end("a2_01") + 26], items: [[0.6], "a2_01_narrator", [1.7], "a2_02_drip", [0.5], "a2_03_moon", [0.8], "a2_04_drip", [0.8], "a2_05_moon", [1.1]] },
   { id: "s08", Comp: Scene8, items: [[0.8], "a2_06_narrator", [2.2], "a2_07_drip", [2.6], "a2_08_moon", [1.4], "a2_09_drip", [0.4], "a2_10_moon", [0.9], "a2_11_drip", [0.8]] },
   { id: "s09", Comp: Scene9, cuts: (at) => [at("a2_15") - 8], items: [[1.4], "a2_12_drip", [0.9], "a2_13_rock", [1.2], "a2_14_drip", [0.4], "a2_15_narrator", [0.9], "a2_16_drip", [1.3], "a2_17_drip", [1.3], "a2_18_drip", [1.3], "a2_19_drip", [1.3], "a2_20_drip", [0.8], "a2_21_rock", [0.4], "a2_22_drip", [0.9], "a2_23_narrator", [0.5]] },
@@ -27,9 +27,9 @@ const PLACED = place([
   { id: "s11", Comp: Scene11, items: [[0.6], "a2_42b_narrator", [0.5], "a2_43_drip", [4.6], "a2_44_moon", [1.9], "a2_45_rock", [1.3]] },
   { id: "later3", Comp: Later3, items: [[0.8], "a3_01_narrator", [1.1]] },
   { id: "s12", Comp: Scene12, items: [[1.4], "a3_02_drip", [0.4], "a3_03_narrator", [0.8], "a3_04_drip", [1], "a3_05_drip", [1.6], "a3_06_drip", [0.8], "a3_07_moon", [1.3], "a3_08_drip", [0.5], "a3_09_narrator", [1.1]] },
-  { id: "s13", Comp: Scene13, cuts: (_, end) => { const g = (end("a3_10") - 50) / 3; return [50 + g, 50 + 2 * g, end("a3_10") + 18]; }, items: [[0.4], "a3_10_narrator", [1.4], "a3_11_moon", [0.4], "a3_12_moon", [0.6], "a3_13_drip", [2.4]] },
+  { id: "s13", Comp: Scene13, sfx: (_, end) => [[end("a3_13") + 16 + 5, "stamp", 0.85]], cuts: (_, end) => { const g = (end("a3_10") - 50) / 3; return [50 + g, 50 + 2 * g, end("a3_10") + 18]; }, items: [[0.4], "a3_10_narrator", [1.4], "a3_11_moon", [0.4], "a3_12_moon", [0.6], "a3_13_drip", [2.4]] },
   { id: "s14", Comp: Scene14, items: [[0.8], "rc_01_narrator", [1.2], "rc_02_narrator", [2.2], "rc_03_moon", [0.9], "rc_04_narrator", [2.2], "rc_05_drip", [1]] },
-  { id: "s15", Comp: Scene15, cuts: (at, end) => { const a = at("rc_06"), n = end("rc_06") - a; return [a - 6, a + 0.4 * n, a + 0.66 * n, at("rc_08") - 16]; }, items: [[0.5], "rc_05b_narrator", [1], "rc_06_narrator", [0.7], "rc_07_moon", [1.5], "rc_08_narrator", [0.5], "rc_09_moon", [0.2], "rc_10_sunny", [0.3], "rc_11_narrator", [2.8]] },
+  { id: "s15", Comp: Scene15, cuts: (at) => [at("rc_06_") - 6, at("rc_06b") - 14, at("rc_06c") - 10, at("rc_08") - 16], items: [[0.5], "rc_05b_narrator", [1], "rc_06_narrator", [1], "rc_06b_narrator", [3.1], "rc_06c_narrator", [0.7], "rc_07_moon", [1.5], "rc_08_narrator", [0.5], "rc_09_sunny", [0.8], "rc_10_narrator", [0.8], "rc_11_moon", [2.8]] },
 ]);
 export const SCENES = PLACED.scenes;
 export const timeline = () => ({ durationInFrames: PLACED.total });
