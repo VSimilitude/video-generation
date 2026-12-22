@@ -37,6 +37,9 @@ export function place(defs: SceneDef[]): { scenes: Placed[]; total: number } {
   return { scenes, total: from };
 }
 
+/** Evens out the engines (measured, LUFS): everyone near -24, Sunny a little over. The publish step sets the final level. */
+const LEVEL: Record<string, number> = { narrator: 0.87, sunny: 0.62, moon: 1, drip: 0.8, cloudia: 0.95, rock: 0.78 };
+
 const Ctx = createContext<Placed | null>(null);
 export type S = {
   f: number; dur: number;
@@ -74,7 +77,7 @@ export const Film: React.FC<{ scenes: Placed[] }> = ({ scenes }) => (
     {scenes.map((p) => (
       <Sequence key={p.id} from={p.from} durationInFrames={p.dur} name={p.id}>
         <Ctx.Provider value={p}><p.Comp /></Ctx.Provider>
-        {p.lines.map((l) => <Sequence key={l.key} from={l.from} durationInFrames={l.dur + 6}><Audio startFrom={l.lead} src={staticFile(NARRATION[l.key].file)} /></Sequence>)}
+        {p.lines.map((l) => <Sequence key={l.key} from={l.from} durationInFrames={l.dur + 6}><Audio volume={LEVEL[l.speaker] ?? 1} startFrom={l.lead} src={staticFile(NARRATION[l.key].file)} /></Sequence>)}
       </Sequence>
     ))}
   </AbsoluteFill>

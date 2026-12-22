@@ -188,7 +188,7 @@ const RockWalk: React.FC = () => {
         <g transform="translate(0 208)"><rect x={-172} y={-30} width={344} height={62} rx={31} fill="#fffaf0" /><text y={14} textAnchor="middle" fontFamily="LBW Book Fredoka" fontWeight={600} fontSize={38} fill="#2b2440">what Drip sees</text></g>
       </g>
       <Grain />
-      <Says by={{ drip: { x: side ? 235 : Math.min(1660, d.x + 320), y: side ? 790 : d.y - 120, tx: d.x, ty: d.y - 130 * d.k, max: 18 }, rock: { x: 1180, y: 330, tx: 1000, ty: 600 } }} />
+      <Says by={{ drip: side ? { x: 225, y: 800, tx: d.x, ty: d.y - 130 * d.k, max: 18 } : d.x > 1230 ? { x: 1290, y: 440, tx: d.x, ty: d.y - 260 * d.k, max: 18 } : { x: d.x + 440, y: d.y - 90, tx: d.x + 60, ty: d.y - 130 * d.k, max: 18 }, rock: { x: 1180, y: 330, tx: 1000, ty: 600 } }} />
     </Svg>
   );
 };
@@ -326,7 +326,7 @@ export const Scene12: React.FC = () => {
         <Stand x={1190} foot={135} sq={breathe(f, 2)} lift={hop(f, s.at("a3_02"), 90)}><DripArt id="d" light={L} hat={1} wave={f > s.at("a3_02") && f < s.at("a3_03") ? f / 4 : 0} mood={live(s, "drip", 3, { look: [0.7, -0.8] })} /></Stand>
       </Lawn>
       <Grain />
-      <Says by={{ a3_02: near(cam, 1230, 790, 380, -70), a3_04: { x: 1660, y: 800, tx: 1310, ty: 850, max: 18 }, drip: near(cam, 1230, 790, 400, -60), moon: near(cam, mx, my + 100, -560, -140, SKY_DEPTH) }} />
+      <Says by={{ a3_02: near(cam, 1230, 790, 380, -70), a3_04: { x: 1690, y: 800, tx: 1310, ty: 850, max: 18, size: 44 }, drip: near(cam, 1230, 790, 400, -60), moon: near(cam, mx, my + 100, -560, -140, SKY_DEPTH) }} />
     </Svg>
   );
 };
@@ -346,7 +346,7 @@ export const Scene13: React.FC = () => {
     return (
       <Svg>
         <Lawn f={f + 5200 + i * 300} cam={{ x: 960, y: 560, z: 1.06 + Math.max(0, lf) * 0.0004 }} sky={sky} glint={{ x: pos[0] - 30, k: 0.5 }} clear={{ x: pos[0], y: pos[1], r: 210 }}
-          inSky={<g transform={`translate(${pos[0]} ${pos[1]}) scale(1.4)`}>{halo(260, 0.6)}<g transform={`rotate(${[22, 0, -8][i]})`}><MoonArt id="m" phase={P} {...darkOf(sky)} mood={{ look: [-0.5, 0.7], smile: 0.8, shut: blink(f, 1) }} /></g></g>}>
+          inSky={<g transform={`translate(${pos[0]} ${pos[1]}) scale(1.4)`}><g transform={`translate(${[88, 45, 10][i]} ${[34, 0, 0][i]})`}>{halo([150, 220, 260][i], [0.35, 0.55, 0.6][i])}</g><g transform={`rotate(${[22, 0, -8][i]})`}><MoonArt id="m" phase={P} {...darkOf(sky)} mood={{ look: [-0.5, 0.7], smile: 0.8, shut: blink(f, 1) }} /></g></g>}>
           <WashingLine f={f} n={5 + i} list={[0, 0.13, 0.25, 0.4, 0.6, 0.75, 0.88, 0]} />
           <Stand x={900} foot={172} s={0.95} sq={breathe(f)}><KidArt id="k" light={L} up={1.3} wave={f / 4.2} /></Stand>
           <Stand x={1200} foot={135} sq={breathe(f, 2)}><DripArt id="d" light={L} hat={1} wave={f / 4.6} mood={{ look: [0.1, -0.9], shut: blink(f, 3) }} /></Stand>
@@ -434,7 +434,7 @@ export const Scene15: React.FC = () => {
   return (
     <Svg>
       <Lawn f={f + 7600} cam={{ x: 960, y: 550, z: 1.04 + (f - go) * 0.0003 }} sky={sky} glint={{ x: i ? 1400 : 1060, k: i === 2 ? 0 : 0.6 }} clear={i === 1 ? { x: 1440, y: 420, r: 200 } : undefined}
-        inSky={i === 2 ? null : <g transform={i ? "translate(1440 420) scale(1.35)" : "translate(1090 290) scale(1.6)"}>{halo(280, i ? 0.4 : 0.9)}<g transform={`rotate(${i ? 22 : 0})`}><MoonArt id="m" phase={i ? 0.6 : 0} {...darkOf(sky)} mood={{ look: [-0.4, 0.6], smile: 1, shut: blink(f, 1) }} /></g></g>}>
+        inSky={i === 2 ? null : <g transform={i ? "translate(1440 420) scale(1.35)" : "translate(1090 290) scale(1.6)"}><g transform={i ? "translate(88 34)" : undefined}>{halo(i ? 150 : 280, i ? 0.35 : 0.9)}</g><g transform={`rotate(${i ? 22 : 0})`}><MoonArt id="m" phase={i ? 0.6 : 0} {...darkOf(sky)} mood={{ look: [-0.4, 0.6], smile: 1, shut: blink(f, 1) }} /></g></g>}>
         <Stand x={940} foot={172} s={0.95} sq={breathe(f)}><KidArt id="k" light={L} up={1.3} wave={f / 4.5} /></Stand>
         <Stand x={1240} foot={135} sq={breathe(f, 2)}><DripArt id="d" light={L} hat={1} wave={f / 4.2} mood={{ look: [0, -0.9], shut: blink(f, 3) }} /></Stand>
         <Stand x={1540} foot={98} dy={90} w={140}><RockArt id="r" light={L} mood={{ look: [-0.2, -0.7], smile: 0.5, shut: blink(f, 5) }} /></Stand>

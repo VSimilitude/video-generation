@@ -84,7 +84,7 @@ export const Title: React.FC = () => {
     <Svg>
       <defs><radialGradient id="tbg" cy=".45"><stop offset="0" stopColor="#6457ae" /><stop offset="1" stopColor="#1f1c52" /></radialGradient></defs>
       <rect width={1920} height={1080} fill="url(#tbg)" /><Stars f={f} />
-      <g transform={`translate(960 330) scale(${2.5 + f * 0.0015})`}>{halo(230, 1 - eat)}<MoonArt id="m" phase={eat} darkK={0} mood={{ look: [0, 0.3], smile: 0.4, shut: blink(f, 2) }} /></g>
+      <g transform={`translate(960 330) scale(${2.5 + f * 0.0015})`}><g transform={`translate(${-eat * 200} 0)`}>{halo(230, 1 - eat * 1.7)}</g><MoonArt id="m" phase={eat} darkK={0} mood={{ look: [0, 0.3], smile: 0.4, shut: blink(f, 2) }} /></g>
       <Letters f={f} at={4} text="The Case of the" x={960} y={740} size={104} />
       <Letters f={f} at={16} text="Missing Moon" x={960} y={920} size={186} fill="#ffd45e" />
       <g transform={`translate(${1560 + (1 - pop(f, 34, 20)) * 500} 400) rotate(-8) scale(1.5)`}><DripArt id="d" light={{ x: -0.6, y: -0.8, shade: "#2a2466", rim: "#fff3cf", k: 0.8 }} hat={1} mood={{ look: [-0.7, -0.6], smile: 0.5, shut: blink(f, 4) }} /></g>
@@ -198,7 +198,7 @@ export const Scene6: React.FC = () => {
         <Stand x={1240} foot={135} sq={breathe(f, 2)} lift={hop(f, half, 90) + hop(f, idea, 70)}><DripArt id="d" light={L} hat={1} wave={f > half ? f / 4 : 0} mood={live(s, "drip", 3, { look: [-0.1, f > idea + 20 ? 0 : -0.9], brow: f < idea ? -0.6 : 0.8, smile: f < idea ? -0.2 : 1 })} /></Stand>
       </Lawn>
       <Grain />
-      <Says by={{ sunny: near(cam, 560, sy + 40, 380, 130, SKY_DEPTH, { max: 24 }), moon: near(cam, 1180, 290, 500, 10, SKY_DEPTH), drip: near(cam, 1240, 800, 400, -190), a1_20: { x: 1610, y: 420, tx: 1130, ty: 640, max: 20 } }} />
+      <Says by={{ sunny: near(cam, 560, sy + 40, 380, 130, SKY_DEPTH, { max: 24 }), moon: near(cam, 1180, 290, 500, 10, SKY_DEPTH), a1_17: near(cam, 1180, 300, 345, 10, SKY_DEPTH), drip: near(cam, 1240, 800, 400, -190), a1_20: { x: 1610, y: 420, tx: 1130, ty: 640, max: 20 } }} />
     </Svg>
   );
 };
