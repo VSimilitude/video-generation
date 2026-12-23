@@ -1,16 +1,17 @@
 """Put an unfinished film where only Mike can see it: the Mac's private pages, over Tailscale.
   python3 scripts/draft-page.py <CompositionId> "<Title>" ["what changed in this cut"]
 Takes out/<Id>.mp4. Page: https://xenon.tail5d1cb3.ts.net/drafts/ ; his notes, each with the time in
-the film, land in ~/workarea/project-data/private-pages/state/drafts/<Id>.json."""
+the film, land in ~/workarea/project-data/private-pages/state/drafts/<id, lowercase>.json."""
 import html, json, pathlib, subprocess, sys, time
 cid, title = sys.argv[1:3]; news = sys.argv[3] if len(sys.argv) > 3 else ""
 root = pathlib.Path.home() / "workarea/project-data/private-pages/sites/drafts"; root.mkdir(parents=True, exist_ok=True)
-stamp = time.strftime("%Y%m%d-%H%M"); film = root / f"{cid}-{stamp}.mp4"
-# picture untouched, index first, sound at phone loudness
-subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", f"out/{cid}.mp4", "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(film)], check=True)
-subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-ss", "38", "-i", str(film), "-frames:v", "1", "-vf", "scale=1280:-1", str(root / f"{cid}.jpg")], check=True)
 listing = root / "drafts.json"; d = json.loads(listing.read_text()) if listing.exists() else {}
-d[cid] = {"title": title, "file": film.name, "cut": time.strftime("%-d %B, %H:%M"), "news": news}; listing.write_text(json.dumps(d, indent=1))
+if "--page-only" not in sys.argv:
+    stamp = time.strftime("%Y%m%d-%H%M"); film = root / f"{cid}-{stamp}.mp4"
+    # picture untouched, index first, sound at phone loudness
+    subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", f"out/{cid}.mp4", "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(film)], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-ss", "38", "-i", str(film), "-frames:v", "1", "-vf", "scale=1280:-1", str(root / f"{cid}.jpg")], check=True)
+    d[cid] = {"title": title, "file": film.name, "cut": time.strftime("%-d %B, %H:%M"), "news": news}; listing.write_text(json.dumps(d, indent=1))
 e = html.escape
 cards = "".join(f'''<section data-id="{e(k)}"><h2>{e(v["title"])}</h2><p>Cut of {e(v["cut"])}{". " + e(v["news"]) if v["news"] else ""}</p>
 <video controls playsinline preload="metadata" poster="{e(k)}.jpg" src="{e(v["file"])}"></video>
@@ -24,12 +25,12 @@ ul{{list-style:none;padding:0;margin:0}}li{{background:var(--card);border:1px so
 li button{{padding:6px 10px}}textarea{{font:inherit;color:inherit;background:none;border:0;width:100%;min-height:52px;resize:vertical;outline-offset:4px}}.saved{{min-height:1.4em}}
 </style></head><body><main><h1>Drafts</h1><p>Films that are not out yet. Tap a note's time to jump back there.</p>{cards}</main><script>
 const t=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
-document.querySelectorAll("section").forEach(async sec=>{{const id=sec.dataset.id,v=sec.querySelector("video"),b=sec.querySelector(".add"),ul=sec.querySelector("ul"),st=sec.querySelector(".saved"),api="/api/drafts/state/"+id;let N=[],h;
-const save=()=>{{clearTimeout(h);st.textContent="Saving";h=setTimeout(async()=>{{try{{const r=await fetch(api,{{method:"PUT",headers:{{"Content-Type":"application/json"}},body:JSON.stringify({{cut:v.getAttribute("src"),notes:N}})}});if(!r.ok)throw 0;st.textContent="Saved"}}catch(e){{st.textContent="Not saved. Is Tailscale on?"}}}},600)}};
+document.querySelectorAll("section").forEach(async sec=>{{const id=sec.dataset.id,v=sec.querySelector("video"),b=sec.querySelector(".add"),ul=sec.querySelector("ul"),st=sec.querySelector(".saved"),api="/api/drafts/state/"+id.toLowerCase(),keep="draft-notes-"+id;let N=[],h;
+const save=()=>{{try{{localStorage.setItem(keep,JSON.stringify(N))}}catch(e){{}}clearTimeout(h);st.textContent="Saving";h=setTimeout(async()=>{{try{{const r=await fetch(api,{{method:"PUT",headers:{{"Content-Type":"application/json"}},body:JSON.stringify({{cut:v.getAttribute("src"),notes:N}})}});if(!r.ok)throw 0;st.textContent="Saved"}}catch(e){{st.textContent="Not saved. Is Tailscale on?"}}}},600)}};
 const row=n=>{{const li=document.createElement("li"),j=document.createElement("button"),x=document.createElement("textarea"),d=document.createElement("button");j.textContent=t(n.at);j.onclick=()=>{{v.currentTime=n.at;v.play()}};x.value=n.text;x.setAttribute("aria-label","Note at "+t(n.at));x.oninput=()=>{{n.text=x.value;save()}};d.textContent="Remove";d.onclick=()=>{{N=N.filter(m=>m!==n);li.remove();save()}};li.append(j,x,d);ul.append(li);return x}};
 v.ontimeupdate=()=>b.querySelector("b").textContent=t(v.currentTime);
 b.onclick=()=>{{v.pause();const n={{at:Math.round(v.currentTime*10)/10,text:""}};N.push(n);row(n).focus()}};
-try{{const r=await fetch(api);if(r.ok){{N=(await r.json()).notes||[];N.forEach(row)}}}}catch(e){{}}}});
+try{{const r=await fetch(api);if(r.ok)N=(await r.json()).notes||[];else throw 0}}catch(e){{try{{N=JSON.parse(localStorage.getItem(keep))||[]}}catch(e){{}}if(N.length)save()}}N.forEach(row)}});
 </script></body></html>'''
 (root / "site.json").write_text(json.dumps({"title": "Drafts"})); tmp = root / ".index.tmp"; tmp.write_text(page); tmp.rename(root / "index.html")
-print("https://xenon.tail5d1cb3.ts.net/drafts/", film.name, round(film.stat().st_size / 1e6), "MB")
+print("https://xenon.tail5d1cb3.ts.net/drafts/", d[cid]["file"])
