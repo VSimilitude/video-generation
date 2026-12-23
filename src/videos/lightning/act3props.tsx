@@ -188,15 +188,15 @@ const RING = TINY.map((t, i) => (t.ring ? i : -1)).filter((i) => i >= 0);
 /** PuffArt's lit halo is wide enough to wash out whoever sits next to him: in a crowd the path glows instead. */
 const NoHalo: React.FC = () => <style>{`.nohalo circle[r="210"] { display: none; }`}</style>;
 export const TinyPuffs: React.FC<{ f: number; reach: number; jump: number; from: number }> = ({ f, reach, jump, from }) => {
-  const out = pop(f, jump, 22), gone = ramp(f, jump + 12, jump + 30);
+  const out = pop(f, jump, 34), gone = ramp(f, jump + 20, jump + 46);
   if (gone >= 1 || f < from) return null;
   return (
     <g opacity={1 - gone} className={out < 0.4 ? "nohalo" : undefined}><NoHalo />
       {TINY.map((t, i) => {
         const on = reach * 0.8 > t.far, ri = RING.indexOf(i), a = (ri / RING.length) * Math.PI * 2 + 0.3, side = i % 2 ? 1 : -1;
-        const to: Pt = ri >= 0 ? [BOOM_AT[0] + Math.cos(a) * 118, BOOM_AT[1] + Math.sin(a) * 118] : [t.x + t.n[0] * side * 175, t.y + t.n[1] * side * 175];
+        const to: Pt = ri >= 0 ? [BOOM_AT[0] + Math.cos(a) * 165, BOOM_AT[1] + Math.sin(a) * 165] : [t.x + t.n[0] * side * 290, t.y + t.n[1] * side * 290];
         const x = t.x + (to[0] - t.x) * out, y = t.y + (to[1] - t.y) * out;
-        return <g key={i} transform={`translate(${x} ${y}) scale(${(on ? 0.23 : 0.19) + 0.15 * out})`} opacity={on ? 1 : 0.85}><PuffArt id={`ty${i}`} state={on ? "lit" : "dim"} cheeks={0} t={i} rush={0} mood={{ look: on ? [0, -0.4] : [-0.6, 1.4], open: out > 0.1 ? 0.9 : on ? 0.4 : 0, brow: on ? 0.5 : undefined }} /></g>;
+        return <g key={i} transform={`translate(${x} ${y}) scale(${(on ? 0.23 : 0.19) + 0.3 * out})`} opacity={on ? 1 : 0.85}><PuffArt id={`ty${i}`} state={on ? "lit" : "dim"} cheeks={0} t={i} rush={0} mood={{ look: on ? [0, -0.4] : [-0.6, 1.4], open: out > 0.1 ? 0.9 : on ? 0.4 : 0, brow: on ? 0.5 : undefined }} /></g>;
       })}
     </g>
   );
@@ -274,4 +274,29 @@ export const MoreSea: React.FC<{ cam: Cam }> = ({ cam }) => {
   const z = 0.6 * (1 + (cam.z - 1) * 0.35), bg: Cam = { x: SPOT.pole - ((TIP[0] - cam.x) * cam.z) / z, y: 205 + (cam.y - 540) * 0.3, z };
   const d = SKY_DEPTH, k = 1 + (bg.z - 1) * d;
   return <g transform={`translate(${960 + (bg.x - 960) * d} ${540 + (bg.y - 540) * d}) scale(${1 / k}) translate(-960 -540)`}><g transform={layerTransform(bg, 0.5)}><rect x={2700} y={HORIZON} width={3500} height={900} fill="url(#Lsea)" /></g></g>;
+};
+
+// --- the footage, on a bedsheet ---------------------------------------------
+
+const SHEET = { x: 560, y: 74, w: 860, h: 950 };
+/** A white sheet pegged to a line; it drops open at `drop`, sways a little, and shows whatever is inside. */
+export const Bedsheet: React.FC<React.PropsWithChildren<{ f: number; drop: number; glow?: number }>> = ({ f, drop, glow = 0, children }) => {
+  const open = pop(f, drop, 30), sway = Math.sin(f / 31) * 0.35, b = 26;
+  const hem = (i: number) => Math.sin(f / 17 + i * 1.3) * 5;
+  const n = 6, w = SHEET.w + b * 2, h = SHEET.h + b * 2;
+  const edge = Array.from({ length: n }, (_, i) => `q ${-w / n / 2} ${14 + hem(i)} ${-w / n} 0`).join(" ");
+  return (
+    <div style={{ position: "absolute", inset: 0, transformOrigin: "990px 40px", transform: `rotate(${sway}deg)` }}>
+      <svg viewBox="0 0 1920 1080" width={1920} height={1080} style={{ position: "absolute", overflow: "visible" }}>
+        <path d="M -60 30 Q 990 74 1980 22" stroke="#e9e2f4" strokeWidth={7} fill="none" />
+        <g transform={`translate(${SHEET.x - b} ${SHEET.y - b}) scale(1 ${Math.max(0.02, open)})`}>
+          <path d={`M 0 0 H ${w} V ${h - 10} ${edge} Z`} fill="#0d0b20" opacity={0.35} transform="translate(12 16)" />
+          <path d={`M 0 0 H ${w} V ${h - 10} ${edge} Z`} fill={glow > 0.02 ? "#ffffff" : "#f4effb"} />
+          <path d={`M 6 6 V ${h - 14} M ${w - 6} 6 V ${h - 14}`} stroke="#cfc4e6" strokeWidth={9} strokeLinecap="round" opacity={0.7} />
+        </g>
+        {[0.04, 0.5, 0.96].map((k) => <g key={k} transform={`translate(${SHEET.x - b + w * k} ${SHEET.y - b - 4})`}><rect x={-9} y={-24} width={18} height={52} rx={6} fill="#e9b35d" /><rect x={-9} y={-4} width={18} height={6} fill="#b9803a" /></g>)}
+      </svg>
+      <div style={{ position: "absolute", left: SHEET.x, top: SHEET.y, width: SHEET.w, height: SHEET.h, borderRadius: 10, overflow: "hidden", transformOrigin: "50% 0", transform: `scaleY(${Math.max(0.02, open)})` }}>{children}</div>
+    </div>
+  );
 };

@@ -6,7 +6,7 @@ import React from "react";
 // every body is lit from one direction (lx, ly) with a soft shade and a warm rim.
 
 export type Light = { x: number; y: number; shade: string; rim: string; k?: number };
-export type Mood = { look?: [number, number]; open?: number; smile?: number; shut?: boolean; brow?: number };
+export type Mood = { look?: [number, number]; open?: number; smile?: number; shut?: boolean; brow?: number; /** An open mouth that is not a smile. */ frown?: boolean };
 
 /** A lit shape: flat colour, soft shade away from the light, soft rim toward it. */
 export const Soft: React.FC<{ id: string; d: string; fill: string; light: Light; size: number; children?: React.ReactNode }> = ({ id, d, fill, light, size, children }) => {
@@ -55,7 +55,7 @@ export const CuteFace: React.FC<{ y?: number; gap: number; r: number; ink?: stri
         </g>
       ))}
       {o > 0.05 ? (
-        <g transform={`translate(0 ${r * 0.75})`}>
+        <g transform={mood.frown ? `translate(0 ${r * (1.35 + o * 0.9)}) scale(.8 -.72)` : `translate(0 ${r * 0.75})`}>
           <path d={`M ${-w} 0 Q 0 ${r * 0.18} ${w} 0 Q ${w * 0.9} ${r * (0.6 + o * 1.3)} 0 ${r * (0.6 + o * 1.3)} Q ${-w * 0.9} ${r * (0.6 + o * 1.3)} ${-w} 0 Z`} fill="#7a2f45" stroke={ink} strokeWidth={r * 0.14} strokeLinejoin="round" />
           <ellipse cy={r * (0.42 + o * 1.05)} rx={w * 0.5} ry={r * 0.26 * (0.5 + o)} fill="#ff8f96" />
         </g>

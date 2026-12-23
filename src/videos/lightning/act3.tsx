@@ -4,7 +4,7 @@ import { DripArt, type Light, type Mood } from "../../lib/cute/cast";
 import { Grain, groundY } from "../../lib/cute/lawn";
 import { FONT, lightOf, mixSky, pop, ramp, track, type Cam } from "../../lib/cute/stage";
 import { Rock, Rodney } from "./act1";
-import { along, axisX, Daisy, BOOM_AT, bobAt, fidget, glide, HERO, Inside, LeftyHand, leftyWith, MoreSea, RodneyHand, RodneyUp, Runner, shiver, Strain, TinyPuffs, wayWith, Wrigglers } from "./act3props";
+import { along, axisX, Bedsheet, Daisy, BOOM_AT, bobAt, fidget, glide, HERO, Inside, LeftyHand, leftyWith, MoreSea, RodneyHand, RodneyUp, Runner, shiver, Strain, TinyPuffs, wayWith, Wrigglers } from "./act3props";
 import { RodneyArt, SparkHand, type Bend, type Pt } from "./cast";
 import { BoomArt } from "./castMore";
 import { Says, useS, type S } from "./engine";
@@ -183,7 +183,7 @@ const Lit: React.FC<{ s: S; t: { out: number; full: number; ring: number; last: 
   const { f } = s, jump = full + 10, bye = s.at("a3_15"), well = s.at("a3_16"), up = s.at("a3_14"), ups = s.at("a3_19"), quest = s.at("a3_23"), ans = s.at("a3_24"), more = s.at("a3_25");
   const cam = glide2(f, [
     [[out - 2, { x: 1085, y: 132, z: 5 }], [out + 34, { x: 1130, y: 150, z: 1.5 }], [out + 70, { x: 1270, y: 160, z: 0.8 }], [full, FULL]],
-    [[jump - 4, FULL], [jump + 26, { x: 1240, y: 60, z: 0.8 }], [up - 34, { x: 1230, y: 60, z: 0.84 }], [up + 4, FULL], [bye - 22, FULL], [bye + 6, TALK]],
+    [[jump - 4, FULL], [jump + 24, { x: 1190, y: 10, z: 1.42 }], [up - 34, { x: 1188, y: 0, z: 1.52 }], [up + 4, FULL], [bye - 22, FULL], [bye + 6, TALK]],
     [[well - 4, TALK], [s.end("a3_16") + 16, SHAKE], [s.at("a3_17") - 2, SHAKE]],
     [[ring - 34, SHAKE], [ring - 4, { ...DUO, x: 1440, z: 1.05 }], [s.end("a3_20"), { ...DUO, x: 1450, z: 1.08 }], [quest + 10, DUO], [ans - 6, { ...DUO, z: 1.32 }], [last, { ...DUO, z: 1.36 }], [last + 24, { ...DUO, z: 1.34 }]],
     [[more - 14, { ...DUO, z: 1.34 }], [more + 34, FULL]],
@@ -291,28 +291,33 @@ export const Scene9: React.FC = () => {
 type Frame = { k: number; x: number; y: number };
 /** One part of the footage, from film frame `from`. Each part of the file is longer than it needs to be. */
 const Clip: React.FC<{ from: number; to: number; start: number }> = ({ from, to, start }) => (
-  <Sequence from={from} durationInFrames={Math.max(1, to - from)} layout="none"><OffthreadVideo muted src={staticFile(FOOTAGE.src)} startFrom={start} style={{ position: "absolute", left: 480, top: 0, width: 960, height: 1084, maskImage: "linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent)", WebkitMaskImage: "linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent)" }} /></Sequence>
+  <Sequence from={from} durationInFrames={Math.max(1, to - from)} layout="none"><OffthreadVideo muted src={staticFile(FOOTAGE.src)} startFrom={start} style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", objectFit: "cover" }} /></Sequence>
 );
 // 9b. Somebody filmed one.
 export const Scene9b: React.FC = () => {
   const s = useS(); const { f } = s;
   if (f < s.cuts[0]) {
     const cam = track(f, [[0, { x: 1300, y: -130, z: 1.25 }], [s.cuts[0], { x: 1290, y: -140, z: 1.4 }]]), say = s.at("a3_30");
-    return <Svg><Garden f={f * 1.6} cam={cam} sky={FAST} cover={1} wind={0.7} rodney={<Rodney s={s} L={lightOf(FAST)} tie={-10} look={f < say - 4 ? [-1.2, 0.9] : f < s.end("a3_30") ? [-0.4, 1.7] : [0.3, -0.9]} brow={f < s.end("a3_30") ? -0.5 : 0.7} smile={f < s.end("a3_30") + 4 ? -0.5 : 0.2} />} /><Rain f={f} cam={cam} amount={0.7} /><Grain /><Says by={{ rodney: near(cam, RODNEY.x, RODNEY.y, 500, -150) }} /></Svg>;
+    return <Svg><Garden f={f * 1.6} cam={cam} sky={FAST} cover={1} wind={0.7} rodney={<RodneyArt id="ro" light={lightOf(FAST)} tie={-10} mood={live(s, "rodney", 2, { look: f < say - 4 ? [-1.2, 0.9] : f < s.end("a3_30") ? [-0.4, 1.7] : [0.3, -0.9], frown: true, brow: f < s.end("a3_30") ? -0.5 : 0.7, smile: f < s.end("a3_30") + 4 ? -0.5 : 0.2 })} />} /><Rain f={f} cam={cam} amount={0.7} /><Grain /><Says by={{ rodney: near(cam, RODNEY.x, RODNEY.y, 500, -150) }} /></Svg>;
   }
   const eyes = s.beat("eyes"), slowed = s.beat("slowed"), roofs = s.beat("roofs"), win = s.beat("win"), say = s.at("a3_34"), peek = pop(f, say - 18, 22), flare = ramp(f, win, win + 20) * (1 - 0.6 * ramp(f, win + 40, win + 80));
   // in on the roofs while they reach; out again for the bolt
   const v: Frame = track(f, [[roofs, { k: 1, x: 0, y: 0 }], [roofs + 46, { k: 1.62, x: 120, y: -430 }], [win - 14, { k: 1.68, x: 120, y: -460 }], [win + 16, { k: 1, x: 0, y: 0 }]]);
   // the night a little lifted while we wait, and while the faint sparks are what matters; as filmed whenever it is bright
-  const bolt = eyes + FOOTAGE.bolt, night = 1 + 1.4 * (1 - ramp(f, bolt - 8, bolt - 1)) + 0.5 * ramp(f, roofs, roofs + 40) * (1 - ramp(f, win - 16, win));
+  const drop = s.cuts[0] + 4, bolt = eyes + FOOTAGE.bolt, night = 1 + 1.4 * (1 - ramp(f, bolt - 8, bolt - 1)) + 0.5 * ramp(f, roofs, roofs + 40) * (1 - ramp(f, win - 16, win));
   return (
-    <AbsoluteFill style={{ background: "linear-gradient(#131313, #161616 60%, #090909)" }}>
-      <AbsoluteFill style={{ transformOrigin: "860px 560px", transform: `translate(${v.x}px, ${v.y * 0.6}px) scale(${v.k})`, filter: `brightness(${night.toFixed(3)})` }}>
-        <Clip from={eyes} to={slowed} start={FOOTAGE.eyes} /><Clip from={slowed} to={win} start={FOOTAGE.slowed} /><Clip from={win} to={s.dur + 40} start={FOOTAGE.flash} />
-      </AbsoluteFill>
+    <AbsoluteFill>
+      {/* shown on a bedsheet, pegged to a line across the storm */}
+      <Svg><Garden f={f * 1.6} cam={{ x: 2120, y: 60, z: 1.05 }} sky={FAST} cover={1} wind={0.5} rodney={null} /><rect width={1920} height={1080} fill="#17132f" opacity={0.42 + 0.16 * ramp(f, drop, drop + 30)} /></Svg>
+      <Bedsheet f={f} drop={drop} glow={flare}>
+        <AbsoluteFill style={{ background: "#0d0d0f" }} />
+        <AbsoluteFill style={{ transformOrigin: "50% 55%", transform: `translate(${v.x * 0.45}px, ${v.y * 0.5}px) scale(${v.k})`, filter: `brightness(${(night * 1.3).toFixed(3)})` }}>
+          <Clip from={eyes} to={slowed} start={FOOTAGE.eyes} /><Clip from={slowed} to={win} start={FOOTAGE.slowed} /><Clip from={win} to={s.dur + 40} start={FOOTAGE.flash} />
+        </AbsoluteFill>
+      </Bedsheet>
       <Svg>
         {/* the credit is there from the first frame of the footage to the last */}
-        <g fontFamily={FONT} fontWeight={500} fontSize={28} textAnchor="end"><text x={1884} y={1048} fill="#000" stroke="#000" strokeWidth={7} strokeLinejoin="round" opacity={0.6}>{FOOTAGE.credit}</text><text x={1884} y={1048} fill="#fff" opacity={0.88}>{FOOTAGE.credit}</text></g>
+        <g fontFamily={FONT} fontWeight={500} fontSize={27}>{FOOTAGE.credit.split(", CC").map((t, i) => (i ? `CC${t}` : t)).map((t, i) => <g key={i}><text x={1476} y={992 + i * 36} fill="#000" stroke="#000" strokeWidth={7} strokeLinejoin="round" opacity={0.5}>{t}</text><text x={1476} y={992 + i * 36} fill="#fff" opacity={0.9}>{t}</text></g>)}</g>
         {peek > 0.01 ? <g transform={`translate(300 ${1240 - peek * 290 - hop(f, say + 82, 26, 14)}) scale(1.35)`}><RodneyArt id="ro" light={{ x: 0.8, y: -0.6, shade: "#15152a", rim: "#ffffff", k: 0.75 + 0.25 * flare }} tie={-6} mood={live(s, "rodney", 2, { look: f > say + 30 && f < say + 80 ? [0.2, 0.1] : f > win ? [1.4, -1.6] : [1.6, -0.7], brow: 0.85, smile: 0.9, shut: f > win - 10 ? false : undefined })} /></g> : null}
         <Says by={{ rodney: { x: 300, y: 520, tx: 300, ty: 880, max: 14 } }} />
       </Svg>
