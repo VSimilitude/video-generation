@@ -1,0 +1,60 @@
+{
+ "site": "casting-nipper",
+ "title": "Tides casting",
+ "intro": "One new voice. Tap a line to play it, tap again to stop. Your pick saves by itself.",
+ "clips": "~/workarea/scratch/video_generation/tides-voices",
+ "characters": [
+  {
+   "id": "nipper",
+   "name": "Nipper",
+   "blurb": "A crab as big as your thumbnail. A cheerful little tradesman. When the sea wipes out his whole day's work he says: Righto. One.",
+   "lines": [
+    {
+     "key": "co_09_nipper",
+     "emotion": "happy",
+     "text": "Righto. One."
+    },
+    {
+     "key": "co_01_nipper",
+     "emotion": "happy",
+     "text": "Sea's out! Shop's open!"
+    },
+    {
+     "key": "a3_04_nipper",
+     "emotion": "happy",
+     "text": "Eighty! Somebody is folding up my beach!"
+    },
+    {
+     "key": "a2_07_nipper",
+     "emotion": "happy",
+     "text": "Righto. Hang on. There is no Moon! Who did that?"
+    }
+   ],
+   "shortlist": [
+    {
+     "id": "English_Aussie_Bloke",
+     "name": "Aussie",
+     "why": "The one you saved for a bigger role. Clear of everybody else in the cast."
+    },
+    {
+     "id": "English_Lively_Male_10",
+     "name": "Lively",
+     "why": "About as high, with far more up and down."
+    },
+    {
+     "id": "English_Comedian",
+     "name": "Comedian",
+     "why": "A little higher, and he plays every line for laughs."
+    }
+   ],
+   "others": [
+    "English_Diligent_Man",
+    "English_Steadymentor",
+    "English_Strong-WilledBoy",
+    "English_Jovialman",
+    "Cute_Elf"
+   ],
+   "others_line": "a3_04_nipper"
+  }
+ ]
+}

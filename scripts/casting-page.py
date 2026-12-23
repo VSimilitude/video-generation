@@ -18,10 +18,10 @@ for ch in c["characters"]:
     cards = "".join(f'''<li class="pick" data-voice="{e(v["id"])}"><div class="top"><b class="rank">{i}</b><div><p class="name">{e(v["name"])}</p><p class="why">{e(v["why"])}</p></div></div>
 <button class="all">Play all {len(ch["lines"])} lines</button>{"".join(play(clip(l["key"], v["id"], l["emotion"]), l["text"]) for l in ch["lines"])}
 <button class="choose">Pick {i}</button></li>''' for i, v in enumerate(ch["shortlist"], 1))
-    l0 = ch["lines"][0]
+    l0 = next((l for l in ch["lines"] if l["key"] == ch.get("others_line")), ch["lines"][0])  # the one line everybody was heard in
     rest = "".join(f'<li class="other" data-voice="{e(v)}">{play(clip(l0["key"], v, l0["emotion"]), v.replace("English_", "").replace("_", " "))}<button class="choose small">Pick</button></li>' for v in ch.get("others", []))
     out.append(f'''<section class="char" data-char="{ch["id"]}"><div class="head">{f'<img src="{ch["id"]}.png" alt="">' if ch.get("art") else ""}<div><h2>{e(ch["name"])}</h2><p>{e(ch["blurb"])}</p></div></div>
-<ol class="picks">{cards}</ol>{f'<details><summary>{len(ch["others"])} others, first line only</summary><ul class="others">{rest}</ul></details>' if rest else ""}
+<ol class="picks">{cards}</ol>{f'<details><summary>{len(ch["others"])} others, one line each</summary><ul class="others">{rest}</ul></details>' if rest else ""}
 <label>Notes on {e(ch["name"])}<textarea rows="2" placeholder="Anything to change?"></textarea></label></section>''')
 page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>{e(c["title"])}</title><style>
 :root{{--bg:#eceaf6;--card:#fff;--ink:#221d3f;--dim:#635d85;--line:#d9d5ec;--c:#6a58c9;--on:#efeaff}}
