@@ -1,14 +1,14 @@
 import React from "react";
 import { CuteFace, DripArt, Soft, type Light, type Mood } from "../../lib/cute/cast";
 import { FONT, pop, ramp, rnd, type Cam } from "../../lib/cute/stage";
-import { Crackle, MINUS, PLUS, WarmBolt, type Bend, type Pt } from "./cast";
+import { MINUS, PLUS, RodneyArt, WarmBolt, type Bend, type Pt } from "./cast";
 import type { S } from "./engine";
 import { boxOf, FlashFace, fullOf, outline, type Limb } from "./flash";
 import { MOUTHS } from "./mouths";
 import { redraw } from "./sleep";
 
 // What scenes 1 to 6 need and nobody else has: the bird on the pole, the icy guests,
-// crackle with faces, LEADER in blocks, and the way Flash feels about with her tip.
+// crackle with faces, a word in blocks, and the way Flash feels about with her tip.
 
 // --- acting ----------------------------------------------------------------
 
@@ -76,6 +76,24 @@ export const FallingDrip: React.FC<{ id: string; light: Light; mood?: Mood; up?:
     return undefined;
   });
 };
+/**
+ * RodneyArt caught by her: `blown` 0..1 blows both ends of his bow tie straight up, `ooh` 0..1 is his
+ * mouth in the shape of "do".
+ */
+export const RodneySays: React.FC<{ id: string; light: Light; mood?: Mood; tie?: number; blown?: number; ooh?: number; f: number }> = ({ id, light, mood = {}, tie = 0, blown = 0, ooh = 0, f }) =>
+  redraw(<RodneyArt id={id} light={light} tie={tie} mood={mood} />, (el) => {
+    const q = el.props as { transform?: string } & React.ComponentProps<typeof CuteFace>;
+    if (blown > 0.01 && el.type === "g" && q.transform?.startsWith("translate(0 116)")) return (
+      <g transform={`translate(0 116) rotate(${tie * (1 - blown)})`}>
+        {[-1, 1].map((k) => <path key={k} transform={`translate(${k * 13 * blown} 0) rotate(${-k * blown * (58 + Math.sin(f * 1.7 + k) * 5)}) scale(${1 + 0.42 * blown} ${1 - 0.3 * blown})`} d={`M 0 0 C ${k * 22} -30 ${k * 64} -34 ${k * 60} 0 C ${k * 64} 34 ${k * 22} 30 0 0 Z`} fill="#e8475f" stroke="#a82a48" strokeWidth={5} strokeLinejoin="round" />)}
+        <circle r={13} fill="#c23552" />
+      </g>
+    );
+    if (ooh > 0.02 && el.type === CuteFace) { const [lx, ly] = mood.look ?? [0, 0], r = q.r; return (
+      <g><CuteFace {...q} mood={{ ...mood, open: 0 }} mouth={0.01} /><ellipse cx={lx * r * 0.45} cy={(q.y ?? 0) + ly * r * 0.4 + r * 1.32} rx={r * (0.2 + 0.24 * ooh)} ry={r * (0.12 + 0.42 * ooh)} fill="#7a2f45" stroke={q.ink} strokeWidth={r * 0.16} /></g>
+    ); }
+    return undefined;
+  });
 /** A leaf on the wind, 60 long. */
 export const Leaf: React.FC<{ x: number; y: number; rot: number }> = ({ x, y, rot }) => (
   <g transform={`translate(${x} ${y}) rotate(${rot})`}><path d="M -30 4 Q -6 -26 32 -4 Q 4 22 -30 4 Z" fill="#e9a24a" stroke="#b8702f" strokeWidth={3.5} strokeLinejoin="round" /><path d="M -40 9 Q -6 2 24 -3" stroke="#b8702f" strokeWidth={3.5} fill="none" strokeLinecap="round" /></g>
@@ -129,7 +147,7 @@ export const Chum: React.FC<{ kind: "plus" | "minus"; look?: Pt; shut?: boolean;
 /** Three short arcs of push, off to `side`. */
 export const Push: React.FC<{ x: number; y: number; k: number; color?: string }> = ({ x, y, k, color = "#efe8ff" }) => (k <= 0 || k >= 1 ? null : <g transform={`translate(${x} ${y})`} stroke={color} strokeWidth={9 * (1 - k)} fill="none" strokeLinecap="round" opacity={1 - k}>{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <path key={i} transform={`rotate(${i * 45 + 22})`} d={`M ${40 + k * 90} 0 h ${46}`} />)}</g>);
 
-/** The garden seen from the cloud: tiny, far below, its ground full of plus. 0,0 is the hill top; `k` 0..1 how many pluses have come. */
+/** The garden seen from the cloud: tiny, far below. 0,0 is the hill top; `k` 0..1 how many of the pluses in its grass show. They only sit there: nothing goes up. */
 export const FarGarden: React.FC<{ f: number; k: number }> = ({ f, k }) => (
   <g>
     <path d="M -1100 260 C -760 90 -380 0 0 0 C 400 0 760 110 1100 260 V 420 H -1100 Z" fill="#2f6a70" /><path d="M -1100 260 C -760 90 -380 0 0 0 C 400 0 760 110 1100 260" stroke="#bfe6c0" strokeWidth={7} fill="none" opacity={0.7} />
@@ -137,7 +155,7 @@ export const FarGarden: React.FC<{ f: number; k: number }> = ({ f, k }) => (
     <g transform="translate(170 12)"><path d="M -34 0 V -38 H 34 V 0 Z" fill="#7c9ea8" /><path d="M -46 -34 L -26 -64 H 26 L 46 -34 Z" fill="#a04c68" /></g>
     <path d="M 118 14 V -196" stroke="#b9c3e4" strokeWidth={8} strokeLinecap="round" /><circle cx={118} cy={-184} r={19} fill="#c3cce6" /><path d="M 106 -160 l 24 12 v -12 l -24 12 Z" fill="#e8475f" />
     <path d="M -62 16 q -4 -44 34 -44 q 40 0 36 44 Z" fill="#9d90ab" />
-    {Array.from({ length: 26 }, (_, i) => { const u = (i + 0.5) / 26, x = -760 + u * 1520, top = Math.pow(Math.abs(x) / 1100, 1.8) * 260, q = ramp(k, rnd(i, 61) * 0.6, rnd(i, 61) * 0.6 + 0.4); return q <= 0 ? null : <Crackle key={i} kind="plus" x={x + (rnd(i, 62) - 0.5) * 30} y={top + 130 - q * (96 + rnd(i, 63) * 26) - Math.abs(Math.sin(f / 9 + i * 2)) * 12} r={14} o={q} />; })}
+    {[-500, -345, -118, 38, 282, 418, 560].map((x, i) => { const q = pop(k, i * 0.1, 0.4), top = Math.pow(Math.abs(x) / 1100, 1.8) * 260; return q <= 0.01 ? null : <g key={x} transform={`translate(${x} ${top + 12 + (i % 2) * 16}) scale(${0.36 * q}) rotate(${Math.sin(f / 15 + i * 2) * 5})`}><Chum kind="plus" look={[-x / 500, -1.1]} side={i % 2 ? 1 : -1} /><path d="M -96 92 q 10 -44 -8 -76 M -52 100 q 4 -36 -6 -58 M 0 104 q -4 -38 6 -60 M 54 100 q 2 -36 10 -56 M 96 92 q -8 -44 10 -78" stroke="#4c9484" strokeWidth={17} strokeLinecap="round" fill="none" /></g>; })}
   </g>
 );
 
@@ -159,7 +177,7 @@ export const startOf = (y: Way, i: number): Pt => (i ? add(y.ends[i - 1], y.jog)
  * `from`. `back` draws the last slab in before a dart. `wag` moves her tip, and the slab above it by
  * `loose` of that; what is behind stays where it was felt.
  */
-export const climb = (y: Way, k: number, { wag = [0, 0], loose = 0.3, back = 0 }: { wag?: Pt; loose?: number; back?: number } = {}): { limb: Limb | null; tip: Pt; face: Pt; s: number } => {
+export const climb = (y: Way, k: number, { wag = [0, 0], loose = 0.3, back = 0 }: { wag?: Pt; loose?: number; back?: number } = {}): { limb: Limb | null; tip: Pt; face: Pt; s: number; /** Where the slab she is in now ends. */ end: Pt } => {
   const N = y.ends.length, n = Math.min(N, Math.max(1, Math.floor(k + 1e-6))), u = n === N ? 0 : Math.max(0, k - n), head = y.head ?? y.w, h = head + (y.w - head) * u;
   const run = add(y.ends[n - 1], startOf(y, n - 1), -1), pull = (p: Pt, l: number): Pt => add(add(p, run, -back), wag, l * (1 - u));
   const p: Bend[] = [[...y.from, n === 1 ? h : y.w]];
@@ -175,9 +193,9 @@ export const climb = (y: Way, k: number, { wag = [0, 0], loose = 0.3, back = 0 }
     face = add(mid(face, add(add(e2, y.face), wag, loose), u), y.jog, 0.36 * Math.sin(u * Math.PI));
   } else { tip = pull(t1, 1); p.push([...pull(t0, (1 + loose) / 2), y.tw], [...tip, 0]); }
   const s = Math.min(1, Math.max(0, k));
-  if (s <= 0.03) return { limb: null, tip: y.from, face: y.from, s: 0 };
+  if (s <= 0.03) return { limb: null, tip: y.from, face: y.from, s: 0, end: y.from };
   const g = (q: Pt): Pt => mid(y.from, q, s);
-  return { limb: { axis: y.axis, r: y.r, p: s < 1 ? p.map(([a, b, w]): Bend => [...g([a, b]), w * (0.35 + 0.65 * s)]) : p }, tip: g(tip), face: g(face), s };
+  return { limb: { axis: y.axis, r: y.r, p: s < 1 ? p.map(([a, b, w]): Bend => [...g([a, b]), w * (0.35 + 0.65 * s)]) : p }, tip: g(tip), face: g(face), s, end: g(e) };
 };
 /**
  * Flash with as many arms and faces as she has: the same skin as `Flash` (flash.tsx), for a body that is

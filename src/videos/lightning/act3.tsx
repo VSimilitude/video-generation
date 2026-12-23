@@ -2,10 +2,10 @@ import React from "react";
 import { AbsoluteFill, OffthreadVideo, Sequence, staticFile } from "remotion";
 import { DripArt, type Light, type Mood } from "../../lib/cute/cast";
 import { Grain, groundY } from "../../lib/cute/lawn";
-import { FONT, lightOf, mixSky, pop, ramp, track, type Cam } from "../../lib/cute/stage";
+import { blink, FONT, lightOf, mixSky, pop, ramp, track, type Cam } from "../../lib/cute/stage";
 import { Rock, Rodney } from "./act1";
-import { along, axisX, Bedsheet, Daisy, BOOM_AT, bobAt, fidget, glide, HERO, Inside, LeftyHand, leftyWith, MoreSea, RodneyHand, RodneyUp, Runner, shiver, Strain, TinyPuffs, wayWith, Wrigglers } from "./act3props";
-import { DRIP_HANGS, during, eyes, FallingDrip } from "./act12props";
+import { along, axisX, Bedsheet, BORN, Daisy, bobAt, fidget, glide, HERO, Inside, JumpWave, Leapers, LeftyHand, leftyWith, MoreSea, RodneyHand, RodneyUp, Runner, shiver, Strain, TinyPuffs, wayWith, Wrigglers } from "./act3props";
+import { bump, DRIP_HANGS, during, eyes, FallingDrip } from "./act12props";
 import { RodneyArt, SparkHand, type Bend, type Pt } from "./cast";
 import { BoomArt } from "./castMore";
 import { Says, useS, type S } from "./engine";
@@ -26,8 +26,8 @@ const FEEL = under(1290, 1.1);
 const HANDS: Cam = { x: 786, y: 508, z: 1.8 };
 /** From Rodney to the cloud. */
 export const FULL: Cam = { x: 1330, y: 130, z: 0.55 };
-/** Flash up in the lit path, Boom on her arm, Rodney below. */
-const TALK: Cam = { x: 1230, y: 200, z: 0.78 };
+/** Her, and all four of the ways that go nowhere. */
+const BYE: Cam = { x: 1290, y: 120, z: 0.66 };
 /** Rodney, the handshake, and Boom swelling over it. */
 const SHAKE: Cam = { x: 870, y: 332, z: 1.3 };
 /** Only the two of them. */
@@ -35,10 +35,16 @@ const DUO: Cam = { x: 1490, y: -120, z: 1.2 };
 const sky = SKY.storm, L: Light = { ...lightOf(sky), k: 0.85 };
 const KID = { kid: { duck: true, wave: 1.2 } };
 
+/** The stretch of her arm that jumps, close enough for faces, with room round it for what the jump makes. */
+const CLOSE: Cam = { x: 1192, y: 22, z: 2.3 };
 /** One more way that goes nowhere, high on her left: four of them, for four goodbyes. */
 const OLD: Limb = { r: 12, p: [[1850, -640, 44], [1626, -500, 32], [1680, -470, 27], [1530, -290, 0]] };
 /** Her trunk below the shoulder: after the touch it is only another dead end. */
 const LOWER: Limb = { p: [[1712, -90, 70], [1650, 10, 100], ...TRUNK.p.slice(4)] as Bend[] };
+/** A dead end saying goodbye: `k` 0..1 lifts its tip in a small salute (below 0 it nods). */
+const salute = (l: Limb, k: number): Limb => ({ ...l, p: l.p.map(([x, y, w], i): Bend => [x, y - 92 * k * Math.pow(i / (l.p.length - 1), 1.4), w]) });
+/** Where a dead end's own small face sits: `u` of the way along its slab from bend `i`. */
+const faceOn = (l: Limb, i: number, u: number): Pt => [l.p[i][0] + (l.p[i + 1][0] - l.p[i][0]) * u, l.p[i][1] + (l.p[i + 1][1] - l.p[i][1]) * u];
 /** Where her face rides once she is lit: up in the path itself. */
 const UP_FACE: Pt = [1802, -214];
 
@@ -181,11 +187,12 @@ const Fingertip: React.FC<{ s: S; from: number; out: number }> = ({ s, from, out
 
 /** Out again: the light climbs to the cloud, the air jumps, and everything after. */
 const Lit: React.FC<{ s: S; t: { out: number; full: number; ring: number; last: number; back: number } }> = ({ s, t: { out, full, ring, last, back } }) => {
-  const { f } = s, jump = full + 10, bye = s.at("a3_15"), well = s.at("a3_16"), up = s.at("a3_14"), ups = s.at("a3_19"), quest = s.at("a3_23"), ans = s.at("a3_24"), more = s.at("a3_25");
+  const { f } = s, jump = s.beat("jump"), hot = s.at("a3_13b"), sound = s.at("a3_13c"), faceAt = s.beat("face"), bye = s.at("a3_15"), well = s.at("a3_16"), up = s.at("a3_14"), ups = s.at("a3_19"), quest = s.at("a3_23"), ans = s.at("a3_24"), more = s.at("a3_25");
   const cam = glide2(f, [
     [[out - 2, { x: 1085, y: 132, z: 5 }], [out + 34, { x: 1130, y: 150, z: 1.5 }], [out + 70, { x: 1270, y: 160, z: 0.8 }], [full, FULL]],
-    [[jump - 4, FULL], [jump + 24, { x: 1190, y: 10, z: 1.42 }], [up - 34, { x: 1188, y: 0, z: 1.52 }], [up + 4, FULL], [bye - 22, FULL], [bye + 6, TALK]],
-    [[well - 4, TALK], [s.end("a3_16") + 16, SHAKE], [s.at("a3_17") - 2, SHAKE]],
+    // down to one stretch of her arm, and there we stay for the whole of it
+    [[full + 4, FULL], [hot - 4, CLOSE], [up - 36, { ...CLOSE, z: 2.4 }], [up + 4, FULL], [bye - 26, FULL], [bye + 4, BYE]],
+    [[well - 4, BYE], [s.end("a3_16") + 16, SHAKE], [s.at("a3_17") - 2, SHAKE]],
     [[ring - 34, SHAKE], [ring - 4, { ...DUO, x: 1440, z: 1.05 }], [s.end("a3_20"), { ...DUO, x: 1450, z: 1.08 }], [quest + 10, DUO], [ans - 6, { ...DUO, z: 1.32 }], [last, { ...DUO, z: 1.36 }], [last + 24, { ...DUO, z: 1.34 }]],
     [[more - 14, { ...DUO, z: 1.34 }], [more + 34, FULL]],
   ]);
@@ -193,24 +200,30 @@ const Lit: React.FC<{ s: S; t: { out: number; full: number; ring: number; last: 
   const r = ramp(f, back, back + 34), part = (a: number, b: number) => { const u = Math.min(1, Math.max(0, (r - a) / (b - a))); return u * u * (3 - 2 * u); }, undo = (a: number, b: number) => 1 - part(a, b), slow = (g: number) => (g >= back ? 1 + 1.6 * ramp(g, back, back + 5) : 1);
   const again = [s.beat("again1"), s.beat("again2")], runs = [...again, last + 14, s.beat("more1"), s.beat("more2")];
   const pulse = (at: number) => (f < at ? 0 : ramp(f, at, at + 5) * (1 - ramp(f, at + 8, at + 32)));
-  const soft = Math.max(...runs.map(pulse), 0.7 * pulse(ring), 0.8 * pulse(up + 76)), base = 1 - 0.58 * ramp(f, full + 26, full + 66);
+  const soft = Math.max(...runs.map(pulse), 0.7 * pulse(ring), 0.8 * pulse(up + 76)), base = 1 - 0.58 * ramp(f, jump + 4, jump + 44);
   const glow = Math.max(base, soft) * undo(0.02, 0.3), dy = again.reduce((a, at) => a + bobAt(f, at), 0);
   const reach = f < full ? track(f, [[out - 2, { r: 780 }], [out + 30, { r: 1000 }], [out + 44, { r: 1080 }], [out + 66, { r: 1560 }], [out + 76, { r: 1640 }], [full, { r: 3000 }]]).r : 3000 - 2950 * part(0.02, 0.32);
   // she never keeps still, until he asks
   const hush = ramp(f, s.end("a3_23") - 6, s.end("a3_23") + 14), fk = f > last - 8 ? 0.4 : 1 - hush, calm = f > s.end("a3_23") && f < ans;
-  const lift = ramp(f, out + 72, out + 100), jig = (k: number) => (1 - hush) * Math.sin(f / 4 + k) * 4;
+  const lift = ramp(f, out + 72, out + 100), jig = (k: number) => (1 - hush) * Math.sin(f / 4 + k) * 4, limb0 = (l: Limb, seed: number) => fidget(l, f, fk, seed);
   const fpath: Pt[] = [FACE, [1700, 390], [1716, 20], UP_FACE], fa = along(fpath, lift), at: Pt = [fa[0] + jig(0), fa[1] + jig(1.6)];
-  // four goodbyes, on the four names
-  const dim = (k: number) => (r > 0 ? 0.3 + 0.7 * part(0.05, 0.3) : 1 - 0.7 * ramp(f, bye + k, bye + k + 14));
-  const limb = (l: Limb, seed: number, n: number, a = 0.3, b = 0.72) => grow(fidget(l, f, fk, seed), n * undo(a, b));
+  // four goodbyes, one after the other: each salutes or nods, very sure, and goes dim
+  const DIMS = [30, 47, 64, 81], dim = (i: number) => (r > 0 ? 0.3 + 0.7 * part(0.05, 0.3) : 1 - 0.7 * ramp(f, bye + DIMS[i], bye + DIMS[i] + 15));
+  const bow = (i: number) => { const a = bye + DIMS[i] - 16; return i % 2 ? -0.75 * bump(f, a, 14) : during(f, a, a + 20, 6); };
+  const branch = (i: number, l: Limb, seed: number, n: number, at0: [number, number], fs: number, a?: number, b?: number) => {
+    const grown = salute(limb0(l, seed), bow(i)), awake = pop(f, bye - 20 + i * 3, 14) * (1 - ramp(f, well + 4, well + 30)), gone = ramp(f, bye + DIMS[i] + 4, bye + DIMS[i] + 10), p = faceOn(grown, ...at0);
+    const [lx, ly] = [UP_FACE[0] - p[0], UP_FACE[1] - p[1]], d = Math.hypot(lx, ly), proud = Math.abs(bow(i)) > 0.2;
+    return <g opacity={dim(i)}><Flash id={`f${i + 1}`} limbs={[grow(grown, n * undo(a ?? 0.3, b ?? 0.72))]} minus={f < bye + DIMS[i] + 8} face={awake > 0.02 ? { at: p, s: fs * awake, mood: { look: proud ? [0, -0.6] : [(lx / d) * 1.5, (ly / d) * 1.3], smile: 1.1, brow: proud ? 1.2 : 0.4, shut: gone > 0.5 || blink(f, 5 + i) } } : undefined} /></g>;
+  };
   const said = f - bye, look: [number, number] = f < full ? [-1.3, 0.6] : f < up ? [-1.5, 0.5] : f < bye - 6 ? [-1, 1]
-    : said < 20 ? [1.6, -0.2] : said < 44 ? [-1.4, -1.1] : said < 72 ? [1.4, 1.6] : f < well - 4 ? [0, 1.9] : f < ring - 20 ? [-1.6, 1.3]
+    : said < 14 ? [0, 0.2] : said < 32 ? [1.6, -0.5] : said < 49 ? [-1.5, -0.4] : said < 66 ? [0.7, 1.7] : f < well - 6 ? [-0.2, 1.9] : f < ring - 20 ? [-1.6, 1.3]
       : f < s.at("a3_21") - 4 ? [-1.6, 0.5] : f < s.at("a3_22") - 8 ? [0.3, -0.7] : f < s.at("a3_22") + 22 ? [0, -0.2] : f < s.end("a3_23") + 24 ? [0.2, -0.6] : f < ans - 14 ? [-1.5, 0.6] : f < ans + 50 ? [0, 0.1] : f < ans + 94 ? [-1.6, 0.5] : f < ans + 124 ? [0, 0] : f < more ? [-1.6, 0.5] : [-0.6, 0.8];
   const mood = live(s, "flash", 3, { look, brow: f > ring && f < ring + 80 ? 0.95 : f > s.at("a3_22") - 6 && f < s.end("a3_22") + 6 ? 0.9 : calm ? 0.45 : 0.35, smile: calm ? 0.25 : f > ans && f < more ? 0.7 : 1, shut: calm ? false : f > ans + 128 && f < ans + 156 ? true : undefined });
   // Boom: one instant old. He knows nothing of all this; he is only starting.
-  const born = pop(f, jump + 8, 26) * undo(0, 0.34), size = (0.92 + 1.15 * ramp(f, jump + 20, last + 90, 0, 1)) * (1 + 0.07 * shiver(f, ring) + 0.04 * (shiver(f, last + 6)));
+  const born = undo(0, 0.34), size = (BORN + 0.57 * ramp(f, up, last + 90, 0, 1)) * (1 + 0.07 * shiver(f, ring) + 0.04 * (shiver(f, last + 6)));
   const uBoom = 0.31, stop = f < ring ? 1 - (1 - uBoom) * ramp(f, ring - 16, ring) : uBoom;
-  const boomLook: Mood = { open: 0.18 + 0.5 * ramp(f, jump, more), look: [0, -0.2], brow: 0.9 + 0.3 * Math.abs(shiver(f, ring)) };
+  const jt = { from: out - 2, hot, jump, sound, face: faceAt, off: up - 30 };
+  const boomLook: Mood = { open: 0.24 * ramp(f, faceAt + 4, faceAt + 16) + 0.44 * ramp(f, faceAt + 16, more), look: [0, -0.2], brow: 0.9 + 0.3 * Math.abs(shiver(f, ring)) };
   const rodneyLook: [number, number] = f < full ? [1.2, -2] : f < bye ? [1.5, -2] : f < well ? [1.4, -0.9] : f < ups + 58 ? [1.2, -1.7 + dy * 0.025] : f < s.end("a3_19") + 14 ? [0, 0] : f < ring ? [1.2, -1.6] : [1.5, -1.8];
   const bliss = f > s.end("a3_19") + 30 && f < ring - 26;
   const anchor = near(cam, UP_FACE[0], UP_FACE[1], 0, 0);
@@ -218,17 +231,14 @@ const Lit: React.FC<{ s: S; t: { out: number; full: number; ring: number; last: 
     <>
       <PoleTop f={f} cam={cam} sky={lit(sky, 0.16 * soft)} slow={slow} pluses={r > 0.6 ? 0.6 : 0} clear={[[960, 420, 360], [1450, 300, 260]]} garden={{ ...KID, f: 900 - Math.max(0, f - back) * 1.6, inSky: <MoreSea cam={cam} /> }}
         rodney={<g transform={`rotate(${dy * 0.05})`}><RodneyArt id="ro" light={{ ...L, rim: "#ffffff" }} tie={-6 + dy * 0.5} mood={live(s, "rodney", 2, { look: rodneyLook, brow: f < bye ? 0.9 : 0.5, smile: 1, shut: bliss ? true : undefined })} /></g>}>
-        <g opacity={dim(12)}><Flash id="f1" limbs={[limb(HIGH, 4, 3)]} minus={f < bye} /></g>
-        <g opacity={dim(34)}><Flash id="f2" limbs={[limb(OLD, 6, 3)]} minus={f < bye} /></g>
-        <g opacity={dim(60)}><Flash id="f3" limbs={[limb(RIGHT, 1, 2.6)]} minus={f < bye} /></g>
-        <g opacity={dim(88)}><Flash id="f4" limbs={[limb(LOWER, 0, 7, 0.25, 0.7)]} minus={f < bye} /></g>
+        {branch(0, HIGH, 4, 3, [0, 0.92], 0.72)}{branch(1, OLD, 6, 3, [0, 1.02], 0.46)}{branch(2, RIGHT, 1, 2.6, [0, 0.8], 0.74, 0.3, 0.55)}{branch(3, LOWER, 0, 7, [2, 0.6], 1, 0.25, 0.7)}
         {/* Boom hangs behind her arm at the very bottom of him, so a run goes through him */}
-        {born > 0.01 ? <g transform={`translate(${BOOM_AT[0]} ${BOOM_AT[1]}) scale(${born * size})`} opacity={0.96}><BoomArt id="bm" light={L} t={f / 70} newborn={1} mood={boomLook} /></g> : null}
-        <Flash id="fl" limbs={[grow(WAY[0], 3 * undo(0.68, 1)), r > 0 ? limb(LEFTY, 2, 7) : leftyWith(LEFTY, dy)]} minus={f < full && f < out + 40} />
+        {born > 0.01 ? <JumpWave f={f} t={jt} size={born * size} light={L} mood={boomLook} /> : null}
+        <Flash id="fl" limbs={[grow(WAY[0], 3 * undo(0.68, 1)), r > 0 ? grow(limb0(LEFTY, 2), 7 * undo(0.3, 0.72)) : leftyWith(LEFTY, dy)]} minus={f < full && f < out + 40} />
         {glow > 0.01 ? <g opacity={glow}><Blaze id="bz" limbs={wayWith(dy)} at={[TIP[0], TIP[1]]} reach={reach} /></g> : null}
         {/* "But the bright flash goes up." */}
         {f > up + 46 && f < up + 130 ? <g opacity={1 - ramp(f, up + 92, up + 128)}><Blaze id="bu" limbs={WAY} at={[TIP[0], TIP[1]]} reach={ramp(f, up + 47, up + 88, 40, 3000)} /></g> : null}
-        <TinyPuffs f={f} reach={reach} jump={jump} from={out - 2} />
+        <TinyPuffs f={f} reach={reach} from={out - 2} to={hot - 2} /><Leapers f={f} reach={reach} t={jt} />
         {/* down, then up */}
         <Runner id="ra" u={1 - ramp(f, up + 2, up + 38)} tail={0.1} soft k={ramp(f, up, up + 6) * (1 - ramp(f, up + 38, up + 46))} />
         <Runner id="rb" u={ramp(f, up + 50, up + 84)} tail={-0.16} k={ramp(f, up + 48, up + 54) * (1 - ramp(f, up + 82, up + 96))} />
@@ -238,7 +248,7 @@ const Lit: React.FC<{ s: S; t: { out: number; full: number; ring: number; last: 
         {r < 0.7 ? <FlashFace at={at} s={0.9} mood={mood} /> : null}
       </PoleTop>
       <Says by={{
-        flash: { x: anchor.tx + 120, y: anchor.ty + 330, tx: anchor.tx, ty: anchor.ty + 70, max: 22 }, a3_15: { x: 860, y: 112, tx: 1350, ty: 210, max: 26 },
+        flash: { x: anchor.tx + 120, y: anchor.ty + 330, tx: anchor.tx, ty: anchor.ty + 70, max: 22 }, a3_15: { x: 430, y: 230, tx: 1230, ty: 320, max: 18 },
         a3_16: { x: 1440, y: 560, tx: 1520, ty: 150 }, a3_17: { x: 1500, y: 560, tx: 1680, ty: 150 }, a3_18: { x: 1500, y: 560, tx: 1680, ty: 150 },
         rodney: { x: 1170, y: 880, tx: 770, ty: 930, max: 22 },
       }} />
