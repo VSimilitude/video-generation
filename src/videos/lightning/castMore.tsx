@@ -29,11 +29,14 @@ const rumble = (r: number, t: number, amp: number) => closed(Array.from({ length
 /** B: smooth, a little wide at the hips. His rings do the talking. */
 const round = (r: number) => closed(Array.from({ length: 60 }, (_, i): P => { const a = (i / 60) * Math.PI * 2, low = Math.max(0, Math.sin(a)); return [Math.cos(a) * r * (1.02 + 0.1 * low), Math.sin(a) * r * (0.95 - 0.05 * low)]; }));
 
-export type BoomLook = { id: string; light: Light; mood?: Mood; t?: number; /** 0 at the flash: plum-sized, crisp. 1 nine counts off: huge, soft. */ distance?: number; /** Which way he travels: 1 right, -1 left. */ heading?: 1 | -1; walking?: number; /** 0..1, how hushed: the rumble and the echoes stop when he is listening. */ hush?: number; /** 1 = the first instant, a ring with a face. */ newborn?: number; shape?: "rumble" | "rings" };
-export const BoomArt: React.FC<BoomLook> = ({ id, light, mood = {}, t = 0, distance = 0, heading = 1, walking = 0, hush = 0, newborn = 0, shape = "rings" }) => {
+export type BoomLook = { id: string; light: Light; mood?: Mood; t?: number; /** 0 at the flash: plum-sized, crisp. 1 nine counts off: huge, soft. */ distance?: number; /** Which way he travels: 1 right, -1 left. */ heading?: 1 | -1; walking?: number; /** 0..1, how hushed: the rumble and the echoes stop when he is listening. */ hush?: number; /** 1 = the first instant, a ring with a face. */ newborn?: number; shape?: "rumble" | "rings" | "both"; /** 0..1, how loud he is right now (his mouth): the louder, the wavier. */ voice?: number };
+export const BoomArt: React.FC<BoomLook> = ({ id, light, mood = {}, t = 0, distance = 0, heading = 1, walking = 0, hush = 0, newborn = 0, shape = "both", voice = 0 }) => {
   const d = clamp(distance), g = boomSize(d), n = clamp(newborn), loud = 1 - hush;
   const R = 120, step = t * BOOM_HZ * Math.PI * 2, bob = walking * Math.abs(Math.sin(step)) * 8;
-  const ringy = shape === "rings", body = ringy ? (r: number, _t: number, _a: number) => round(r) : rumble, amp = (0.034 + 0.01 * d) * loud;
+  const both = shape === "both", ringy = shape !== "rumble";
+  // both (Mike, 2026-12-23): rings of sound, and every edge is a sound wave. Loud is wavy, quiet is smooth.
+  const wave = both ? (0.012 + 0.05 * clamp(voice)) * loud : 0;
+  const body = shape === "rings" ? (r: number, _t: number, _a: number) => round(r) : rumble, amp = both ? wave : (0.034 + 0.01 * d) * loud;
   const col = d > 0.5 ? BOOM.far : BOOM.body, soft = d * 13;
   const lift = (k: number) => walking * Math.max(0, Math.sin(step + k)) * 14;
   // echoes: his own outline again behind him, wider apart the further he has come
@@ -47,7 +50,7 @@ export const BoomArt: React.FC<BoomLook> = ({ id, light, mood = {}, t = 0, dista
       </defs>
       <g opacity={1 - n}>
         {d > 0.2 ? <circle r={R * 1.75} fill={`url(#${id}g)`} opacity={d} /> : null}
-        {ringy ? [3, 2, 1].map((k) => { const u = (t * 0.5 + 1) % 1, gap = (0.17 + 0.13 * d) * (0.55 + 0.45 * loud), rr = R * (1 + gap * (k - 0.35 + 0.35 * u * loud)), back = -heading * R * gap * 0.62 * k * loud; return <path key={k} d={round(rr)} transform={`translate(${back} ${-bob * (1 - k * 0.2)})`} fill={BOOM.body} fillOpacity={0.3 - k * 0.03} stroke={BOOM.echo} strokeWidth={6.5 - k} strokeOpacity={0.95 - k * 0.2} filter={`url(#${id}e)`} />; }) : [2, 1].map((k) => { const e = echo(k); return <path key={k} d={body(R, t - k * 0.35, amp * 1.5)} transform={`translate(${e.x} ${-bob * 0.6}) scale(${e.s})`} fill={BOOM.echo} fillOpacity={0.2} stroke={BOOM.echo} strokeWidth={7} opacity={e.o} filter={`url(#${id}e)`} />; })}
+        {ringy ? [3, 2, 1].map((k) => { const u = (t * 0.5 + 1) % 1, gap = (0.17 + 0.13 * d) * (0.55 + 0.45 * loud), rr = R * (1 + gap * (both ? 1 + 0.35 * clamp(voice) : 1) * (k - 0.35 + 0.35 * u * loud)), back = -heading * R * gap * 0.62 * k * loud; return <path key={k} d={both ? rumble(rr, t - k * 0.3, wave * (1 + 0.45 * k)) : round(rr)} transform={`translate(${back} ${-bob * (1 - k * 0.2)})`} fill={BOOM.body} fillOpacity={0.3 - k * 0.03} stroke={BOOM.echo} strokeWidth={6.5 - k} strokeOpacity={0.95 - k * 0.2} filter={`url(#${id}e)`} />; }) : [2, 1].map((k) => { const e = echo(k); return <path key={k} d={body(R, t - k * 0.35, amp * 1.5)} transform={`translate(${e.x} ${-bob * 0.6}) scale(${e.s})`} fill={BOOM.echo} fillOpacity={0.2} stroke={BOOM.echo} strokeWidth={7} opacity={e.o} filter={`url(#${id}e)`} />; })}
         {[-1, 1].map((k) => <ellipse key={k} cx={k * R * 0.42} cy={R * 0.95 - lift(k > 0 ? 0 : Math.PI)} rx={R * 0.25} ry={R * 0.15} fill={BOOM.foot} opacity={1 - 0.45 * d} />)}
         <g transform={`translate(0 ${-bob})`}>
           {d > 0.15 ? <path d={body(R * 1.05, t, amp)} fill={col} filter={`url(#${id}f)`} opacity={0.9} /> : null}
