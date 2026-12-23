@@ -38,6 +38,8 @@ the lightning episode; `src/videos/lightning/scripts/` is the worked example.
    `python3 scripts/draft-page.py <CompositionId> "<Title>" "what changed"` after a full render to
    `out/<Id>.mp4`. Full quality over Tailscale; his notes, each with its time in the film, are in
    `~/workarea/project-data/private-pages/state/drafts/<id, lowercase>.json`.
+   Read them with `python3 scripts/draft-notes.py <Id>`; when one is acted on, mark it with
+   `... done <seconds> "what was done"` and it dims on his page with that answer.
 
 ## 2. Scaffold
 
