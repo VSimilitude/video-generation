@@ -1,0 +1,263 @@
+# "Nipper and the Hundredth Ball" (merged script, version 1, before review)
+
+Mike picked draft B's premise, 2026-12-23, and singled out "I'm the tide!" and "Righto." From draft A:
+the walk to the beach, "Who did that?" / "I did.", the horseshoe crabs, Rock on holiday. Faults listed in
+`scripts/review-blind.md` are fixed below.
+
+**Want.** Nipper, a sand bubbler crab, wants a line of a hundred sand balls. Nobody has ever done a
+hundred. He gets to ninety-nine, and the tide comes in.
+
+**The turn.** He cannot stop the tide, and neither can the Moon. But it can be read. He stops shouting at
+the sea and starts reading it, and waits for the day it goes out furthest.
+
+**The end.** The sea that wiped out his work brings him something. Then it wipes out his hundred, and he
+says "Righto. One." again, and this time he is happy.
+
+**The plot is the tide table** (this replaces "the beach is ninety-nine balls long", which could not be
+true for a week). He starts two days after a full moon. Every day the sea goes out a little less, down to
+half moon; then a little more each day, up to new moon. His count goes 99, 96, 90, 80, and up again.
+
+| Scene | Day and time | Moon | Sea |
+|---|---|---|---|
+| 1, 2 | two days after full, afternoon to dusk | rises late at left, nearly round | going out, turns at 99 |
+| 3, 4 | that night, about two | high in the middle | in |
+| 5 | next morning, eight to two | sets at right, then under our feet | out at eight, in at two |
+| 7 | the days after, to half moon at noon | half, lit left, setting at right at noon | out less each day |
+| 8 | mornings, a week | thin, thinner, none | |
+| 9, 10 | new moon, sunset | beside Sunny, cannot be seen | furthest out |
+
+**Size.** Never a number: "about as big as your thumbnail". One ball, ten steps, one ball, so a hundred
+balls is a real beach (about twenty metres).
+
+**Looks that carry the science.** The line of balls is the ruler. The sea round the world is a ring that
+changes shape and never changes amount. A tiny flag marks Nipper's beach on the turning world, and a round
+window shows the beach itself, live.
+
+**New voice.** Nipper: MiniMax `English_Aussie_Bloke` first (Mike likes it and wants it for a bigger role),
+quick. Measure it against Rock, the volcano, Sunny, Boom and the Moon, then the casting page.
+
+**Sets.** 1 the beach (house and lawn above it, volcano and Ember's island on the horizon). 2 space.
+3 the bay at night. 4 the edge of the deep.
+
+---
+
+## Cold open
+
+### 1. Shop's open (place 1, afternoon, low and close)
+*Wet sand, shining. A hole the size of a pea. Two eyes come up on stalks.*
+NIPPER (co_01): Sea's out! Shop's open!
+NARRATOR (co_02): This is Nipper. He is about as big as your thumbnail, and he is very busy.
+NARRATOR (co_03): He eats the tasty bits off the sand, and rolls what is left into a ball.
+NIPPER (co_04): One ball. Ten steps. One ball. Ten steps. I am doing a hundred, all in one line. Nobody has ever done a hundred!
+*Down the beach path. The kid runs ahead, far ahead. In the middle, a pair of grown-up legs (never higher). A
+long way behind, a wagon, rolling by itself, extremely slowly. Squeak. Squeak. Rock is in it. It tips him out.
+The kid puts a sun hat on him.*
+NARRATOR (co_05): Rock is on holiday.
+*2 s of Rock on holiday.*
+ROCK (co_06): It is very like home.
+
+### 2. Ninety-nine (place 1, a long sideways track, turning to dusk)
+*The line follows the sea down the beach.*
+NIPPER (co_07): Ninety-seven. Ninety-eight. Ninety-nine.
+*He is holding the hundredth. There is no sand left to put it on. Behind him a small bump in the sea grows a
+face.*
+DRIP (co_08): Hi! It's me! I'm the tide!
+*The edge of the sea slides up over ninety-nine, ninety-eight, all of them, slowly and politely, right up to his
+front door. Smooth sand. He is still holding one ball. 2 s.*
+NIPPER (co_09): Righto. One.
+*Title on the smooth sand.*
+NARRATOR (co_10): Nipper and the Hundredth Ball.
+
+## Act one: who keeps doing this?
+
+### 3. The middle of the night (place 1; Moon high, nearly round; the sea is in)
+*Small waves hurry in over the top of Drip, one a second.*
+DRIP (a1_01): Hi, Wave! Hi, Wavey! Hi, other Wave! Hi, Wave the third!
+*0.8 s. A very small one.*
+DRIP (a1_02): Hi, Ripple.
+NARRATOR (a1_03): They are all called Wave. The wind makes those. They are not the tide. They only ride on top of it.
+DRIP (a1_04): I am the big slow one underneath.
+NIPPER (a1_05): Oi. Tide. Why do you keep coming up my beach?
+DRIP (a1_06): I cannot help it! Somebody is pulling me!
+NIPPER (a1_07): And where do you go when you go? Is there a plughole?
+*VISUAL JOKE. He looks for it. Under a shell. Under some seaweed. Then all the way round Rock, slowly, looking at
+where Rock meets the sand. Rock's eyes follow him round.*
+ROCK (a1_08): There is no plughole.
+*MYTH stamp, with its thump.*
+NARRATOR (a1_09): Big myth. Busted. Nothing drains away, and nothing new comes in. The sea only slides along. When it is high on our beach, it is low on somebody else's.
+*The camera pulls back along the coast, a very long way, to a wide empty beach and one tiny crab with a very long
+line. He waves.*
+
+### 4. Pull me, then (place 1, same night)
+NIPPER (a1_10): Then who is pulling it?
+*A gold glow from under the horizon.*
+SUNNY (a1_11): That one is me! All of it! HA! HA! [ep 7 rc_09]
+NARRATOR (a1_12): About a third of it is you. [ep 7 rc_10]
+MOON (a1_13): The rest is mine. [ep 7 rc_11]
+NIPPER (a1_14): You! Up there! You washed away my ninety-nine!
+MOON (a1_15): I do it twice a day. Nobody ever says thank you.
+NIPPER (a1_16): How do you pull a whole sea from all the way up there?
+MOON (a1_17): I pull on everything. A little.
+NIPPER (a1_18): Pull me, then.
+*She looks at him. A soft dotted line. Nothing happens. 2 s.*
+NIPPER (a1_19): Pull the bucket.
+*The kid's bucket, full of sea. The dotted line. Nothing. A fly lands on the rim. 2.5 s.*
+ROCK (a1_20): Pull me.
+*Nothing whatsoever. 3 s.*
+ROCK (a1_21): Ohh yeah. That is the stuff. [ep 2 recording]
+NARRATOR (a1_22): Her pull is tiny. She cannot lift a crab, or a bucket. She does not even lift the sea.
+NARRATOR (a1_23): But water can slide. So the whole ocean leans her way, all at once.
+DRIP (a1_24): I am not going up! I am going along!
+*Nipper looks at the Moon. He looks at the sea. You can see it arrive.*
+NIPPER (a1_25): Right. So. Moon up, sea in. No Moon, no sea. Easy.
+
+## Act two: no Moon
+
+### 5. It is all mine (place 1, next morning; Moon setting at right, Sunny up at left; the sea is out)
+NARRATOR (a2_01): So in the morning, he waited for the Moon to go away.
+MOON (a2_02): Good night.
+*She sets. He checks left. He checks right.*
+NIPPER (a2_03): No Moon! It is all mine!
+*VISUAL JOKE. He takes his time. He lines the balls up with a bit of seaweed. He polishes one. He lies down beside
+the line with a shell for a hat. Shadows get shorter. The edge of the sea is coming up behind him.*
+DRIP (a2_04): Hi! It's me! I'm the tide! [co_08]
+*Smooth sand. 2 s.*
+NIPPER (a2_05): Righto. Hang on. There is no Moon! Who did that?
+*1.5 s.*
+MOON (a2_06): I did.
+*The bubble comes up out of the sand. The camera tips down and goes straight through: sand, rock, the middle of the
+world, rock, somebody's starry beach, sky. There she is, on the other side.*
+NIPPER (a2_07): From down there? But that is the wrong way! You should be pulling it off me!
+
+### 6. The walk (place 2, with the beach path laid over it)
+NARRATOR (a2_08): Come up here, and I will show you. I have drawn the sea much too thick, so that you can see it.
+NARRATOR (a2_09): Remember the walk to the beach? Somebody ran ahead. And somebody got left behind.
+*Scene 1 again, side on, simple as a drawing: the kid, the legs, the wagon. The gaps open. Squeak.*
+ROCK (a2_10): I am still coming.
+*The picture melts, each into its own place: the kid into sea, the legs into the round world, the wagon into sea. All
+three level. The Moon ahead, at the right.*
+NARRATOR (a2_11): The sea on her side is nearest. She pulls it the most. It runs ahead.
+NARRATOR (a2_12): Our world is in the middle. She pulls that a bit less.
+NARRATOR (a2_13): And the sea on the far side is furthest away. She pulls it the least.
+*It hardly gets going. Drip is on it, at the very back, one arm out.*
+DRIP (a2_14): Wait for me!
+*FREEZE. 1.5 s. Sea sticking out in front of the world, and sea sticking out behind it.*
+NARRATOR (a2_15): So there is a pile of sea in front. And there is a pile left behind.
+*The ring of sea is thin at the two sides. A tiny flag with a claw on it stands on the world. The round window opens.*
+NARRATOR (a2_16): The piles stay in line with the Moon. And our world turns round underneath them, once a day. Watch Nipper's flag.
+*One whole turn, unhurried. Fat, thin, fat, thin. In the window the sea comes up the beach and goes down it.*
+NIPPER (a2_17): In. Out. In. Out.
+NARRATOR (a2_18): When your beach turns into a pile, the sea comes in. When it turns out again, the sea goes out. That is called the tide.
+*Big Word card: TIDE. The four letters wash in, slide out, and wash in again. The flag puts up a very small umbrella.*
+NIPPER (a2_19): So she is not coming to me. I am going to her!
+*2 s. He holds on to the beach with all his legs.*
+NIPPER (a2_20): Then how do I get my hundred?
+
+## Act three: reading the sea
+
+### 7. Somebody is folding up my beach (place 1; a card for each day, the moon thinning above the words)
+NARRATOR (a3_01): He tried again the next day.
+NIPPER (a3_02): Ninety-six?
+NARRATOR (a3_03): And the next.
+NIPPER (a3_04): Ninety.
+NARRATOR (a3_05): Every day, the sea went out a little less.
+*Half moon day, noon. The sea has hardly gone anywhere.*
+NIPPER (a3_06): Eighty! Somebody is folding up my beach!
+SUNNY (a3_07): I am helping!
+NARRATOR (a3_08): Sunny pulls the sea as well. But today he pulls from the side. His piles fill in her dips. So the tides are small.
+*Round window, space: her ring of sea, tall in one direction; his, smaller, in gold, across it. Laid together, nearly
+round.*
+MOON (a3_09): He is not helping.
+NIPPER (a3_10): When does he stop?
+MOON (a3_11): When we pull in one line. Look for me. When I am round, or when you cannot find me at all.
+NARRATOR (a3_12): Then his piles go on top of hers. And taller piles take more sea, so there is less left in between.
+*The Moon walks round until she is beside him. The rings swing together: very tall one way, very thin the other.*
+NIPPER (a3_13): Less sea on my beach?
+NARRATOR (a3_14): It goes out further than ever.
+*He puts down the ball he has been holding since scene 2.*
+
+### 8. Reading it (place 1, mornings)
+NARRATOR (a3_15): So Nipper stopped shouting at the sea, and started reading it.
+*VISUAL JOKE. He puts a ball at the water's edge and sits beside it on a shell, like a man fishing. The sea eats it. He
+nods, and makes a note in the sand. The sea eats the note. He nods.*
+NARRATOR (a3_16): And every morning he looked for the Moon. Thin. Thinner. And then, nothing at all.
+*He looks left, right, straight up. 1.5 s.*
+MOON (a3_17): I am all here. [ep 7 co_05]
+
+### 9. A hundred (place 1, that evening; Sunny low at right; the Moon is beside him and cannot be seen)
+NARRATOR (a3_18): That evening, the two of them pulled in one line. And the sea went out, and out, and out.
+*The kid walks down the huge wet beach. The legs are right beside.*
+NARRATOR (a3_19): One rule. The sea always comes back. So watch it, and stay with a grown-up.
+*Drip rides the edge outwards. Small waves still hurry in over her, the wrong way.*
+DRIP (a3_20): Bye, Wave! Bye, Wavey! Bye, other Wave! Bye, Wave the third!
+DRIP (a3_21): Bye, Ripple.
+NARRATOR (a3_22): The waves kept coming in. The tide went out anyway. Nobody tells waves anything.
+NIPPER (a3_23): Ninety-seven. Ninety-eight. Ninety-nine. [co_07]
+*He stops, out of habit, and shuts his eyes. Nothing arrives. He opens one. Wet empty sand, and the sea a long way off.
+He puts down one more ball. 2.5 s. Nobody comes.*
+NIPPER (a3_24): A hundred.
+*3 s. He looks up at the empty sky beside Sunny.*
+NIPPER (a3_25): Thank you for the beach.
+*1.5 s.*
+MOON (a3_26): You are welcome.
+SUNNY (a3_27): That is MY line!
+
+### 10. I brought you something (same place, the light going)
+*Far down at the edge, Drip, holding something very carefully in both hands.*
+DRIP (a3_28): Hi! It's me! I'm the tide! I brought you something!
+*A pinch of black sand.*
+NIPPER (a3_29): Black sand!
+*On the horizon, the island's bubble:*
+EMBER (a3_30): That is mine. He can keep it.
+*He rolls it. It takes a long time, because he wants it to be good. One black ball, at the end of a hundred pale ones.*
+NIPPER (a3_31): Righto. A hundred and one.
+NARRATOR (a3_32): And then the sea came back. It always does.
+*He picks up the black one, climbs up on Rock, and sits down to watch. The edge comes up over a hundred, ninety-nine,
+all of them, slowly and politely. Smooth sand. 2 s. He is smiling.*
+NIPPER (a3_33): Righto. One. [co_09]
+
+## Recap
+
+### 11. Take a guess (place 1, then place 3)
+*A round brown shell with a long spike of a tail walks into the picture, straight past Rock, and out.*
+NARRATOR (rc_01): Horseshoe crabs wait for the biggest tides as well. How long have there been horseshoe crabs? Take a guess.
+*2 s held. Nobody moves.*
+DRIP (rc_02): A thousand years!
+NIPPER (rc_03): Since lunch?
+ROCK (rc_04): Four.
+NARRATOR (rc_05): About four hundred and fifty million years.
+*2.5 s. The bay. The sea is right up the sand, under a full moon, and out of it comes one shell. Then ten. Then as far
+as you can see.*
+ROCK (rc_06): So close.
+NARRATOR (rc_07): They were here long before the first dinosaur. And on the highest tides of May and June, they climb out of the sea to lay their eggs in the sand.
+NARRATOR (rc_08): The biggest crowd in the world comes to Delaware Bay, between New Jersey and Delaware.
+NIPPER (rc_09): Have any of them done a hundred?
+
+### 12. The stone, and the edge (place 1, then place 4)
+NARRATOR (rc_10): Next time you are by the sea, put a stone at the edge of the water. Come back in an hour, and see where the edge is now.
+ROCK (rc_11): Not me. I am on holiday.
+*The lowest tide. The camera goes out along the empty sand, past the last of it, to a black rocky lip. Drip is on it,
+looking over.*
+DRIP (rc_12): Nipper. The bottom keeps going.
+*Over the lip and down. Green, blue, dark blue.*
+*End card: WHAT IS AT THE BOTTOM OF THE SEA?*
+NARRATOR (rc_13): Next time. What is at the bottom of the sea?
+SUNNY (rc_14): Not me! My light has never been down there!
+*Down again, into the black. 2 s. Very far below, one small blue light blinks. And blinks.*
+NARRATOR (rc_15): Then whose light is that?
+
+---
+
+## Where each part came from
+- **B (Fable):** Nipper, the hundred, "I'm the tide!", "Righto. One.", the waves, the plughole, "Pull me, then.",
+  "going along", the flag and window, stacked piles, reading the sea, "I am all here.", "That is MY line!".
+- **A (Opus):** the walk to the beach and the far pile told with it, "Who did that?" / "I did.", the straight-through
+  camera, Rock on holiday, the horseshoe crabs, "So close.", the edge and the blue light.
+- **New in the merge:** the shrinking and growing count (the real tide table as the plot), his sensible wrong theory,
+  the black sand as Drip's present, the last "Righto. One." as the happy end, "Have any of them done a hundred?"
+- **Banked:** Barnaby and Keith the barnacles, for another episode.
+
+## To check
+- Sand bubbler crabs: thumbnail-sized, feed when the sea is out, leave balls of cleaned sand.
+- Times and moons in the table; "taller piles take more sea, so there is less left in between".
+- "A hundred balls": the word is used often. Read it all aloud once for anything a grown-up would snigger at.
