@@ -992,7 +992,10 @@ what a script may not break.
 7. **The volcano rule** (ledger, above) binds every coastal scene in every
    episode — since ep 5: awake, continuously visible, summit lit, Ember's
    island beside him; speech rare and at the reservation casting only.
-8. **One roll-call variant per episode, fired twice** (series signature;
+8. **[Relaxed by Mike, 2026-12-23: "Let's be more original with the role calls. They're feeling
+   repetitive." The name-list greeting ("Hi, X! Hi, Xy! Hi, other X! Hi, X the third!") is retired until
+   he or the kids ask for it. A crowd still gets a joke of its own, fired twice if it earns it, but a new
+   kind each time: in lightning, every branch thinks she is the leader.]** One roll-call variant per episode, fired twice (series signature;
    shape is fixed).
 9. **Measured comedy standard** (`docs/roles/audience.md`): a kid-graded
    laugh every ≤25–30s; track the MAX gap (≤50s), on spoken lines, against

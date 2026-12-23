@@ -61,7 +61,7 @@ export const NARRATION: Record<string, NarrationClip> = {
   "a2_26_flash": { file: "narration/lightning/a2_26_flash.mp3", durationSeconds: 1.872 },
   "a3_02_narrator": { file: "narration/lightning/a3_02_narrator.mp3", durationSeconds: 7.25 },
   "a3_03_narrator": { file: "narration/lightning/a3_03_narrator.mp3", durationSeconds: 2.475 },
-  "a3_04_rock": { file: "narration/lightning/a3_04_rock.mp3", durationSeconds: 2.952 },
+  "a3_04_rock": { file: "narration/lightning/a3_04_rock.mp3", durationSeconds: 2.808 },
   "a3_05_narrator": { file: "narration/lightning/a3_05_narrator.mp3", durationSeconds: 3.225 },
   "a3_06_rodney": { file: "narration/lightning/a3_06_rodney.mp3", durationSeconds: 3.168 },
   "a3_07_rodney": { file: "narration/lightning/a3_07_rodney.mp3", durationSeconds: 1.116 },

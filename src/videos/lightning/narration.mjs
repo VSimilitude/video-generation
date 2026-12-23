@@ -90,7 +90,7 @@ export default {
     a2_26_flash: { sameAs: "a2_11_flash" },
     a3_02_narrator: n("She is one swimming pool away. And she is full of minus. That pulls all the plus in the ground up towards her."),
     a3_03_narrator: n("So things on the ground reach up."),
-    a3_04_rock: rock("I am comfortable."),
+    a3_04_rock: rock("I don't reach."), // Mike, 2026-12-23
     a3_05_narrator: n("Tall things reach best. Rodney, look up."),
     a3_06_rodney: rodney("I have a hand! I have a hand!"),
     a3_07_rodney: rodney("How do you do."),

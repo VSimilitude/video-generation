@@ -192,7 +192,7 @@ NARRATOR (a3_02): She is one swimming pool away. And she is full of minus. That 
 NARRATOR (a3_03): So things on the ground reach up.
 *VISUAL JOKE, a slow slide. The washing line pole goes pink with effort: a crumb of a spark.
 The weathercock on the house: a bigger one. Then Rock. Nothing at all. 1.5 s.*
-ROCK (a3_04): I am comfortable.
+ROCK (a3_04): I don't reach.
 NARRATOR (a3_05): Tall things reach best. Rodney, look up.
 *Pluses race up his pole. He goes cross-eyed at his own tip. A spark grows, stretches, opens into
 five little forks. He waggles them. They waggle. 1.5 s.*
