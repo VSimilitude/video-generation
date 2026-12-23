@@ -4,9 +4,9 @@
 const n = (text, speed = 0.95) => ({ text, voice: "af_heart", speed });
 const sunny = (text) => ({ text, voice: "am_puck", speed: 1.0 });
 const mm = (cast) => (text, over = {}) => ({ text, engine: "minimax", ...cast, ...over });
-export const FLASH_VOICE = "Lovely_Lady"; // PLACEHOLDER until Mike picks
-export const RODNEY_VOICE = "Casual_Guy"; // PLACEHOLDER until Mike picks
-const flash = mm({ voiceId: FLASH_VOICE, emotion: "happy", speed: 1.1 });
+export const FLASH_VOICE = "English_captivating_female1"; // Mike, 2026-12-23: "2 but speed it up slightly" (auditioned at 1.1)
+export const RODNEY_VOICE = "English_Gentle-voiced_man"; // Mike, 2026-12-23
+const flash = mm({ voiceId: FLASH_VOICE, emotion: "happy", speed: 1.18 });
 const rodney = mm({ voiceId: RODNEY_VOICE, emotion: "auto", speed: 1.0 });
 const boom = mm({ voiceId: "English_magnetic_voiced_man", emotion: "auto", speed: 1.0 });
 const rock = mm({ voiceId: "Deep_Voice_Man", emotion: "happy", speed: 0.85 });
@@ -65,7 +65,7 @@ export default {
     a2_15_flash: flash("I am the leader?"),
     a2_16_narrator: n("Yes."),
     a2_17_flash: flash("And I do not know the way?"),
-    a2_18_narrator: n("No."),
+    a2_18_narrator: n("No. You do not."),
     a2_19_flash: flash("Lovely."),
     a2_20_flash: flash("This way, or that way? I will do both!"),
     a2_21_flash: flash("Hi, Zig! Hi, Ziggy! Hi, other Zig! Hi, Zig the third!"),
@@ -79,7 +79,7 @@ export default {
     a3_03_narrator: n("So things on the ground reach up."),
     a3_04_rock: rock("I am comfortable."),
     a3_05_narrator: n("Tall things reach best. Rodney, look up."),
-    a3_06_rodney: rodney("I have a hand. I have a hand!"),
+    a3_06_rodney: rodney("I have a hand! I have a hand!"),
     a3_07_rodney: rodney("How do you do."),
     a3_08_flash: flash("How do I do what? Oh! You are a plus!"),
     a3_09_rodney: rodney("Thank you very much!"),
@@ -127,7 +127,7 @@ export default {
     rc_06_narrator: n("Two thousand six hundred."),
     rc_07_narrator: n("Rodney. Say how do you do."),
     rc_08_rodney: { sameAs: "a3_07_rodney" },
-    rc_09_narrator: n("While you said that, about forty flashes."),
+    rc_09_narrator: n("While you said that, nearly thirty flashes."),
     rc_10_rodney: rodney("Too long."),
     rc_11_narrator: n("And it came out of a volcano, under the sea. Hunga, in Tonga. Ash, and water, and hail, all rubbing past each other. The same crackle as ours."),
     rc_12_ember: ember("When can I do that?"),

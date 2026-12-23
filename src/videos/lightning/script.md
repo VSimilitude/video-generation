@@ -139,7 +139,7 @@ NARRATOR (a2_14): This part of her has a name. Leader.
 FLASH (a2_15): I am the leader?
 NARRATOR (a2_16): Yes.
 FLASH (a2_17): And I do not know the way?
-NARRATOR (a2_18): No.
+NARRATOR (a2_18): No. You do not.
 *1 s. She could not be happier.*
 FLASH (a2_19): Lovely.
 
@@ -175,7 +175,7 @@ ROCK (a3_04): I am comfortable.
 NARRATOR (a3_05): Tall things reach best. Rodney, look up.
 *Pluses race up his pole. He goes cross-eyed at his own tip. A spark grows, stretches, opens into
 five little forks. He waggles them. They waggle. 1.5 s.*
-RODNEY (a3_06): I have a hand. I have a hand!
+RODNEY (a3_06): I have a hand! I have a hand!
 RODNEY (a3_07): How do you do.
 FLASH (a3_08): How do I do what? Oh! You are a plus!
 RODNEY (a3_09): Thank you very much!
@@ -275,7 +275,7 @@ NARRATOR (rc_06): Two thousand six hundred.
 *2.5 s.*
 NARRATOR (rc_07): Rodney. Say how do you do.
 RODNEY (rc_08): How do you do. [a3_07]
-NARRATOR (rc_09): While you said that, about forty flashes.
+NARRATOR (rc_09): While you said that, nearly thirty flashes.
 *1 s.*
 RODNEY (rc_10): Too long.
 *Rock, very slowly, looks proud. Then the camera drops: the cloud is standing on the sea.*
@@ -334,6 +334,7 @@ NARRATOR (rc_18): Then we will slow her down.
 
 ## To check before building
 - Leader and streamer wording against NWS. A 50 m step as a big swimming pool (Olympic, 50 m).
-- "How do you do." must run 0.85 to 1.05 s for "about forty" (2,600 a minute is 43 a second).
+- Measured: "How do you do." runs 0.63 s, and 2,600 a minute is 43 a second, so 27: "nearly thirty".
+  Re-measure if the line is ever recorded again.
 - Short punchlines ("Four.", "Too long.", "Lovely.") must be transcribed.
 - Real-speed flashes at least one second apart, one soft brightening each, no white frames.

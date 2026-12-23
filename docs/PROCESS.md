@@ -29,6 +29,11 @@ the lightning episode; `src/videos/lightning/scripts/` is the worked example.
 6. **Hostile review of the merged script by the Fable writer**, hunting what the merge itself broke.
    This step has found the most: the empty dusk sky in ep 7, and eleven real problems in lightning.
 7. **One still for Mike**, then build.
+8. **New voices go on a casting page** (Mike, 2026-12-23: "keep this approach for future casting"):
+   audition about nine per character, measure them against the cast (`scripts/voice-measure.py`),
+   shortlist three with three or four lines each, write `src/videos/<slug>/casting.json` and run
+   `python3 scripts/casting-page.py` on it. He picks on his phone; the picks and notes are in
+   `~/workarea/project-data/private-pages/state/casting/picks.json`. Never a video of voices.
 
 ## 2. Scaffold
 
