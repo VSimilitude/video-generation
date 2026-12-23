@@ -12,6 +12,24 @@ proves awkward — that's half the point of the project.
 - For each beat, note the visual in one sentence. If a beat has no obvious
   visual, the script probably needs rework.
 
+### Story episodes (Little Big World): two writers, then a merge
+
+Standing approach (Mike, 2026-12-23): "The story is the most important part." Used for ep 7 and
+the lightning episode; `src/videos/lightning/scripts/` is the worked example.
+
+1. **Brief** (`brief.md`): the one thing to leave with, checked facts, joins to the episodes
+   before and after, what is spent. Before it goes out, ask of the mechanism "but why?" until the
+   answers stop. Lightning's brief ruled out plus and minus, so nothing said why the ground
+   reaches up; two drafts and two reviews missed it and Mike caught it.
+2. **Two drafts, one Opus and one Fable**, same brief and same premise, neither reading the other.
+3. **Blind review** by a fresh agent, on copies with the author names taken out: scores, errors by
+   line key, what to keep, which spine.
+4. **Mike picks the premise** from a short pitch of each, without names, before he hears any verdict.
+5. **Merge** by the main session, noting in `script.md` which part came from which draft.
+6. **Hostile review of the merged script by the Fable writer**, hunting what the merge itself broke.
+   This step has found the most: the empty dusk sky in ep 7, and eleven real problems in lightning.
+7. **One still for Mike**, then build.
+
 ## 2. Scaffold
 
 - Copy an existing video directory under `src/videos/<slug>/` (use
