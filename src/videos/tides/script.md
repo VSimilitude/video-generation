@@ -76,11 +76,11 @@ NARRATOR (co_10): Nipper and the Hundredth Ball.
 ## Act one: who keeps doing this?
 
 ### 3. The middle of the night (place 1; Moon high, nearly round; the sea is in)
-*Small waves hurry in over the top of Drip, one a second.*
-DRIP (a1_01): Hi, Wave! Hi, Wavey! Hi, other Wave! Hi, Wave the third!
-*0.8 s. A very small one.*
-DRIP (a1_02): Hi, Ripple.
-NARRATOR (a1_03): They are all called Wave. The wind makes those. They are not the tide. They only ride on top of it.
+*Small waves hurry in over the top of Drip, one a second. Drip is trying to tell us something.*
+DRIP (a1_01): Nobody ever notices me! They only notice the
+*SPLASH. A wave goes right over. Drip comes up again, streaming. 1 s.*
+DRIP (a1_02): waves.
+NARRATOR (a1_03): The wind makes those. They are not the tide. They only ride on top of it.
 DRIP (a1_04): I am the big slow one underneath.
 NIPPER (a1_05): Oi. Tide. Why do you keep coming up my beach?
 DRIP (a1_06): I cannot help it! Somebody is pulling me!
@@ -194,8 +194,9 @@ NARRATOR (a3_16): That evening, the two of them pulled in one line. And the sea 
 *The kid walks down the huge wet beach. The legs are right beside.*
 NARRATOR (a3_17): One rule. The sea always comes back. So watch it, and stay with a grown-up.
 *Drip rides the edge outwards. Small waves still hurry in over her, the wrong way.*
-DRIP (a3_18): Bye, Wave! Bye, Wavey! Bye, other Wave! Bye, Wave the third!
-DRIP (a3_19): Bye, Ripple.
+DRIP (a3_18): I am going out! And you are all still
+*SPLASH.*
+DRIP (a3_19): coming in.
 NARRATOR (a3_20): The waves kept coming in. The tide went out anyway. Nobody tells waves anything.
 NIPPER (a3_21): Ninety-seven. Ninety-eight. Ninety-nine. [co_07]
 *He stops, out of habit, and shuts his eyes. Nothing arrives. He opens one. Wet empty sand, and the sea a long way off.
