@@ -20,12 +20,14 @@ import { prefetch, staticFile } from "remotion";
 import { ChoiceCard, EndCard } from "./ChoiceCard";
 import { returnToHub } from "./hub";
 import { FullscreenStage } from "./FullscreenStage";
+import { SkipControls, useControlsVisible } from "./SkipControls";
 import {
   choiceHoldFrame,
   firstChoiceSegment,
   lastChoiceSegment,
   seamAction,
   segmentAtFrame,
+  skipTarget,
 } from "./branchingEngine";
 import type {
   BranchChoiceOption,
@@ -342,6 +344,30 @@ export const BranchingPlayer: React.FC<BranchingPlayerProps> = ({
     instance?.seekTo(choiceHoldFrame(target.segment));
   }, [applyPath, goToSegment, lastChoice, showOverlay]);
 
+  // Fifteen seconds along the story being watched, not along the timeline —
+  // the branches are laid end to end there, so a plain seek could land in one
+  // nobody chose. Skipping forward stops at a choice (the card comes up);
+  // skipping back over one forgets it, so it is asked again.
+  const { playing, visible } = useControlsVisible(player);
+  const skip = React.useCallback(
+    (seconds: number) => {
+      const instance = playerRef.current;
+      if (!instance || overlayRef.current) return;
+      const target = skipTarget(
+        spec,
+        pathRef.current,
+        currentRef.current,
+        instance.getCurrentFrame(),
+        Math.round(seconds * video.fps),
+      );
+      if (!target) return;
+      applyPath(target.path);
+      goToSegment(target.segmentId);
+      instance.seekTo(target.frame);
+    },
+    [applyPath, goToSegment, spec, video.fps],
+  );
+
   // What the end card reads back: every choice they made, in story order.
   const picks = React.useMemo(() => {
     const made: { emoji: string; label: string }[] = [];
@@ -404,6 +430,7 @@ export const BranchingPlayer: React.FC<BranchingPlayerProps> = ({
             fps={video.fps}
             initialFrame={startFrame}
             controls
+            alwaysShowControls={visible}
             clickToPlay
             doubleClickToFullscreen={false}
             allowFullscreen={false}
@@ -413,7 +440,15 @@ export const BranchingPlayer: React.FC<BranchingPlayerProps> = ({
             errorFallback={errorFallback}
             style={stage.playerStyle}
           />
-          {overlayNode}
+          {overlayNode ?? (
+            <SkipControls
+              player={player}
+              playing={playing}
+              visible={visible}
+              large={stage.fullscreen}
+              onSkip={skip}
+            />
+          )}
         </>
       )}
     </FullscreenStage>

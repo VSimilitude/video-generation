@@ -12,6 +12,7 @@ import { BranchingPlayer } from "./BranchingPlayer";
 import { EndCard } from "./ChoiceCard";
 import { FullscreenStage } from "./FullscreenStage";
 import { hubHome, returnToHub } from "./hub";
+import { SkipControls, useControlsVisible } from "./SkipControls";
 import { site } from "./siteTheme";
 import {
   PUBLIC_VIDEOS,
@@ -306,6 +307,16 @@ const LinearPlayer: React.FC<{
   // Player instance actually attaches.
   const [player, setPlayer] = React.useState<PlayerRef | null>(null);
   const { ended, watchAgain } = useEndedOverlay(player);
+  const { playing, visible } = useControlsVisible(player);
+  // seekTo clamps to the video, keeps playing if it was playing, and raises
+  // `ended` (so the end card) when a skip runs off the end.
+  const skip = React.useCallback(
+    (seconds: number) => {
+      if (!player) return;
+      player.seekTo(player.getCurrentFrame() + Math.round(seconds * video.fps));
+    },
+    [player, video.fps],
+  );
   return (
     // The stage owns the letterbox so the fullscreen button, and the
     // portrait-phone rotation, work the same here as in the branching
@@ -323,6 +334,7 @@ const LinearPlayer: React.FC<{
             compositionHeight={video.height}
             fps={video.fps}
             controls
+            alwaysShowControls={visible}
             clickToPlay
             doubleClickToFullscreen={stage.allowPlayerFullscreen}
             allowFullscreen={stage.allowPlayerFullscreen}
@@ -342,7 +354,15 @@ const LinearPlayer: React.FC<{
               canTryDifferent={false}
               onHome={returnToHub}
             />
-          ) : null}
+          ) : (
+            <SkipControls
+              player={player}
+              playing={playing}
+              visible={visible}
+              large={stage.fullscreen}
+              onSkip={skip}
+            />
+          )}
         </>
       )}
     </FullscreenStage>

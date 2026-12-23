@@ -13,6 +13,8 @@
 //   - every preload / card narration file exists under public/
 //   - firstChoiceSegment / lastChoiceSegment behave on every complete path
 //     (and on an empty and a partial path)
+//   - skipTarget (the 15 s buttons) stays on the watched route, stops at
+//     choices going forward, and forgets the choices it goes back over
 // Prints every distinct root-to-end path with its per-watch length.
 //
 // Implementation: esbuild bundles a tiny entry that imports the registry and
@@ -28,8 +30,8 @@ const compId = process.argv[2] ?? "DripChooses";
 
 const entry = `
 import { VIDEOS } from "./src/videos/registry";
-import { firstChoiceSegment, lastChoiceSegment, seamAction } from "./src/site/branchingEngine";
-export { VIDEOS, firstChoiceSegment, lastChoiceSegment, seamAction };
+import { firstChoiceSegment, lastChoiceSegment, seamAction, skipTarget } from "./src/site/branchingEngine";
+export { VIDEOS, firstChoiceSegment, lastChoiceSegment, seamAction, skipTarget };
 `;
 
 // Inside the repo (tmp/ is gitignored) so the bundle resolves node_modules.
@@ -170,6 +172,39 @@ for (const p of paths) {
 // A recorded answer that is not an option of its choice is ignored, not trusted.
 if (firstChoice && mod.lastChoiceSegment(spec, { [firstChoice.next.id]: "nonsense" }) !== null)
   fail("lastChoiceSegment trusted an unknown option id");
+
+// --- skipTarget --------------------------------------------------------------
+// From every second of every route: back must land exactly that much earlier in
+// the watch, forward that much later or at the next card, never off the route.
+const SKIP = 15 * fps;
+for (const p of paths) {
+  const route = p.route.map((id) => byId.get(id));
+  let begin = 0;
+  const starts = route.map((s) => (begin += s.durationInFrames) - s.durationInFrames);
+  const watched = (id, frame) => starts[p.route.indexOf(id)] + frame - byId.get(id).from;
+  route.forEach((s, i) => {
+    for (let f = s.from; f < s.from + s.durationInFrames - 2; f += fps) {
+      const at = starts[i] + f - s.from;
+      const where = `${s.id}@${f}`;
+      const back = mod.skipTarget(spec, p.choices, s.id, f, -SKIP);
+      if (!p.route.includes(back.segmentId)) fail(`skip back from ${where} left the route: ${back.segmentId}`);
+      else {
+        if (watched(back.segmentId, back.frame) !== Math.max(0, at - SKIP))
+          fail(`skip back from ${where} landed ${at - watched(back.segmentId, back.frame)} frames earlier`);
+        const kept = {};
+        for (const r of route.slice(0, p.route.indexOf(back.segmentId)))
+          if (r.next.kind === "choice") kept[r.next.id] = p.choices[r.next.id];
+        if (JSON.stringify(back.path) !== JSON.stringify(kept))
+          fail(`skip back from ${where} kept path ${JSON.stringify(back.path)}`);
+      }
+      const card = route.findIndex((r, j) => j >= i && (r.next.kind === "choice" || r.next.kind === "end"));
+      const hold = starts[card] + route[card].durationInFrames - 2;
+      const fwd = mod.skipTarget(spec, p.choices, s.id, f, SKIP);
+      if (!p.route.includes(fwd.segmentId) || watched(fwd.segmentId, fwd.frame) !== Math.min(hold, at + SKIP))
+        fail(`skip forward from ${where} landed at ${fwd.segmentId}@${fwd.frame}`);
+    }
+  });
+}
 
 // --- report ------------------------------------------------------------------
 const secs = (f) => (f / fps).toFixed(1);

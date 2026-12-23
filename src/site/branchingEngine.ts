@@ -84,6 +84,87 @@ export function seamAction(
   return { kind: "end" };
 }
 
+/**
+ * Where "back/forward N seconds" lands, measured along the story being watched
+ * rather than the composition's timeline (where the branches sit end to end).
+ *
+ * Forward follows jumps and continues, and stops on the hold frame of the next
+ * choice or of the ending, so the card there comes up. Back retraces the route
+ * `path` took; choices skipped back over are dropped from the returned path,
+ * because they are about to be asked again. If the viewer scrubbed somewhere
+ * `path` does not lead, back stops at the start of the current segment.
+ */
+export function skipTarget(
+  spec: BranchingSpec,
+  path: Record<string, string>,
+  currentSegmentId: string,
+  frame: number,
+  delta: number,
+): { segmentId: string; frame: number; path: Record<string, string> } | null {
+  const segments = spec.segments;
+  const byId = new Map(segments.map((segment) => [segment.id, segment]));
+  const current = byId.get(currentSegmentId);
+  if (!current) return null;
+  const following = (segment: BranchSegment): BranchSegment | undefined => {
+    const next = segment.next;
+    if (next.kind === "jump") return byId.get(next.to);
+    if (next.kind === "continue") return segments[segments.indexOf(segment) + 1];
+    return undefined;
+  };
+
+  if (delta >= 0) {
+    let segment = current;
+    let offset = frame - segment.from + delta;
+    const seen = new Set<string>();
+    while (offset >= segment.durationInFrames && !seen.has(segment.id)) {
+      seen.add(segment.id);
+      const next = following(segment);
+      if (!next) break;
+      offset -= segment.durationInFrames;
+      segment = next;
+    }
+    // Only a choice or an ending has a card to stop for; the last frames of
+    // any other segment are ordinary picture.
+    const stop = following(segment) ? segment.durationInFrames - 1 : choiceHoldFrame(segment) - segment.from;
+    return { segmentId: segment.id, frame: segment.from + Math.min(offset, stop), path };
+  }
+
+  // The route so far, with the answers that were standing on entering each.
+  const route: { segment: BranchSegment; path: Record<string, string> }[] = [];
+  const seen = new Set<string>();
+  let answers: Record<string, string> = {};
+  let step = byId.get(spec.start);
+  while (step && !seen.has(step.id)) {
+    seen.add(step.id);
+    route.push({ segment: step, path: answers });
+    if (step.id === currentSegmentId) break;
+    const next: BranchNext = step.next;
+    if (next.kind === "choice") {
+      const option = next.options.find((o) => o.id === path[next.id]);
+      if (!option) break;
+      answers = { ...answers, [next.id]: option.id };
+      step = byId.get(option.to);
+    } else {
+      step = following(step);
+    }
+  }
+  let index = route.length - 1;
+  let offset = frame - current.from + delta;
+  if (route[index]?.segment.id !== currentSegmentId) {
+    return { segmentId: current.id, frame: current.from + Math.max(0, offset), path };
+  }
+  while (offset < 0 && index > 0) {
+    index -= 1;
+    offset += route[index].segment.durationInFrames;
+  }
+  const landed = route[index];
+  return {
+    segmentId: landed.segment.id,
+    frame: landed.segment.from + Math.max(0, offset),
+    path: landed.path,
+  };
+}
+
 /** The first choice point in the story — what "try a different way" rewinds to. */
 export function firstChoiceSegment(spec: BranchingSpec): BranchSegment | null {
   return spec.segments.find((segment) => segment.next.kind === "choice") ?? null;
