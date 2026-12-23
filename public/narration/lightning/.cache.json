@@ -389,6 +389,16 @@
     "outFile": "a3_13_narrator.mp3",
     "durationSeconds": 3.8
   },
+  "a3_13b_narrator": {
+    "hash": "4c5b6dabc5d5004a",
+    "outFile": "a3_13b_narrator.mp3",
+    "durationSeconds": 3.425
+  },
+  "a3_13c_narrator": {
+    "hash": "0ea0d22e3df4fb7c",
+    "outFile": "a3_13c_narrator.mp3",
+    "durationSeconds": 3.5
+  },
   "a3_14_narrator": {
     "hash": "1d31367c5463faf7",
     "outFile": "a3_14_narrator.mp3",

@@ -100,6 +100,9 @@ export default {
     a3_11_puff: puff("You can't see me. But you can FEEL me.", { emotion: "happy" }),
     a3_12_puff: puff("You can see me! Everybody can see me!"),
     a3_13_narrator: n("Lightning is made of air. Air so hot that it glows."),
+    // Mike, 2026-12-23: "I don't get the air surrounding boom suddenly"
+    a3_13b_narrator: n("And when air gets that hot, that fast, it jumps."),
+    a3_13c_narrator: n("That jump makes a sound. And that sound is Boom."),
     a3_14_narrator: n("The steps came down. But the bright flash goes up."),
     a3_15_flash: flash("Goodbye, leaders. You were all very sure."),
     a3_16_flash: flash("Well done, Lefty."),
