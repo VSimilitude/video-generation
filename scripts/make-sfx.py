@@ -57,3 +57,18 @@ def plink():  # one drop into a bucket of water: a tick on the tin, a rising bub
     for f, g in ((1840, 0.16), (2790, 0.09)): add(o, 0.004, np.sin(2 * np.pi * f * x) * env(x, 0.001, 0.16), g)
     return room(o, 0.18)
 save("plink", plink(), -9)
+def squeak():  # a rubber duck underfoot: up as it is pressed, a smaller breath back in
+    o = np.zeros(int(0.7 * SR))
+    for at, dur, a, b, c, g in ((0, 0.15, 780, 1480, 1240, 1.0), (0.2, 0.2, 1050, 900, 620, 0.55)):
+        x = t(dur); u = x / dur; f = a + (b - a) * np.sin(np.minimum(1, u * 1.6) * np.pi / 2) + (c - b) * np.maximum(0, u - 0.6) / 0.4
+        p = 2 * np.pi * np.cumsum(f * (1 + 0.012 * np.sin(2 * np.pi * 41 * x))) / SR
+        reed = np.sin(p) + 0.55 * np.sin(2 * p) + 0.4 * np.sin(3 * p) + 0.18 * np.sin(5 * p) + 0.12 * band(len(x), 900, 5000)
+        add(o, at, reed * np.minimum(1, x / 0.012) * np.minimum(1, (dur - x) / 0.03), g)
+    return room(o, 0.14)
+save("squeak", squeak(), -10)
+def click():  # one light going out: a small soft switch, then the lamp ticking as it cools
+    o = np.zeros(int(0.4 * SR)); x = t(0.2)
+    add(o, 0, band(len(x), 900, 4200) * env(x, 0.0006, 0.007), 0.6); add(o, 0.003, sweep(x, 420, 170, 0.02) * env(x, 0.001, 0.03), 1.0)
+    add(o, 0.055, band(len(x), 1500, 5000) * env(x, 0.0004, 0.004), 0.25)
+    return room(o, 0.14)
+save("click", click(), -12)
