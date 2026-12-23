@@ -8,6 +8,7 @@ import { MoonSetSheet } from "./videos/moon/SetSheet";
 import { MoonCastSheet } from "./videos/moon/CastSheet";
 import { MoonLookTest2 } from "./videos/moon/LookTest2";
 import { LightningLookTest } from "./videos/lightning/LookTest";
+import { LightningStoryboard } from "./videos/lightning/Storyboard";
 
 // One <Composition> per registered video. Everything — id, component, size and
 // duration — comes from src/videos/registry.ts, which derives each duration
@@ -35,6 +36,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="MoonCastSheet" component={MoonCastSheet} durationInFrames={90} fps={30} width={1920} height={1080} />
       <Composition id="MoonLookTest2" component={MoonLookTest2} durationInFrames={180} fps={30} width={1920} height={1080} />
       <Composition id="LightningLookTest" component={LightningLookTest} durationInFrames={90} fps={30} width={1920} height={1080} />
+      <Composition id="LightningStoryboard" component={LightningStoryboard} durationInFrames={1} fps={30} width={1920} height={1080} />
       <Composition id="MoonLookTest" component={MoonLookTest} durationInFrames={LOOK_TEST_FRAMES} fps={30} width={1920} height={1080} />
       {/* Picture books: one frame per page (docs/books/BOOKS.md); register a
           book in src/books/registry.ts, not here. */}
