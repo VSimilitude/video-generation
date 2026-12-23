@@ -34,6 +34,10 @@ the lightning episode; `src/videos/lightning/scripts/` is the worked example.
    shortlist three with three or four lines each, write `src/videos/<slug>/casting.json` and run
    `python3 scripts/casting-page.py` on it. He picks on his phone; the picks and notes are in
    `~/workarea/project-data/private-pages/state/casting/picks.json`. Never a video of voices.
+9. **Drafts for Mike go on the Mac's private page, never on gh-pages** (Mike, 2026-12-23):
+   `python3 scripts/draft-page.py <CompositionId> "<Title>" "what changed"` after a full render to
+   `out/<Id>.mp4`. Full quality over Tailscale; his notes, each with its time in the film, are in
+   `~/workarea/project-data/private-pages/state/drafts/<Id>.json`.
 
 ## 2. Scaffold
 

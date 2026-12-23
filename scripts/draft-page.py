@@ -1,0 +1,35 @@
+"""Put an unfinished film where only Mike can see it: the Mac's private pages, over Tailscale.
+  python3 scripts/draft-page.py <CompositionId> "<Title>" ["what changed in this cut"]
+Takes out/<Id>.mp4. Page: https://xenon.tail5d1cb3.ts.net/drafts/ ; his notes, each with the time in
+the film, land in ~/workarea/project-data/private-pages/state/drafts/<Id>.json."""
+import html, json, pathlib, subprocess, sys, time
+cid, title = sys.argv[1:3]; news = sys.argv[3] if len(sys.argv) > 3 else ""
+root = pathlib.Path.home() / "workarea/project-data/private-pages/sites/drafts"; root.mkdir(parents=True, exist_ok=True)
+stamp = time.strftime("%Y%m%d-%H%M"); film = root / f"{cid}-{stamp}.mp4"
+# picture untouched, index first, sound at phone loudness
+subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", f"out/{cid}.mp4", "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(film)], check=True)
+subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-ss", "38", "-i", str(film), "-frames:v", "1", "-vf", "scale=1280:-1", str(root / f"{cid}.jpg")], check=True)
+listing = root / "drafts.json"; d = json.loads(listing.read_text()) if listing.exists() else {}
+d[cid] = {"title": title, "file": film.name, "cut": time.strftime("%-d %B, %H:%M"), "news": news}; listing.write_text(json.dumps(d, indent=1))
+e = html.escape
+cards = "".join(f'''<section data-id="{e(k)}"><h2>{e(v["title"])}</h2><p>Cut of {e(v["cut"])}{". " + e(v["news"]) if v["news"] else ""}</p>
+<video controls playsinline preload="metadata" poster="{e(k)}.jpg" src="{e(v["file"])}"></video>
+<button class="add">Add a note at <b>0:00</b></button><ul></ul><p class="saved" role="status"></p></section>''' for k, v in reversed(list(d.items())))
+page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Drafts</title><style>
+:root{{--bg:#eceaf6;--card:#fff;--ink:#221d3f;--dim:#635d85;--line:#d9d5ec;--c:#6a58c9}}@media(prefers-color-scheme:dark){{:root{{--bg:#14122a;--card:#1f1c3d;--ink:#f0edff;--dim:#aaa3d2;--line:#37325f;--c:#a99bff}}}}
+*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 ui-rounded,-apple-system,system-ui,sans-serif;padding:0 16px 60px}}main{{max-width:900px;margin:auto}}
+h1{{font-size:30px;margin:28px 0 4px}}h2{{font-size:24px;margin:28px 0 0}}p{{margin:4px 0 12px;color:var(--dim)}}video{{width:100%;aspect-ratio:16/9;border-radius:14px;background:#000;display:block}}
+button{{font:inherit;color:var(--c);background:none;border:2px solid var(--c);border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer}}.add{{width:100%;margin:12px 0}}
+ul{{list-style:none;padding:0;margin:0}}li{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:0 0 10px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start}}
+li button{{padding:6px 10px}}textarea{{font:inherit;color:inherit;background:none;border:0;width:100%;min-height:52px;resize:vertical;outline-offset:4px}}.saved{{min-height:1.4em}}
+</style></head><body><main><h1>Drafts</h1><p>Films that are not out yet. Tap a note's time to jump back there.</p>{cards}</main><script>
+const t=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+document.querySelectorAll("section").forEach(async sec=>{{const id=sec.dataset.id,v=sec.querySelector("video"),b=sec.querySelector(".add"),ul=sec.querySelector("ul"),st=sec.querySelector(".saved"),api="/api/drafts/state/"+id;let N=[],h;
+const save=()=>{{clearTimeout(h);st.textContent="Saving";h=setTimeout(async()=>{{try{{const r=await fetch(api,{{method:"PUT",headers:{{"Content-Type":"application/json"}},body:JSON.stringify({{cut:v.getAttribute("src"),notes:N}})}});if(!r.ok)throw 0;st.textContent="Saved"}}catch(e){{st.textContent="Not saved. Is Tailscale on?"}}}},600)}};
+const row=n=>{{const li=document.createElement("li"),j=document.createElement("button"),x=document.createElement("textarea"),d=document.createElement("button");j.textContent=t(n.at);j.onclick=()=>{{v.currentTime=n.at;v.play()}};x.value=n.text;x.setAttribute("aria-label","Note at "+t(n.at));x.oninput=()=>{{n.text=x.value;save()}};d.textContent="Remove";d.onclick=()=>{{N=N.filter(m=>m!==n);li.remove();save()}};li.append(j,x,d);ul.append(li);return x}};
+v.ontimeupdate=()=>b.querySelector("b").textContent=t(v.currentTime);
+b.onclick=()=>{{v.pause();const n={{at:Math.round(v.currentTime*10)/10,text:""}};N.push(n);row(n).focus()}};
+try{{const r=await fetch(api);if(r.ok){{N=(await r.json()).notes||[];N.forEach(row)}}}}catch(e){{}}}});
+</script></body></html>'''
+(root / "site.json").write_text(json.dumps({"title": "Drafts"})); tmp = root / ".index.tmp"; tmp.write_text(page); tmp.rename(root / "index.html")
+print("https://xenon.tail5d1cb3.ts.net/drafts/", film.name, round(film.stat().st_size / 1e6), "MB")
