@@ -74,8 +74,9 @@ frames at most, and nothing on screen is ever struck. Mike has approved breaking
 first two, in slow time only: time is slowed until we can finally meet her. In slow
 time she can talk, and she has a great deal saved up. At real speed she is still gone
 before a word is out. Say how she sounds in one sentence. Both drafts do this.
-Any OTHER new speaking character is a he, and not a deep-voiced one: since ep 4 the new
-heroes have been mostly she, and the new he's all deep (Mike asked about the balance).
+Other new characters: he or she, whichever suits the character best. Only when it could
+go either way, lean towards balance (since ep 4 the new heroes have been mostly she, and
+the new he's all deep-voiced). Never force it (Mike).
 A lightning rod may take a strike if the story earns it; no living thing,
 house or tree is ever hit. No peril: this is a party, not a danger.
 Safety, once, plainly: when you hear Boom, go indoors.
