@@ -3,12 +3,12 @@ import { KidArt, RockArt, SunnyArt } from "../../lib/cute/cast";
 import { Grain, groundY, SKY_DEPTH, Stand } from "../../lib/cute/lawn";
 import { blink, Layer, lightOf, mixSky, ramp, rnd, track, type Cam } from "../../lib/cute/stage";
 import { Letters } from "../moon/props";
-import { Bird, bump, during, eyes, Lids, ringing, stretch, wobble, lineOf } from "./act12props";
+import { Bird, bump, during, eyes, FarShore, Lids, SHORE_DEPTH, ringing, stretch, wobble, lineOf } from "./act12props";
 import { RodneyArt, type Pt } from "./cast";
 import { BoomArt } from "./castMore";
 import { Says, useS, type S } from "./engine";
 import { Strike, strikeGlow, zigzag } from "./flash";
-import { breathe, Garden, hop, live, lit, near, Rain, RODNEY, SKY, SPOT, Svg, TimeCard } from "./sets";
+import { breathe, Garden, GardenHouse, hop, live, lit, near, Rain, RODNEY, SKY, SPOT, Svg, TimeCard } from "./sets";
 
 // Scenes 1 to 3: the dark bay, the shed and Rodney, the storm coming in. Staging in script.md.
 
@@ -23,32 +23,44 @@ const BAY: Cam = { x: 620, y: 470, z: 0.92 };
 /** How far away he is when he comes three counts after her. */
 const FAR_OFF = 0.86;
 
+/** Where his feet are on the far shore, in the sea's units, and the height of his face. */
+const FEET = 752, HEAD = FEET - 230;
+/** Boom far off: on the shore, whole, in front of sea and cloud; `up` stretches him upwards from his feet. */
+const Shore: React.FC<React.PropsWithChildren<{ cam: Cam; x: number; size: number; up?: number; L: ReturnType<typeof lightOf> }>> = ({ cam, x, size, up = 0, L, children }) => (
+  <FarShore cam={cam}><ellipse cx={x} cy={FEET + 2} rx={165 * size} ry={13} fill={L.shade} opacity={0.45} /><g transform={`translate(${x} ${FEET}) scale(${size * (1 + up * 0.5)} ${size * (1 + up)}) translate(0 -238)`}>{children}</g></FarShore>
+);
+/** The house stands nearer than he does: once more, over him. */
+const HouseAgain: React.FC<{ L: ReturnType<typeof lightOf>; on: number; door?: number; kid?: { duck?: boolean; wave?: number }; weather?: number }> = ({ L, on, ...rest }) => <g transform={`translate(${SPOT.house} 822) scale(.7)`}><GardenHouse light={L} on={[on, on, on, on]} {...rest} /></g>;
+
 // 1. The dark bay.
 export const Scene1: React.FC = () => {
   const s = useS(); const { f } = s;
   const a = s.beat("flash"), b = s.beat("flash2"), sky = lit(SKY.bay, strikeGlow(f, a) + 0.7 * strikeGlow(f, b)), L = lightOf(sky);
   // we blink at exactly the wrong moment, and again when we are told
   const told = s.end("co_02"), lids = Math.max(ramp(f, a + 3, a + 9) * (1 - ramp(f, a + 11, a + 21)), 0.5 * during(f, told + 3, told + 21, 9));
-  // he comes in over the edge of the sea from the left and walks after her, until she is gone again
-  const from = a + 30, stop = b + 16, walk = (g: number) => Math.max(0, Math.min(g, stop) - from) * 5.4 - Math.max(0, Math.min(g, stop) - (stop - 14)) * 2.4;
-  const x = -330 + walk(f), walking = ramp(f, from, from + 8) * (1 - ramp(f, stop - 10, stop + 4));
-  const hear = s.end("co_07"), small = ramp(f, hear + 4, hear + 34) * (1 - 0.55 * ramp(f, s.at("co_10"), s.at("co_10") + 14)), v = ringing(s, "boom") * (f > hear ? 0.55 : 1);
-  const push = ramp(f, s.at("co_06"), s.at("co_07") + 10) * (1 - ramp(f, s.at("co_11"), s.dur)), size = 1.02 * (1 + 0.07 * push);
-  const look = eyes(f, [[0, 0.8, 0.1], [s.at("co_04") + 6, 0.2, 0.3], [s.at("co_05") - 12, 1, -0.1], [b + 8, 1.2, 0.3], [stop + 26, 0.4, 0.5], [s.at("co_06") + 10, 0, 0.1], [hear + 8, 0.2, 1], [s.at("co_08"), 0, 0.2], [s.at("co_08") + 44, 0.9, 0.1], [s.end("co_08") + 4, 0.1, 0.9], [s.at("co_09") + 12, 0, -0.1]]);
+  // three counts after her he walks in along the far shore, stops, and says so; then he goes after her until she is gone again
+  const from = a + 12, here = s.at("co_03") - 3, off = s.end("co_03") + 6, stop = b + 16, go = Math.max(0, Math.min(f, stop) - off);
+  const x = -430 + 670 * Math.pow(Math.min(1, Math.max(0, (f - from) / (here - from))), 0.86) + go * 4.35 - Math.max(0, Math.min(f, stop) - (stop - 14)) * 2;
+  const walking = ramp(f, from, from + 4) * (1 - ramp(f, here - 8, here)) + ramp(f, off, off + 8) * (1 - ramp(f, stop - 10, stop + 4));
+  const hear = s.end("co_07"), ask = s.at("co_07"), small = (0.75 * ramp(f, ask - 24, ask - 4) + 0.25 * ramp(f, hear + 4, hear + 34)) * (1 - 0.5 * ramp(f, s.at("co_10"), s.at("co_10") + 14)), v = ringing(s, "boom") * (f > ask - 10 ? 0.4 : 1);
+  const push = ramp(f, s.at("co_06"), s.at("co_07") + 10) * (1 - ramp(f, s.at("co_11"), s.dur)), big = 0.09 * bump(f, here, 34), size = 0.94 * (1 + 0.07 * push);
+  const look = eyes(f, [[0, 0.8, 0.1], [here - 4, 0, 0], [s.at("co_04") + 6, 0.2, 0.3], [s.at("co_05") - 12, 1, -0.1], [b + 8, 1.2, 0.3], [stop + 26, 0.4, 0.5], [s.at("co_06") + 10, 0, 0.1], [hear + 8, 0.2, 1], [s.at("co_08"), 0, 0.2], [s.at("co_08") + 44, 0.9, 0.1], [s.end("co_08") + 4, 0.1, 0.9], [s.at("co_09") + 12, 0, -0.1]]);
   const sad = f > stop + 20 && f < s.at("co_09") + 16;
   const vol = eyes(f, [[0, -0.5, -0.9], [a + 26, 0, 0.4], [from + 40, -1, -0.3], [s.at("co_04") + 40, 0, -0.9], [s.at("co_05"), 1, -0.7], [b + 40, 0.9, -0.6]]);
-  const cy = 700 - 2.03 * 120 * size * 1.02, cam = { ...BAY, y: BAY.y - 30 * ramp(f, 0, 160) };
+  const cam = { ...BAY, y: BAY.y - 30 * ramp(f, 0, 160) };
   return (
     <Svg>
       <Garden f={f} cam={cam} sky={sky} cover={0.96} pole={false} volcano={{ look: vol, shut: f < a + 22 ? false : blink(f, 4), smile: 0.4 }}
         inSky={<>
           <Strike id="k1" f={f} at={a} way={zigzag(300, 330, 370)} w={7} /><Strike id="k2" f={f} at={b} way={zigzag(1600, 440, 250)} w={4} />
-          {f > from ? <g transform={`translate(${x} ${cy}) scale(${size})`}><BoomArt id="bm" light={L} t={f / 30} distance={FAR_OFF} walking={walking} voice={v} hush={0.75 * small} mood={{ ...live(s, "boom", 2, { look, smile: sad ? -0.35 : 0.8, brow: sad || f > hear ? 0.9 : 0.15 }) }} /></g> : null}
-        </>} />
+        </>}>
+        {f > from ? <Shore cam={cam} x={x} size={size} up={big} L={L}><BoomArt id="bm" light={L} t={f / 30} distance={FAR_OFF} walking={walking} voice={v} hush={0.88 * small} mood={{ ...live(s, "boom", 2, { look, smile: sad ? -0.35 : 0.8, brow: sad || f > ask - 20 ? 0.9 : 0.15 }) }} /></Shore> : null}
+        {f > from ? <HouseAgain L={L} on={sky.win} /> : null}
+      </Garden>
       <Rain f={f} amount={0.22} cam={cam} />
       <Lids k={lids} />
       <Grain />
-      <Says by={{ boom: { x: 440, y: 210, tx: 960, ty: 400, max: 22 }, co_03: near(cam, x, cy + 20, 560, -150, SKY_DEPTH), co_05: near(cam, x, cy + 20, -560, -130, SKY_DEPTH, { max: 18 }), co_07: near(cam, x, cy + 20, -620, -130, SKY_DEPTH), co_08: near(cam, x, cy + 20, -600, -110, SKY_DEPTH, { max: 21 }), co_10: near(cam, x, cy + 20, -610, -120, SKY_DEPTH, { max: 18 }) }} />
+      <Says by={{ boom: near(cam, x, HEAD, 500, -120, SHORE_DEPTH), co_05: near(cam, x, HEAD, -540, -130, SHORE_DEPTH, { max: 18 }), co_07: near(cam, x, HEAD, -590, -130, SHORE_DEPTH), co_08: near(cam, x, HEAD, -580, -110, SHORE_DEPTH, { max: 21 }), co_10: near(cam, x, HEAD, -580, -120, SHORE_DEPTH, { max: 18 }) }} />
     </Svg>
   );
 };
@@ -57,8 +69,9 @@ export const Title: React.FC = () => {
   const cam: Cam = { ...BAY, y: 440 - ramp(f, 0, 44) * 230 }, L = lightOf(SKY.bay);
   return (
     <Svg>
-      <Garden f={f + 991} cam={cam} sky={SKY.bay} cover={0.96} pole={false} volcano={{ look: [0.9, -0.4], smile: 0.5 }}
-        inSky={<g transform={`translate(${1210 + f * 4.6} ${700 - 2.03 * 120 * 1.04}) scale(1.02)`} opacity={1 - ramp(f, 0, 44)}><BoomArt id="bm" light={L} t={f / 30} distance={FAR_OFF} walking={1} mood={{ look: [1, 0], smile: 0.8 }} /></g>} />
+      <Garden f={f + 991} cam={cam} sky={SKY.bay} cover={0.96} pole={false} volcano={{ look: [0.9, -0.4], smile: 0.5 }}>
+        {f < 44 ? <g opacity={1 - ramp(f, 0, 44)}><Shore cam={cam} x={978 + Math.max(0, f - 10) * 4.6} size={0.94} L={L}><BoomArt id="bm" light={L} t={(f + 991) / 30} distance={FAR_OFF} walking={ramp(f, 8, 16)} mood={{ look: [1, 0], smile: 0.8 }} /></Shore></g> : null}
+      </Garden>
       <Rain f={f + 991} amount={0.22} cam={cam} />
       <Letters f={f} at={8} text="One Question" x={960} y={400} size={176} fill="#ffd45e" />
       <Letters f={f} at={30} text="for Flash" x={960} y={590} size={134} />
@@ -158,7 +171,7 @@ export const Scene3: React.FC = () => {
   const win: Cam = { x: 400, y: 800, z: 2.9 };
   const cam = track(f, [[0, { x: 1130, y: -150, z: 2 }], [one - 6, { x: 1130, y: -150, z: 1.95 }], [one + 34, WIDE3], [rule + 6, WIDE3], [rule + 44, { x: 500, y: 800, z: 1.6 }], [home - 10, { x: 470, y: 800, z: 1.7 }], [home + 14, win], [home + 62, win], [ask - 4, TOP3], [told + 6, TOP3], [told + 26, { x: 1060, y: -140, z: 1.3 }], [how - 4, { x: 1060, y: -140, z: 1.3 }], [two + 34, TOP3]]);
   // Boom, three counts after her, over the edge of the sea
-  const from = one + 14, bx = -260 + Math.max(0, f - from) * 5.6, size = 0.98, by = 716 - 2.03 * 120 * size, gone = ramp(f, rule + 40, rule + 90);
+  const from = one + 14, bx = -260 + Math.max(0, f - from) * 5.6, size = 0.94, gone = ramp(f, rule - 4, rule + 30);
   // the kid: hears him, runs, is in the window
   const run = ramp(f, rule + 4, home - 22), kx = SPOT.kid - run * (SPOT.kid - SPOT.house + 14), running = run > 0 && run < 1, inside = f > home + 6;
   const door = ramp(f, rule + 40, rule + 56) * (1 - ramp(f, home - 6, home + 4)), wave = f / 3.4;
@@ -175,8 +188,9 @@ export const Scene3: React.FC = () => {
       <Garden f={f * 1.6} cam={cam} sky={sky} wind={1} cover={ramp(f, 0, 80, 0.62, 1)} weather={f / 6} door={door} kid={inside ? { duck: true, wave } : undefined} volcano={{ look: f < rule + 40 ? [-0.6, -1] : [-0.6, -0.8], smile: 0.3 }}
         inSky={<>
           <Strike id="k1" f={f} at={one} way={zigzag(600, 270, 430)} w={8} /><Strike id="k2" f={f} at={two} way={ZIG} w={10} />
-          {f > from && gone < 1 ? <g opacity={1 - gone} transform={`translate(${bx} ${by}) scale(${size})`}><BoomArt id="bm" light={L} t={f / 30} distance={FAR_OFF} walking={1} voice={ringing(s, "boom")} mood={live(s, "boom", 2, { look: [0.9, 0.2], smile: 1 })} /></g> : null}
         </>}>
+        {f > from && gone < 1 ? <g opacity={1 - gone}><Shore cam={cam} x={bx} size={size} up={0.09 * bump(f, here - 3, 34)} L={L}><BoomArt id="bm" light={L} t={f / 30} distance={FAR_OFF} walking={1} voice={ringing(s, "boom")} mood={live(s, "boom", 2, { look: [0.9, 0.2], smile: 1 })} /></Shore></g> : null}
+        {f > from && gone < 1 ? <HouseAgain L={L} on={sky.win} door={door} kid={inside ? { duck: true, wave } : undefined} weather={f / 6} /> : null}
         {[0, 1, 2].map((i) => { const u = ((f * (0.011 + i * 0.002) + i * 0.37) % 1); return <path key={i} transform={`translate(${-500 + u * 3100} ${300 + i * 260 + Math.sin(f / 7 + i * 2) * 60}) rotate(${f * 9 + i * 80})`} d="M -26 4 Q -6 -22 28 -4 Q 4 20 -26 4 Z" fill={["#e9a24a", "#c9b04a", "#d9744a"][i]} />; })}
         <Stand x={SPOT.rock} foot={98} s={1.05} dy={80} w={140}><RockArt id="r" light={L} mood={live(s, "rock", 5, { look: eyes(f, [[0, 0.3, -0.2], [here + 12, -0.8, -0.8], [rule + 30, -1, 0]]), smile: 0 })} /></Stand>
         {!inside ? <g opacity={1 - ramp(run, 0.9, 1)}><Stand x={kx} foot={172} dy={65 - run * 52} s={0.8 - run * 0.4} sq={breathe(f)} lift={hop(f, here + 6, 54, 14) + (running ? Math.abs(Math.sin(f / 3.2)) * 16 : 0)} rot={running ? Math.sin(f / 3.2) * 6 - 5 : 0}><KidArt id="kid" light={L} up={0.5 * during(f, here + 6, rule + 8, 6)} wave={f / 3} /></Stand></g> : null}
@@ -194,7 +208,7 @@ export const Scene3: React.FC = () => {
       </g></Layer> : null}
       <Rain f={f} amount={ramp(f, 40, 150)} cam={cam} clear={f > ask - 10 ? [[960 + (RODNEY.x - cam.x) * cam.z, 540 + (RODNEY.y - cam.y) * cam.z, 170]] : []} />
       <Grain />
-      <Says by={{ boom: near(cam, bx, by + 20, 560, -120, SKY_DEPTH), rodney: near(cam, RODNEY.x, RODNEY.y, 450, -200, 1, { max: 24 }), a1_16: near(cam, RODNEY.x, RODNEY.y, 420, -170) }} />
+      <Says by={{ boom: near(cam, bx, HEAD, 460, -120, SHORE_DEPTH), rodney: near(cam, RODNEY.x, RODNEY.y, 450, -200, 1, { max: 24 }), a1_16: near(cam, RODNEY.x, RODNEY.y, 420, -170) }} />
     </Svg>
   );
 };

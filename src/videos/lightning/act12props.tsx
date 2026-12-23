@@ -1,9 +1,9 @@
 import React from "react";
 import { CuteFace, Soft, type Light, type Mood } from "../../lib/cute/cast";
-import { FONT, pop, ramp, rnd } from "../../lib/cute/stage";
-import { Crackle, MINUS, PLUS, type Bend, type Pt } from "./cast";
+import { FONT, pop, ramp, rnd, type Cam } from "../../lib/cute/stage";
+import { Crackle, MINUS, PLUS, WarmBolt, type Bend, type Pt } from "./cast";
 import type { S } from "./engine";
-import type { Limb } from "./flash";
+import { boxOf, FlashFace, fullOf, outline, type Limb } from "./flash";
 import { MOUTHS } from "./mouths";
 
 // What scenes 1 to 6 need and nobody else has: the bird on the pole, the icy guests,
@@ -57,6 +57,19 @@ export const Leaf: React.FC<{ x: number; y: number; rot: number }> = ({ x, y, ro
   <g transform={`translate(${x} ${y}) rotate(${rot})`}><path d="M -30 4 Q -6 -26 32 -4 Q 4 22 -30 4 Z" fill="#e9a24a" stroke="#b8702f" strokeWidth={3.5} strokeLinejoin="round" /><path d="M -40 9 Q -6 2 24 -3" stroke="#b8702f" strokeWidth={3.5} fill="none" strokeLinecap="round" /></g>
 );
 
+/** The top of the lawn, and of the hill at frame right: what stands on the far shore is behind these. */
+const SHORE = "M -900 -3000 V 996 C -500 876 -300 876 -60 846 C 260 726 560 738 900 796 C 1060 823 1200 832 1326 830 C 1500 790 1700 720 1900 640 V -3000 Z";
+/**
+ * Somebody walking along the far shore, in front of the sea, the volcano and the cloud and behind the
+ * lawn. Goes among the garden's children; inside it the units are the sea's (depth 0.5).
+ */
+export const FarShore: React.FC<React.PropsWithChildren<{ cam: Cam }>> = ({ cam, children }) => (
+  <g clipPath="url(#FSc)"><defs><clipPath id="FSc" clipPathUnits="userSpaceOnUse"><path d={SHORE} /></clipPath></defs>
+    <g transform={`translate(${cam.x} ${cam.y}) scale(${(1 + (cam.z - 1) * SHORE_DEPTH) / cam.z}) translate(${-(960 + (cam.x - 960) * SHORE_DEPTH)} ${-(540 + (cam.y - 540) * SHORE_DEPTH)})`}>{children}</g>
+  </g>
+);
+export const SHORE_DEPTH = 0.5;
+
 // --- inside the cloud ------------------------------------------------------
 
 const ICE = ["M -60 -30 Q -52 -58 -18 -66 L 30 -60 Q 58 -50 66 -14 L 56 34 Q 40 60 0 62 L -38 54 Q -64 36 -66 2 Z", "M -52 -46 Q -20 -70 16 -64 L 50 -44 Q 68 -20 62 14 L 40 50 Q 12 66 -22 60 L -56 36 Q -70 -8 -52 -46 Z", "M -64 -18 Q -44 -62 -4 -64 L 42 -52 Q 66 -26 62 10 L 46 46 Q 14 64 -30 58 L -58 32 Q -68 8 -64 -18 Z"];
@@ -107,21 +120,54 @@ export const FarGarden: React.FC<{ f: number; k: number }> = ({ f, k }) => (
 // --- the slow sky ----------------------------------------------------------
 
 /**
- * A limb felt out to bend `k`, like grow() in flash.tsx but with a blunt head (`fat` makes it
- * wider than its arm), so there is room for a face right behind the tip. Only the tip may move about (`wag`): what is behind
- * the last bend has been felt and stays. `at(back)` is a point up the limb from the tip.
+ * The way one arm of her goes, a slab at a time, in the shape of TRUNK (flash.tsx): every step is a
+ * long slab and a sharp jog back. `ends` are where the slabs end, `jog` goes from there to the start
+ * of the next. Under the last slab always hangs the small pointed one (`tail`: its jog, then its run).
+ * `head` is the half width of the slab she is in now, `w` of those behind her. `face` is measured
+ * from the end of the slab it rides in.
  */
-export const feel = (l: Limb, k: number, wag: Pt = [0, 0], head = 165, fat = 1): { limb: Limb | null; tip: Pt; at: (back: number) => Pt } => {
-  const n = l.p.length - 1, t = Math.min(n, Math.max(0, k));
-  let i = Math.min(n - 1, Math.floor(t)), u = t - i;
-  if (u < 0.05 && i > 0) { i -= 1; u = 1; }
-  const a = l.p[i], b = l.p[i + 1], taper = (j: number) => Math.min(1, 0.92 + (t - j) * 0.08);
-  const tip: Pt = [a[0] + (b[0] - a[0]) * u + wag[0], a[1] + (b[1] - a[1]) * u + wag[1]], len = Math.hypot(tip[0] - a[0], tip[1] - a[1]);
-  const p = l.p.slice(0, i + 1).map(([x, y, w], j): Bend => [x, y, w * taper(j)]);
-  if (len > head * 0.6) { const v = Math.max(0.12, 1 - head / len); p.push([a[0] + (tip[0] - a[0]) * v, a[1] + (tip[1] - a[1]) * v, (a[2] + ((b[2] || a[2] * 0.8) - a[2]) * u * v) * 0.98 * fat]); }
-  p.push([tip[0], tip[1], 0]);
-  const at = (back: number): Pt => { let left = back; for (let j = p.length - 1; j > 0; j--) { const d = Math.hypot(p[j][0] - p[j - 1][0], p[j][1] - p[j - 1][1]); if (d >= left) return [p[j][0] + ((p[j - 1][0] - p[j][0]) * left) / d, p[j][1] + ((p[j - 1][1] - p[j][1]) * left) / d]; left -= d; } return [p[0][0], p[0][1]]; };
-  return { limb: t <= 0.03 ? null : { ...l, p }, tip, at };
+export type Way = { from: Pt; ends: Pt[]; jog: Pt; tail: [Pt, Pt]; tw: number; w: number; head?: number; face: Pt; axis?: "x" | "y"; r?: number };
+const add = (a: Pt, b: Pt, k = 1): Pt => [a[0] + b[0] * k, a[1] + b[1] * k], mid = (a: Pt, b: Pt, k: number): Pt => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+/** Where the slab that ends at `ends[i]` starts. */
+export const startOf = (y: Way, i: number): Pt => (i ? add(y.ends[i - 1], y.jog) : y.from);
+/**
+ * Her, `k` slabs down the way; between two whole numbers she is darting. Below 1 she sprouts out of
+ * `from`. `back` draws the last slab in before a dart. `wag` moves her tip, and the slab above it by
+ * `loose` of that; what is behind stays where it was felt.
+ */
+export const climb = (y: Way, k: number, { wag = [0, 0], loose = 0.3, back = 0 }: { wag?: Pt; loose?: number; back?: number } = {}): { limb: Limb | null; tip: Pt; face: Pt; s: number } => {
+  const N = y.ends.length, n = Math.min(N, Math.max(1, Math.floor(k + 1e-6))), u = n === N ? 0 : Math.max(0, k - n), head = y.head ?? y.w, h = head + (y.w - head) * u;
+  const run = add(y.ends[n - 1], startOf(y, n - 1), -1), pull = (p: Pt, l: number): Pt => add(add(p, run, -back), wag, l * (1 - u));
+  const p: Bend[] = [[...y.from, n === 1 ? h : y.w]];
+  for (let i = 0; i < n - 1; i++) p.push([...y.ends[i], y.w], [...startOf(y, i + 1), i === n - 2 ? h : y.w]);
+  const e = pull(y.ends[n - 1], loose), t0 = add(y.ends[n - 1], y.tail[0]), t1 = add(t0, y.tail[1]);
+  p.push([...e, h]);
+  let tip: Pt, face = add(e, y.face);
+  if (u > 0) {
+    const e2 = y.ends[n], a = add(e2, y.tail[0]), v = Math.min(1, u * 1.25);
+    tip = add(mid(t1, add(a, y.tail[1]), u), wag, u);
+    p.push([...mid(t0, startOf(y, n), v), y.tw + (head - y.tw) * v], [...mid(t1, e2, u), head * u], [...mid(t1, a, u), y.tw * u], [...tip, 0]);
+    // round the corner with the slab, not straight down across its edge
+    face = add(mid(face, add(add(e2, y.face), wag, loose), u), y.jog, 0.36 * Math.sin(u * Math.PI));
+  } else { tip = pull(t1, 1); p.push([...pull(t0, (1 + loose) / 2), y.tw], [...tip, 0]); }
+  const s = Math.min(1, Math.max(0, k));
+  if (s <= 0.03) return { limb: null, tip: y.from, face: y.from, s: 0 };
+  const g = (q: Pt): Pt => mid(y.from, q, s);
+  return { limb: { axis: y.axis, r: y.r, p: s < 1 ? p.map(([a, b, w]): Bend => [...g([a, b]), w * (0.35 + 0.65 * s)]) : p }, tip: g(tip), face: g(face), s };
+};
+/**
+ * Flash with as many arms and faces as she has: the same skin as `Flash` (flash.tsx), for a body that is
+ * still growing. The first limb lies on top. Small arms carry few minuses and no face ever sits on one.
+ */
+export const Growing: React.FC<{ id: string; limbs: (Limb | null)[]; faces: { at: Pt; s: number; mood?: Mood }[]; children?: React.ReactNode }> = ({ id, limbs, faces, children }) => {
+  const ls = limbs.filter((l): l is Limb => !!l);
+  if (!ls.length) return null;
+  const order = [...ls.slice(1), ls[0]], minus = [...fullOf([ls[0]]), ...fullOf(ls.slice(1)).filter((_, i) => i % 2 === 0)].filter(([x, y]) => !faces.some((q) => Math.hypot(x - q.at[0], (y - q.at[1]) * 1.2) < 112 * q.s + 8));
+  return (
+    <WarmBolt id={id} parts={order.map(outline)} box={boxOf(ls)} spines={order.map((l) => l.p.map(([x, y]): Pt => [x, y]))} cores={order.map((l) => Math.max(...l.p.map((b) => b[2])) * 0.62)} minus={minus}>
+      {children}{faces.map((q, i) => <FlashFace key={i} {...q} />)}
+    </WarmBolt>
+  );
 };
 /** The dart itself: seven frames and a dead stop. */
 export const dart = (f: number, at: number, len = 7) => { const t = Math.min(1, Math.max(0, (f - at) / len)); return 1 - Math.pow(1 - t, 2.2); };

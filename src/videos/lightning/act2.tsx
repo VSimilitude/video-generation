@@ -2,23 +2,26 @@ import React from "react";
 import { RockArt } from "../../lib/cute/cast";
 import { Grain, groundY, Stand } from "../../lib/cute/lawn";
 import { blink, Layer, lightOf, mixSky, pop, ramp, rnd, track, type Cam } from "../../lib/cute/stage";
+import type { Mood } from "../../lib/cute/cast";
 import { Rodney } from "./act1";
-import { arrive, bump, Chum, dart, during, eyes, FarGarden, feel, IcyGuest, IndoorBolt, Leaf, lineOf, Push, StairBlocks, stretch, wobble } from "./act12props";
-import { Crackle, type Pt } from "./cast";
+import { arrive, bump, Chum, climb, dart, during, eyes, FarGarden, Growing, IcyGuest, IndoorBolt, Leaf, lineOf, Push, StairBlocks, startOf, stretch, wobble, type Way } from "./act12props";
+import { Crackle, type Bend, type Pt } from "./cast";
 import { Says, useS } from "./engine";
-import { Flash, FlashFace, type Limb } from "./flash";
+import type { Limb } from "./flash";
 import { CloudInside, Duck, Garden, live, near, PoolRuler, Rain, SKY, SlowSky, SPOT, Svg, worldClock } from "./sets";
 
-// Scenes 4 to 6, the slow sky. One Flash for the whole act: every step is one straight piece of
-// her trunk, each as long as the last (the swimming pool), and what she has felt never moves again.
+// Scenes 4 to 6, the slow sky. One Flash for the whole act, the same thick bolt as in act three: every
+// step is one slab and its jog, each as long as the last (the swimming pool), and what she has felt stays.
 
-/** Her way down in slow-sky units. Bend 2 is the end of scene 4, 5 of scene 5, 6 and 7 of scene 6. */
-export const WAY_DOWN: Limb = { p: [[1205, -100, 124], [965, 205, 114], [1235, 480, 110], [985, 770, 106], [1262, 1040, 100], [1000, 1320, 94], [1130, 1880, 74], [1035, 2084, 0]] };
-const BENDS = WAY_DOWN.p.map(([x, y]): Pt => [x, y]);
-/** One step, bend to bend. */
-const STEP = 385;
-/** Her face rides this far behind her tip. */
-const BACK = 178;
+/** Her way down in slow-sky units. One slab is out at the end of scene 4, four after scene 5, six at the end of scene 6. */
+export const WAY_DOWN: Way = { from: [1300, -46], ends: [0, 1, 2, 3, 4, 5].map((i): Pt => [1000 - i * 12, 400 + i * 300]), jog: [175, 22], tail: [[106, 14], [-80, 184]], tw: 62, w: 112, face: [81, -141], r: 20 };
+const E = (i: number) => WAY_DOWN.ends[i - 1], J = (i: number) => startOf(WAY_DOWN, i - 1);
+/** One step, from the start of a slab to its end. */
+const STEP = 335;
+/** Her face, as in act three. */
+const FACE_S = 0.95;
+/** The line she has left behind her, corner by corner, down to where her face starts. */
+const ZIGZAG: Pt[] = [J(1), E(1), J(2), E(2), J(3), E(3), J(4)];
 
 // 4. Slower, and into the cloud.
 export const Scene4: React.FC = () => {
@@ -128,9 +131,10 @@ const TwoKinds: React.FC = () => {
 const OutSheComes: React.FC = () => {
   const s = useS(); const { f } = s;
   const out = s.beat("out"), hello = s.at("a2_05"), seven = s.at("a2_07"), eight = s.at("a2_08"), nine = s.at("a2_09"), ten = s.at("a2_10");
-  const k = 0.86 * arrive(f, out, 20) + 0.62 * dart(f, out + 34, 9) + 0.52 * dart(f, hello - 4, 8), v = s.mouth("flash"), out2 = ramp(f, hello, hello + 14);
-  const wag: Pt = [(Math.sin(f / 17) * 9 + wobble(f, hello + 3, 26) * 22 + wobble(f, out + 42, 20) * 12) * Math.min(1, k), (Math.sin(f / 11) * 5 + v * 7) * out2];
-  const b = feel(WAY_DOWN, k, wag), at = b.at(BACK);
+  // the point of her, then her face, then all of her first slab: she slides out of the cloud along it
+  const k = 0.38 * arrive(f, out, 20) + 0.54 * dart(f, out + 34, 9) + 0.08 * dart(f, hello - 4, 8), v = s.mouth("flash"), out2 = ramp(f, hello, hello + 14), in4: Pt = [(1 - k) * 370, (k - 1) * 550];
+  const wag: Pt = [(Math.sin(f / 17) * 9 + wobble(f, hello + 3, 26) * 22 + wobble(f, out + 42, 20) * 12) * k, (Math.sin(f / 11) * 5 + v * 7) * out2];
+  const b = climb(WAY_DOWN, 1, { wag }), at: Pt = [b.face[0] + in4[0], b.face[1] + in4[1]];
   const look = eyes(f, [[0, 0, 0], [out + 48, -1.5, 0.1], [out + 74, 1.5, 0.1], [hello - 8, 0, 0.3], [hello + 24, 0, -0.6], [hello + 42, 0, 0.1], [hello + 104, 0.6, 0.6], [s.at("a2_06") + 4, 0.5, -0.9], [s.at("a2_06") + 40, 0, 0], [seven + 50, -1, -0.5], [seven + 92, 0, -1], [seven + 112, 0.9, 0.9], [seven + 140, 0, 0], [seven + 182, 0, 0.2],
     [eight - 6, 0, -1.5], [eight + 34, 0.6, -1.5], [eight + 74, -0.6, -1.5], [eight + 120, 0, 0], [nine + 6, 0.4, -0.5], [ten, -1.4, 0.3], [ten + 9, 1.4, 0.3], [ten + 20, 0, 0], [ten + 88, -1.2, 1], [ten + 102, 1.2, 1], [ten + 118, 0, 0]]);
   const brow = f < hello - 4 ? 0.9 : f > hello + 22 && f < hello + 42 ? 1.2 : f > seven + 134 && f < eight - 8 ? 0.9 : 0.4;
@@ -140,59 +144,61 @@ const OutSheComes: React.FC = () => {
   return (
     <Svg>
       <SlowSky f={f} cam={cam} clear={[[960 + (at[0] - cam.x) * cam.z, 540 + (at[1] - cam.y) * cam.z, 330]]}>
-        <Flash id="fl" limbs={[b.limb]} face={k > 1.02 ? { at, s: 1.02, mood: live(s, "flash", 3, { look, brow, smile: f < hello - 8 ? 0.3 : 1 }) } : undefined} />
+        <g transform={`translate(${in4[0]} ${in4[1]})`}><Growing id="fl" limbs={[b.limb]} faces={[{ at: b.face, s: FACE_S, mood: live(s, "flash", 3, { look, brow, smile: f < hello - 8 ? 0.3 : 1 }) }]} /></g>
       </SlowSky>
       {/* the indoors ones */}
       <Layer cam={cam}>
         <IndoorBolt x={330 + go(4, 90) * 300} y={-22} k={fam(4)} look={[0.4, 0.8]} /><IndoorBolt x={1960 - go(26, 90) * 330} y={-40} k={fam(26)} flip look={[0.4, 0.8]} /><IndoorBolt x={760 + go(56, 80) * 240} y={-92} k={fam(56) * 0.8} look={[0.6, 0]} />
       </Layer>
       <Grain />
-      <Says by={{ flash: near(cam, at[0], at[1], -590, 40, 1, { max: 24 }), a2_07: near(cam, at[0], at[1], -640, 0, 1, { max: 25 }), a2_08: near(cam, at[0], at[1], -590, 110, 1, { max: 24 }), a2_10: near(cam, at[0], at[1], 600, 20, 1, { max: 22 }) }} />
+      <Says by={{ flash: near(cam, at[0], at[1], -640, 30, 1, { max: 24 }), a2_07: near(cam, at[0], at[1], -670, 0, 1, { max: 25 }), a2_08: near(cam, at[0], at[1], -630, 90, 1, { max: 24 }), a2_10: near(cam, at[0], at[1], 500, 170, 1, { max: 22 }) }} />
     </Svg>
   );
 };
 
 /** Where the camera stands for scene 5. It never moves while she does; it steps back once, to make room, and comes in once, for her answer. */
-const STILL: Cam = { x: 1090, y: 700, z: 0.8 }, CLOSE: Cam = { x: 1130, y: 570, z: 1.12 }, FACE: Cam = { x: 1010, y: 1175, z: 1.75 };
+const STILL: Cam = { x: 1090, y: 770, z: 0.73 }, CLOSE: Cam = { x: 1140, y: 600, z: 1.12 }, FACE: Cam = { x: 1040, y: 1200, z: 1.7 };
 // 5. One step.
 export const Scene5: React.FC = () => {
   const s = useS(); const { f } = s;
   const s1 = s.beat("step1"), s2 = s.beat("step2"), s3 = s.beat("step3"), twelve = s.at("a2_12"), said = s.end("a2_12"), th = s.at("a2_13"), card = s.beat("card"), q1 = s.at("a2_15"), q2 = s.at("a2_17"), no = s.at("a2_18"), joy = s.at("a2_19");
-  const cam = track(f, [[said + 104, CLOSE], [s2 - 32, STILL], [q2 + 8, STILL], [q2 + 40, FACE]]), at2 = (i: number): Pt => [BENDS[i][0] + (BENDS[i + 1][0] - BENDS[i][0]) * 0.42, BENDS[i][1] + (BENDS[i + 1][1] - BENDS[i][1]) * 0.42];
+  const cam = track(f, [[said + 104, CLOSE], [s2 - 32, STILL], [q2 + 8, STILL], [q2 + 40, FACE]]);
   const steps = [s1, s2, s3], last = steps.reduce((a, b) => (f >= b ? b : a), -99);
   // a little back, then the dart, then a dead stop
-  const k = 2 + steps.reduce((a, b) => a + dart(f, b) - 0.07 * during(f, b - 9, b + 1, 5), 0), v = s.mouth("flash");
+  const k = 1 + steps.reduce((a, b) => a + dart(f, b), 0), back = 0.09 * steps.reduce((a, b) => Math.max(a, during(f, b - 9, b + 1, 5)), 0), v = s.mouth("flash");
   const glee = ramp(f, joy - 12, joy), wag: Pt = [Math.sin(f / 17) * 6 + wobble(f, last + 7, 20) * 20 + glee * Math.sin(f / 3.4) * 9, Math.sin(f / 11) * 4 + v * 6 - glee * Math.abs(Math.sin(f / 3.4)) * 8];
-  const b = feel(WAY_DOWN, k, wag), at = b.at(BACK);
+  const b = climb(WAY_DOWN, k, { wag, back }), at = b.face;
   // she feels the wrong way first, and takes it back
   const wrong = (a: number): number => ramp(f, a, a + 6) * (1 - ramp(f, a + 12, a + 18));
-  const poke = (at0: Pt, dx: number, dy: number, u: number): Limb | null => (u < 0.05 ? null : { r: 8, p: [[at0[0] - dx * 0.35, at0[1] - dy * 0.35 - 46, 42], [at0[0] + dx * u * 0.55, at0[1] + dy * u * 0.4, 32], [at0[0] + dx * u, at0[1] + dy * u, 0]] });
-  const pokes = [poke(BENDS[3], -190, 90, wrong(s2 - 30)), poke(BENDS[4], 190, 90, wrong(s3 - 30))];
+  /** A short arm that goes nowhere, out of the side of slab `i`: one bend and a point. */
+  const poke = (i: number, side: 1 | -1, u: number): Limb | null => { const [x, y] = E(i), at0: Pt = [x + (side > 0 ? 130 : 0), y - 140]; return u < 0.05 ? null : { r: 12, p: ([[0, 0, 56], [196, 116, 46], [140, 130, 38], [290, 290, 0]] as Bend[]).map(([a, c, w]): Bend => [at0[0] + side * a * u, at0[1] + c * u, w * (0.4 + 0.6 * u)]) }; };
+  const pokes = [poke(2, 1, wrong(s2 - 30)), poke(3, -1, wrong(s3 - 30))];
   const blocks = (i: number) => card + i * 7;
   const look = eyes(f, [[0, 0, 0.1], [s.at("a2_11") + 20, 0.6, 0.6], [s.at("a2_11") + 34, 0, 0.1], [s1 - 10, -0.8, 1], [s1 + 10, -1.5, 0.1], [s1 + 28, 1.5, 0.1],
     // everywhere but there
-    [twelve + 8, 0, -0.2], [twelve + 34, -1.5, 0], [twelve + 58, 0, -1.6], [said + 8, -1.4, -0.8], [said + 30, 1, -1.5], [said + 52, -1.5, 0.3], [said + 76, 0, -0.4], [said + 98, 1.6, 0.6], [s2 - 30, -1.4, 0.8], [s2 - 12, 1.2, 0.9], [s2 + 10, 1.5, 0.1], [s2 + 22, -1.5, 0.1], [s3 - 30, 1.4, 0.8], [s3 - 12, -1.2, 0.9], [s3 + 10, -1.5, 0.1], [s3 + 24, 1.5, 0.1], [s3 + 40, 0, 0],
+    [twelve + 8, 0, -0.2], [twelve + 34, -1.5, 0], [twelve + 58, 0, -1.6], [said + 8, -1.4, -0.8], [said + 30, 1, -1.5], [said + 52, -1.5, 0.3], [said + 76, 0, -0.4], [said + 98, 1.6, 0.6], [s2 - 30, 1.5, 0.6], [s2 - 12, -0.9, 1.1], [s2 + 10, 1.5, 0.1], [s2 + 22, -1.5, 0.1], [s3 - 30, -1.5, 0.6], [s3 - 12, -0.5, 1.2], [s3 + 10, -1.5, 0.1], [s3 + 24, 1.5, 0.1], [s3 + 40, 0, 0],
     [th + 6, 0, 0], [th + 54, -0.4, 0.8], [th + 80, 0.4, 0.8], [th + 104, 0.4, -1.5], [th + 200, 0.5, -1.6], [th + 246, 0, 0], ...[0, 1, 2, 3, 4, 5].map((i): [number, number, number] => [blocks(i) - 3, 1.5, -1.5 + i * 0.32]), [q1 - 8, 0, -0.2], [q1 + 12, 0, 0.2], [s.end("a2_16"), 0, 0], [q2 + 14, -0.8, 0.9], [q2 + 28, 0, 0], [s.end("a2_18") + 6, -1, 0.5], [s.end("a2_18") + 16, 1, 0.5], [joy - 12, 0, 0]]);
   const poolIn = arrive(f, twelve + 8, 30), poolOut = ramp(f, said + 88, said + 118), slide = (1 - poolIn) * 1700 + poolOut * 1900;
-  const [x2, y2] = BENDS[2], [x3, y3] = BENDS[3], ang = (Math.atan2(y2 - y3, x2 - x3) * 180) / Math.PI, nx = 0.76, ny = 0.66;
-  const zig = ramp(f, th + 208, th + 238), glow = (i: number) => bump(f, th + 150 + i * 13, 20), shown = Math.min(5, Math.floor(k + 0.02));
+  // the pool lies along the slab she has just run, clear of the point that hangs under it
+  const [x2, y2] = J(2), [x3, y3] = E(2), ang = (Math.atan2(y2 - y3, x2 - x3) * 180) / Math.PI, nx = 0.83, ny = 0.558, off = 212;
+  const zig = ramp(f, th + 208, th + 238), glow = (i: number) => bump(f, th + 140 + i * 16, 24), shown = Math.floor(k + 0.02);
   return (
     <Svg>
       <SlowSky f={f} cam={cam} clear={[[960 + (at[0] - cam.x) * cam.z, 540 + (at[1] - cam.y) * cam.z, 260]]}>
-        <g transform={`translate(${x3 + nx * 146 + slide} ${y3 + ny * 146 - slide * 0.35}) rotate(${ang})`}>{poolIn > 0.01 && poolOut < 1 ? <g transform="scale(1.4)">{/* its own duck lies down with it, so that one is sent far away and ours sits up */}<PoolRuler len={STEP / 1.4} w={172 / 1.4} f={0} duck={-9} /></g> : null}{poolIn > 0.01 && poolOut < 1 ? <g transform={`translate(${STEP * 0.52} 96) rotate(${-ang + Math.sin(f / 15) * 6}) scale(-1.75 1.75)`}><ellipse cy={22} rx={42} ry={9} fill="#bdeefa" opacity={0.7} /><Duck look={f > said + 40 && f < said + 58 ? -0.4 : 0.8} /></g> : null}</g>
+        <g transform={`translate(${x3 + nx * off + slide} ${y3 + ny * off - slide * 0.35}) rotate(${ang})`}>{poolIn > 0.01 && poolOut < 1 ? <g transform="scale(1.4)">{/* its own duck lies down with it, so that one is sent far away and ours sits up */}<PoolRuler len={STEP / 1.4} w={172 / 1.4} f={0} duck={-9} /></g> : null}{poolIn > 0.01 && poolOut < 1 ? <g transform={`translate(${STEP * 0.52} 96) rotate(${-ang + Math.sin(f / 15) * 6}) scale(-1.75 1.75)`}><ellipse cy={22} rx={42} ry={9} fill="#bdeefa" opacity={0.7} /><Duck look={f > said + 40 && f < said + 58 ? -0.4 : 0.8} /></g> : null}</g>
         {/* from here to here */}
-        {poolIn > 0.9 && poolOut < 0.02 ? <g stroke="#fff3dc" strokeWidth={6} strokeDasharray="4 15" strokeLinecap="round" opacity={ramp(f, twelve + 30, twelve + 40) * (1 - ramp(f, said + 82, said + 88))}>{[BENDS[2], BENDS[3]].map(([x, y], i) => <path key={i} d={`M ${x + nx * 40} ${y + ny * 40} L ${x + nx * 142} ${y + ny * 142}`} />)}</g> : null}
-        <Flash id="fl" limbs={[b.limb, ...pokes]} face={{ at, s: 1.08, mood: live(s, "flash", 3, { look, brow: f > s3 + 38 && f < th + 110 ? 0.6 : f > q1 - 10 && f < s.end("a2_18") + 24 && glee < 0.1 ? 1 : 0.35, smile: glee > 0.5 ? 1.5 : f > q1 - 60 && f < joy - 12 ? 0.15 : 0.9, shut: glee > 0.6 && f < joy + 40 && v === 0 ? true : undefined }) }}>
+        {poolIn > 0.9 && poolOut < 0.02 ? <g stroke="#fff3dc" strokeWidth={6} strokeDasharray="4 15" strokeLinecap="round" opacity={ramp(f, twelve + 30, twelve + 40) * (1 - ramp(f, said + 82, said + 88))}>{[J(2), E(2)].map(([x, y], i) => <path key={i} d={`M ${x + nx * 104} ${y + ny * 104} L ${x + nx * (off - 30)} ${y + ny * (off - 30)}`} />)}</g> : null}
+        <Growing id="fl" limbs={[b.limb, ...pokes]} faces={[{ at, s: FACE_S, mood: live(s, "flash", 3, { look, brow: f > s3 + 38 && f < th + 110 ? 0.6 : f > q1 - 10 && f < s.end("a2_18") + 24 && glee < 0.1 ? 1 : 0.35, smile: glee > 0.5 ? 1.5 : f > q1 - 60 && f < joy - 12 ? 0.15 : 0.9, shut: glee > 0.6 && f < joy + 40 && v === 0 ? true : undefined }) }]}>
           {/* the piece she has just run, and later all of them, one short step at a time */}
-          {steps.map((a, i) => { const o = 1 - ramp(f, a + 6, a + 26); return f >= a + 6 && o > 0 ? <path key={a} d={lineOf([BENDS[i + 1], BENDS[i + 2], at2(i + 2)])} fill="none" stroke="#fffbe8" strokeWidth={30} strokeLinecap="round" opacity={o * 0.8} /> : null; })}
-          {[0, 1, 2, 3, 4].map((i) => { const g = glow(i); return g > 0 ? <path key={i} d={lineOf([BENDS[i], i === 4 ? at2(4) : BENDS[i + 1]])} fill="none" stroke="#fffbe8" strokeWidth={34} strokeLinecap="round" opacity={g * 0.85} /> : null; })}
-        </Flash>
+          {steps.map((a, i) => { const o = 1 - ramp(f, a + 6, a + 26); return f >= a + 6 && o > 0 ? <path key={a} d={lineOf([J(i + 1), E(i + 1), J(i + 2)])} fill="none" stroke="#fffbe8" strokeWidth={34} strokeLinecap="round" strokeLinejoin="round" opacity={o * 0.8} /> : null; })}
+          {[1, 2, 3, 4].map((i) => { const g = glow(i); return g > 0 ? <path key={i} d={lineOf(i < 4 ? [J(i), E(i), J(i + 1)] : [E(3), J(4)])} fill="none" stroke="#fffbe8" strokeWidth={38} strokeLinecap="round" strokeLinejoin="round" opacity={g * 0.85} /> : null; })}
+        </Growing>
         {zig > 0 && f < card + 60 ? <g fill="none" strokeLinejoin="round" strokeLinecap="round" opacity={1 - ramp(f, card + 34, card + 58)}>
-          <path d={lineOf(stretch(BENDS.slice(0, 6), 0, zig * 0.9))} stroke="#ffd45e" strokeWidth={14} />
-          {[1, 2, 3, 4].map((i) => { const at0 = th + 208 + i * 6, p = pop(f, at0, 16); return p > 0 ? <circle key={i} cx={BENDS[i][0]} cy={BENDS[i][1]} r={24 * p} fill="#fff6d8" stroke="#ffb93e" strokeWidth={9} /> : null; })}
+          <path d={lineOf(stretch(ZIGZAG, 0, zig))} stroke="#ffd45e" strokeWidth={17} />
+          {[1, 2, 3].map((i) => { const at0 = th + 208 + i * 8, p = pop(f, at0, 16); return p > 0 ? <circle key={i} cx={E(i)[0]} cy={E(i)[1]} r={25 * p} fill="#fff6d8" stroke="#ffb93e" strokeWidth={9} /> : null; })}
         </g> : null}
         {/* the places where she stopped to look */}
-        {[2, 3, 4].map((i) => { const u = (f - steps[i - 2] + 10) / 26; return shown >= i && u > 0 && u < 1 && i < 5 ? <circle key={i} cx={BENDS[i][0]} cy={BENDS[i][1]} r={30 + u * 120} fill="none" stroke="#e9e0ff" strokeWidth={9 * (1 - u)} opacity={0.6 * (1 - u)} /> : null; })}
+        {[1, 2, 3].map((i) => { const u = (f - steps[i - 1] + 4) / 26; return shown >= i && u > 0 && u < 1 ? <circle key={i} cx={E(i)[0]} cy={E(i)[1]} r={30 + u * 120} fill="none" stroke="#e9e0ff" strokeWidth={9 * (1 - u)} opacity={0.6 * (1 - u)} /> : null; })}
       </SlowSky>
       <StairBlocks f={f} at={card} text="LEADER" x={1300} y={190} dx={104} dy={134} off={q2 + 6} />
       <Grain />
@@ -201,50 +207,53 @@ export const Scene5: React.FC = () => {
   );
 };
 
-/** The five other tips of scene 6. Each is out at bend 3; one more step is two more bends. */
-export const ZIGS: { name: string; limb: Limb }[] = [
-  { name: "Zig", limb: { r: 10, p: [[1130, 1195, 50], [1430, 1268, 40], [1382, 1288, 35], [1650, 1392, 32], [1612, 1406, 28], [1800, 1520, 0]] } },
-  { name: "Ziggy", limb: { r: 10, p: [[1050, 1420, 48], [1345, 1520, 38], [1300, 1538, 33], [1525, 1690, 30], [1490, 1702, 27], [1660, 1850, 0]] } },
-  { name: "other Zig", limb: { r: 10, p: [[1085, 1640, 44], [1240, 1772, 35], [1200, 1784, 31], [1335, 1920, 28], [1302, 1930, 25], [1400, 2060, 0]] } },
-  { name: "Zig the third", limb: { r: 10, p: [[1090, 1690, 42], [915, 1800, 34], [955, 1811, 30], [800, 1935, 27], [832, 1944, 24], [715, 2064, 0]] } },
+/** The four that go her way: small classic bolts on a short neck, each with a face in its own big slab. The high ones reach out like LEFTY, the low ones hang like RIGHT (flash.tsx), so they fan and never lie side by side. One slab is out as a stub, two when they are named, three after the chorus. */
+const reach = (side: 1 | -1, from: Pt, ends: Pt[]): Way => ({ axis: "y", from, ends, jog: [-side * 20, -54], tail: [[-side * 14, -38], [side * 146, 96]], tw: 38, w: 46, head: 82, face: [-side * 124, -78], r: 13 });
+const hang = (from: Pt, ends: Pt[], face: Pt): Way => ({ from, ends, jog: [-74, 15], tail: [[-66, 11], [66, 140]], tw: 42, w: 52, head: 92, face, r: 13 });
+export const ZIGS: { name: string; way: Way }[] = [
+  { name: "Zig", way: reach(1, [1080, 1090], [[1350, 1200], [1580, 1304], [1810, 1408]]) },
+  { name: "Ziggy", way: hang([1110, 1365], [[1370, 1480], [1555, 1690], [1740, 1900]], [-128, -100]) },
+  { name: "other Zig", way: hang([1020, 1520], [[1300, 1695], [1400, 1910], [1500, 2125]], [-88, -102]) },
+  { name: "Zig the third", way: reach(-1, [1010, 1160], [[720, 1262], [484, 1372], [248, 1482]]) },
 ];
-/** Lefty, her long left arm. He starts at her right side, crosses her, and only goes left. */
-export const LEFTY_OUT: Limb = { axis: "y", r: 12, p: [[1150, 1600, 50], [800, 1618, 42], [824, 1574, 37], [540, 1732, 34], [562, 1690, 30], [330, 1886, 25], [350, 1848, 22], [140, 2030, 18], [160, 1996, 16], [-90, 2230, 0]] };
+/** Lefty, her long left arm (LEFTY in flash.tsx, let down). He only goes left, and out of the bottom left corner. */
+export const LEFTY_OUT: Way = { axis: "y", r: 13, from: [980, 1450], ends: [0, 1, 2, 3, 4].map((i): Pt => [690 - i * 222, 1650 + i * 158]), jog: [22, -56], tail: [[14, -40], [-150, 104]], tw: 34, w: 46, head: 72, face: [112, -112] };
 
-/** Scene 6 stands one screen lower. */
-const LOW: Cam = { x: 1000, y: 1560, z: 1 };
+const ZIG_S = 0.8;
+/** Scene 6 stands one screen lower, and a little lower still after the last step. */
+const LOW: Cam = { x: 1000, y: 1560, z: 1 }, LOWER: Cam = { x: 1000, y: 1640, z: 1 };
 // 6. Both ways.
 export const Scene6: React.FC = () => {
   const s = useS(); const { f } = s;
   const twenty = s.at("a2_20"), fork = s.beat("fork"), hi = s.at("a2_21"), lefty = s.end("a2_21") + 8, hiL = s.at("a2_22"), nar = s.at("a2_23"), bel = s.at("a2_24"), leave = s.beat("leave"), ask = s.at("a2_25"), all = s.beat("chorus") + 7;
   const v = s.mouth("flash"), chorus = f >= s.beat("chorus");
   // this way? that way?
-  const l = during(f, twenty + 1, twenty + 18, 6), r = during(f, twenty + 17, twenty + 38, 6), step = dart(f, all);
-  const k = 5 - 0.06 * during(f, fork - 9, fork + 1, 5) + dart(f, fork, 9) + step;
-  const main = feel(WAY_DOWN, k, [Math.sin(f / 17) * 5 + wobble(f, fork + 9) * 14 + wobble(f, all + 7) * 14 + (r - l) * 46, Math.sin(f / 11) * 4]);
-  // while she is still deciding her face is at the tip; once there are many of her it stays in the middle
-  const ride = ramp(f, fork, fork + 9), tipFace = main.at(BACK), at: Pt = [tipFace[0] + (1052 - tipFace[0]) * ride, tipFace[1] + (1470 - tipFace[1]) * ride + step * 34];
+  const l = during(f, twenty + 1, twenty + 18, 6), r = during(f, twenty + 17, twenty + 38, 6), step = dart(f, all, 8);
+  const k = 4 + dart(f, fork, 9) + step, back = 0.08 * Math.max(during(f, fork - 9, fork + 1, 5), during(f, all - 8, all + 1, 5));
+  const main = climb(WAY_DOWN, k, { back, loose: 0.55, wag: [Math.sin(f / 17) * 5 + wobble(f, fork + 9) * 16 + wobble(f, all + 8) * 16 + (r - l) * 62, Math.sin(f / 11) * 4] }), at = main.face;
   const named = [hi + 3, hi + 34, hi + 62, hi + 94], sprout = [fork + 18, fork + 23, fork + 28, fork + 33];
-  const zk = ZIGS.map((_, i) => 1.5 * dart(f, sprout[i], 9) + 1.5 * dart(f, sprout[i] + 18, 8) + 2 * step), zs = ZIGS.map((z, i) => feel(z.limb, zk[i], [Math.sin(f / 13 + i * 2) * 6, Math.cos(f / 10 + i) * 5 - bump(f, named[i], 16) * 34 - v * 5 * (chorus ? 1 : 0)], 118, 1.85));
+  const zk = ZIGS.map((_, i) => dart(f, sprout[i], 9) + dart(f, sprout[i] + 18, 8) + step), zs = ZIGS.map((z, i) => climb(z.way, zk[i], { loose: 0.8, back, wag: [Math.sin(f / 13 + i * 2) * 5, Math.cos(f / 10 + i) * 4 - bump(f, named[i], 16) * 40 - v * 5 * (chorus ? 1 : 0)] }));
   const unison = (a: number): [number, number, number][] => [[all + 14, -1.5, 0.1], [all + 28, 1.5, 0.1], [all + 42, a, 0.2], [all + 56, 0, 0]];
   const away = s.at("a2_23") + 88;
-  const zLook = (i: number): Pt => { const [tx, ty] = zs[i].tip, d = Math.hypot(at[0] - tx, at[1] - ty), dx = ((at[0] - tx) / d) * 1.5, dy = ((at[1] - ty) / d) * 1.5; return eyes(f, [[0, -dx, 0.8], [named[i] - 2, dx, dy], [named[i] + 24, -dx, 0.6], [lefty + 14, -1.4, 0.1], [nar + 8, dx, 0.6], [nar + 34 + i * 7, -dx, 0.9], [away + i * 3, 0, 0], [away + 44, -1.5, -0.1], [bel + 4, dx, dy], [leave + 6, -1.5, 0.4], [ask - 6, 0, -0.6], ...unison(0)]); };
-  // Lefty has his own ideas
-  const lk = 0.5 * dart(f, lefty, 14) + 0.24 * dart(f, lefty + 24, 10) + 0.22 * dart(f, lefty + 44, 10) + 2.04 * dart(f, hiL + 36, 11) + 2 * dart(f, nar + 150, 10) + 2 * dart(f, leave, 10) + 2 * dart(f, leave + 26, 12), L = feel(LEFTY_OUT, lk, [0, Math.sin(f / 8) * 5], 112, 1.6), lAt = L.at(76);
-  const look = eyes(f, [[0, 0, 0.3], [twenty + 1, -1.5, 0.4], [twenty + 17, 1.5, 0.4], [twenty + 38, 0, 0], [fork + 4, 1.3, 0], [fork + 22, 0.5, 1.2], [named[0] - 4, 1.5, -1], [named[1] - 4, 1.6, 0.4], [named[2] - 4, 0.9, 1.5], [named[3] - 4, -0.9, 1.5], [lefty - 4, 0, 0.2], [lefty + 8, 1, 1.5], [lefty + 22, 0, 1.7], [lefty + 42, -1.4, 1.3], [hiL + 40, -1.6, 0.9], [nar + 6, 0, 0], [nar + 24, 1.4, 0.5], [nar + 46, -0.8, 1.4], [away, 0, 0.1], [nar + 152, -1.5, 1.1], [bel - 4, 0, 0], [leave - 4, -1.5, 1.3], [ask - 30, -1.5, 1.5], [ask + 8, 0, -0.6], [ask + 40, 0, 0], ...unison(0)]);
+  const zLook = (i: number): Pt => { const [tx, ty] = zs[i].face, d = Math.hypot(at[0] - tx, at[1] - ty), dx = ((at[0] - tx) / d) * 1.5, dy = ((at[1] - ty) / d) * 1.5; return eyes(f, [[0, -dx, 0.8], [named[i] - 2, dx, dy], [named[i] + 24, -dx, 0.6], [lefty + 14, -1.4, 0.1], [nar + 8, dx, 0.6], [nar + 34 + i * 7, -dx, 0.9], [away + i * 3, 0, 0], [away + 44, -1.5, -0.1], [bel + 4, dx, dy], [leave + 6, -1.5, 0.4], [ask - 6, 0, -0.6], ...unison(0)]); };
+  // Lefty has his own ideas: out from behind her, small, and off to the left in little hurries
+  const lk = 0.7 * dart(f, lefty, 12) + 0.15 * dart(f, lefty + 22, 9) + 0.15 * dart(f, lefty + 42, 9) + dart(f, hiL + 36, 10) + dart(f, nar + 150, 10) + dart(f, leave, 10) + dart(f, leave + 26, 12), gone = ramp(f, leave + 40, leave + 54), L = climb(LEFTY_OUT, lk, { loose: 0.8, wag: [-150 * gone, Math.sin(f / 7) * 6 * (1 - gone) + 108 * gone] });
+  const look = eyes(f, [[0, 0, 0.3], [twenty + 1, -1.5, 0.4], [twenty + 17, 1.5, 0.4], [twenty + 38, 0, 0], [fork + 4, 1.3, 0], [fork + 22, 0.5, 1.2], [named[0] - 4, 1.5, -1], [named[1] - 4, 1.6, 0.4], [named[2] - 4, 0.9, 1.5], [named[3] - 4, -0.9, 1.5], [lefty - 4, 0, 0.2], [lefty + 8, -0.9, 0.7], [lefty + 28, -1.3, 0.9], [lefty + 48, -1.5, 1], [hiL + 40, -1.6, 0.9], [nar + 6, 0, 0], [nar + 24, 1.4, 0.5], [nar + 46, -0.8, 1.4], [away, 0, 0.1], [nar + 152, -1.5, 1.1], [bel - 4, 0, 0], [leave - 4, -1.5, 1.3], [ask - 30, -1.5, 1.5], [ask + 8, 0, -0.6], [ask + 40, 0, 0], ...unison(0)]);
   const glum = during(f, away, away + 44, 6), joy = f > fork && f < fork + 60 ? 1.2 : 0.4;
-  const cam = track(f, [[0, { x: 1090, y: 1290, z: 1.5 }], [fork - 6, { x: 1090, y: 1300, z: 1.5 }], [fork + 30, { x: 1190, y: 1560, z: 1.2 }], [hiL + 30, { x: 1180, y: 1560, z: 1.2 }], [hiL + 62, { x: 1080, y: 1560, z: 1.12 }], [nar + 128, { x: 1080, y: 1560, z: 1.12 }], [nar + 156, LOW]]);
-  const five: Pt[] = [...zs.map((z) => z.at(84)), at], spots: [number, number][] = [[1690, 205], [1750, 640], [1640, 990], [300, 985], [600, 260]];
+  const cam = track(f, [[0, { x: 1090, y: 1200, z: 1.5 }], [fork - 6, { x: 1090, y: 1210, z: 1.5 }], [fork + 30, { x: 1130, y: 1570, z: 1.1 }], [nar + 128, { x: 1110, y: 1570, z: 1.1 }], [nar + 156, LOW], [all, LOW], [all + 12, LOWER]]);
+  const heads: Pt[] = [...zs.map((z) => z.face), at], spots: [number, number][] = [[1550, 400], [1790, 556], [1106, 1026], [270, 560], [610, 890]];
+  const small = (i: number): Mood => ({ look: zLook(i), open: chorus ? v : 0, smile: glum > 0.3 ? -0.8 : 1, brow: glum > 0.3 ? 1.1 : undefined, shut: blink(f, 6 + i) && !chorus });
   return (
     <Svg>
       <SlowSky f={f} cam={cam} minus={0} clear={[[1050, 460, 420]]}>
-        <Flash id="fl" limbs={[main.limb, ...zs.map((z) => z.limb), L.limb]} face={{ at, s: 1.05, mood: live(s, "flash", 3, { look, brow: glum > 0.4 ? 1 : joy, smile: glum > 0.4 ? -0.1 : 1 }) }}>
-          {zs.map((z, i) => (zk[i] > 1.2 ? <FlashFace key={i} at={z.at(84)} s={0.66} mood={{ look: zLook(i), open: chorus ? v : 0, smile: glum > 0.3 ? -0.8 : 1, brow: glum > 0.3 ? 1.1 : undefined, shut: blink(f, 6 + i) && !chorus }} /> : null))}
-          {lk > 0.1 ? <g transform={`rotate(${-Math.sin(f / 5) * 3 * (1 - ramp(f, leave + 20, leave + 30))} ${lAt[0]} ${lAt[1]})`}><FlashFace at={lAt} s={0.66} mood={{ look: [-1.5, 0.3], smile: 0.8, shut: blink(f, 9), brow: -0.4 }} /></g> : null}
-        </Flash>
+        <Growing id="fl" limbs={[main.limb, ...zs.map((z) => z.limb), L.limb]} faces={([
+          { at, s: FACE_S, mood: live(s, "flash", 3, { look, brow: glum > 0.4 ? 1 : joy, smile: glum > 0.4 ? -0.1 : 1 }) },
+          ...zs.map((z, i) => ({ at: z.face, s: z.s * ZIG_S, mood: small(i) })),
+          { at: L.face, s: L.s * ZIG_S * Math.min(1, Math.max(0, (lk - 0.5) * 6)), mood: { look: [-1.5, 0.3], smile: 0.8, shut: blink(f, 9), brow: -0.4 } },
+        ] as { at: Pt; s: number; mood: Mood }[]).filter((q) => q.s > 0.05)} />
       </SlowSky>
       <Grain />
-      <Says by={{ flash: near(cam, 1052, 1470, 560, -290, 1, { max: 22 }), a2_20: { ...near(cam, at[0], at[1], 0, 0, 1, { max: 20 }), x: 1500, y: 700 }, a2_21: near(cam, 1052, 1470, -520, -250, 1, { max: 19 }), a2_22: near(cam, 1052, 1470, -480, -190), a2_24: near(cam, 1052, 1470, -500, -200), a2_26: five.map(([x, y], i) => ({ ...near(cam, x, y, 0, 0, 1, { max: 14, size: 38 }), x: spots[i][0], y: spots[i][1] })) }} />
+      <Says by={{ flash: near(cam, at[0], at[1], 560, -290, 1, { max: 22 }), a2_20: { ...near(cam, at[0], at[1], 0, 0, 1, { max: 20 }), x: 1500, y: 640 }, a2_21: near(cam, at[0], at[1], -520, 330, 1, { max: 19 }), a2_22: near(cam, at[0], at[1], -300, 480), a2_24: near(cam, at[0], at[1], -300, 480), a2_26: heads.map(([x, y], i) => ({ ...near(cam, x, y, 0, 0, 1, { max: 14, size: 38 }), x: spots[i][0], y: spots[i][1] })) }} />
     </Svg>
   );
 };

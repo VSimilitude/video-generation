@@ -35,14 +35,14 @@ export const behindTip = (l: Limb, k: number, back = 250): Pt => {
 /** Where a limb's tip is at bend `k`: hang the ruler, the camera or a bubble on it. */
 export const tipOf = (l: Limb, k: number): Pt => { const g = grow(l, k); const q = (g ?? l).p[g ? g.p.length - 1 : 0]; return [q[0], q[1]]; };
 
-const outline = (l: Limb) => boltPath(l.p, l.axis ?? "x", l.r ?? 20);
-const boxOf = (ls: Limb[], pad = 150): [number, number, number, number] => {
+export const outline = (l: Limb) => boltPath(l.p, l.axis ?? "x", l.r ?? 20);
+export const boxOf = (ls: Limb[], pad = 150): [number, number, number, number] => {
   const xs = ls.flatMap((l) => l.p.flatMap(([x, , w]) => [x - w, x + w])), ys = ls.flatMap((l) => l.p.flatMap(([, y, w]) => (l.axis === "y" ? [y - w, y + w] : [y])));
   const x = Math.min(...xs) - pad, y = Math.min(...ys) - pad;
   return [x, y, Math.max(...xs) + pad - x, Math.max(...ys) + pad - y];
 };
 /** The minuses she is full of, scattered inside her, away from the face. */
-const fullOf = (ls: Limb[], face?: Pt) => ls.flatMap((l, a) => l.p.slice(1).flatMap((b, i): [number, number, number][] => {
+export const fullOf = (ls: Limb[], face?: Pt) => ls.flatMap((l, a) => l.p.slice(1).flatMap((b, i): [number, number, number][] => {
   const q = l.p[i], len = Math.hypot(b[0] - q[0], b[1] - q[1]), n = Math.min(4, Math.round(len / 105));
   return Array.from({ length: n }, (_, j): [number, number, number] => {
     const u = (j + 0.5) / n, w = q[2] + (b[2] - q[2]) * u, off = (rnd(a * 31 + i * 7 + j, 3) - 0.5) * w * 0.95;
