@@ -28,3 +28,12 @@ bubbles, melts for every cut). Rules: "The look from ep 7 on" in `docs/STYLE.md`
 ## Gates before Mike sees it
 Typecheck; a full render at scale 0.25; contact sheets of the whole film; every flash checked for
 length and spacing; bubble text equals the recorded words; no bubble over a face.
+
+## Boom's "She heard me." must sound quiet (Mike, 2026-12-23)
+In the motion test it looked hushed but did not sound it: MiniMax brings every line to the same
+loudness whatever the emotion. When the foundation is in:
+- `narration.mjs`: `boom("She <#0.6#> heard me.", { emotion: "calm", speed: 0.8 })`, then re-run the
+  narration and mouths. The bubble still reads "She heard me."
+- In the cut, play that one line about 8 dB under his others (volume 0.4), with a slightly softened
+  top end if the engine allows it. Nothing else sounds for a second before or after it.
+Any line that must feel quiet needs the same: a slower reading AND a lower level.
