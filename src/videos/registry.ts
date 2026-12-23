@@ -85,6 +85,13 @@ import {
   HEIGHT as STORM_HEIGHT,
 } from "./storm/Video";
 import {
+  FlashQuestionVideo,
+  timeline as flashQuestionTimeline,
+  FPS as FLASH_QUESTION_FPS,
+  WIDTH as FLASH_QUESTION_WIDTH,
+  HEIGHT as FLASH_QUESTION_HEIGHT,
+} from "./lightning/Video";
+import {
   KidDemoVideo,
   timeline as kidDemoTimeline,
   FPS as KID_DEMO_FPS,
@@ -322,6 +329,19 @@ export const VIDEOS: VideoEntry[] = [
     width: STORM_WIDTH,
     height: STORM_HEIGHT,
     durationInFrames: stormTimeline().durationInFrames,
+  },
+  {
+    id: "FlashQuestion",
+    title: "One Question for Flash",
+    description:
+      "Boom tells Flash everything, and does not know if any of it arrives. So the Narrator slows one blink right down and asks her. Why does lightning zigzag? A Little Big World episode between the thunder and the moon.",
+    component: FlashQuestionVideo,
+    fps: FLASH_QUESTION_FPS,
+    width: FLASH_QUESTION_WIDTH,
+    height: FLASH_QUESTION_HEIGHT,
+    durationInFrames: flashQuestionTimeline().durationInFrames,
+    // Being built: remove when films/FlashQuestion.mp4 exists and Mike has said yes.
+    hidden: true,
   },
   {
     id: "MissingMoon",

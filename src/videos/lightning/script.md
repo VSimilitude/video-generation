@@ -91,7 +91,7 @@ RODNEY (a1_11): It has to be good! I only get one go. Lightning never visits the
 *Rock opens his mouth to answer. It is taking a while. We leave before he gets there.*
 
 ### 3. The storm comes in (place 1, yellow-grey, wind)
-*Rodney's bow tie spins like a propeller. Boom, three counts away.*
+*Rodney's bow tie spins like a propeller. FLASH, over the bay. Boom, three counts after her.*
 BOOM (a1_12): Present! [co_03]
 NARRATOR (a1_13): When you hear Boom, go indoors. That is the rule.
 *The kid goes in, and waves from the window with a yellow toy duck held up. Every window is

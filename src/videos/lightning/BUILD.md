@@ -37,3 +37,21 @@ loudness whatever the emotion. When the foundation is in:
 - In the cut, play that one line about 8 dB under his others (volume 0.4), with a slightly softened
   top end if the engine allows it. Nothing else sounds for a second before or after it.
 Any line that must feel quiet needs the same: a slower reading AND a lower level.
+
+Done: the reading is recorded and the level is set by line key in `engine.tsx` (0.22 against 0.55).
+
+## For the act builders (from the foundation, 2026-12-23)
+- Timing lives in `Video.tsx`; use `s.at`, `s.end`, `s.beat("touch")`, `s.cuts`. You may change the
+  silences of your own scenes. Real-speed flashes are beats named `flash...`; two within a second is
+  an error on purpose.
+- `flash.tsx` has Flash's one body, `grow`, `Blaze` and `Strike`: keep its bends, the replay reuses them.
+- `slow` in `sets.tsx`: 0 real, 1 stopped, 2 backwards.
+- Boom is `BoomArt` (default shape), Ember `EmberArt`, from `castMore.tsx`. Replace every `StandIn`.
+  Boom's `voice` is his loudness now, with a tail of about 10 frames so the wave dies away slower than
+  his mouth shuts: copy `BoomMotion.tsx`, which Mike loves. `hush` for listening.
+- Puff is `PuffArt` with `cheeks={0} cheeky`. The Puffs inside the bolt are the big picture of the
+  film: start from `PuffsTest.tsx`, with real Puffs in place of the balls.
+- "Take a guess" has no "amazing part" card. That is a trial Mike asked for, not an omission.
+- Scene 7: "over Rodney all this time" only holds while the top of the frame stays below y 390 in
+  pole-top units.
+- No sound exists for the plink or the duck. If a joke needs one, make it with `scripts/make-sfx.py`.

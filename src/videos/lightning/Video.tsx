@@ -1,0 +1,78 @@
+import React from "react";
+import { AbsoluteFill, getRemotionEnvironment, staticFile, Video } from "remotion";
+import { BookFontGate } from "../../books/lib/frame";
+import { Morning, Scene1, Scene2, Scene3, Title } from "./act1";
+import { Scene4, Scene5, Scene6 } from "./act2";
+import { Scene7, Scene8, Scene9, Scene9b } from "./act3";
+import { EndCard, Scene10, Scene11, Scene12, Scene13 } from "./act4";
+import { Film, FPS, place, type Item } from "./engine";
+import { FOOTAGE } from "./footage";
+
+export { FPS };
+export const WIDTH = 1920, HEIGHT = 1080;
+/** A silence the script gives in seconds, exactly: a line already leaves 0.3 s behind it. A plain [n] is n more. */
+const hold = (seconds: number): Item => [seconds - 0.3];
+/** The next line starts the instant this one stops. */
+const CUT: Item = [-0.3];
+
+/**
+ * The cut: every line in order, every silence (seconds), and the named frames (`beats`)
+ * that picture and sound share. Staging in script.md. Every real-speed flash is a beat
+ * whose name starts with "flash"; they must stay a second apart (FLASHES below).
+ */
+const PLACED = place([
+  // Boom comes three counts after her, so his line sits 90 frames after the flash.
+  { id: "s01", Comp: Scene1, beats: (at) => ({ flash: at("co_03") - 90, flash2: at("co_05") + 36 }), items: [[1.4], "co_01_narrator", [2.2], "co_02_narrator", [1.05], "co_03_boom", [0.2], "co_04_narrator", [0.5], "co_05_boom", hold(1.5), "co_06_narrator", [0.3], "co_07_boom", hold(1.5), "co_08_boom", [0.4], "co_09_narrator", [0.2], "co_10_boom", [0.2], "co_11_narrator", [0.8]] },
+  { id: "title", Comp: Title, items: [[0.6], "co_12_narrator", [1.6]] },
+  { id: "morning", Comp: Morning, items: [[2.2]] },
+  { id: "s02", Comp: Scene2, beats: (_, end) => ({ climb: end("a1_03") + 6 }), cuts: (at, end) => [end("a1_04") + 8, at("a1_05") - 4],
+    items: [[0.9], "a1_01_sunny", "a1_02_sunny", [0.5], "a1_03_narrator", [5.4], "a1_04_rodney", hold(2), "a1_05_narrator", [0.3], "a1_06_rodney", [1.4], "a1_07_rock", [3.3], "a1_08_rodney", [0.7], "a1_09_rodney", [0.5], "a1_10_rock", [0.3], "a1_11_rodney", [2.4]] },
+  { id: "s03", Comp: Scene3, beats: (_, end) => ({ flash: end("a1_16") }), items: [[2], "a1_12_boom", [0.4], "a1_13_narrator", [2.5], "a1_14_rodney", [0.2], "a1_15_narrator", [1.6], "a1_16_rodney", hold(1.2), "a1_17_rodney", [0.9]] },
+  { id: "s04", Comp: Scene4, beats: (_, end) => ({ up: end("a2_01") + 34, out: end("a2_04") + 22 }), cuts: (_, end) => [end("a2_02") + 4, end("a2_04") + 10],
+    items: [[1], "a2_01_narrator", [2.8], "a2_02_narrator", [2.6], "a2_03_narrator", [1], "a2_04_narrator", [3.2], "a2_05_flash", [0.2], "a2_06_narrator", "a2_07_flash", [0.5], "a2_08_flash", [1.2], "a2_09_narrator", "a2_10_flash", [0.8]] },
+  { id: "s05", Comp: Scene5, beats: (_, end) => ({ step1: end("a2_11") + 10, step2: end("a2_12") + 100, step3: end("a2_12") + 132, card: end("a2_14") - 12 }),
+    items: [[0.6], "a2_11_flash", [1.6], "a2_12_narrator", [4.7], hold(1), "a2_13_narrator", [0.3], "a2_14_narrator", [1.8], "a2_15_flash", "a2_16_narrator", [0.2], "a2_17_flash", "a2_18_narrator", hold(1), "a2_19_flash", [1]] },
+  { id: "s06", Comp: Scene6, beats: (at, end) => ({ fork: end("a2_20") + 6, leave: end("a2_24") + 4, chorus: at("a2_26") }),
+    items: [[0.6], "a2_20_flash", [1.5], "a2_21_flash", hold(0.8), "a2_22_flash", [0.4], "a2_23_narrator", [0.2], "a2_24_flash", [3.6], "a2_25_narrator", [0.3], "a2_26_flash", [1.2]] },
+  { id: "s07", Comp: Scene7, cuts: (at, end) => [end("a3_01") + 16, end("a3_03") + 14, at("a3_05") - 12],
+    beats: (at, end) => ({ line: end("a3_03") + 24, cock: end("a3_03") + 66, rock: at("a3_04") - 57, grow: end("a3_05") + 24, down: end("a3_09") + 14, right: end("a3_09") + 52, left: end("a3_09") + 92 }),
+    // after "Thank you very much!": down (wrong), right (wrong), left and along the arm, then 2.5 s of nothing
+    items: [[1], "a3_01_drip", [1.6], "a3_02_narrator", [0.4], "a3_03_narrator", [4.8], "a3_04_rock", [0.8], "a3_05_narrator", [2.9], hold(1.5), "a3_06_rodney", [0.3], "a3_07_rodney", "a3_08_flash", "a3_09_rodney", [5.7], [2.5]] },
+  // "And where they touch, flash.": the comma is 20 frames before the end of the voice
+  { id: "s08", Comp: Scene8, cuts: (_, end) => [end("a3_10") + 14, end("a3_13") + 40],
+    beats: (_, end) => ({ touch: end("a3_10") - 20, litUp: end("a3_11") + 14, climb: end("a3_13") + 58, full: end("a3_13") + 150, ring: end("a3_19") + 60, last: end("a3_24") + 14, rewind: end("a3_25") + 9 }),
+    sfx: (_, __, beat) => [[beat("touch"), "crack", 0.8]],
+    items: [[0.5], "a3_10_narrator", [2.4], "a3_11_puff", [1], hold(1), "a3_12_puff", [0.4], "a3_13_narrator", [6.2], "a3_14_narrator", [0.8], "a3_15_flash", [0.3], "a3_16_flash", [0.7], "a3_17_flash", [1.1], "a3_18_flash", [1.2], "a3_19_rodney", hold(2), [1.3], "a3_20_flash", [0.2], "a3_21_narrator", "a3_22_flash", "a3_23_narrator", hold(2), "a3_24_flash", [1.6], "a3_25_narrator", [1]] },
+  { id: "s09", Comp: Scene9, beats: (at) => ({ flash: at("a3_26"), plink: at("a3_27") - 8 }), items: [[1.4], "a3_26_boom", [1.6], "a3_27_drip", [0.7], "a3_28_rodney", [0.2], "a3_29_narrator", [0.8]] },
+  // the footage follows the voice: the bolt as "see" ends, the roofs answer after "watch the roofs", one wins after Rodney
+  { id: "s09b", Comp: Scene9b, cuts: (_, end) => [end("a3_31") + 8 - FOOTAGE.bolt], beats: (at, end) => ({ eyes: end("a3_31") + 8 - FOOTAGE.bolt, slowed: at("a3_32") - 6, win: end("a3_34") + 10 }),
+    items: [[0.7], "a3_30_rodney", [0.4], "a3_31_narrator", [1.5], "a3_32_narrator", hold(2), "a3_33_narrator", "a3_34_rodney", [1.8], [2]] },
+  // "Big myth. Busted." is the first 46 frames of a3_37; then New York
+  { id: "s10", Comp: Scene10, beats: (at, end) => ({ stamp: end("a3_36") + 10, flash: at("a3_41") }), cuts: (at) => [at("a3_37") + 46, at("a3_38") - 10],
+    sfx: (_, __, beat) => [[beat("stamp") + 5, "stamp-big", 0.85], [beat("stamp") + 14, "crack", 0.7]],
+    items: [[0.7], "a3_35_rodney", [1.5], "a3_36_rock", [0.9], "a3_37_narrator", [0.9], "a3_38_rodney", [0.2], "a3_39_narrator", [0.7], "a3_40_rodney", CUT, "a3_41_boom", [0.6]] },
+  { id: "s11", Comp: Scene11, beats: (_, end) => ({ flash: end("a3_44") + 24 }), items: [[1.1], "a3_42_narrator", hold(2), "a3_43_narrator", hold(3), "a3_44_boom", [1.7], "a3_45_boom", [1.4]] },
+  { id: "s12", Comp: Scene12, cuts: (at, end) => [end("rc_05") + 14, at("rc_07") - 12, at("rc_11") - 8, end("rc_11") + 14],
+    // she says "That tiny snap" 65 frames before the end of rc_14; the snap is in the silence before it
+    beats: (_, end) => ({ knob: end("rc_14") - 172, snap: end("rc_14") - 76 }), sfx: (_, __, beat) => [[beat("snap"), "crack", 0.3]],
+    items: [[0.8], "rc_01_narrator", hold(2), "rc_02_drip", [0.2], "rc_03_rodney", [0.5], "rc_04_rock", [0.5], "rc_05_narrator", [3.6], "rc_06_narrator", hold(2.5), "rc_07_narrator", "rc_08_rodney", [0.2], "rc_09_narrator", hold(1), "rc_10_rodney", [2.6], "rc_11_narrator", [2], "rc_12_ember", hold(1.6), "rc_13_volcano", [1], "rc_14_narrator", [1.7]] },
+  { id: "s13", Comp: Scene13, cuts: (at) => [at("rc_16") - 126 - 180, at("rc_16") - 90],
+    beats: (at, end) => ({ w0: end("rc_15") + 14, w1: end("rc_15") + 30, w2: end("rc_15") + 46, w3: end("rc_15") + 100, door: at("rc_16") - 90 - 36, flash: at("rc_16") - 90 - 30 }),
+    items: [[1], "rc_15_narrator", [4.4], [6], [1.2], [0.5], hold(2.5), "rc_16_narrator", [1.6]] },
+  { id: "end", Comp: EndCard, items: [[0.6], "rc_17_narrator", [0.3], "rc_18_sunny", [0.3], "rc_19_narrator", [2.6]] },
+]);
+export const SCENES = PLACED.scenes;
+/** Film frames of every real-speed flash, in order. */
+export const FLASHES = SCENES.flatMap((s) => Object.entries(s.beats).filter(([k]) => k.startsWith("flash")).map(([, f]) => s.from + f)).sort((a, b) => a - b);
+if (FLASHES.some((f, i) => i > 0 && f - FLASHES[i - 1] < FPS)) throw new Error("lightning: two flashes within a second");
+export const timeline = () => ({ durationInFrames: PLACED.total });
+/**
+ * Rendering draws the film. The gallery's player shows the finished film instead
+ * (see moon/Video.tsx). After any change: render, then scripts/publish-film.sh FlashQuestion.
+ */
+export const FlashQuestionVideo: React.FC = () =>
+  getRemotionEnvironment().isPlayer ? (
+    <AbsoluteFill style={{ background: "#1b1a45" }}><Video src={staticFile("films/FlashQuestion.mp4")} pauseWhenBuffering style={{ width: "100%", height: "100%" }} /></AbsoluteFill>
+  ) : (
+    <BookFontGate><Film scenes={PLACED.scenes} /></BookFontGate>
+  );

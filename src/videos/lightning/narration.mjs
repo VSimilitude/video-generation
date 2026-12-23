@@ -117,7 +117,7 @@ export default {
     a3_41_boom: { sameAs: "co_03_boom" },
     a3_42_narrator: n("Boom. I asked her."),
     a3_43_narrator: n("She hears you. Every time she comes back."),
-    a3_44_boom: boom("She heard me."),
+    a3_44_boom: boom("She <#0.6#> heard me.", { emotion: "calm", speed: 0.8 }), // quiet: slower here, turned down in the cut (Mike, 2026-12-23)
     a3_45_boom: boom("I have to go. I have so much to tell her."),
     rc_01_narrator: n("One cloud made more lightning than any other cloud we have ever measured. How many flashes, in one minute? Take a guess."),
     rc_02_drip: drip("A hundred!"),

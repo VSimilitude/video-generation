@@ -2,8 +2,8 @@ import React from "react";
 import { CuteFace, Soft, type Light, type Mood } from "../../lib/cute/cast";
 
 // The two new bodies of "One Question for Flash". Crackle comes in two kinds:
-// gold plus (the ground, Rodney) and violet minus (the cloud, Flash).
-export const PLUS = "#ffd45e", MINUS = "#b9a2ff";
+// warm pink plus (the ground, Rodney) and violet minus (the cloud, Flash). Gold is Flash's edge.
+export const PLUS = "#ff9ab8", MINUS = "#b9a2ff";
 export type Pt = [number, number];
 const line = (p: Pt[]) => p.map(([x, y], i) => `${i ? "L" : "M"} ${x} ${y}`).join(" ");
 
@@ -12,7 +12,7 @@ export const Crackle: React.FC<{ kind: "plus" | "minus"; x: number; y: number; r
   <g transform={`translate(${x} ${y})`} opacity={o}>
     <circle r={r * 1.7} fill={kind === "plus" ? PLUS : MINUS} opacity={0.2} />
     <circle r={r} fill={kind === "plus" ? PLUS : MINUS} />
-    <path d={`M ${-r * 0.52} 0 H ${r * 0.52}${kind === "plus" ? ` M 0 ${-r * 0.52} V ${r * 0.52}` : ""}`} stroke={kind === "plus" ? "#7a4a10" : "#33246e"} strokeWidth={r * 0.32} strokeLinecap="round" />
+    <path d={`M ${-r * 0.52} 0 H ${r * 0.52}${kind === "plus" ? ` M 0 ${-r * 0.52} V ${r * 0.52}` : ""}`} stroke={kind === "plus" ? "#7d1f4c" : "#33246e"} strokeWidth={r * 0.32} strokeLinecap="round" />
   </g>
 );
 
@@ -291,29 +291,29 @@ export const PuffBreath: React.FC<PuffLook> = (p) => {
 
 // --- Flash, already a little lit; and the moment of the touch --------------
 
-type BoltLook = { id: string; parts: string[]; children?: React.ReactNode };
+type BoltLook = { id: string; parts: string[]; /** x, y, w, h that the glow may cover, if she is not where the look sheet stands her. */ box?: [number, number, number, number]; children?: React.ReactNode };
 /** Like a lamp turned right down: her own light runs down the middle of her, and her edge is warm. */
-export const WarmBolt: React.FC<BoltLook & { spines: Pt[][]; minus?: [number, number, number][] }> = ({ id, parts, spines, minus = [], children }) => (
+export const WarmBolt: React.FC<BoltLook & { spines: Pt[][]; /** Width of the light down each spine. */ cores?: number[]; minus?: [number, number, number][] }> = ({ id, parts, spines, cores, minus = [], box: [bx, by, bw, bh] = [500, -200, 1500, 1200], children }) => (
   <g strokeLinejoin="round" strokeLinecap="round">
     <defs>
       <clipPath id={`${id}c`}>{parts.map((d, i) => <path key={i} d={d} />)}</clipPath>
-      <filter id={`${id}g`} filterUnits="userSpaceOnUse" x={500} y={-200} width={1500} height={1200}><feGaussianBlur stdDeviation={24} /></filter>
-      <filter id={`${id}s`} filterUnits="userSpaceOnUse" x={500} y={-200} width={1500} height={1200}><feGaussianBlur stdDeviation={15} /></filter>
+      <filter id={`${id}g`} filterUnits="userSpaceOnUse" x={bx} y={by} width={bw} height={bh}><feGaussianBlur stdDeviation={24} /></filter>
+      <filter id={`${id}s`} filterUnits="userSpaceOnUse" x={bx} y={by} width={bw} height={bh}><feGaussianBlur stdDeviation={15} /></filter>
     </defs>
     <g filter={`url(#${id}g)`} opacity={0.6}>{parts.map((d, i) => <path key={i} d={d} fill="#ffe6b0" stroke="#ffe0a0" strokeWidth={22} />)}</g>
     {parts.map((d, i) => <path key={i} d={d} fill="none" stroke="#ffe7a6" strokeWidth={11} />)}
     {parts.map((d, i) => <path key={i} d={d} fill="#968bec" />)}
-    <g clipPath={`url(#${id}c)`}><g filter={`url(#${id}s)`} fill="none" stroke="#f3f4ff" opacity={0.6}>{spines.map((p, i) => <path key={i} d={line(p)} strokeWidth={i ? 26 : 74} />)}</g></g>
+    <g clipPath={`url(#${id}c)`}><g filter={`url(#${id}s)`} fill="none" stroke="#f3f4ff" opacity={0.6}>{spines.map((p, i) => <path key={i} d={line(p)} strokeWidth={cores?.[i] ?? (i ? 26 : 74)} />)}</g></g>
     {minus.map(([a, b, r], i) => <path key={i} d={`M ${a - r} ${b} h ${r * 2}`} stroke="#6757c8" strokeWidth={r * 0.72} opacity={0.75} />)}
     {children}
   </g>
 );
 /** The touch: she blazes from (x, y), where they meet, up towards the cloud. */
-export const BlazeBolt: React.FC<BoltLook & { at: Pt; reach?: number }> = ({ id, parts, at, reach = 980, children }) => (
+export const BlazeBolt: React.FC<BoltLook & { at: Pt; reach?: number }> = ({ id, parts, at, reach = 980, box: [bx, by, bw, bh] = [400, -200, 1700, 1300], children }) => (
   <g strokeLinejoin="round">
     <defs>
       {(["#ffffff", "#5aa6ff", "#9fd0ff"] as const).map((c, i) => <radialGradient key={c} id={`${id}${i}`} gradientUnits="userSpaceOnUse" cx={at[0]} cy={at[1]} r={reach}><stop offset=".72" stopColor={c} /><stop offset="1" stopColor={c} stopOpacity="0" /></radialGradient>)}
-      <filter id={`${id}g`} filterUnits="userSpaceOnUse" x={400} y={-200} width={1700} height={1300}><feGaussianBlur stdDeviation={34} /></filter>
+      <filter id={`${id}g`} filterUnits="userSpaceOnUse" x={bx} y={by} width={bw} height={bh}><feGaussianBlur stdDeviation={34} /></filter>
     </defs>
     <g filter={`url(#${id}g)`}>{parts.map((d, i) => <path key={i} d={d} fill={`url(#${id}2)`} stroke={`url(#${id}2)`} strokeWidth={56} />)}</g>
     {parts.map((d, i) => <path key={i} d={d} fill="none" stroke={`url(#${id}1)`} strokeWidth={20} />)}
