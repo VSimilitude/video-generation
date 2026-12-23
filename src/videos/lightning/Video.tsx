@@ -49,18 +49,21 @@ const PLACED = place([
   // the footage follows the voice: the bolt as "see" ends, the roofs answer after "watch the roofs", one wins after Rodney
   { id: "s09b", Comp: Scene9b, cuts: (_, end) => [end("a3_31") + 8 - FOOTAGE.bolt], beats: (at, end) => ({ eyes: end("a3_31") + 8 - FOOTAGE.bolt, slowed: at("a3_32") - 6, roofs: at("a3_33") + 74, win: end("a3_34") + 10 }),
     items: [[0.7], "a3_30_rodney", [0.4], "a3_31_narrator", [1.5], "a3_32_narrator", hold(2), "a3_33_narrator", "a3_34_rodney", [1.8], [2]] },
-  // "Big myth. Busted." is the first 46 frames of a3_37; then New York
-  { id: "s10", Comp: Scene10, beats: (at, end) => ({ stamp: end("a3_36") + 10, flash: at("a3_41") }), cuts: (at) => [at("a3_37") + 46, at("a3_38") - 10],
+  // "Big myth. Busted." is the first 46 frames of a3_37; then New York comes in on a postcard, over the same picture
+  { id: "s10", Comp: Scene10, beats: (at, end) => ({ stamp: end("a3_36") + 10, card: at("a3_37") + 44, flash: at("a3_41") }),
     sfx: (_, __, beat) => [[beat("stamp") + 5, "stamp-big", 0.85], [beat("stamp") + 14, "crack", 0.7]],
-    items: [[0.7], "a3_35_rodney", [1.5], "a3_36_rock", [0.9], "a3_37_narrator", [0.9], "a3_38_rodney", [0.2], "a3_39_narrator", [0.7], "a3_40_rodney", CUT, "a3_41_boom", [0.6]] },
-  { id: "s11", Comp: Scene11, beats: (_, end) => ({ flash: end("a3_44") + 24 }), items: [[1.1], "a3_42_narrator", hold(2), "a3_43_narrator", hold(3), "a3_44_boom", [1.7], "a3_45_boom", [1.4]] },
-  { id: "s12", Comp: Scene12, cuts: (at, end) => [end("rc_05") + 14, at("rc_07") - 12, at("rc_11") - 8, end("rc_11") + 14],
-    // she says "That tiny snap" 65 frames before the end of rc_14; the snap is in the silence before it
-    beats: (_, end) => ({ knob: end("rc_14") - 172, snap: end("rc_14") - 76 }), sfx: (_, __, beat) => [[beat("snap"), "crack", 0.3]],
-    items: [[0.8], "rc_01_narrator", hold(2), "rc_02_drip", [0.2], "rc_03_rodney", [0.5], "rc_04_rock", [0.5], "rc_05_narrator", [3.6], "rc_06_narrator", hold(2.5), "rc_07_narrator", "rc_08_rodney", [0.2], "rc_09_narrator", hold(1), "rc_10_rodney", [2.6], "rc_11_narrator", [2], "rc_12_ember", hold(1.6), "rc_13_volcano", [1], "rc_14_narrator", [1.7]] },
-  { id: "s13", Comp: Scene13, cuts: (at) => [at("rc_16") - 126 - 180, at("rc_16") - 90],
-    beats: (at, end) => ({ w0: end("rc_15") + 14, w1: end("rc_15") + 30, w2: end("rc_15") + 46, w3: end("rc_15") + 100, door: at("rc_16") - 90 - 36, flash: at("rc_16") - 90 - 30 }),
-    items: [[1], "rc_15_narrator", [4.4], [6], [1.2], [0.5], hold(2.5), "rc_16_narrator", [1.6]] },
+    items: [[0.7], "a3_35_rodney", [2.2], "a3_36_rock", [0.9], "a3_37_narrator", [1.3], "a3_38_rodney", [0.3], "a3_39_narrator", [1], "a3_40_rodney", CUT, "a3_41_boom", [1.5]] },
+  // he stops on "asked her"; after "She heard me." 1.2 s of nothing before she calls
+  { id: "s11", Comp: Scene11, beats: (at, end) => ({ still: at("a3_42") + 32, flash: end("a3_44") + 34 }), items: [[1.4], "a3_42_narrator", hold(2), "a3_43_narrator", hold(3), "a3_44_boom", [2.3], "a3_45_boom", [1.9]] },
+  { id: "s12", Comp: Scene12, cuts: (at, end) => [end("rc_05") + 14, at("rc_07") - 12, at("rc_11") - 8, end("rc_11") + 18],
+    // she says "That tiny snap" 183 frames into rc_14; the snap is in the silence before it
+    beats: (at) => ({ knob: at("rc_14") + 48, snap: at("rc_14") + 168, bow: at("rc_14") + 216 }), sfx: (_, __, beat) => [[beat("snap"), "crack", 0.3]],
+    items: [[0.8], "rc_01_narrator", hold(2), [0.6], "rc_02_drip", [0.8], "rc_03_rodney", [1.1], "rc_04_rock", [0.6], "rc_05_narrator", [3.8], "rc_06_narrator", hold(2.5), "rc_07_narrator", "rc_08_rodney", [0.3], "rc_09_narrator", hold(1), "rc_10_rodney", [3.2], "rc_11_narrator", [2.8], "rc_12_ember", hold(1.6), "rc_13_volcano", [1.2], "rc_14_narrator", [1.4]] },
+  // after rc_15 nobody speaks: one, two, three, a wait, four; then the kid's six steps of 30 frames; then the door
+  { id: "s13", Comp: Scene13, cuts: (at, end) => [end("rc_15") + 122, at("rc_16") - 90],
+    beats: (at, end) => ({ w0: end("rc_15") + 12, w1: end("rc_15") + 28, w2: end("rc_15") + 44, w3: end("rc_15") + 94, each: 30, walk: end("rc_15") + 136, squeak: end("rc_15") + 136 + 2 * 30 + 12, door: end("rc_15") + 136 + 6 * 30 + 2, flash: end("rc_15") + 136 + 6 * 30 + 14 }),
+    sfx: (_, __, beat) => [...[0, 1, 2, 3].map((i): [number, string, number] => [beat(`w${i}`), "click", 0.6]), [beat("squeak"), "squeak", 0.55]],
+    items: [[1], "rc_15_narrator", [14.7], "rc_16_narrator", [1.8]] },
   { id: "end", Comp: EndCard, items: [[0.6], "rc_17_narrator", [0.3], "rc_18_sunny", [0.3], "rc_19_narrator", [2.6]] },
 ]);
 export const SCENES = PLACED.scenes;
