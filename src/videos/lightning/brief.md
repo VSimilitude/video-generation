@@ -16,7 +16,8 @@ sound of it, and far is why it is late; balloon on hair; lightning is five times
 hotter than the Sun's surface; Lake Maracaibo.
 
 Out of scope: circuits, batteries, bulbs, how a house gets electricity, the words
-positive, negative, electron, voltage. Mike: too advanced and not natural world.
+electron and voltage. Plus and minus ARE in (Mike, 2026-12-23): without them nothing says why
+the ground reaches up.
 
 ## Physics that must be right on screen
 - The first path (the "stepped leader") comes DOWN from the cloud in steps of about
