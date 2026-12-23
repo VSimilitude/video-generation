@@ -15,3 +15,12 @@ Eleven real problems, five points of taste. Real problems, most serious first:
 11. Moon with a face; Drip inside the shed at moonrise. **Taken:** no readable face, bucket outside.
 Taste: middles-of-things line trimmed; duck sighting cut, the pool answers it; "He is a building."
 kept. **Not taken:** cutting "Should I go indoors?" (it makes the safety rule funny).
+
+# Fable's review of version 3, same day
+
+Taken: the order of scene 8 (Rodney's handshake first, Boom's answer last); Lefty as one unbroken arm
+already over Rodney; pink for plus, since gold is now Flash's edge; the plus and minus lines (the old
+ones made the lightning that stays in the cloud jump); Puff's own recorded catch-phrase; stale staging;
+"nobody moves along the path"; the footage lines split by picture; cuts co "I always have one question",
+"Oh! Yes. Good.", "I know the way now!", the second "One step.". Kept against advice, for the laughs:
+"Why did you not say so?", "Twenty handshakes!", "He is a building."

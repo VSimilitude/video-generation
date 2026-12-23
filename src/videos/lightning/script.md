@@ -1,4 +1,4 @@
-# "One Question for Flash" (merged script, version 3: made of air, the real footage)
+# "One Question for Flash" (merged script, version 4, after Fable's second review)
 
 Premise from draft B (Boom's question, one long blink) by Mike's choice, 2026-12-23. From
 draft A: Rodney and the handshake, Lefty, "She heard me.", the dark house. Fixes from
@@ -15,10 +15,10 @@ a word in.
 **Rules of slow time.** One lightning, one blink, from the first step to the last flicker.
 Only Flash travels. Rain, wind and the kid hang still. Whoever is close to her can talk.
 Rock is exactly the same as usual. Boom is not there until the
-touch: this lightning has not made him yet. She is small and soft violet until the touch, then bright. At real speed she is six frames.
+touch: this lightning has not made him yet. She is the thick bolt, dimly lit, until the touch, then blazing. At real speed she is six frames.
 
 **Two kinds of crackle (Mike, 2026-12-23).** Drawn, not lectured: small violet dots marked with a
-minus, small gold ones marked with a plus. Same pushes same away, plus and minus pull together. The
+minus, small warm pink ones marked with a plus (gold is Flash's edge). Same pushes same away, plus and minus pull together. The
 minus sinks to the bottom of the cloud and Flash is full of it; it pulls the plus in the ground up
 under her, and that is why the ground reaches. No electrons by name: "crackle" is the word.
 
@@ -41,9 +41,9 @@ house beyond and the volcano and Ember's island on the horizon. 2 the slow sky. 
 the pole. 4 Tonga. 5 inside the dark house. New York is a postcard, the doorknob an inset.
 
 **Left and right.** The storm comes in from frame left, over the bay, and leaves
-at frame right, over the hill, so the sky at left is clear for the moon. Flash feels her way down to the
-right of Rodney. Lefty goes left out of the sky, and so comes into the pole shot from the
-right, still going left. He is never anywhere he could not have got to.
+at frame right, over the hill, so the sky at left is clear for the moon. Her trunk
+comes down to the right of Rodney. Lefty goes down and left out of the sky, so he is already over
+Rodney when we find him. He never crosses a picture edge twice.
 
 ---
 
@@ -58,16 +58,15 @@ BOOM (co_03): Present!
 NARRATOR (co_04): That is Boom, the thunder. And that was Flash, the lightning.
 BOOM (co_05): Flash! I have one question!
 *FLASH, further off, on the word "one". He finishes to an empty sky. 1.5 s.*
-BOOM (co_06): I always have one question. She always leaves.
-NARRATOR (co_07): What is the question?
-BOOM (co_08): Do you ever hear me?
+NARRATOR (co_06): What is the question?
+BOOM (co_07): Do you ever hear me?
 *1.5 s. His rings go small.*
-BOOM (co_09): I tell her everything. I do not know if any of it arrives.
-NARRATOR (co_10): Then today, I will ask her for you.
-BOOM (co_11): You will have to be very quick.
-NARRATOR (co_12): No. I will have to be very slow.
+BOOM (co_08): I tell her everything. I do not know if any of it arrives.
+NARRATOR (co_09): Then today, I will ask her for you.
+BOOM (co_10): You will have to be very quick.
+NARRATOR (co_11): No. I will have to be very slow.
 *Title on the dark sky.*
-NARRATOR (co_13): One Question for Flash.
+NARRATOR (co_12): One Question for Flash.
 
 ## Act one
 
@@ -99,10 +98,10 @@ NARRATOR (a1_13): When you hear Boom, go indoors. That is the rule.
 lit (plant).*
 RODNEY (a1_14): Should I go indoors?
 NARRATOR (a1_15): You are the lightning rod.
-RODNEY (a1_16): Oh! Yes. Good.
-RODNEY (a1_17): How do
+*His face does the rest. He stands up very straight.*
+RODNEY (a1_16): How do
 *FLASH, over the bay, a very clear zigzag. His clip stops on "do". 1.2 s of rain.*
-RODNEY (a1_18): She went left. Then right. Then left again. Why does she zigzag? Is she lost?
+RODNEY (a1_17): She went left. Then right. Then left again. Why does she zigzag? Is she lost?
 
 ## Act two: the slow sky
 
@@ -111,11 +110,13 @@ NARRATOR (a2_01): She is too faint and too quick for eyes. So I am slowing every
 *The rain slows and hangs like glass beads. The kid stops mid-wave, duck in the air. Rock looks
 exactly the same as before. Hold on Rock 1 s. Then up, between the drops, to the cloud.*
 NARRATOR (a2_02): There. All of this is one blink. Now look inside the cloud.
-*Icy guests shuffle past each other. Every rub leaves two dots, a gold plus and a violet minus. The
-gold ones float up. The violet ones sink, and crowd along the bottom like people at a door.*
-NARRATOR (a2_03): When icy guests rub, the crackle comes off in two kinds. Plus, and minus. The plus goes up to the top. The minus sinks to the bottom.
-NARRATOR (a2_04): Two the same push each other away. But plus and minus pull together. They pull, and pull, and then, the crackle jumps.
-*A small dim dot with two eyes pokes out. Looks left. Looks right. 2 s.*
+*Icy guests shuffle past each other. Every rub leaves two dots, a pink plus and a violet minus. The
+pink ones float up. The violet ones sink, and crowd along the bottom like people at a door. Two
+minuses bounce off each other. A plus and a minus hug.*
+NARRATOR (a2_03): When icy guests rub, the crackle comes off in two kinds. Plus floats up. Minus sinks down.
+NARRATOR (a2_04): Two the same push apart. A plus and a minus pull together. And the minus at the bottom is pulling at something, far below. Out it comes.
+*The tip of the thick bolt pokes out, dimly lit, pale-gold edge, and her face after it. She looks left.
+She looks right. 2 s.*
 FLASH (a2_05): Hello! Oh! I got to the end of it! I have never got to the end of a hello before!
 NARRATOR (a2_06): Flash. I have one question, from Boom.
 FLASH (a2_07): I have so much saved up! Somebody once said, do not open the, and then I had to go. Do not open the what? And what is a duck?
@@ -130,32 +131,31 @@ FLASH (a2_11): One step. Then I have a look.
 NARRATOR (a2_12): Each step is about as long as a big swimming pool.
 *VISUAL JOKE. A swimming pool slides in beside the step as a ruler, diving board and all, with
 a rubber duck on it. She looks everywhere except at the duck. It slides out. The duck looks back.*
-FLASH (a2_13): One step. Then I have a look. [a2_11]
-*A third step, without a word.*
+*A second step, without a word. A third.*
 *Three bends in the line behind her. 1 s.*
-NARRATOR (a2_14): And there is the answer. Lightning does not know the way down. It feels its way, one short step at a time. That is why it zigzags.
-NARRATOR (a2_15): This part of her has a name. Leader.
+NARRATOR (a2_13): And there is the answer. Lightning does not know the way down. It feels its way, one short step at a time. That is why it zigzags.
+NARRATOR (a2_14): This part of her has a name. Leader.
 *Big Word card: LEADER, each block landing a step lower.*
-FLASH (a2_16): I am the leader?
-NARRATOR (a2_17): Yes.
-FLASH (a2_18): And I do not know the way?
-NARRATOR (a2_19): No.
+FLASH (a2_15): I am the leader?
+NARRATOR (a2_16): Yes.
+FLASH (a2_17): And I do not know the way?
+NARRATOR (a2_18): No.
 *1 s. She could not be happier.*
-FLASH (a2_20): Lovely.
+FLASH (a2_19): Lovely.
 
 ### 6. Both ways (place 2, one screen lower)
-FLASH (a2_21): This way, or that way? I will do both!
+FLASH (a2_20): This way, or that way? I will do both!
 *She forks. The forks fork. Six tips, each with her eyes: the one
 who talks, four who go her way, and one who does not.*
-FLASH (a2_22): Hi, Zig! Hi, Ziggy! Hi, other Zig! Hi, Zig the third!
+FLASH (a2_21): Hi, Zig! Hi, Ziggy! Hi, other Zig! Hi, Zig the third!
 *0.8 s. A small one trundles past her, going left.*
-FLASH (a2_23): Hi, Lefty.
-NARRATOR (a2_24): They are all her, trying every way at once. Most of them will not get there. That one only goes left.
-FLASH (a2_25): I believe in Lefty.
-*Lefty is her long left arm. He goes left, and left, and out of the left edge. We wait. The picture
-stays empty there.*
-NARRATOR (a2_26): Flash. I have one question, from Boom. [a2_06]
-FLASH (a2_27): One step. Then I have a look. [a2_11]
+FLASH (a2_22): Hi, Lefty.
+NARRATOR (a2_23): They are all her, trying every way at once. Most of them will not get there. That one only goes left.
+FLASH (a2_24): I believe in Lefty.
+*Lefty is her long left arm. He goes down and left, and out of the bottom left corner. We wait. The
+picture stays empty there.*
+NARRATOR (a2_25): Flash. I have one question, from Boom. [a2_06]
+FLASH (a2_26): One step. Then I have a look. [a2_11]
 *One clip, five bubbles, five ways at once. The Narrator gives up.*
 
 ## Act three: the ground reaches up
@@ -167,7 +167,7 @@ DRIP (a3_01): Hi! It's me! I'm the weather!
 *Flash's tip comes into the top of the frame, right of the pole, full of tiny minuses. The pool
 ruler slides in under her. Same duck.*
 NARRATOR (a3_02): She is one swimming pool away. And she is full of minus. That pulls all the plus in the ground up towards her.
-*Gold pluses wriggle up through the grass from everywhere and climb whatever is nearest.*
+*Pink pluses wriggle up through the grass from everywhere and climb whatever is nearest.*
 NARRATOR (a3_03): So things on the ground reach up.
 *VISUAL JOKE, a slow slide. The washing line pole goes pink with effort: a crumb of a spark.
 The weathercock on the house: a bigger one. Then Rock. Nothing at all. 1.5 s.*
@@ -179,84 +179,86 @@ RODNEY (a3_06): I have a hand. I have a hand!
 RODNEY (a3_07): How do you do.
 FLASH (a3_08): How do I do what? Oh! You are a plus!
 RODNEY (a3_09): Thank you very much!
-*She feels straight down. Wrong. She feels to the right. Wrong. Then in from the right edge comes her
-own long arm, the one that only goes left. Lefty. She looks along it, astonished. Two sparks, a finger
-apart. Everything stops. 2.5 s of silence.*
+*Her trunk is at the right edge of the picture. She feels straight down. Wrong. She feels to the right.
+Wrong. Then she looks left, along her own long arm, and the camera goes with her, along one unbroken
+arm, all the way to its hand. Lefty. He has been over Rodney all this time. Two sparks, a finger apart.
+Everything stops. 2.5 s of silence.*
 
 ### 8. The touch (place 3, then inside the bolt, still slow)
 NARRATOR (a3_10): Something on the ground reaches up to meet her. And where they touch, flash.
 *They touch on the comma. Crack. We go in, right into Lefty's fingertip. It is packed with Puffs, curled
 up, dim, waiting. The light is just below them.*
-PUFF (a3_11): You can't see me. But you can feel me.
+PUFF (a3_11): You can't see me. But you can FEEL me.
 *The light reaches him. He looks down at himself. He is blazing. 1 s.*
 PUFF (a3_12): You can see me! Everybody can see me!
 NARRATOR (a3_13): Lightning is made of air. Air so hot that it glows.
-*Puff by puff the light goes on up, like a wave round a stadium. Nobody moves a step. We pull out: it
+*Puff by puff the light goes on up, like a wave round a stadium. Nobody moves along the path. We pull out: it
 climbs her arm, bend by bend, and fills her to the cloud. For the first time she is big and bright. All
 the Puffs jump outwards at once, and the jump is a small soft ring with a round face: Boom, one instant
 old, mouth just opening. He says nothing and nobody mentions him yet.*
-NARRATOR (a3_14): The steps came down. But the bright flash goes up. And each puff lights the next one.
-FLASH (a3_15): I know the way now!
+NARRATOR (a3_14): The steps came down. But the bright flash goes up.
 *Her other arms dim where they hang.*
-FLASH (a3_16): Bye, Zig. Bye, Ziggy. Bye, other Zig. Bye, Zig the third.
-FLASH (a3_17): Well done, Lefty.
-FLASH (a3_18): And again!
-*A glow runs the same path. The spark hand bobs. She runs straight through the swelling ring,
-and stops.*
-FLASH (a3_19): Oh! That is him. He has started. I never stay for this bit.
-NARRATOR (a3_20): Flash. I have one question, from Boom. [a2_06]
-FLASH (a3_21): Why did you not say so?
-NARRATOR (a3_22): Do you ever hear him?
+FLASH (a3_15): Bye, Zig. Bye, Ziggy. Bye, other Zig. Bye, Zig the third.
+*And to her own left hand:*
+FLASH (a3_16): Well done, Lefty.
+FLASH (a3_17): And again!
+FLASH (a3_18): And again! [a3_17]
+*Each time a glow runs the same path, and the little spark hand bobs.*
+RODNEY (a3_19): Up and down, and up and down? That is a handshake.
+*2 s. It is. Then she runs it once more, straight through the swelling ring, and stops.*
+FLASH (a3_20): Oh! That is him. He has started. I never stay for this bit.
+NARRATOR (a3_21): Flash. I have one question, from Boom. [a2_06]
+FLASH (a3_22): Why did you not say so?
+NARRATOR (a3_23): Do you ever hear him?
 *2 s. The first time she has been quiet.*
-FLASH (a3_23): Only when I come back down the same way. Then he is still going. So yes. I hear him.
-FLASH (a3_24): And again! [a3_18]
-*And once more, without a word. Each time the little spark hand bobs.*
-RODNEY (a3_25): Up and down, and up and down? That is a handshake.
-NARRATOR (a3_26): The same path, again and again, all in one blink. That is why lightning flickers. Now, once more from the start, at the real speed.
+FLASH (a3_24): Only when I come back down the same way. Then he is still going. So yes. I hear him.
+*One last run, without a word.*
+NARRATOR (a3_25): The same path, again and again, all in one blink. That is why lightning flickers. Now, once more from the start, at the real speed.
 *Everything runs backwards for one second: the drops go up, the path rolls back into the cloud.*
 
 ### 9. Real speed (place 1, the wide from scene 3)
 *The rain is rain. FLASH, cloud to Rodney, same bends, dead ends and all, six frames. Boom in the
 same frame, plum-sized and crisp. The kid's wave finishes.*
-BOOM (a3_27): Present! [co_03]
+BOOM (a3_26): Present! [co_03]
 *He is already walking after her. Drip drops. Plink.*
-DRIP (a3_28): Nice bucket!
-RODNEY (a3_29): That was it?
-NARRATOR (a3_30): That was it. He did not stop her. He showed her the way, safely into the ground. The bucket is fine.
+DRIP (a3_27): Nice bucket!
+RODNEY (a3_28): That was it?
+NARRATOR (a3_29): That was it. He did not stop her. He showed her the way, safely into the ground. The bucket is fine.
 
 ### 9b. Somebody filmed one (the real footage)
-RODNEY (a3_31): Nobody is going to believe me.
-NARRATOR (a3_32): They will. Somebody filmed one. A real one.
+RODNEY (a3_30): Nobody is going to believe me.
 *The storm sky melts into the footage. Credit, small, bottom right. First at the speed of eyes: one bolt.*
-NARRATOR (a3_33): This is what your eyes see.
+NARRATOR (a3_31): They will. Somebody filmed a real one. This is what your eyes see.
 *Then slowed right down, the faint part kept faint.*
-NARRATOR (a3_34): And this is the same one, slowed right down. That is the faint part, feeling its way. Now watch the roofs.
+NARRATOR (a3_32): And this is the same one, slowed right down.
+*2 s.*
+NARRATOR (a3_33): That faint part is her, feeling her way. Now watch the roofs.
 *The little sparks reach up from the rooftops. Rodney's head comes up into the bottom of the picture.*
-RODNEY (a3_35): They have hands! They all have hands!
+RODNEY (a3_34): They have hands! They all have hands!
 *One of them wins. White, softened. The one bolt is left standing on that roof. 2 s of silence.*
 
 ### 10. The same place, twice (place 1)
-RODNEY (a3_36): And now she will never come back. Never the same place twice.
+RODNEY (a3_35): And now she will never come back. Never the same place twice.
 *Down the pole. Rock has finally got there.*
-ROCK (a3_37): Who says?
+ROCK (a3_36): Who says?
 *MYTH stamp, with its thump.*
-NARRATOR (a3_38): Big myth. Busted. This is the Empire State Building, in New York. Lightning hits it about twenty times a year.
+NARRATOR (a3_37): Big myth. Busted. This is the Empire State Building, in New York. Lightning hits it about twenty times a year.
 *A postcard, pencil tallies adding up along the edge.*
-RODNEY (a3_39): Twenty handshakes! What does he say to her?
-NARRATOR (a3_40): Nothing. He is a building.
-RODNEY (a3_41): Then she might come
+RODNEY (a3_38): Twenty handshakes! What does he say to her?
+NARRATOR (a3_39): Nothing. He is a building.
+RODNEY (a3_40): Then she might come
 *FLASH, on his tip, six frames. The clip stops on "come". Boom in the same frame.*
-BOOM (a3_42): Present! [co_03]
+BOOM (a3_41): Present! [co_03]
 
 ### 11. The answer (place 1, the rain thins, low gold light)
 *Boom has already turned to follow her.*
-NARRATOR (a3_43): Boom. I asked her.
+NARRATOR (a3_42): Boom. I asked her.
 *He stops. He has never stopped before. His rings go still. 2 s.*
-NARRATOR (a3_44): She hears you. Every time she comes back.
+NARRATOR (a3_43): She hears you. Every time she comes back.
 *3 s.*
-BOOM (a3_45): She heard me.
+BOOM (a3_44): She heard me.
 *FLASH, very far off. He swells up slightly.*
-BOOM (a3_46): I have to go. I have so much to tell her.
+BOOM (a3_45): I have to go. I have so much to tell her.
 
 ## Recap
 
@@ -291,7 +293,8 @@ NARRATOR (rc_15): The storm walked off over the hill. And on its way out, it put
 Then that one too.*
 *VISUAL JOKE, and the lesson again with no words. Inside, from above, blue dark. The kid, arms
 out. Step. Stop. Feel. Step. Stop. The duck: squeak. The other way. Dotted footprints stay on the
-floor: a perfect zigzag. A hand finds the door. 6 s.*
+floor: a perfect zigzag. A hand finds the door. 6 s. As it
+opens, FLASH, very far off, six frames: do not open the what? The door.*
 *The door opens. Silver light. The clouds have cleared, and the full moon is rising at left over
 the sea, small and far, with no face you can read and no voice. Drip on the rim of her bucket, on
 the lawn, looks up at it. 2.5 s.*
