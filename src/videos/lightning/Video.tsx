@@ -7,6 +7,7 @@ import { Scene7, Scene8, Scene9, Scene9b } from "./act3";
 import { EndCard, Scene10, Scene11, Scene12, Scene13 } from "./act4";
 import { Film, FPS, place, type Item } from "./engine";
 import { FOOTAGE } from "./footage";
+import { soundOf } from "./sound";
 
 export { FPS };
 export const WIDTH = 1920, HEIGHT = 1080;
@@ -70,6 +71,7 @@ const PLACED = place([
   { id: "end", Comp: EndCard, items: [[0.6], "rc_17_narrator", [0.3], "rc_18_sunny", [0.3], "rc_19_narrator", [2.6]] },
 ]);
 export const SCENES = PLACED.scenes;
+const BEDS = soundOf(SCENES);
 /** Film frames of every real-speed flash, in order. */
 export const FLASHES = SCENES.flatMap((s) => Object.entries(s.beats).filter(([k]) => k.startsWith("flash")).map(([, f]) => s.from + f)).sort((a, b) => a - b);
 if (FLASHES.some((f, i) => i > 0 && f - FLASHES[i - 1] < FPS)) throw new Error("lightning: two flashes within a second");
@@ -82,5 +84,5 @@ export const FlashQuestionVideo: React.FC = () =>
   getRemotionEnvironment().isPlayer ? (
     <AbsoluteFill style={{ background: "#1b1a45" }}><Video src={staticFile("films/FlashQuestion.mp4")} pauseWhenBuffering style={{ width: "100%", height: "100%" }} /></AbsoluteFill>
   ) : (
-    <BookFontGate><Film scenes={PLACED.scenes} /></BookFontGate>
+    <BookFontGate><Film scenes={PLACED.scenes} beds={BEDS} /></BookFontGate>
   );

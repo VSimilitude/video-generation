@@ -59,6 +59,62 @@ export const voiceOf = (voice: Voice) => ({
   textOf: (key: string): string => voice.words[key],
 });
 
+/**
+ * A sound of the whole film, in film frames, so it may cross from one scene into the next. It gets out of the
+ * way by itself whenever somebody speaks. With `loop` it goes round for as long as it lasts, without a seam.
+ */
+export type Bed = {
+  /** public/sfx name. */
+  src: string;
+  from: number; to: number;
+  /** Loudness, or [film frame, loudness] points with straight lines between them. Never above 1: the renderer takes 98 steps at most. */
+  level: number | [number, number][];
+  /** Frames of fade at either end. */
+  in?: number; out?: number;
+  /** Frames of one time round. The file is LAP frames longer: its last second is its first one again. */
+  loop?: number;
+  /** Frames of the file to leave out at its start: for a sound that has to end on a certain frame. */
+  skip?: number;
+  /** How far down it goes under speech, in dB. */
+  duck?: number;
+  /** Frames it takes to get there. Loudness moves in steps of a frame, so a pure tone wants a slow one or it ticks. */
+  ramp?: number;
+};
+const DUCK = 8, DUCK_RAMP = 6, LAP = FPS;
+/** Everything that is spoken, as stretches of film. A breath between two lines is not worth coming up for. */
+export const speechOf = (scenes: Placed[]): [number, number][] => {
+  const out: [number, number][] = [];
+  for (const [a, b] of scenes.flatMap((s) => s.lines.map((l): [number, number] => [s.from + l.from, s.from + l.from + l.dur])).sort((x, y) => x[0] - y[0])) {
+    const last = out[out.length - 1];
+    if (last && a - last[1] < 24) last[1] = Math.max(last[1], b); else out.push([a, b]);
+  }
+  return out;
+};
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+/** How loud a bed is at film frame `f`: its own level, its fades, and room for the voices. */
+export const bedGain = (b: Bed, f: number, speech: [number, number][]): number => {
+  let level = typeof b.level === "number" ? b.level : b.level[b.level.length - 1][1];
+  if (typeof b.level !== "number") {
+    const i = b.level.findIndex(([at]) => f < at);
+    if (i === 0) level = b.level[0][1];
+    else if (i > 0) { const [[a, u], [c, v]] = [b.level[i - 1], b.level[i]]; level = u + ((v - u) * (f - a)) / (c - a); }
+  }
+  const r = b.ramp ?? DUCK_RAMP;
+  const under = speech.reduce((k, [a, c]) => Math.max(k, Math.min(clamp01((f - a + r) / r), clamp01((c + r - f) / r))), 0);
+  const fade = Math.min(b.in ? clamp01((f - b.from + 0.5) / b.in) : 1, b.out ? clamp01((b.to - f - 0.5) / b.out) : 1);
+  return level * fade * Math.pow(10, (-(b.duck ?? DUCK) * under) / 20);
+};
+/** One bed: laid end to end, each time round melting into the next over the second they share. */
+const BedAudio: React.FC<{ bed: Bed; speech: [number, number][] }> = ({ bed, speech }) => {
+  if (typeof bed.level === "number" ? bed.level > 1 : bed.level.some(([, v]) => v > 1)) throw new Error(`${bed.src}: a level above 1 breaks the render; make the file louder`);
+  const { loop, from, to } = bed, src = staticFile(`sfx/${bed.src}.mp3`);
+  return <>{Array.from({ length: loop ? Math.ceil((to - from) / loop) : 1 }, (_, i) => {
+    const at = from + i * (loop ?? 0), dur = loop ? Math.min(loop + LAP, to - at) : to - at;
+    const lap = (f: number) => (loop ? (i ? clamp01((f + 0.5) / LAP) : 1) * clamp01(1 - (f - loop + 0.5) / LAP) : 1);
+    return <Sequence key={i} from={at} durationInFrames={dur} name={bed.src} layout="none"><Audio volume={(f) => bedGain(bed, at + f, speech) * lap(f)} startFrom={bed.skip} src={src} /></Sequence>;
+  })}</>;
+};
+
 const Ctx = createContext<Placed | null>(null);
 export type S = {
   f: number; dur: number;
@@ -127,7 +183,7 @@ const Melt: React.FC<{ p: Placed; at: number }> = ({ p, at }) => {
   return <Scoped opacity={1 - t * t * (3 - 2 * t)}><Sequence from={-at} layout="none"><Freeze frame={at}><Ctx.Provider value={p}><p.Comp /></Ctx.Provider></Freeze></Sequence></Scoped>;
 };
 
-export const Film: React.FC<{ scenes: Placed[] }> = ({ scenes }) => (
+export const Film: React.FC<{ scenes: Placed[]; /** Sounds of the whole film, under and between the scenes' own. */ beds?: Bed[] }> = ({ scenes, beds }) => (
   <AbsoluteFill style={{ background: "#1b1a45" }}>
     {scenes.map((p) => (
       <Sequence key={p.id} from={p.from} durationInFrames={p.dur} name={p.id}>
@@ -139,9 +195,14 @@ export const Film: React.FC<{ scenes: Placed[] }> = ({ scenes }) => (
     {scenes.flatMap((p, i) => [...p.cuts, ...(i < scenes.length - 1 ? [p.dur] : [])].map((c) => (
       <Sequence key={`${p.id}-${c}`} from={p.from + c} durationInFrames={DISSOLVE} name={`melt ${p.id}`}><Melt p={p} at={c - 1} /></Sequence>
     )))}
+    {beds ? <Beds beds={beds} scenes={scenes} /> : null}
     <Ends total={scenes[scenes.length - 1].from + scenes[scenes.length - 1].dur} />
   </AbsoluteFill>
 );
+const Beds: React.FC<{ beds: Bed[]; scenes: Placed[] }> = ({ beds, scenes }) => {
+  const speech = React.useMemo(() => speechOf(scenes), [scenes]);
+  return <>{beds.map((b, i) => <BedAudio key={`${b.src}-${b.from}-${i}`} bed={b} speech={speech} />)}</>;
+};
 /** Up from night at the start, back into it at the end. */
 const Ends: React.FC<{ total: number }> = ({ total }) => {
   const f = useCurrentFrame();
