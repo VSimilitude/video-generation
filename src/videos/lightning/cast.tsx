@@ -142,3 +142,138 @@ export const AirPuffArt: React.FC<{ id: string; d: string; r: number; light: Lig
     <CuteFace y={-r * 0.02} gap={r * 0.36} r={r * 0.165} blush="#ff9fb8" ink={lit > 0.5 ? "#24427c" : "#2f2a63"} mood={mood} />
   </g>
 );
+
+// --- Puff, redrawn as a puff of AIR: three candidates ----------------------
+
+export type AirState = "air" | "dim" | "lit";
+const AIR: Record<AirState, { body: string; core: string; edge: string; line: string; ink: string; blush: string; o: number }> = {
+  air: { body: "#bfe9ef", core: "#f1fcff", edge: "#e2f8fb", line: "#9fdbe6", ink: "#2b3a66", blush: "#ff9bb6", o: 0.62 },
+  dim: { body: "#8d84d8", core: "#aaa2e8", edge: "#bdb5f3", line: "#a59cec", ink: "#2a2360", blush: "#e08fc4", o: 0.5 },
+  lit: { body: "#cfe8ff", core: "#ffffff", edge: "#ffffff", line: "#bfe0ff", ink: "#1f3f7c", blush: "#ffa6bd", o: 0.95 },
+};
+/** A tapering ribbon along a curve: `at` gives the middle, `w` half the width, u 0..1. */
+const ribbon = (at: (u: number) => Pt, w: (u: number) => number, n = 60) => {
+  const a: string[] = [], b: string[] = [];
+  for (let i = 0; i <= n; i++) {
+    const u = i / n, p = at(u), q = at(Math.min(1, u + 0.004)), o = at(Math.max(0, u - 0.004));
+    const dx = q[0] - o[0], dy = q[1] - o[1], l = Math.hypot(dx, dy) || 1, k = Math.max(0.6, w(u));
+    a.push(`${(p[0] - (dy / l) * k).toFixed(1)} ${(p[1] + (dx / l) * k).toFixed(1)}`);
+    b.push(`${(p[0] + (dy / l) * k).toFixed(1)} ${(p[1] - (dx / l) * k).toFixed(1)}`);
+  }
+  return `M ${a.join(" L ")} L ${b.reverse().join(" L ")} Z`;
+};
+const swell = (u: number, max: number, peak = 0.55) => max * Math.pow(Math.sin(Math.PI * Math.pow(u, Math.log(0.5) / Math.log(peak))), 0.8);
+/** A gust: along a line, then curling over at the end. dir -1 curls up, 1 down. */
+const gust = (x0: number, x1: number, y: number, r: number, dir: 1 | -1, bow = 0) => (u: number): Pt => {
+  const s = 0.6;
+  if (u < s) { const k = u / s; return [x0 + (x1 - x0) * k, y + Math.sin(k * Math.PI) * bow]; }
+  const k = (u - s) / (1 - s), a = -dir * (Math.PI / 2) + dir * k * Math.PI * 1.55, rr = r * (1 - 0.45 * k);
+  return [x1 + Math.cos(a) * rr, y + dir * r + Math.sin(a) * rr];
+};
+/** The vapour of the old Puff: lobed, with a wing swept back to the left. */
+const vapour = (r: number, t: number, wing = 0.62) => {
+  const p = Array.from({ length: 48 }, (_, i): Pt => {
+    const a = (i / 48) * Math.PI * 2, back = Math.pow(0.5 - 0.5 * Math.cos(a), 1.7);
+    const k = r * (1 + 0.1 * Math.sin(3 * a + t) + 0.045 * Math.sin(4 * a - t * 0.7)) * (1 + wing * back);
+    return [Math.cos(a) * k, Math.sin(a) * k * 0.86 * (1 - 0.52 * back) + back * r * 0.16];
+  });
+  return p.map((q, i) => { const m = p[(i + 1) % 48], z = p[47]; return `${i ? "" : `M ${(z[0] + q[0]) / 2} ${(z[1] + q[1]) / 2} `}Q ${q[0]} ${q[1]} ${(q[0] + m[0]) / 2} ${(q[1] + m[1]) / 2}`; }).join(" ") + " Z";
+};
+type PuffLook = { id: string; state: AirState; mood?: Mood; t?: number };
+const PuffShell: React.FC<React.PropsWithChildren<PuffLook & { face?: Pt; gap?: number; r?: number }>> = ({ id, state, mood, children, face = [0, 0], gap = 35, r = 17 }) => {
+  const c = AIR[state];
+  return (
+    <g>
+      <defs>
+        <radialGradient id={`${id}b`}><stop offset="0" stopColor={c.core} stopOpacity={Math.min(1, c.o + 0.3)} /><stop offset=".55" stopColor={c.body} stopOpacity={c.o} /><stop offset="1" stopColor={c.body} stopOpacity={0} /></radialGradient>
+        <radialGradient id={`${id}h`}><stop offset=".2" stopColor="#a9d6ff" stopOpacity=".9" /><stop offset="1" stopColor="#7db8ff" stopOpacity="0" /></radialGradient>
+        <filter id={`${id}s`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation={2} /></filter>
+        <filter id={`${id}v`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation={7} /></filter>
+      </defs>
+      {state === "lit" ? <circle r={210} fill={`url(#${id}h)`} /> : null}
+      {children}
+      <ellipse cx={face[0]} cy={face[1] + 6} rx={74} ry={52} fill={c.core} opacity={state === "dim" ? 0.45 : 0.8} filter={`url(#${id}v)`} />
+      <g transform={`translate(${face[0]} ${face[1]})`}><CuteFace gap={gap} r={r} blush={c.blush} ink={c.ink} mood={mood} /></g>
+    </g>
+  );
+};
+/** A: a gust. Streams of air run through him and curl over; the face rides in front. */
+export const PuffGust: React.FC<PuffLook> = (p) => {
+  const c = AIR[p.state], w = Math.sin(p.t ?? 0) * 5;
+  return (
+    <PuffShell {...p} face={[14, 0]}>
+      <ellipse rx={150} ry={98} fill={`url(#${p.id}b)`} />
+      <g filter={`url(#${p.id}s)`}>
+        <path d={ribbon(gust(-190, 50, -56, 40, -1, 10 + w), (u) => swell(u, 15))} fill={c.edge} opacity={0.95} />
+        <path d={ribbon(gust(-150, 66, 60, 32, 1, -8 - w), (u) => swell(u, 13))} fill={c.edge} opacity={0.9} />
+        <path d={ribbon((u) => [-215 + u * 130, 2 + Math.sin(u * 5) * 9], (u) => swell(u, 9))} fill={c.line} opacity={0.9} />
+        <path d={ribbon((u) => [-176 + u * 90, 32 + Math.sin(u * 4 + 1) * 7], (u) => swell(u, 6))} fill={c.line} opacity={0.7} />
+      </g>
+    </PuffShell>
+  );
+};
+/** B: one breath, curled round itself. A single ribbon with a long tail. */
+export const PuffSwirl: React.FC<PuffLook> = (p) => {
+  const c = AIR[p.state];
+  const coil = (k: number, turn: number) => (u: number): Pt => {
+    const a = ((158 - u * turn) * Math.PI) / 180, r = 98 * k + 128 * Math.pow(Math.max(0, 1 - u * 3.4), 1.6) - 26 * u;
+    return [Math.cos(a) * r * 1.08, Math.sin(a) * r * 0.92];
+  };
+  return (
+    <PuffShell {...p}>
+      <ellipse rx={118} ry={102} fill={`url(#${p.id}b)`} />
+      <g filter={`url(#${p.id}s)`}>
+        <path d={ribbon(coil(1, 430), (u) => swell(u, 20, 0.45), 110)} fill={c.edge} opacity={0.95} />
+        <path d={ribbon(coil(1.24, 250), (u) => swell(u, 7, 0.5), 90)} fill={c.line} opacity={0.75} />
+      </g>
+    </PuffShell>
+  );
+};
+/** C: the old Puff, breathed out again: vapour, an edge that never closes, his curl, his wisps. */
+export const PuffBreath: React.FC<PuffLook> = (p) => {
+  const c = AIR[p.state], t = p.t ?? 0.8;
+  return (
+    <PuffShell {...p} face={[14, 2]}>
+      <path d={vapour(104, t)} fill={c.body} opacity={c.o} filter={`url(#${p.id}v)`} />
+      <path d={vapour(74, t + 1.4, 0.2)} fill={c.core} opacity={c.o * 0.8} filter={`url(#${p.id}v)`} transform="translate(12 -12)" />
+      <g filter={`url(#${p.id}s)`}>
+        <path d={vapour(104, t)} fill="none" stroke={c.edge} strokeWidth={7} strokeLinecap="round" strokeDasharray="120 46 34 38 86 60" opacity={0.95} />
+        <path d={ribbon((u) => { const a = (100 - u * 330) * (Math.PI / 180), r = 34 - 23 * u; return [4 + Math.cos(a) * r * 1.2, -112 + Math.sin(a) * r]; }, (u) => swell(u, 9, 0.35))} fill={c.edge} />
+        {[-34, 4, 42].map((y, i) => <path key={y} d={ribbon((u) => [-172 - u * (52 + i * 12), y + 8 + Math.sin(u * 4 + i) * 10], (u) => swell(u, 7 - i, 0.35))} fill={c.line} opacity={0.85 - i * 0.15} />)}
+      </g>
+    </PuffShell>
+  );
+};
+
+// --- Flash, already a little lit; and the moment of the touch --------------
+
+type BoltLook = { id: string; parts: string[]; children?: React.ReactNode };
+/** Like a lamp turned right down: her own light runs down the middle of her, and her edge is warm. */
+export const WarmBolt: React.FC<BoltLook & { spines: Pt[][]; minus?: [number, number, number][] }> = ({ id, parts, spines, minus = [], children }) => (
+  <g strokeLinejoin="round" strokeLinecap="round">
+    <defs>
+      <clipPath id={`${id}c`}>{parts.map((d, i) => <path key={i} d={d} />)}</clipPath>
+      <filter id={`${id}g`} filterUnits="userSpaceOnUse" x={500} y={-200} width={1500} height={1200}><feGaussianBlur stdDeviation={24} /></filter>
+      <filter id={`${id}s`} filterUnits="userSpaceOnUse" x={500} y={-200} width={1500} height={1200}><feGaussianBlur stdDeviation={15} /></filter>
+    </defs>
+    <g filter={`url(#${id}g)`} opacity={0.6}>{parts.map((d, i) => <path key={i} d={d} fill="#ffe6b0" stroke="#ffe0a0" strokeWidth={22} />)}</g>
+    {parts.map((d, i) => <path key={i} d={d} fill="none" stroke="#ffe7a6" strokeWidth={11} />)}
+    {parts.map((d, i) => <path key={i} d={d} fill="#968bec" />)}
+    <g clipPath={`url(#${id}c)`}><g filter={`url(#${id}s)`} fill="none" stroke="#f3f4ff" opacity={0.6}>{spines.map((p, i) => <path key={i} d={line(p)} strokeWidth={i ? 26 : 74} />)}</g></g>
+    {minus.map(([a, b, r], i) => <path key={i} d={`M ${a - r} ${b} h ${r * 2}`} stroke="#6757c8" strokeWidth={r * 0.72} opacity={0.75} />)}
+    {children}
+  </g>
+);
+/** The touch: she blazes from (x, y), where they meet, up towards the cloud. */
+export const BlazeBolt: React.FC<BoltLook & { at: Pt; reach?: number }> = ({ id, parts, at, reach = 980, children }) => (
+  <g strokeLinejoin="round">
+    <defs>
+      {(["#ffffff", "#5aa6ff", "#9fd0ff"] as const).map((c, i) => <radialGradient key={c} id={`${id}${i}`} gradientUnits="userSpaceOnUse" cx={at[0]} cy={at[1]} r={reach}><stop offset=".72" stopColor={c} /><stop offset="1" stopColor={c} stopOpacity="0" /></radialGradient>)}
+      <filter id={`${id}g`} filterUnits="userSpaceOnUse" x={400} y={-200} width={1700} height={1300}><feGaussianBlur stdDeviation={34} /></filter>
+    </defs>
+    <g filter={`url(#${id}g)`}>{parts.map((d, i) => <path key={i} d={d} fill={`url(#${id}2)`} stroke={`url(#${id}2)`} strokeWidth={56} />)}</g>
+    {parts.map((d, i) => <path key={i} d={d} fill="none" stroke={`url(#${id}1)`} strokeWidth={20} />)}
+    {parts.map((d, i) => <path key={i} d={d} fill={`url(#${id}0)`} />)}
+    {children}
+  </g>
+);

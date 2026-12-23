@@ -10,6 +10,8 @@ import { MoonLookTest2 } from "./videos/moon/LookTest2";
 import { LightningLookTest } from "./videos/lightning/LookTest";
 import { LightningStoryboard } from "./videos/lightning/Storyboard";
 import { LightningPuffs } from "./videos/lightning/PuffsTest";
+import { LightningPuffSheet } from "./videos/lightning/PuffSheet";
+import { LightningFlashCompare } from "./videos/lightning/FlashCompare";
 
 // One <Composition> per registered video. Everything — id, component, size and
 // duration — comes from src/videos/registry.ts, which derives each duration
@@ -38,6 +40,8 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="MoonLookTest2" component={MoonLookTest2} durationInFrames={180} fps={30} width={1920} height={1080} />
       <Composition id="LightningLookTest" component={LightningLookTest} durationInFrames={90} fps={30} width={1920} height={1080} />
       <Composition id="LightningPuffs" component={LightningPuffs} durationInFrames={1} fps={30} width={1920} height={1080} />
+      <Composition id="LightningPuffSheet" component={LightningPuffSheet} durationInFrames={1} fps={30} width={1920} height={1080} />
+      <Composition id="LightningFlashCompare" component={LightningFlashCompare} durationInFrames={1} fps={30} width={1920} height={1080} />
       <Composition id="LightningStoryboard" component={LightningStoryboard} durationInFrames={1} fps={30} width={1920} height={1080} />
       <Composition id="MoonLookTest" component={MoonLookTest} durationInFrames={LOOK_TEST_FRAMES} fps={30} width={1920} height={1080} />
       {/* Picture books: one frame per page (docs/books/BOOKS.md); register a
