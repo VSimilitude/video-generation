@@ -10,6 +10,7 @@ import { ON_RODNEY } from "./act3";
 import { BoomArt, boomSize, EmberArt } from "./castMore";
 import { Says, useS, type S } from "./engine";
 import { Strike, strikeGlow, zigzag } from "./flash";
+import { SOUND_CREDIT } from "./sound";
 import { FOOTAGE } from "./footage";
 import { DarkHouse, Garden, halo, hop, live, lit, mix, near, Rain, RODNEY, SKY, SPOT, Svg, worldClock } from "./sets";
 
@@ -264,7 +265,7 @@ export const EndCard: React.FC = () => {
       <Letters f={f} at={ask} text="Why does the moon" x={960} y={535} size={130} step={1} /><Letters f={f} at={ask + 18} text="change shape?" x={960} y={700} size={160} fill="#ffd45e" step={1} />
       <circle cx={1780} cy={1060} r={900 * Math.min(1.05, rise)} fill="url(#Lglow)" opacity={0.75} />
       <g transform={`translate(1690 ${1300 - rise * 370}) scale(1.05)`}><SunnyArt id="s" t={f} flare={s.mouth("sunny") * 0.6} mood={live(s, "sunny", 6, { look: f < him ? [-0.5, -0.2] : f < him + 20 ? [0, -0.7] : [0, 0] })} /></g>
-      <text x={40} y={1044} fontFamily={FONT} fontWeight={500} fontSize={26} fill="#fff" opacity={0.75}>{FOOTAGE.credit}</text>
+      <g fontFamily={FONT} fontWeight={500} fontSize={26} fill="#fff" opacity={0.75}><text x={40} y={1010}>{FOOTAGE.credit}</text><text x={40} y={1046}>{SOUND_CREDIT}</text></g>
       <Grain />
       <Says by={{ sunny: { x: 1130, y: 880, tx: 1620, ty: 940, max: 16 } }} />
     </Svg>
