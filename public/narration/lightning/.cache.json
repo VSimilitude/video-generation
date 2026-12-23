@@ -155,9 +155,14 @@
     "durationSeconds": 2.05
   },
   "a1_16_rodney": {
-    "hash": "2c85dc8e7bcc077b",
+    "hash": "1459e0a3644b835e",
     "outFile": "a1_16_rodney.mp3",
-    "durationSeconds": 0.972
+    "durationSeconds": 2.808
+  },
+  "a1_16b_rodney": {
+    "hash": "6800cafc402319b4",
+    "outFile": "a1_16b_rodney.mp3",
+    "durationSeconds": 2.88
   },
   "a1_17_rodney": {
     "hash": "62ea3fa0a134ad23",
@@ -190,9 +195,9 @@
     "durationSeconds": 6.625
   },
   "a2_04_narrator": {
-    "hash": "6a159367afca6533",
+    "hash": "afc35d4646b28dcd",
     "outFile": "a2_04_narrator.mp3",
-    "durationSeconds": 9.475
+    "durationSeconds": 10.85
   },
   "a2_05_flash": {
     "hash": "1558bc725963ae03",
@@ -240,9 +245,9 @@
     "durationSeconds": 9
   },
   "a2_14_narrator": {
-    "hash": "070a8cc033fcab34",
+    "hash": "a45af57d96bcddb5",
     "outFile": "a2_14_narrator.mp3",
-    "durationSeconds": 2.925
+    "durationSeconds": 4.65
   },
   "a2_15_flash": {
     "hash": "db18bffc9d080dac",
@@ -275,14 +280,34 @@
     "durationSeconds": 2.484
   },
   "a2_21_flash": {
-    "hash": "8b536a49e404bcce",
+    "hash": "51dd241b9305e6f5",
     "outFile": "a2_21_flash.mp3",
-    "durationSeconds": 4.464
+    "durationSeconds": 1.224
+  },
+  "a2_21b_flash": {
+    "hash": "cb5b77ae9d0efc98",
+    "outFile": "a2_21b_flash.mp3",
+    "durationSeconds": 1.8
+  },
+  "a2_21c_flash": {
+    "hash": "a8a0a8ce7b6fc3ff",
+    "outFile": "a2_21c_flash.mp3",
+    "durationSeconds": 1.404
+  },
+  "a2_21d_flash": {
+    "hash": "98e71da3e2126ee6",
+    "outFile": "a2_21d_flash.mp3",
+    "durationSeconds": 1.332
+  },
+  "a2_21e_lefty": {
+    "hash": "19ee4f525e9a8bd3",
+    "outFile": "a2_21e_lefty.mp3",
+    "durationSeconds": 0.936
   },
   "a2_22_flash": {
-    "hash": "718625cc9bc717cb",
+    "hash": "635ffea012e15c68",
     "outFile": "a2_22_flash.mp3",
-    "durationSeconds": 1.08
+    "durationSeconds": 1.26
   },
   "a2_23_narrator": {
     "hash": "61ac001e87bfedb8",
@@ -370,9 +395,9 @@
     "durationSeconds": 3.575
   },
   "a3_15_flash": {
-    "hash": "4c80aefd14e45c3a",
+    "hash": "d981efc7f6cc74cc",
     "outFile": "a3_15_flash.mp3",
-    "durationSeconds": 3.816
+    "durationSeconds": 2.52
   },
   "a3_16_flash": {
     "hash": "9dfffc453507a998",
