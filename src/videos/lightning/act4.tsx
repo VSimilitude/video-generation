@@ -38,7 +38,7 @@ export const Scene10: React.FC = () => {
   const sad = f < twenty - 20 ? ramp(f, never - 2, never + 26, 0, 0.7) + 0.3 * ramp(f, twice, twice + 24) : 0;
   const rl: Look = f < never - 8 ? [0.5, -1.3] : f < never + 40 ? [0.5, -0.5] : f < never + 100 ? [-0.9, 0.9] : f < down ? [0, 0.9] : f < twenty + 26 ? [1.5, -0.2] : f < nothing - 10 ? [0.1, 0] : f < nothing + 22 ? [1.5, -0.2] : f < then - 12 ? [0, 0.1] : f < then + 22 ? [0.4, -1] : f < at + 24 ? [0.3, -2] : f < at + 34 ? [1.4, -0.3] : [0, -0.2];
   const bliss = f > at + 46;
-  const mood = live(s, "rodney", 2, { look: rl, smile: f < never - 4 ? 0.9 : f < down + 20 ? 0.9 - 1.6 * sad : f < nothing ? 1 : f < then - 10 ? -0.05 : 1, brow: sad > 0.02 ? undefined : f > nothing && f < then - 14 ? 0 : 0.5, shut: bliss ? true : f > at - 3 && f < at + 40 ? false : undefined });
+  const mood = live(s, "rodney", 2, { look: rl, frown: f > never - 4 && f < down + 10, smile: f < never - 4 ? 0.9 : f < down + 20 ? 0.9 - 1.6 * sad : f < nothing ? 1 : f < then - 10 ? -0.05 : 1, brow: sad > 0.02 ? undefined : f > nothing && f < then - 14 ? 0 : 0.5, shut: bliss ? true : f > at - 3 && f < at + 40 ? false : undefined });
   if (f > at && f < at + 24) mood.open = 0.5; else if (sad > 0.3) mood.open = (mood.open ?? 0) * 0.5; // a sorry mouth stays small
   // Rock has been getting ready to say this since the first morning
   const ready = ramp(f, down + 22, who - 6), say = s.mouth("rock"), rock: Mood = { look: f < down + 40 ? [0.7, -1.2] : f < stamp + 4 ? [0.2, -0.6] : [0, 0], open: s.talking("rock") ? say : f < who ? 0.3 * ready : 0, smile: 0, brow: f > down + 20 && f < stamp ? 0.5 : undefined, shut: f > stamp + 20 && f < stamp + 26 };
@@ -85,7 +85,7 @@ export const Scene11: React.FC = () => {
   // the waves: smaller when he stops, smooth and close when he hears it, back again when she calls
   const hush = Math.max(0.4 * ramp(f, still, still + 12), ramp(f, hears, hears + 34)) * (1 - ramp(f, at + 6, at + 30));
   const listening = f >= still - 6 && f < at + 2, look: Look = f < still - 6 ? [0.9, 0] : f < at + 4 ? [-0.2, -0.7] : f < go - 4 ? [1.2, -0.7] : f < leave - 6 ? [-0.2, -0.4] : [1.1, -0.1];
-  const smile = f < still - 6 ? 1 : f < heard ? 0.25 : 0.25 + 0.75 * ramp(f, done - 8, done + 14);
+  const smile = f < still - 6 ? 1 : f < heard ? 0.25 : 0.25 + 0.85 * ramp(f, heard + 14, done + 10);
   const slowBlink = f > told + 34 && f < told + 40;
   const breath = 1 + 0.007 * Math.sin(f / 17) * hush, swell = 1 + 0.12 * pop(f, at + 6, 26), halt = f >= still && f < still + 18 ? Math.sin(((f - still) / 18) * Math.PI * 2) * 3 * (1 - (f - still) / 18) : 0;
   const near1 = ramp(f, still + 20, heard - 46) * (1 - ramp(f, at, at + 26)), far = fromScreen(CLOSE, 1640, 250, SKY_DEPTH), [bx, by] = [960 + (x - cam.x) * cam.z, 540 + (y - cam.y) * cam.z];

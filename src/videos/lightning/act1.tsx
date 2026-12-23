@@ -54,7 +54,7 @@ export const Scene1: React.FC = () => {
         inSky={<>
           <Strike id="k1" f={f} at={a} way={zigzag(300, 330, 370)} w={7} /><Strike id="k2" f={f} at={b} way={zigzag(1600, 440, 250)} w={4} />
         </>}>
-        {f > from ? <Shore cam={cam} x={x} size={size} up={big} L={L}><BoomArt id="bm" light={L} t={f / 30} distance={FAR_OFF} walking={walking} voice={v} hush={0.88 * small} mood={{ ...live(s, "boom", 2, { look, smile: sad ? -0.35 : 0.8, brow: sad || f > ask - 20 ? 0.9 : 0.15 }) }} /></Shore> : null}
+        {f > from ? <Shore cam={cam} x={x} size={size} up={big} L={L}><BoomArt id="bm" light={L} t={f / 30} distance={FAR_OFF} walking={walking} voice={v} hush={0.88 * small} mood={{ ...live(s, "boom", 2, { look, frown: f > s.at("co_07") - 6 && f < s.end("co_08") + 8, smile: sad ? -0.35 : 0.8, brow: sad || f > ask - 20 ? 0.9 : 0.15 }) }} /></Shore> : null}
         {f > from ? <HouseAgain L={L} on={sky.win} /> : null}
       </Garden>
       <Rain f={f} amount={0.22} cam={cam} />
