@@ -77,6 +77,7 @@
 import { writeFile, mkdir, rm, readFile, readdir, stat, copyFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const MODEL_ID = "onnx-community/Kokoro-82M-v1.0-ONNX";
@@ -480,6 +481,8 @@ function lineSpec(entry, defaults) {
   if (typeof entry === "string") return { engine: "kokoro", text: entry, ...defaults };
   if (entry.sameAs) return { engine: "alias", sameAs: entry.sameAs };
   const engine = entry.engine ?? "kokoro";
+  // A clip finished by hand (cut in mid-word, say): `file` is committed beside the script.
+  if (engine === "take") return { engine, text: entry.text, file: entry.file };
   if (engine === "minimax") {
     return {
       engine,
@@ -524,6 +527,10 @@ function specProblems(spec, order = [], key = null) {
   }
   if (typeof spec.text !== "string" || spec.text.trim() === "") {
     problems.push("has no text");
+  }
+  if (spec.engine === "take") {
+    if (!spec.file || !existsSync(path.join(VIDEOS_DIR, spec.file))) problems.push(`take not found: ${spec.file}`);
+    return problems;
   }
   if (spec.engine !== "kokoro" && spec.engine !== "minimax") {
     problems.push(`unknown engine ${JSON.stringify(spec.engine)} (kokoro | minimax)`);
@@ -583,6 +590,8 @@ function clipHash(spec, encMode, sourceHash) {
   const material =
     spec.engine === "alias"
       ? ["alias", spec.sameAs, sourceHash]
+      : spec.engine === "take"
+        ? ["take", spec.file, createHash("sha256").update(readFileSync(path.join(VIDEOS_DIR, spec.file))).digest("hex")]
       : spec.engine === "minimax"
         ? spec.pitch
           ? [MINIMAX_MODEL, spec.text, spec.voiceId, spec.emotion, spec.speed, spec.pitch]
@@ -698,6 +707,17 @@ async function generateVideo({ slug, config }, encMode, token) {
       console.log(
         `  ${key.padEnd(16)} ${durationSeconds.toFixed(2)}s  (same recording as ${spec.sameAs})`,
       );
+      continue;
+    }
+
+    if (spec.engine === "take") {
+      const outFile = `${key}.mp3`;
+      const bytes = await readFile(path.join(VIDEOS_DIR, spec.file));
+      await writeFile(path.join(outDir, outFile), bytes);
+      const durationSeconds = mp3DurationSeconds(bytes);
+      nextCache[key] = { hash, outFile, durationSeconds };
+      clips[key] = { file: `narration/${slug}/${outFile}`, durationSeconds };
+      console.log(`  ${key.padEnd(16)} ${durationSeconds.toFixed(2)}s  (take ${spec.file})`);
       continue;
     }
 

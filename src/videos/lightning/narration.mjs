@@ -51,8 +51,9 @@ export default {
     a1_13_narrator: n("When you hear Boom, go indoors. That is the rule."),
     a1_14_rodney: rodney("Should I go indoors?"),
     a1_15_narrator: n("You are the lightning rod."),
-    a1_16_rodney: rodney("Here she comes! How do", { emotion: "happy" }), // cut off by her (Mike did not get "How do" alone)
-    a1_16b_rodney: rodney("I only got as far as, do."),
+    // cut in mid-word by hand, so it is a real interruption (Mike, 2026-12-23): scripts/cut-take.py
+    a1_16_rodney: { engine: "take", file: "lightning/takes/how-d.mp3", text: "Here she comes! How d-" },
+    a1_16b_rodney: rodney("I didn't even get to do."),
     a1_17_rodney: rodney("She went left. Then right. Then left again. Why does she zigzag? Is she lost?"),
     a2_01_narrator: n("She is too faint and too quick for eyes. So I am slowing everything down. Slower. And slower."),
     // the drop stops right in front of us as time slows, so we see why it hangs there (Mike, 2026-12-23)
@@ -129,7 +130,7 @@ export default {
     a3_37_narrator: n("Big myth. Busted. This is the Empire State Building, in New York. Lightning hits it about twenty times a year."),
     a3_38_rodney: rodney("Twenty handshakes! What does he say to her?"),
     a3_39_narrator: n("Nothing. He is a building."),
-    a3_40_rodney: rodney("Then she might come", { emotion: "happy" }),
+    a3_40_rodney: { engine: "take", file: "lightning/takes/come-ba.mp3", text: "Then she might come ba-" },
     a3_41_boom: { sameAs: "co_03_boom" },
     a3_42_narrator: n("Boom. I asked her."),
     a3_43_narrator: n("She hears you. Every time she comes back."),

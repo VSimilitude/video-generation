@@ -116,11 +116,11 @@ RODNEY (a1_14): Should I go indoors?
 NARRATOR (a1_15): You are the lightning rod.
 *His face does the rest. He stands up very straight.*
 *He sees her coming. The camera goes in close.*
-RODNEY (a1_16): Here she comes! How do
+RODNEY (a1_16): Here she comes! How d-
 *Between the two he puts on his best face, and the propeller of a tie snaps straight. FLASH, over the bay, a
 very clear zigzag: she takes the word off him. His mouth stays open in the shape of "do" and his tie blows
 straight up. 1.4 s of rain. The tie flops down. To us:*
-RODNEY (a1_16b): I only got as far as, do.
+RODNEY (a1_16b): I didn't even get to do.
 RODNEY (a1_17): She went left. Then right. Then left again. Why does she zigzag? Is she lost?
 
 ## Act two: the slow sky
@@ -297,7 +297,7 @@ NARRATOR (a3_37): Big myth. Busted. This is the Empire State Building, in New Yo
 *A postcard, pencil tallies adding up along the edge.*
 RODNEY (a3_38): Twenty handshakes! What does he say to her?
 NARRATOR (a3_39): Nothing. He is a building.
-RODNEY (a3_40): Then she might come
+RODNEY (a3_40): Then she might come ba-
 *FLASH, on his tip, six frames. The clip stops on "come". Boom in the same frame.*
 BOOM (a3_41): Present! [co_03]
 
@@ -382,7 +382,7 @@ NARRATOR (rc_18): Then we will slow her down.
   catch-phrase turned round ("You can see me!") came out of that.
 - **From Mike, second round of notes:** no roll call ("They're feeling repetitive"): the four branches have no
   names, they all think they are the leader, and the goodbye is one line to all of them. "Here she comes!" and
-  "I only got as far as, do." because "How do" alone was not understood. The minus sets off downwards; nothing
+  "I didn't even get to do." because "How do" alone was not understood. The minus sets off downwards; nothing
   comes up. "Stepped leader" by its whole name. Where Boom comes from, one step at a time: hot air, a jump, a
   wave, a sound, a face.
 - **New in the merge:** the question itself ("Do you ever hear me?") and its answer, the Narrator

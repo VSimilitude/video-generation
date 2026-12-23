@@ -155,14 +155,14 @@
     "durationSeconds": 2.05
   },
   "a1_16_rodney": {
-    "hash": "1459e0a3644b835e",
+    "hash": "4092d50b52c27c8d",
     "outFile": "a1_16_rodney.mp3",
-    "durationSeconds": 2.808
+    "durationSeconds": 1.672
   },
   "a1_16b_rodney": {
-    "hash": "6800cafc402319b4",
+    "hash": "4823e0cd01cc3ef6",
     "outFile": "a1_16b_rodney.mp3",
-    "durationSeconds": 2.88
+    "durationSeconds": 2.268
   },
   "a1_17_rodney": {
     "hash": "62ea3fa0a134ad23",
@@ -530,9 +530,9 @@
     "durationSeconds": 2.2
   },
   "a3_40_rodney": {
-    "hash": "91784f02addcb1d1",
+    "hash": "89a2b546956051e3",
     "outFile": "a3_40_rodney.mp3",
-    "durationSeconds": 1.548
+    "durationSeconds": 1.724
   },
   "a3_41_boom": {
     "hash": "a9884291a66a477b",
