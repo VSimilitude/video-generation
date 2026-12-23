@@ -3,7 +3,7 @@ import { KidArt, RockArt, SunnyArt, VolcanoArt } from "../../lib/cute/cast";
 import { Grain, groundY, SKY_DEPTH, Stand } from "../../lib/cute/lawn";
 import { blink, Layer, lightOf, mixSky, pop, ramp, rnd, track, type Cam } from "../../lib/cute/stage";
 import { Letters } from "../moon/props";
-import { Bird, bump, during, eyes, FarShore, Lids, SHORE_DEPTH, ringing, stretch, wobble, lineOf } from "./act12props";
+import { Bird, bump, during, eyes, FarShore, Lids, RodneySays, SHORE_DEPTH, ringing, stretch, wobble, lineOf } from "./act12props";
 import { RodneyArt, type Pt } from "./cast";
 import { BoomArt } from "./castMore";
 import { Says, useS, type S } from "./engine";
@@ -235,9 +235,9 @@ const ZIG: Pt[] = [[600, 250], [410, 420], [660, 540], [440, 790]];
 export const Scene3: React.FC = () => {
   const s = useS(); const { f } = s;
   const one = s.beat("flash0"), two = s.beat("flash"), sky = lit(mixSky(SKY.morning, SKY.yellow, ramp(f, 0, 40, 0.6, 1)), strikeGlow(f, one) + strikeGlow(f, two)), L = lightOf(sky);
-  const here = s.at("a1_12"), rule = s.at("a1_13"), home = s.end("a1_13"), ask = s.at("a1_14"), told = s.end("a1_15"), how = s.at("a1_16"), left = s.at("a1_17");
+  const here = s.at("a1_12"), rule = s.at("a1_13"), home = s.end("a1_13"), ask = s.at("a1_14"), told = s.end("a1_15"), how = s.at("a1_16"), again = s.at("a1_16b"), best = how + 34, left = s.at("a1_17");
   const win: Cam = { x: 400, y: 800, z: 2.9 };
-  const cam = track(f, [[0, { x: 1130, y: -150, z: 2 }], [one - 6, { x: 1130, y: -150, z: 1.95 }], [one + 34, WIDE3], [rule + 6, WIDE3], [rule + 44, { x: 500, y: 800, z: 1.6 }], [home - 10, { x: 470, y: 800, z: 1.7 }], [home + 14, win], [home + 62, win], [ask - 4, TOP3], [told + 6, TOP3], [told + 26, { x: 1060, y: -140, z: 1.3 }], [how - 4, { x: 1060, y: -140, z: 1.3 }], [two + 34, TOP3]]);
+  const cam = track(f, [[0, { x: 1130, y: -150, z: 2 }], [one - 6, { x: 1130, y: -150, z: 1.95 }], [one + 34, WIDE3], [rule + 6, WIDE3], [rule + 44, { x: 500, y: 800, z: 1.6 }], [home - 10, { x: 470, y: 800, z: 1.7 }], [home + 14, win], [home + 62, win], [ask - 4, TOP3], [told + 6, TOP3], [told + 26, { x: 1060, y: -140, z: 1.3 }], [how - 4, { x: 1060, y: -140, z: 1.3 }], [how + 44, { x: 1010, y: -130, z: 1.75 }], [again - 16, { x: 1012, y: -130, z: 1.8 }], [again + 10, { x: 1040, y: -140, z: 2 }], [left - 24, { x: 1040, y: -140, z: 2.03 }], [left, TOP3]]);
   // Boom, three counts after her, over the edge of the sea
   const from = one + 14, bx = -260 + Math.max(0, f - from) * 5.6, size = 0.94, gone = ramp(f, rule - 4, rule + 30);
   // the kid: hears him, runs, is in the window
@@ -245,11 +245,16 @@ export const Scene3: React.FC = () => {
   const door = ramp(f, rule + 40, rule + 56) * (1 - ramp(f, home - 6, home + 4)), wave = f / 3.4;
   // Rodney
   const stand = ramp(f, told + 26, told + 40), hope = during(f, ask - 8, told - 4, 6), gulp = bump(f, told + 14, 12);
-  const w1 = left + 3, w2 = left + 41, w3 = left + 73, spin = f < two ? 1 : 0.35;
-  const look = eyes(f, [[0, 0, 0.3], [24, 0, 1.6], [44, 0.2, 1.7], [one + 5, -1.5, 0.1], [one + 40, -1.2, 0.5], [here + 6, -1.3, 0.8], [ask - 10, -0.5, 1], [ask - 2, 0, 0], [told + 2, 0, 0], [told + 12, 0.1, 0.8], [told + 28, 0, -0.2], [two + 4, -1.5, 0.1], [w1, -1.6, -0.1], [w2, -0.7, 0.3], [w3, -1.6, 0.9], [left + 114, 0, 0], [left + 168, -1, 0.7], [s.end("a1_17") + 6, 0, 0]]);
-  const face = live(s, "rodney", 2, { look, smile: hope > 0.5 ? 1 : f > told && f < how ? -0.5 : f > two ? 0.1 : f < one ? 0.1 : 0.7, brow: f < one + 40 ? 0.7 : hope > 0.5 ? 0.9 : f > told + 2 && f < told + 26 ? 1.1 : f > left + 110 ? 0.9 : 0.4 });
-  const mood = f >= two && f < left ? { ...face, open: 0.42, shut: f > two + 22 && f < two + 26 } : f < ask && f > one ? { ...face, open: during(f, one + 4, one + 30, 4) * 0.35 } : face;
-  const tieA = f * (f < two ? 47 : 11), lean = Math.sin(f / 7) * 1.6 + (f > left + 160 ? 6 * ramp(f, left + 160, left + 170) : 0);
+  const w1 = left + 3, w2 = left + 41, w3 = left + 73;
+  // the tie is a propeller until he straightens it; she blows it straight up; it flops down again for "I only got as far as"
+  const neat = ramp(f, best, best + 8) * (1 - ramp(f, left - 8, left + 6)), spin = f < two ? 1 - neat : 0.35 * (1 - neat);
+  const blown = ramp(f, two, two + 3) * (1 - ramp(f, again - 20, again - 11)), proud = during(f, best, two, 7);
+  // his mouth stops in the shape of "do", and makes it once more when he tells us
+  const ooh = Math.max(ramp(f, how + 61, how + 64) * (1 - ramp(f, again - 8, again - 4)), during(f, again + 64, again + 84, 3));
+  const look = eyes(f, [[0, 0, 0.3], [24, 0, 1.6], [44, 0.2, 1.7], [one + 5, -1.5, 0.1], [one + 40, -1.2, 0.5], [here + 6, -1.3, 0.8], [ask - 10, -0.5, 1], [ask - 2, 0, 0], [told + 2, 0, 0], [told + 12, 0.1, 0.8], [told + 28, 0, -0.2], [how - 9, -1.5, -0.4], [best, 0, 0], [how + 52, -1.1, -0.2], [two + 4, -1.5, 0.1], [again - 10, 0, 0], [w1, -1.6, -0.1], [w2, -0.7, 0.3], [w3, -1.6, 0.9], [left + 114, 0, 0], [left + 168, -1, 0.7], [s.end("a1_17") + 6, 0, 0]]);
+  const face = live(s, "rodney", 2, { look, smile: hope > 0.5 ? 1 : f > told && f < how - 8 ? -0.5 : f > two ? 0.1 : f >= how - 8 ? 1 : f < one ? 0.1 : 0.7, brow: f < one + 40 ? 0.7 : hope > 0.5 ? 0.9 : f > told + 2 && f < told + 26 ? 1.1 : f > how - 9 && f < best ? 0.9 : f > two && f < left ? 1 : f > left + 110 ? 0.9 : 0.4 });
+  const mood = ooh > 0.5 && f < again ? { ...face, shut: f > two + 22 && f < two + 26 } : f < ask && f > one ? { ...face, open: during(f, one + 4, one + 30, 4) * 0.35 } : face;
+  const tieA = neat >= 1 ? wobble(f, best + 8, 18) * 14 + wobble(f, again - 11, 24) * 16 : f * (f < two ? 47 : 11) * (1 - neat), lean = Math.sin(f / 7) * 1.6 + (f > left + 160 ? 6 * ramp(f, left + 160, left + 170) : 0);
   const memory = f > left && f < s.dur ? 1 - ramp(f, s.end("a1_17") + 8, s.dur) : 0;
   return (
     <Svg>
@@ -263,8 +268,8 @@ export const Scene3: React.FC = () => {
         <Stand x={SPOT.rock} foot={98} s={1.05} dy={80} w={140}><RockArt id="r" light={L} mood={live(s, "rock", 5, { look: eyes(f, [[0, 0.3, -0.2], [here + 12, -0.8, -0.8], [rule + 30, -1, 0]]), smile: 0 })} /></Stand>
         {!inside ? <g opacity={1 - ramp(run, 0.9, 1)}><Stand x={kx} foot={172} dy={65 - run * 52} s={0.8 - run * 0.4} sq={breathe(f)} lift={hop(f, here + 6, 54, 14) + (running ? Math.abs(Math.sin(f / 3.2)) * 16 : 0)} rot={running ? Math.sin(f / 3.2) * 6 - 5 : 0}><KidArt id="kid" light={L} up={0.5 * during(f, here + 6, rule + 8, 6)} wave={f / 3} /></Stand></g> : null}
         <g transform={`translate(${RODNEY.x} ${RODNEY.y}) scale(${RODNEY.s})`}>
-          <g transform={`translate(0 100) rotate(${lean * (1 - stand * (f < two + 60 ? 1 : 0))}) scale(${1 - stand * 0.05 + gulp * 0.05} ${1 + stand * 0.1 - gulp * 0.08}) translate(0 -100)`}>
-            <RodneyArt id="ro" light={L} tie={tieA} mood={mood} />
+          <g transform={`translate(0 100) rotate(${lean * (1 - stand * (1 - ramp(f, again - 10, again + 10)))}) scale(${1 - stand * 0.05 + gulp * 0.05 - proud * 0.02} ${1 + stand * 0.1 - gulp * 0.08 + proud * 0.05}) translate(0 -100)`}>
+            <RodneySays id="ro" light={L} tie={tieA} mood={mood} blown={blown} ooh={ooh} f={f} />
             {/* fast enough to be a wheel */}
             <g opacity={spin}><circle cy={116} r={63} fill="#e8475f" opacity={0.34} />{[0, 60, 120].map((a) => <path key={a} transform={`translate(0 116) rotate(${tieA * 0.7 + a})`} d="M 14 0 A 60 34 0 0 1 60 -14 M -14 0 A 60 34 0 0 1 -60 14" stroke="#ff9aa8" strokeWidth={5} fill="none" opacity={0.7} strokeLinecap="round" />)}<circle cy={116} r={13} fill="#c23552" /></g>
           </g>
@@ -276,7 +281,7 @@ export const Scene3: React.FC = () => {
       </g></Layer> : null}
       <Rain f={f} amount={ramp(f, 40, 150)} cam={cam} clear={f > ask - 10 ? [[960 + (RODNEY.x - cam.x) * cam.z, 540 + (RODNEY.y - cam.y) * cam.z, 170]] : []} />
       <Grain />
-      <Says by={{ boom: near(cam, bx, HEAD, 460, -120, SHORE_DEPTH), rodney: near(cam, RODNEY.x, RODNEY.y, 450, -200, 1, { max: 24 }), a1_16: near(cam, RODNEY.x, RODNEY.y, 420, -170) }} />
+      <Says by={{ boom: near(cam, bx, HEAD, 460, -120, SHORE_DEPTH), rodney: near(cam, RODNEY.x, RODNEY.y, 450, -200, 1, { max: 24 }), a1_16: near(cam, RODNEY.x, RODNEY.y, 490, -230, 1, { max: 16 }), a1_16b: near(cam, RODNEY.x, RODNEY.y, 470, -230, 1, { max: 14 }) }} />
     </Svg>
   );
 };

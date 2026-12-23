@@ -3,9 +3,11 @@ import { CuteFace, Soft, type Light, type Mood } from "../../lib/cute/cast";
 import { groundY, HORIZON, SKY_DEPTH } from "../../lib/cute/lawn";
 import { blink, Layer, layerTransform, pop, ramp, rnd, type Cam } from "../../lib/cute/stage";
 import { boltPath, Crackle, PLUS, PuffArt, SparkHand, type Bend, type Pt } from "./cast";
+import { BoomArt } from "./castMore";
 import { useS } from "./engine";
 import { TIP, WAY, WAY_UP, type Limb } from "./flash";
 import { SPOT } from "./sets";
+import { redraw } from "./sleep";
 
 // What only act three needs: a camera that glides, crackle that climbs, two
 // spark hands, the runs up and down the path, and the inside of a fingertip.
@@ -178,26 +180,73 @@ export const Runner: React.FC<{ id: string; u: number; tail: number; k?: number;
 
 /** Where Boom's middle is: his ring hangs over her long arm. */
 export const BOOM_AT: Pt = [1180, -45];
-const TINY = Array.from({ length: 46 }, (_, i) => { const u = 0.05 + (i / 45) * 0.9, [x, y] = along(WAY_UP, u), [a, b] = along(WAY_UP, u + 0.01), d = Math.hypot(a - x, b - y) || 1; return { x, y, n: [-(b - y) / d, (a - x) / d] as Pt, far: Math.hypot(x - TIP[0], y - TIP[1]), ring: Math.hypot(x - BOOM_AT[0], y - 110) < 400 }; });
-const RING = TINY.map((t, i) => (t.ring ? i : -1)).filter((i) => i >= 0);
-/**
- * The Puffs she is made of, small. Dim until the light (`reach`, from Rodney's
- * tip) gets to them; at `jump` they all leap outwards at once, and the ones
- * nearest make a ring: that ring is Boom.
- */
 /** PuffArt's lit halo is wide enough to wash out whoever sits next to him: in a crowd the path glows instead. */
 const NoHalo: React.FC = () => <style>{`.nohalo circle[r="210"] { display: none; }`}</style>;
-export const TinyPuffs: React.FC<{ f: number; reach: number; jump: number; from: number }> = ({ f, reach, jump, from }) => {
-  const out = pop(f, jump, 34), gone = ramp(f, jump + 20, jump + 46);
-  if (gone >= 1 || f < from) return null;
+/** The long straight piece of her arm whose air we watch jump, from its right end to its left. */
+const STRETCH: [Pt, Pt] = [[1404, 14], [1086, 158]];
+const TINY = Array.from({ length: 46 }, (_, i) => { const [x, y] = along(WAY_UP, 0.05 + (i / 45) * 0.9); return { x, y, far: Math.hypot(x - TIP[0], y - TIP[1]) }; }).filter(({ x, y }) => x < 1040 || x > 1440 || y > 230);
+/** The Puffs she is made of, small. Dim until the light (`reach`, from Rodney's tip) gets to them; gone by `to`, when we have come close to the ones that matter. */
+export const TinyPuffs: React.FC<{ f: number; reach: number; from: number; to: number }> = ({ f, reach, from, to }) => (f < from || f >= to ? null : (
+  <g opacity={1 - ramp(f, to - 26, to)} className="nohalo"><NoHalo />
+    {TINY.map((t, i) => { const on = reach * 0.8 > t.far; return <g key={i} transform={`translate(${t.x} ${t.y}) scale(${on ? 0.23 : 0.19})`} opacity={on ? 1 : 0.85}><PuffArt id={`ty${i}`} state={on ? "lit" : "dim"} cheeks={0} t={i} rush={0} mood={{ look: on ? [0, -0.4] : [-0.6, 1.4], open: on ? 0.4 : 0, brow: on ? 0.5 : undefined }} /></g>; })}
+  </g>
+));
+/** Where each of the five comes to rest after the jump: two and two and one below, never a ring. */
+const LANDS: Pt[] = [[1492, -112], [1464, 132], [1254, 190], [922, -112], [890, 88]];
+export type JumpTimes = { from: number; hot: number; jump: number; sound: number; face: number; off: number };
+/** The five of the stretch: glowing, then too hot, then one big shove outwards, and then they are ordinary air again and look at what they made. */
+export const Leapers: React.FC<{ f: number; reach: number; t: JumpTimes }> = ({ f, reach, t: { from, hot, jump, sound, face, off } }) => {
+  if (f < from || f >= off + 26) return null;
+  const heat = ramp(f, hot, jump - 8) * (1 - ramp(f, jump, jump + 4)), fly = Math.min(1, Math.max(0, (f - jump) / 28)), out = 1 - Math.pow(1 - fly, 2.3), cool = ramp(f, jump + 20, jump + 44), squash = during2(f, jump - 7, jump), rush = Math.max(0, 1 - Math.abs(f - jump - 7) / 9);
+  const big = 0.23 + 0.09 * ramp(f, hot - 30, hot);
   return (
-    <g opacity={1 - gone} className={out < 0.4 ? "nohalo" : undefined}><NoHalo />
-      {TINY.map((t, i) => {
-        const on = reach * 0.8 > t.far, ri = RING.indexOf(i), a = (ri / RING.length) * Math.PI * 2 + 0.3, side = i % 2 ? 1 : -1;
-        const to: Pt = ri >= 0 ? [BOOM_AT[0] + Math.cos(a) * 165, BOOM_AT[1] + Math.sin(a) * 165] : [t.x + t.n[0] * side * 290, t.y + t.n[1] * side * 290];
-        const x = t.x + (to[0] - t.x) * out, y = t.y + (to[1] - t.y) * out;
-        return <g key={i} transform={`translate(${x} ${y}) scale(${(on ? 0.23 : 0.19) + 0.3 * out})`} opacity={on ? 1 : 0.85}><PuffArt id={`ty${i}`} state={on ? "lit" : "dim"} cheeks={0} t={i} rush={0} mood={{ look: on ? [0, -0.4] : [-0.6, 1.4], open: out > 0.1 ? 0.9 : on ? 0.4 : 0, brow: on ? 0.5 : undefined }} /></g>;
+    <g className={f < off ? "nohalo" : undefined} opacity={1 - ramp(f, off, off + 26)}><NoHalo />
+      <defs><radialGradient id="LPh"><stop offset="0" stopColor="#ffffff" stopOpacity=".95" /><stop offset=".5" stopColor="#d9ecff" stopOpacity=".55" /><stop offset="1" stopColor="#a9d6ff" stopOpacity="0" /></radialGradient></defs>
+      {heat > 0.02 ? <ellipse transform={`translate(1245 86) rotate(${(Math.atan2(144, -318) * 180) / Math.PI})`} rx={270} ry={95 + 30 * heat + Math.sin(f / 1.6) * 5 * heat} fill="url(#LPh)" opacity={0.7 * heat} /> : null}
+      {LANDS.map((to, i) => {
+        const u = (i + 0.5) / LANDS.length, x0 = STRETCH[0][0] + (STRETCH[1][0] - STRETCH[0][0]) * u, y0 = STRETCH[0][1] + (STRETCH[1][1] - STRETCH[0][1]) * u, on = reach * 0.8 > Math.hypot(x0 - TIP[0], y0 - TIP[1]);
+        const wob = heat * heat, joy = f > face ? Math.abs(Math.sin((f - face) / 5 + i)) * (1 - ramp(f, face + 40, face + 60)) : 0;
+        const x = x0 + (to[0] - x0) * out + Math.sin(f * 1.5 + i * 2) * 2.4 * wob, y = y0 + (to[1] - y0) * out + Math.cos(f * 1.7 + i) * 1.8 * wob + cool * Math.sin(f / 16 + i * 2) * 3 - joy * 9;
+        // his neighbour: one looks left, the other right, and back again
+        const pair = (i % 2 ? -1 : 1) * (f > hot + 34 && f < hot + 50 ? -1 : 1), d = Math.hypot(BOOM_AT[0] - to[0], BOOM_AT[1] - to[1]), at: Pt = [((BOOM_AT[0] - to[0]) / d) * 1.5, ((BOOM_AT[1] - to[1]) / d) * 1.3];
+        const flying = f >= jump && f < jump + 22;
+        const mood: Mood = f < hot ? { look: on ? [0, -0.4] : [-0.6, 1.4], open: 0, smile: 0.8, brow: on ? 0.4 : undefined, shut: blink(f, i) }
+          : f < jump ? { look: [pair * 1.6, f > jump - 14 ? 0 : 0.2], smile: 0.02, brow: 0.6 + 0.7 * heat, shut: f >= jump - 7 }
+            : flying ? { look: [0, -0.3], open: 1, smile: 1.3, brow: 0.6 }
+              : { look: at, open: f > face ? 0.75 : f > sound && f < sound + 34 ? 0.3 : f < jump + 44 ? 0.3 : 0, smile: f > face ? 1.4 : 0.9, brow: f > face ? 0.7 : 0.9, shut: blink(f, i * 3) && f < face };
+        const s = (big + 0.05 * heat) * (1 + (0.43 / big - 1) * out);
+        return (
+          <g key={i} transform={`translate(${x} ${y}) rotate(${Math.sin(f * 1.3 + i * 1.9) * 7 * wob}) scale(${s * (1 + 0.1 * squash + Math.sin(f * 1.9 + i) * 0.03 * wob)} ${s * (1 - 0.14 * squash + rush * 0.12)})`}>
+            {/* white air on a white arm: a little blue behind each */}
+            {out < 0.5 ? <circle r={128} fill="#79b4ff" opacity={0.5 * ramp(f, hot - 30, hot) * (1 - out * 2)} /> : null}
+            {cool < 1 ? <g opacity={1 - cool}><PuffArt id={`lp${i}`} state={on ? "lit" : "dim"} cheeks={0} t={i + f / 20} wave={flying ? 1 : 0} mood={mood} /></g> : null}
+            {cool > 0 ? <g opacity={cool}><PuffArt id={`la${i}`} state="air" cheeks={1} t={i + f / 26} wave={f > face ? 0.9 : 0} mood={mood} /></g> : null}
+            {/* cheeks full of it */}
+            {heat > 0.05 ? [-1, 1].map((k) => <circle key={k} cx={k * (36 + 14 * heat)} cy={25} r={22 * heat} fill="#ff9dba" stroke="#f0749c" strokeWidth={3.5} opacity={0.92} />) : null}
+          </g>
+        );
       })}
+    </g>
+  );
+};
+/** Quickly up to 1 between two frames, and gone after. */
+const during2 = (f: number, a: number, b: number) => (f >= b + 3 ? 0 : ramp(f, a, b));
+/** Boom's edge as BoomArt draws a newborn (castMore.tsx), with its own wave: 0 is a smooth ring. */
+const edgeOf = (r: number, t: number, amp: number) => { const p = Array.from({ length: 84 }, (_, i): Pt => { const a = (i / 84) * Math.PI * 2, low = Math.max(0, Math.sin(a)), k = r * (1 + amp * Math.sin(a * 13 - t * 7) * (0.62 + 0.38 * Math.sin(a * 2 + t))); return [Math.cos(a) * k * (1.02 + 0.1 * low), Math.sin(a) * k * (0.95 - 0.05 * low)]; }), m = (a: Pt, b: Pt) => `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`; return `M ${m(p[83], p[0])} ${p.map((q, i) => `Q ${q[0].toFixed(1)} ${q[1].toFixed(1)} ${m(q, p[(i + 1) % 84])}`).join(" ")} Z`; };
+/** How big he is when the wave first stops: BoomArt's scale. */
+export const BORN = 1.5;
+/**
+ * The wave the jump pushed ahead of it, held still by slow time; then it starts to ripple, and is a
+ * sound; then a face opens in it. From then on it is Boom.
+ */
+export const JumpWave: React.FC<{ f: number; t: JumpTimes; size: number; light: Light; mood: Mood }> = ({ f, t: { jump, sound, face }, size, light, mood }) => {
+  if (f < jump) return null;
+  const u = ramp(f, jump, jump + 9), grown = 1 - Math.pow(1 - Math.min(1, (f - jump + 1) / 10), 2.4), x = 1235 + (BOOM_AT[0] - 1235) * u, y = 84 + (BOOM_AT[1] - 84) * u;
+  const amp = 0.055 * ramp(f, sound + 4, sound + 20), him = ramp(f, face - 34, face - 14), k = pop(f, face - 16, 15), t = f / 70;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${size * grown * (1 + 0.05 * Math.sin((f - jump) / 2.6) * Math.exp(-Math.max(0, f - jump - 8) / 9) * u)})`} opacity={0.96}>
+      {him < 1 ? <g transform="scale(.62)"><path d={edgeOf(105.6, t, amp)} fill="#dcd6ff" fillOpacity={0.3 + 0.15 * ramp(f, sound, sound + 20)} stroke="#ffffff" strokeWidth={13} /><path d={edgeOf(84, t, amp)} fill="none" stroke="#ffffff" strokeWidth={5} opacity={0.45} /><path d="M -66 -30 Q -52 -66 -16 -76" fill="none" stroke="#fff" strokeWidth={9} strokeLinecap="round" opacity={0.8} /></g> : null}
+      {him > 0 ? <g opacity={him}>{redraw(<BoomArt id="bm" light={light} t={t} newborn={1} mood={{ ...mood, shut: f < face - 2 ? true : undefined }} />, (el) => (el.type === CuteFace && k < 1 ? <g transform={`scale(${k})`}>{el}</g> : undefined))}</g> : null}
     </g>
   );
 };

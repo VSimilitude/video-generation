@@ -115,8 +115,12 @@ lit (plant).*
 RODNEY (a1_14): Should I go indoors?
 NARRATOR (a1_15): You are the lightning rod.
 *His face does the rest. He stands up very straight.*
-RODNEY (a1_16): How do
-*FLASH, over the bay, a very clear zigzag. His clip stops on "do". 1.2 s of rain.*
+*He sees her coming. The camera goes in close.*
+RODNEY (a1_16): Here she comes! How do
+*Between the two he puts on his best face, and the propeller of a tie snaps straight. FLASH, over the bay, a
+very clear zigzag: she takes the word off him. His mouth stays open in the shape of "do" and his tie blows
+straight up. 1.4 s of rain. The tie flops down. To us:*
+RODNEY (a1_16b): I only got as far as, do.
 RODNEY (a1_17): She went left. Then right. Then left again. Why does she zigzag? Is she lost?
 
 ## Act two: the slow sky
@@ -136,7 +140,11 @@ NARRATOR (a2_02): There. All of this is one blink. Now look inside the cloud.
 pink ones float up. The violet ones sink, and crowd along the bottom like people at a door. Two
 minuses bounce off each other. A plus and a minus hug.*
 NARRATOR (a2_03): When icy guests rub, the crackle comes off in two kinds. Plus floats up. Minus sinks down.
-NARRATOR (a2_04): Two the same push apart. A plus and a minus pull together. And the minus at the bottom is pulling at something, far below. Out it comes.
+NARRATOR (a2_04): Two the same push apart. A plus and a minus pull together. And there is plus in the ground, far below. So the minus sets off to find it. And here she comes.
+*After the hug we look down through the cloud to the ground: seven pink pluses sit in the grass, and only sit.
+The front row of minuses has eyes. They notice, crowd together, lean, and start downwards. Nothing in this
+picture goes up: no arrow, no dotted line. Closer, the same crowd at the bottom edge of the cloud, and down
+through the middle of it, on "here she comes", her tip; the crowd goes down into her.*
 *The tip of the thick bolt pokes out, dimly lit, pale-gold edge, and her face after it. She looks left.
 She looks right. 2 s.*
 FLASH (a2_05): Hello! Oh! I got to the end of it! I have never got to the end of a hello before!
@@ -156,8 +164,10 @@ a rubber duck on it. She looks everywhere except at the duck. It slides out. The
 *A second step, without a word. A third.*
 *Three bends in the line behind her. 1 s.*
 NARRATOR (a2_13): And there is the answer. Lightning does not know the way down. It feels its way, one short step at a time. That is why it zigzags.
-NARRATOR (a2_14): This part of her has a name. Leader.
-*Big Word card: LEADER, each block landing a step lower.*
+NARRATOR (a2_14): This part of her has a name. The stepped leader. Because of all the steps.
+*Big Word card in two flights of stairs, STEPPED and under it LEADER, each block landing a step lower, on the
+words. On "Because of all the steps" each of her four slabs lights whole, one after the other, from the top.
+She reads the card again. 2 s.*
 FLASH (a2_15): I am the leader?
 NARRATOR (a2_16): Yes.
 FLASH (a2_17): And I do not know the way?
@@ -169,9 +179,19 @@ FLASH (a2_19): Lovely.
 FLASH (a2_20): This way, or that way? I will do both!
 *She forks. The forks fork. Six tips, each with her eyes: the one
 who talks, four who go her way, and one who does not.*
-FLASH (a2_21): Hi, Zig! Hi, Ziggy! Hi, other Zig! Hi, Zig the third!
-*0.8 s. A small one trundles past her, going left.*
-FLASH (a2_22): Hi, Lefty.
+*Nobody has a name, and nobody is greeted. The leader joke goes on instead. Eyes go to whoever talks.*
+FLASH (a2_21): I am the leader!
+*A branch, high on the right, chest out, one eyebrow up:*
+FLASH (a2_21b): No, I am the leader!
+*Another, on the left, beaming:*
+FLASH (a2_21c): We are all the leader!
+*Everybody nods, eyes shut, all pleased.*
+*A third, on the right, struck by it:*
+FLASH (a2_21d): Then who is following?
+*They all stop. They look at each other, and then at somebody else. 2 s. Then very small, from down at the left:*
+LEFTY (a2_21e): Left.
+*And he trundles past, going left, following nobody. All the eyes go with him.*
+FLASH (a2_22): That one is Lefty.
 NARRATOR (a2_23): They are all her, trying every way at once. Most of them will not get there. That one only goes left.
 FLASH (a2_24): I believe in Lefty.
 *Lefty is her long left arm. He goes down and left, and out of the bottom left corner. We wait. The
@@ -193,6 +213,7 @@ NARRATOR (a3_03): So things on the ground reach up.
 *VISUAL JOKE, a slow slide. The washing line pole goes pink with effort: a crumb of a spark.
 The weathercock on the house: a bigger one. Then Rock. Nothing at all. 1.5 s.*
 ROCK (a3_04): I don't reach.
+*Nothing comes off him while he says it. The daisy beside him manages a spark.*
 NARRATOR (a3_05): Tall things reach best. Rodney, look up.
 *Pluses race up his pole. He goes cross-eyed at his own tip. A spark grows, stretches, opens into
 five little forks. He waggles them. They waggle. 1.5 s.*
@@ -214,12 +235,20 @@ PUFF (a3_11): You can't see me. But you can FEEL me.
 PUFF (a3_12): You can see me! Everybody can see me!
 NARRATOR (a3_13): Lightning is made of air. Air so hot that it glows.
 *Puff by puff the light goes on up, like a wave round a stadium. Nobody moves along the path. We pull out: it
-climbs her arm, bend by bend, and fills her to the cloud. For the first time she is big and bright. All
-the Puffs jump outwards at once, and the jump is a small soft ring with a round face: Boom, one instant
-old, mouth just opening. He says nothing and nobody mentions him yet.*
+climbs her arm, bend by bend, and fills her to the cloud. For the first time she is big and bright. Then
+down again to one stretch of her arm, five Puffs in it, and there the camera stays: one thing at a time.*
+NARRATOR (a3_13b): And when air gets that hot, that fast, it jumps.
+*They go from glowing to too hot: cheeks puffed and pink, wobbling, looking at each other. On "it jumps" they
+all leap outwards together, once, a big happy shove, and push a clear wave ahead of them. Time holds the wave
+there, smooth and empty, like a bubble. The Puffs fly on past it and settle outside, two and two and one
+below (never a ring), ordinary air again, and look at what they made.*
+NARRATOR (a3_13c): That jump makes a sound. And that sound is Boom.
+*On "makes a sound" the edge of the wave ripples: the wavy edge we know as his. On "Boom" a face opens in it, one
+instant old, mouth just starting. The Puffs are delighted. 1 s.*
 NARRATOR (a3_14): The steps came down. But the bright flash goes up.
-*Her other arms dim where they hang.*
-FLASH (a3_15): Bye, Zig. Bye, Ziggy. Bye, other Zig. Bye, Zig the third.
+FLASH (a3_15): Goodbye, leaders. You were all very sure.
+*Four dead ends, each with a small face. One after the other they lift their tip in a proud little salute, or
+nod, shut their eyes, and go dim where they hang.*
 *And to her own left hand:*
 FLASH (a3_16): Well done, Lefty.
 FLASH (a3_17): And again!
@@ -351,6 +380,11 @@ NARRATOR (rc_18): Then we will slow her down.
 - **From Mike, version 3:** lightning is made of air, shown with Puffs who light up; real footage,
   because a grown-up could hardly believe the faint part; the thick bolt; Puff's two shapes. Puff's
   catch-phrase turned round ("You can see me!") came out of that.
+- **From Mike, second round of notes:** no roll call ("They're feeling repetitive"): the four branches have no
+  names, they all think they are the leader, and the goodbye is one line to all of them. "Here she comes!" and
+  "I only got as far as, do." because "How do" alone was not understood. The minus sets off downwards; nothing
+  comes up. "Stepped leader" by its whole name. Where Boom comes from, one step at a time: hot air, a jump, a
+  wave, a sound, a face.
 - **New in the merge:** the question itself ("Do you ever hear me?") and its answer, the Narrator
   as the one who asks and is talked over, Lefty lost and found inside one lightning.
 
