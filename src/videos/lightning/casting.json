@@ -1,0 +1,109 @@
+{
+ "site": "casting",
+ "title": "Lightning casting",
+ "intro": "Two new voices. Tap a line to play it, tap again to stop. Your picks save by themselves.",
+ "clips": "~/workarea/scratch/video_generation/lightning-voices",
+ "characters": [
+  {
+   "id": "flash",
+   "name": "Flash",
+   "blurb": "The lightning. Chatty, breathless and completely lost. She has saved up everything she ever wanted to say.",
+   "art": "~/workarea/scratch/video_generation/lightning-voices/art-flash.png",
+   "lines": [
+    {
+     "key": "a2_05_flash",
+     "emotion": "happy",
+     "text": "Hello! Oh! I got to the end of it! I have never got to the end of a hello before!"
+    },
+    {
+     "key": "a2_07_flash",
+     "emotion": "happy",
+     "text": "I have so much saved up! Somebody once said, do not open the, and then I had to go. Do not open the what? And what is a duck?"
+    },
+    {
+     "key": "a2_10_flash",
+     "emotion": "happy",
+     "text": "No! I never do. I am very sure. I am just not sure where."
+    }
+   ],
+   "shortlist": [
+    {
+     "id": "Wise_Woman",
+     "name": "Wise Woman",
+     "why": "Lowest and steadiest of the three."
+    },
+    {
+     "id": "English_captivating_female1",
+     "name": "Captivating",
+     "why": "A bit higher, with a lot more up and down."
+    },
+    {
+     "id": "English_Upbeat_Woman",
+     "name": "Upbeat",
+     "why": "Highest and liveliest."
+    }
+   ],
+   "others": [
+    "Lovely_Lady",
+    "English_compelling_lady1",
+    "English_Graceful_Lady",
+    "English_ConfidentWoman",
+    "English_SereneWoman",
+    "English_Soft-spokenGirl"
+   ]
+  },
+  {
+   "id": "rodney",
+   "name": "Rodney",
+   "blurb": "The new lightning rod. Young, very polite, first day on the job. He wants to shake her hand.",
+   "art": "~/workarea/scratch/video_generation/lightning-voices/art-rodney.png",
+   "lines": [
+    {
+     "key": "a1_04_rodney",
+     "emotion": "auto",
+     "text": "How do you do. My name is Rodney. I look after a shed. There is a bucket in it."
+    },
+    {
+     "key": "a1_08_rodney",
+     "emotion": "auto",
+     "text": "I have noticed that."
+    },
+    {
+     "key": "a3_06_rodney",
+     "emotion": "happy",
+     "text": "I have a hand. I have a hand!"
+    },
+    {
+     "key": "a3_19_rodney",
+     "emotion": "auto",
+     "text": "Up and down, and up and down? That is a handshake."
+    }
+   ],
+   "shortlist": [
+    {
+     "id": "English_Diligent_Man",
+     "name": "Diligent",
+     "why": "The liveliest of the three."
+    },
+    {
+     "id": "English_Aussie_Bloke",
+     "name": "Aussie",
+     "why": "More even, and Australian."
+    },
+    {
+     "id": "English_Gentle-voiced_man",
+     "name": "Gentle",
+     "why": "Softest and slowest."
+    }
+   ],
+   "others": [
+    "Casual_Guy",
+    "English_ReservedYoungMan",
+    "English_Jovialman",
+    "English_FriendlyPerson",
+    "English_Trustworth_Man",
+    "Young_Knight"
+   ]
+  }
+ ]
+}
