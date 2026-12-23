@@ -34,18 +34,20 @@ const PLACED = place([
     items: [[0.6], "a2_11_flash", [1.6], "a2_12_narrator", [4.7], hold(1), "a2_13_narrator", [0.3], "a2_14_narrator", [1.8], "a2_15_flash", "a2_16_narrator", [0.2], "a2_17_flash", "a2_18_narrator", hold(1), "a2_19_flash", [1]] },
   { id: "s06", Comp: Scene6, beats: (at, end) => ({ fork: end("a2_20") + 6, leave: end("a2_24") + 4, chorus: at("a2_26") }),
     items: [[0.6], "a2_20_flash", [1.5], "a2_21_flash", hold(0.8), "a2_22_flash", [0.4], "a2_23_narrator", [0.2], "a2_24_flash", [3.6], "a2_25_narrator", [0.3], "a2_26_flash", [1.2]] },
-  { id: "s07", Comp: Scene7, cuts: (at, end) => [end("a3_01") + 16, end("a3_03") + 14, at("a3_05") - 12],
-    beats: (at, end) => ({ line: end("a3_03") + 24, cock: end("a3_03") + 66, rock: at("a3_04") - 57, grow: end("a3_05") + 24, down: end("a3_09") + 14, right: end("a3_09") + 52, left: end("a3_09") + 92 }),
+  { id: "s07", Comp: Scene7, cuts: (at, end) => [end("a3_01") + 26, at("a3_02") + 112, at("a3_05") - 12],
+    // pole strains on "So things on the ground reach up"; then the slide: over to the weathercock, back down to Rock
+    beats: (at, end) => ({ line: at("a3_03") + 6, pan: end("a3_03") + 34, cock: end("a3_03") + 80, on: end("a3_03") + 128, rock: end("a3_03") + 164, grow: end("a3_05") + 2, down: end("a3_09") + 14, right: end("a3_09") + 62, left: end("a3_09") + 112 }),
     // after "Thank you very much!": down (wrong), right (wrong), left and along the arm, then 2.5 s of nothing
-    items: [[1], "a3_01_drip", [1.6], "a3_02_narrator", [0.4], "a3_03_narrator", [4.8], "a3_04_rock", [0.8], "a3_05_narrator", [2.9], hold(1.5), "a3_06_rodney", [0.3], "a3_07_rodney", "a3_08_flash", "a3_09_rodney", [5.7], [2.5]] },
-  // "And where they touch, flash.": the comma is 20 frames before the end of the voice
-  { id: "s08", Comp: Scene8, cuts: (_, end) => [end("a3_10") + 14, end("a3_13") + 40],
-    beats: (_, end) => ({ touch: end("a3_10") - 20, litUp: end("a3_11") + 14, climb: end("a3_13") + 58, full: end("a3_13") + 150, ring: end("a3_19") + 60, last: end("a3_24") + 14, rewind: end("a3_25") + 9 }),
+    items: [[1], "a3_01_drip", [1.8], "a3_02_narrator", [0.4], "a3_03_narrator", [6.9], "a3_04_rock", [0.9], "a3_05_narrator", [3.6], hold(1.5), "a3_06_rodney", [0.3], "a3_07_rodney", "a3_08_flash", "a3_09_rodney", [7.7], [2.6]] },
+  // "And where they touch, flash.": the comma is 20 frames before the end of the voice. The dive into the
+  // fingertip and the climb back out are camera moves inside the scene, so it has no cuts.
+  { id: "s08", Comp: Scene8,
+    beats: (at, end) => ({ touch: end("a3_10") - 20, litUp: end("a3_11") + 10, wave: at("a3_13") + 40, out: end("a3_13") + 40, full: end("a3_13") + 150, again1: at("a3_17") + 10, again2: at("a3_18") + 10, ring: at("a3_20") - 34, last: end("a3_24") + 30, more1: at("a3_25") + 34, more2: at("a3_25") + 72, rewind: end("a3_25") + 8 }),
     sfx: (_, __, beat) => [[beat("touch"), "crack", 0.8]],
-    items: [[0.5], "a3_10_narrator", [2.4], "a3_11_puff", [1], hold(1), "a3_12_puff", [0.4], "a3_13_narrator", [6.2], "a3_14_narrator", [0.8], "a3_15_flash", [0.3], "a3_16_flash", [0.7], "a3_17_flash", [1.1], "a3_18_flash", [1.2], "a3_19_rodney", hold(2), [1.3], "a3_20_flash", [0.2], "a3_21_narrator", "a3_22_flash", "a3_23_narrator", hold(2), "a3_24_flash", [1.6], "a3_25_narrator", [1]] },
-  { id: "s09", Comp: Scene9, beats: (at) => ({ flash: at("a3_26"), plink: at("a3_27") - 8 }), items: [[1.4], "a3_26_boom", [1.6], "a3_27_drip", [0.7], "a3_28_rodney", [0.2], "a3_29_narrator", [0.8]] },
+    items: [[0.5], "a3_10_narrator", [2.6], "a3_11_puff", [2.3], "a3_12_puff", [1.1], "a3_13_narrator", [7.4], "a3_14_narrator", [0.8], "a3_15_flash", [0.3], "a3_16_flash", [1], "a3_17_flash", [1.3], "a3_18_flash", [1.3], "a3_19_rodney", hold(2), [2], "a3_20_flash", [0.2], "a3_21_narrator", "a3_22_flash", "a3_23_narrator", hold(2.6), "a3_24_flash", [2.3], "a3_25_narrator", [1.3]] },
+  { id: "s09", Comp: Scene9, beats: (at, end) => ({ flash: at("a3_26"), plink: at("a3_27") - 10, safe: at("a3_29") + 92, bucket: at("a3_29") + 130, up: end("a3_27") + 6 }), sfx: (_, __, beat) => [[beat("plink"), "plink", 0.55]], items: [[1.4], "a3_26_boom", [1.8], "a3_27_drip", [1.3], "a3_28_rodney", [0.3], "a3_29_narrator", [0.9]] },
   // the footage follows the voice: the bolt as "see" ends, the roofs answer after "watch the roofs", one wins after Rodney
-  { id: "s09b", Comp: Scene9b, cuts: (_, end) => [end("a3_31") + 8 - FOOTAGE.bolt], beats: (at, end) => ({ eyes: end("a3_31") + 8 - FOOTAGE.bolt, slowed: at("a3_32") - 6, win: end("a3_34") + 10 }),
+  { id: "s09b", Comp: Scene9b, cuts: (_, end) => [end("a3_31") + 8 - FOOTAGE.bolt], beats: (at, end) => ({ eyes: end("a3_31") + 8 - FOOTAGE.bolt, slowed: at("a3_32") - 6, roofs: at("a3_33") + 74, win: end("a3_34") + 10 }),
     items: [[0.7], "a3_30_rodney", [0.4], "a3_31_narrator", [1.5], "a3_32_narrator", hold(2), "a3_33_narrator", "a3_34_rodney", [1.8], [2]] },
   // "Big myth. Busted." is the first 46 frames of a3_37; then New York
   { id: "s10", Comp: Scene10, beats: (at, end) => ({ stamp: end("a3_36") + 10, flash: at("a3_41") }), cuts: (at) => [at("a3_37") + 46, at("a3_38") - 10],

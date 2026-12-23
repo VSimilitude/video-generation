@@ -50,3 +50,10 @@ def amazing():  # the way into the fun fact, every episode: four rising bells an
         y = t(0.5); add(o, 0.45 + i * 0.045, np.sin(2 * np.pi * rng.choice([2093, 2637, 3136, 4186]) * y) * env(y, 0.002, 0.09), 0.1 * (1 - i / 20))
     return room(o, 0.22)
 save("amazing", amazing(), -9)
+def plink():  # one drop into a bucket of water: a tick on the tin, a rising bubble, the pail ringing a little
+    o = np.zeros(int(0.8 * SR)); x = t(0.7)
+    add(o, 0, band(len(x), 2500, 9000) * env(x, 0.0004, 0.006), 0.3)
+    add(o, 0.012, np.sin(2 * np.pi * np.cumsum(620 + 900 * (1 - np.exp(-x / 0.05))) / SR) * env(x, 0.003, 0.055), 1.0)
+    for f, g in ((1840, 0.16), (2790, 0.09)): add(o, 0.004, np.sin(2 * np.pi * f * x) * env(x, 0.001, 0.16), g)
+    return room(o, 0.18)
+save("plink", plink(), -9)
