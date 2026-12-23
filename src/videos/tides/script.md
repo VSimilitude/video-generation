@@ -38,8 +38,8 @@ day, and in scene 9 goes past it. No line mentions it.
 **The held ball.** He carries the hundredth from scene 2, everywhere, asleep or awake, until he sets it down
 at "A hundred."
 
-**New voice.** Nipper: MiniMax `English_Aussie_Bloke` first (Mike likes it and wants it for a bigger role),
-quick. Measure it against Rock, the volcano, Sunny, Boom and the Moon, then the casting page.
+**New voice.** Nipper: MiniMax `English_Strong-WilledBoy`, 1.1, Mike's pick 2026-12-23. The Aussie was ruled out
+because his "beach" sounds like a swear word. Listen for "beach" in every voice of this episode.
 
 **Sets.** 1 the beach (house and lawn above it, volcano and Ember's island on the horizon). 2 space.
 3 the bay at night. 4 the edge of the deep.

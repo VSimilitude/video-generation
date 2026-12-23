@@ -2,7 +2,7 @@
 const n = (text, speed = 0.95) => ({ text, voice: "af_heart", speed });
 const sunny = (text) => ({ text, voice: "am_puck", speed: 1.0 });
 const mm = (cast) => (text, over = {}) => ({ text, engine: "minimax", ...cast, ...over });
-export const NIPPER_VOICE = "English_Aussie_Bloke"; // PLACEHOLDER until Mike picks on the casting page
+export const NIPPER_VOICE = "English_Strong-WilledBoy"; // Mike, 2026-12-23. Not the Aussie: his "beach" sounds like a swear word
 const nipper = mm({ voiceId: NIPPER_VOICE, emotion: "happy", speed: 1.1 });
 const moon = mm({ voiceId: "English_Wiselady", emotion: "auto", speed: 0.95 });
 const drip = mm({ voiceId: "Lively_Girl", emotion: "happy", speed: 1.0 });
