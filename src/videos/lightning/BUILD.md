@@ -9,7 +9,7 @@ bubbles, melts for every cut). Rules: "The look from ep 7 on" in `docs/STYLE.md`
 - Flash: `WarmBolt` as in panel 2 of `FlashCompare.tsx`; at the touch `BlazeBolt`, lit from Rodney up,
   only along the path that reached him. At real speed six frames, no face readable, one soft
   brightening of the sky, never a full white frame, never two within a second.
-- Lefty is her long left arm. The Zigs are small separate bolts for scene 6 only.
+- Lefty is her long left arm. Her other branches are small separate bolts for scene 6 only.
 - Puff: `PuffArt` with `cheeks={0} cheeky`. Inside the bolt they sit curled; only the light travels.
 - Plus is PINK (the stills still show gold), minus violet. Rodney's spark hand is small and pink.
 - Rodney: `RodneyArt`. The pole is very tall; the shed and bucket are at its foot, bucket outside.
