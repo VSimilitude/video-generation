@@ -54,6 +54,11 @@ the lightning episode; `src/videos/lightning/scripts/` is the worked example.
 - If unsure about the voice, `--audition <slug>:<lineKey> <dir>` and pick by
   ear.
 
+- Then check every clip by machine, before building: `scripts/voice-check.py` (are the words
+  understood) and `scripts/voice-gaps.py` (a hole in the middle of a sentence; Mike caught
+  "I have noticed... that." by ear on 2026-12-23). Re-shoot with another `emotion` or `speed`.
+  The engine levels every line to the same loudness: quiet has to be done in the cut.
+
 ## 4. Build scenes
 
 - Define the scene list with `buildTimeline()` — narration clip + minFrames

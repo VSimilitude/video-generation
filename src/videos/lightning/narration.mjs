@@ -38,7 +38,7 @@ export default {
     a1_05_narrator: n("Rodney is a lightning rod. When lightning comes, he takes it safely down into the ground. It is his first day."),
     a1_06_rodney: rodney("And when Flash comes, I am going to shake her hand."),
     a1_07_rock: rock("You have no hands."),
-    a1_08_rodney: rodney("I have noticed that."),
+    a1_08_rodney: rodney("I have noticed that.", { emotion: "calm" }) /* re-shot: a hole before "that" (Mike, 2026-12-23) */,
     // Everybody falls asleep, one by one (Mike, 2026-12-23: it has to go on longer)
     a1_09a_rodney: rodney("I will say, how do you do. My name is Rodney. I look after a shed."),
     a1_09b_rodney: rodney("In the shed, there is a bucket. The bucket is grey."),
@@ -115,16 +115,16 @@ export default {
     a3_32_narrator: n("And this is the same one, slowed right down."),
     a3_33_narrator: n("That faint part is her, feeling her way. Now watch the roofs."),
     a3_34_rodney: rodney("They have hands! They all have hands!"),
-    a3_35_rodney: rodney("And now she will never come back. Never the same place twice."),
+    a3_35_rodney: rodney("And now she will never come back. Never the same place twice.", { emotion: "sad" }),
     a3_36_rock: rock("Who says?"),
     a3_37_narrator: n("Big myth. Busted. This is the Empire State Building, in New York. Lightning hits it about twenty times a year."),
     a3_38_rodney: rodney("Twenty handshakes! What does he say to her?"),
     a3_39_narrator: n("Nothing. He is a building."),
-    a3_40_rodney: rodney("Then she might come"),
+    a3_40_rodney: rodney("Then she might come", { emotion: "happy" }),
     a3_41_boom: { sameAs: "co_03_boom" },
     a3_42_narrator: n("Boom. I asked her."),
     a3_43_narrator: n("She hears you. Every time she comes back."),
-    a3_44_boom: boom("She <#0.6#> heard me.", { emotion: "calm", speed: 0.8 }), // quiet: slower here, turned down in the cut (Mike, 2026-12-23)
+    a3_44_boom: boom("She <#0.15#> heard me.", { emotion: "calm", speed: 0.8 }), // quiet: slower here, turned down in the cut (Mike, 2026-12-23)
     a3_45_boom: boom("I have to go. I have so much to tell her."),
     rc_01_narrator: n("One cloud made more lightning than any other cloud we have ever measured. How many flashes, in one minute? Take a guess."),
     rc_02_drip: drip("A hundred!"),
