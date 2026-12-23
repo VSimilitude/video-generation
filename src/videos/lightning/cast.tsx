@@ -229,6 +229,35 @@ export const PuffSwirl: React.FC<PuffLook> = (p) => {
     </PuffShell>
   );
 };
+/**
+ * Puff, one body with two shapes: `rush` 0 = air sitting still, curled up in a loose
+ * swirl; 1 = air in a hurry, stretched into a gust. The same ribbons do both, so he
+ * uncurls. Two small curls of air are his hands; `wave` lifts the right one.
+ */
+export const PuffArt: React.FC<PuffLook & { rush?: number; wave?: number }> = (p) => {
+  const c = AIR[p.state], t = p.t ?? 0, k = Math.min(1, Math.max(0, p.rush ?? 0));
+  const mix = (A: (u: number) => Pt, B: (u: number) => Pt) => (u: number): Pt => { const a = A(u), b = B(u), e = Math.min(1, Math.max(0, k * 1.5 - (1 - u) * 0.5)); return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e]; };
+  const breath = 1 + Math.sin(t) * 0.025;
+  const coil = (m: number, from: number, turn: number, tail: number) => (u: number): Pt => {
+    const a = ((from - u * turn) * Math.PI) / 180, r = (94 * m + tail * Math.pow(Math.max(0, 1 - u * 3), 1.5) - 20 * u) * breath;
+    return [Math.cos(a) * r * 1.1, Math.sin(a) * r * 0.9];
+  };
+  const hand = (side: 1 | -1, lift: number) => (u: number): Pt => { const a = (side > 0 ? 200 - u * 330 : -20 + u * 330) * (Math.PI / 180), r = 25 * (1 - 0.6 * u); return [side * (128 - k * 18) + Math.cos(a) * r, 50 - lift * 74 + Math.sin(t * 1.1 + side) * 4 + Math.sin(a) * r]; };
+  const flap = Math.sin(t * 2.2) * 5;
+  return (
+    <PuffShell {...p} face={[14 * k, 0]}>
+      <ellipse rx={118 + 34 * k} ry={104 - 8 * k} fill={`url(#${p.id}b)`} />
+      <g filter={`url(#${p.id}s)`}>
+        <path d={ribbon(mix(coil(1, 150, 285, 74), gust(-190, 50, -56, 40, -1, 10 + flap)), (u) => swell(u, 17 - 2 * k, 0.5), 90)} fill={c.edge} opacity={0.95} />
+        <path d={ribbon(mix(coil(1.04, -28, 235, 62), gust(-150, 66, 60, 32, 1, -8 - flap)), (u) => swell(u, 13, 0.5), 90)} fill={c.edge} opacity={0.88} />
+        <path d={ribbon(mix(coil(1.3, 170, 95, 10), (u) => [-215 + u * 130, 2 + Math.sin(u * 5 + t) * 9]), (u) => swell(u, 7 + 2 * k))} fill={c.line} opacity={0.8} />
+        <path d={ribbon(mix(coil(1.32, -20, 80, 10), (u) => [-176 + u * 90, 32 + Math.sin(u * 4 + 1 + t) * 7]), (u) => swell(u, 6))} fill={c.line} opacity={0.65} />
+        <path d={ribbon(hand(-1, 0), (u) => swell(u, 7, 0.4))} fill={c.edge} opacity={0.95 * (1 - k)} />
+        <path d={ribbon(hand(1, p.wave ?? 0), (u) => swell(u, 7, 0.4))} fill={c.edge} opacity={0.95 * (1 - k)} />
+      </g>
+    </PuffShell>
+  );
+};
 /** C: the old Puff, breathed out again: vapour, an edge that never closes, his curl, his wisps. */
 export const PuffBreath: React.FC<PuffLook> = (p) => {
   const c = AIR[p.state], t = p.t ?? 0.8;
