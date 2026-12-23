@@ -179,8 +179,23 @@ const vapour = (r: number, t: number, wing = 0.62) => {
   });
   return p.map((q, i) => { const m = p[(i + 1) % 48], z = p[47]; return `${i ? "" : `M ${(z[0] + q[0]) / 2} ${(z[1] + q[1]) / 2} `}Q ${q[0]} ${q[1]} ${(q[0] + m[0]) / 2} ${(q[1] + m[1]) / 2}`; }).join(" ") + " Z";
 };
-type PuffLook = { id: string; state: AirState; mood?: Mood; t?: number };
-const PuffShell: React.FC<React.PropsWithChildren<PuffLook & { face?: Pt; gap?: number; r?: number }>> = ({ id, state, mood, children, face = [0, 0], gap = 35, r = 17 }) => {
+type PuffLook = { id: string; state: AirState; mood?: Mood; t?: number; /** 0..1, how pink. */ cheeks?: number; /** One brow up and a lopsided grin. */ cheeky?: boolean };
+/** Puff's cheeky face: the cute kit's eyes, one brow cocked, the grin running up one side. */
+const CheekyFace: React.FC<{ gap: number; r: number; ink: string; mood?: Mood }> = ({ gap, r, ink, mood = {} }) => {
+  const [lx, ly] = mood.look ?? [0, 0], o = mood.open ?? 0;
+  return (
+    <g transform={`translate(${lx * r * 0.45} ${ly * r * 0.4})`}>
+      {[-1, 1].map((k) => (
+        <g key={k} transform={`translate(${k * gap} 0)`}>
+          {mood.shut ? <path d={`M ${-r * 0.8} 0 Q 0 ${r * 0.85} ${r * 0.8} 0`} fill="none" stroke={ink} strokeWidth={r * 0.3} strokeLinecap="round" /> : <><ellipse rx={r * 0.82} ry={r * 0.94} fill={ink} /><ellipse cx={-r * 0.22 + lx * r * 0.18} cy={-r * 0.36} rx={r * 0.3} ry={r * 0.33} fill="#fff" /><circle cx={r * 0.27} cy={r * 0.36} r={r * 0.14} fill="#fff" opacity={0.85} /></>}
+          <path d={k < 0 ? `M ${-r * 0.75} ${-r * 1.42} q ${r * 0.75} ${-r * 0.2} ${r * 1.5} ${r * 0.12}` : `M ${-r * 0.75} ${-r * 1.75} q ${r * 0.8} ${-r * 0.75} ${r * 1.5} ${r * 0.05}`} fill="none" stroke={ink} strokeWidth={r * 0.24} strokeLinecap="round" />
+        </g>
+      ))}
+      {o > 0.05 ? <path d={`M ${-r * 0.75} ${r * 0.92} Q ${r * 0.2} ${r * 1.12} ${r * 1.1} ${r * 0.5} Q ${r * 1.05} ${r * (1.3 + o)} ${r * 0.15} ${r * (1.35 + o)} Q ${-r * 0.6} ${r * (1.3 + o * 0.7)} ${-r * 0.75} ${r * 0.92} Z`} fill="#7a2f45" stroke={ink} strokeWidth={r * 0.14} strokeLinejoin="round" /> : <path d={`M ${-r * 0.7} ${r * 0.98} Q ${r * 0.35} ${r * 1.6} ${r * 1.05} ${r * 0.62}`} fill="none" stroke={ink} strokeWidth={r * 0.22} strokeLinecap="round" />}
+    </g>
+  );
+};
+const PuffShell: React.FC<React.PropsWithChildren<PuffLook & { face?: Pt; gap?: number; r?: number }>> = ({ id, state, mood, children, cheeks = 1, cheeky = false, face = [0, 0], gap = 35, r = 17 }) => {
   const c = AIR[state];
   return (
     <g>
@@ -193,7 +208,7 @@ const PuffShell: React.FC<React.PropsWithChildren<PuffLook & { face?: Pt; gap?: 
       {state === "lit" ? <circle r={210} fill={`url(#${id}h)`} /> : null}
       {children}
       <ellipse cx={face[0]} cy={face[1] + 6} rx={74} ry={52} fill={c.core} opacity={state === "dim" ? 0.45 : 0.8} filter={`url(#${id}v)`} />
-      <g transform={`translate(${face[0]} ${face[1]})`}><CuteFace gap={gap} r={r} blush={c.blush} ink={c.ink} mood={mood} /></g>
+      <g transform={`translate(${face[0]} ${face[1]})`}>{cheeky ? <>{cheeks > 0 ? [-1, 1].map((k) => <ellipse key={k} cx={k * gap * 1.5} cy={r * 1.35} rx={r * 0.85} ry={r * 0.52} fill={c.blush} opacity={0.6 * cheeks} />) : null}<CheekyFace gap={gap} r={r} ink={c.ink} mood={mood} /></> : <CuteFace gap={gap} r={r} blush={c.blush + Math.round(cheeks * 255).toString(16).padStart(2, "0")} ink={c.ink} mood={mood} />}</g>
     </g>
   );
 };

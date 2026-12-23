@@ -8,6 +8,7 @@ import { MoonSetSheet } from "./videos/moon/SetSheet";
 import { MoonCastSheet } from "./videos/moon/CastSheet";
 import { MoonLookTest2 } from "./videos/moon/LookTest2";
 import { LightningLookTest } from "./videos/lightning/LookTest";
+import { PuffFaces } from "./videos/lightning/PuffFaces";
 import { PuffMotion, PUFF_MOTION_FRAMES } from "./videos/lightning/PuffMotion";
 import { LightningStoryboard } from "./videos/lightning/Storyboard";
 import { LightningPuffs } from "./videos/lightning/PuffsTest";
@@ -45,6 +46,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="LightningFlashCompare" component={LightningFlashCompare} durationInFrames={1} fps={30} width={1920} height={1080} />
       <Composition id="LightningStoryboard" component={LightningStoryboard} durationInFrames={1} fps={30} width={1920} height={1080} />
       <Composition id="PuffMotion" component={PuffMotion} durationInFrames={PUFF_MOTION_FRAMES} fps={30} width={1920} height={1080} />
+      <Composition id="PuffFaces" component={PuffFaces} durationInFrames={1} fps={30} width={1920} height={1080} />
       <Composition id="MoonLookTest" component={MoonLookTest} durationInFrames={LOOK_TEST_FRAMES} fps={30} width={1920} height={1080} />
       {/* Picture books: one frame per page (docs/books/BOOKS.md); register a
           book in src/books/registry.ts, not here. */}
