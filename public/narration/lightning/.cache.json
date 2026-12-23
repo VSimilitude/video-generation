@@ -99,15 +99,35 @@
     "outFile": "a1_08_rodney.mp3",
     "durationSeconds": 1.764
   },
-  "a1_09_rodney": {
-    "hash": "e8129b9c08eac3c3",
-    "outFile": "a1_09_rodney.mp3",
-    "durationSeconds": 10.008
+  "a1_09a_rodney": {
+    "hash": "a9ca8d84ae091aea",
+    "outFile": "a1_09a_rodney.mp3",
+    "durationSeconds": 6.48
   },
-  "a1_10_rock": {
-    "hash": "2fa86cddd707dbb0",
-    "outFile": "a1_10_rock.mp3",
-    "durationSeconds": 1.476
+  "a1_09b_rodney": {
+    "hash": "f62bd9fdecd5afa3",
+    "outFile": "a1_09b_rodney.mp3",
+    "durationSeconds": 4.428
+  },
+  "a1_09c_rodney": {
+    "hash": "a91225b8c85373e4",
+    "outFile": "a1_09c_rodney.mp3",
+    "durationSeconds": 3.168
+  },
+  "a1_09d_rodney": {
+    "hash": "97b91d5ecdb8a4ae",
+    "outFile": "a1_09d_rodney.mp3",
+    "durationSeconds": 6.516
+  },
+  "a1_09e_rodney": {
+    "hash": "833c99cf482adb69",
+    "outFile": "a1_09e_rodney.mp3",
+    "durationSeconds": 2.916
+  },
+  "a1_10_rodney": {
+    "hash": "cd1c27508f7b3134",
+    "outFile": "a1_10_rodney.mp3",
+    "durationSeconds": 0.972
   },
   "a1_11_rodney": {
     "hash": "8ba6b911650f15af",
@@ -148,6 +168,16 @@
     "hash": "7b84a2005bd4a196",
     "outFile": "a2_01_narrator.mp3",
     "durationSeconds": 6.65
+  },
+  "a2_01b_drip": {
+    "hash": "46c1b80563ed4bde",
+    "outFile": "a2_01b_drip.mp3",
+    "durationSeconds": 2.664
+  },
+  "a2_01c_drip": {
+    "hash": "77cf9d9001214e37",
+    "outFile": "a2_01c_drip.mp3",
+    "durationSeconds": 2.664
   },
   "a2_02_narrator": {
     "hash": "14693ef7b3ebe682",
@@ -273,11 +303,6 @@
     "hash": "ce26bcba7aac01f6",
     "outFile": "a2_26_flash.mp3",
     "durationSeconds": 1.872
-  },
-  "a3_01_drip": {
-    "hash": "46c1b80563ed4bde",
-    "outFile": "a3_01_drip.mp3",
-    "durationSeconds": 2.7
   },
   "a3_02_narrator": {
     "hash": "f3a214cd1e4f76b1",
