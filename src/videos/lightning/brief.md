@@ -68,15 +68,15 @@ Reserve fact: longest single flash 829 km, Texas to near Kansas City, 22 October
   The moon episode opens at dusk with the full moon rising, so end on that picture.
   If the power goes out, cause it off screen and do not explain wires.
 
-## Flash: the two drafts differ here on purpose
-Canon: Flash (she/her) never speaks, is on screen 6 frames at most, and nothing on
-screen is ever struck.
-- **Draft A keeps that.** Someone else carries the story. Find a talking hero with a
-  want (somebody who reaches up, somebody who tries to meet her).
-- **Draft B breaks it once.** Time is slowed until we can finally meet her. In slow
-  time she can talk, and she has a great deal saved up. At real speed she is still
-  gone before a word is out. Say how she sounds in one sentence.
-In both, a lightning rod may take a strike if the story earns it; no living thing,
+## Flash talks, this once (Mike, 2026-12-23)
+Canon until now: Flash (she/her, said on screen in ep 6) never speaks, is on screen 6
+frames at most, and nothing on screen is ever struck. Mike has approved breaking the
+first two, in slow time only: time is slowed until we can finally meet her. In slow
+time she can talk, and she has a great deal saved up. At real speed she is still gone
+before a word is out. Say how she sounds in one sentence. Both drafts do this.
+Any OTHER new speaking character is a he, and not a deep-voiced one: since ep 4 the new
+heroes have been mostly she, and the new he's all deep (Mike asked about the balance).
+A lightning rod may take a strike if the story earns it; no living thing,
 house or tree is ever hit. No peril: this is a party, not a danger.
 Safety, once, plainly: when you hear Boom, go indoors.
 
