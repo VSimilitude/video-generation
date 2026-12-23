@@ -85,8 +85,24 @@ RODNEY (a1_06): And when Flash comes, I am going to shake her hand.
 ROCK (a1_07): You have no hands.
 *All the way back up. He looks left, right, down the whole of himself. 2 s.*
 RODNEY (a1_08): I have noticed that.
-RODNEY (a1_09): I will say, how do you do. My name is Rodney. I look after a shed. In the shed, there is a bucket. The bucket is grey.
-ROCK (a1_10): Too long.
+*He practises. The wide, with everybody in it (for this picture only the pole is shorter, and the bird and
+the volcano a size bigger, so the faces read on a phone). He is delighted and notices nothing. They fall asleep one by
+one, and the camera leans to each: lids heavy, a slow blink, a fight, gone. Asleep is a flat, heavy,
+drooping lid with lashes and an open mouth (`sleep.tsx`), and everybody has their own size of Z.*
+RODNEY (a1_09a): I will say, how do you do. My name is Rodney. I look after a shed.
+RODNEY (a1_09b): In the shed, there is a bucket. The bucket is grey.
+*The bird on the pole tips over on "grey". Tiny Zs.*
+RODNEY (a1_09c): It has a handle. The handle is also grey.
+*Rock sags on "grey", with a snore bubble. Slow, heavy Zs.*
+RODNEY (a1_09d): On Monday, the bucket was on the left. On Tuesday, the bucket was on the left.
+*Sunny nods off on Monday, sinks down the sky, and the light goes with him. He jerks back up, wide awake.
+On Tuesday he goes for good. Golden Zs.*
+RODNEY (a1_09e): And on Wednesday, somebody moved it.
+*The volcano goes on the word "Wednesday". One enormous Z. The only interesting thing he says, to nobody.
+He bows and waits for the applause. 2.5 s of only Zs.*
+RODNEY (a1_10): Too long?
+*Small, to himself. A Z floats up past him. Then everybody is awake at once. (His own "Too long." in
+scene 12 pays this off.)*
 RODNEY (a1_11): It has to be good! I only get one go. Lightning never visits the same place twice. Everybody says so.
 *Rock opens his mouth to answer. It is taking a while. We leave before he gets there.*
 
@@ -107,8 +123,14 @@ RODNEY (a1_17): She went left. Then right. Then left again. Why does she zigzag?
 
 ### 4. Slower (place 1 to place 2)
 NARRATOR (a2_01): She is too faint and too quick for eyes. So I am slowing everything down. Slower. And slower.
-*The rain slows and hangs like glass beads. The kid stops mid-wave, duck in the air. Rock looks
-exactly the same as before. Hold on Rock 1 s. Then up, between the drops, to the cloud.*
+*We start on Rock in the rain. On "Slower. And slower." one drop among the others falls towards us, bigger
+than the rest, and it has a face: Drip, arms up, enjoying it. The rain slows and hangs like glass beads,
+and Drip slows with it and stops right in front of us, just above the bucket by the shed, legs still
+going. Looks down. Looks at us.*
+DRIP (a2_01b): Hi! It's me! I'm the weather!
+DRIP (a2_01c): I was falling. Now I am not.
+*Drip pats the air underneath. We leave Drip hanging there. Rock looks exactly the same as before. Hold on
+Rock while the Narrator starts. Then up, between the drops, to the cloud.*
 NARRATOR (a2_02): There. All of this is one blink. Now look inside the cloud.
 *Icy guests shuffle past each other. Every rub leaves two dots, a pink plus and a violet minus. The
 pink ones float up. The violet ones sink, and crowd along the bottom like people at a door. Two
@@ -161,9 +183,8 @@ FLASH (a2_26): One step. Then I have a look. [a2_11]
 ## Act three: the ground reaches up
 
 ### 7. One swimming pool (place 3, still slow)
-*Close on the shed roof and the pole. One hanging raindrop, just above the bucket, which stands
-outside the shed door today, turns round.*
-DRIP (a3_01): Hi! It's me! I'm the weather!
+*Drip is still hanging over the bucket, in the same picture as in scene 4, a finger lower than before: a few
+dashes show where Drip was. A small wave to us, a look down at the bucket. Nobody speaks.*
 *Flash's tip comes into the top of the frame, right of the pole, full of tiny minuses. The pool
 ruler slides in under her. Same duck.*
 NARRATOR (a3_02): She is one swimming pool away. And she is full of minus. That pulls all the plus in the ground up towards her.
@@ -220,7 +241,8 @@ NARRATOR (a3_25): The same path, again and again, all in one blink. That is why 
 *The rain is rain. FLASH, cloud to Rodney, same bends, dead ends and all, six frames. Boom in the
 same frame, plum-sized and crisp. The kid's wave finishes.*
 BOOM (a3_26): Present! [co_03]
-*He is already walking after her. Drip drops. Plink.*
+*He is already walking after her. The end of Drip's fall from scene 4: down through the same place over the
+bucket, arms still up. Plink.*
 DRIP (a3_27): Nice bucket!
 RODNEY (a3_28): That was it?
 NARRATOR (a3_29): That was it. He did not stop her. He showed her the way, safely into the ground. The bucket is fine.

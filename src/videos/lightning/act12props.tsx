@@ -1,10 +1,11 @@
 import React from "react";
-import { CuteFace, Soft, type Light, type Mood } from "../../lib/cute/cast";
+import { CuteFace, DripArt, Soft, type Light, type Mood } from "../../lib/cute/cast";
 import { FONT, pop, ramp, rnd, type Cam } from "../../lib/cute/stage";
 import { Crackle, MINUS, PLUS, WarmBolt, type Bend, type Pt } from "./cast";
 import type { S } from "./engine";
 import { boxOf, FlashFace, fullOf, outline, type Limb } from "./flash";
 import { MOUTHS } from "./mouths";
+import { redraw } from "./sleep";
 
 // What scenes 1 to 6 need and nobody else has: the bird on the pole, the icy guests,
 // crackle with faces, LEADER in blocks, and the way Flash feels about with her tip.
@@ -40,7 +41,7 @@ export const Lids: React.FC<{ k: number }> = ({ k }) => {
 // --- the garden ------------------------------------------------------------
 
 /** A small round bird sitting at 0,0, about 90 tall. `shock` 0..1: every feather up. */
-export const Bird: React.FC<{ id: string; light: Light; look?: Pt; shock?: number; shut?: boolean }> = ({ id, light, look = [0, 0], shock = 0, shut }) => (
+export const Bird: React.FC<{ id: string; light: Light; look?: Pt; shock?: number; shut?: boolean; /** Beak fallen open, 0..1. */ ajar?: number }> = ({ id, light, look = [0, 0], shock = 0, shut, ajar = 0 }) => (
   <g transform={`scale(${1 - shock * 0.08} ${1 + shock * 0.16})`}>
     <path d="M -12 -4 v 10 M 12 -4 v 10" stroke="#e8894a" strokeWidth={6} strokeLinecap="round" />
     <path d={`M -30 -40 Q ${-58 - shock * 18} ${-30 - shock * 40} ${-52 - shock * 16} ${-8 - shock * 46} Q -34 -8 -26 -20 Z M 30 -40 Q ${58 + shock * 18} ${-30 - shock * 40} ${52 + shock * 16} ${-8 - shock * 46} Q 34 -8 26 -20 Z`} fill="#4f7fc4" />
@@ -48,10 +49,33 @@ export const Bird: React.FC<{ id: string; light: Light; look?: Pt; shock?: numbe
     <Soft id={id} size={44} light={light} fill="#74a8e6" d="M 0 -84 C 30 -84 44 -62 43 -38 C 42 -12 26 0 0 0 C -26 0 -42 -12 -43 -38 C -44 -62 -30 -84 0 -84 Z"><ellipse cy={-16} rx={30} ry={24} fill="#ffb083" /></Soft>
     <g transform={`translate(${look[0] * 5} ${-50 + look[1] * 5})`}>
       <g transform={`scale(${1 + shock * 0.3})`}><CuteFace gap={18} r={9.5} blush="#ff9fae" mood={{ look, shut, smile: 0 }} mouth={0.01} /></g>
-      <path d={`M -8 6 Q 0 0 8 6 L 0 ${14 + shock * 2} Z`} fill="#ffb03e" stroke="#d9822a" strokeWidth={2.5} strokeLinejoin="round" />{shock > 0.4 ? <path d="M -5 17 L 5 17 L 0 25 Z" fill="#d9822a" /> : null}
+      <path d={`M -8 6 Q 0 0 8 6 L 0 ${14 + shock * 2} Z`} fill="#ffb03e" stroke="#d9822a" strokeWidth={2.5} strokeLinejoin="round" />{shock > 0.4 || ajar > 0.1 ? <path d={`M -5 17 L 5 17 L 0 ${25 + ajar * 4} Z`} fill="#d9822a" /> : null}
     </g>
   </g>
 );
+/**
+ * Where Drip hangs when time stops: right over the bucket, in scenes 4, 7 and (falling through it) 9.
+ * `lower` is how far down slow time has let her sink by scene 7: a finger.
+ */
+export const DRIP_HANGS = { x: 1616, y: 664, s: 0.74, lower: 30, cam: { x: 1536, y: 762, z: 2.05 } as Cam };
+/**
+ * Drip on her way down. `up` 0..1 throws both arms up, `wave` waves the right one, `pat` 0..1 is the left
+ * hand feeling underneath her, `run` is the phase of her legs and `legs` how much they still go.
+ */
+export const FallingDrip: React.FC<{ id: string; light: Light; mood?: Mood; up?: number; wave?: number; waves?: number; pat?: number; pats?: number; run?: number; legs?: number }> = ({ id, light, mood, up = 0, wave = 0, waves = 0, pat = 0, pats = 0, run = 0, legs = 0 }) => {
+  const arm = (s: 1 | -1) => {
+    const lift = s > 0 ? Math.max(up, waves) : up, flap = Math.sin(run * 0.9 + s) * 9 * up + (s > 0 ? Math.sin(wave) * 16 * waves : 0), p = s < 0 ? pat : 0;
+    const hx = 122 + (134 - 122) * lift + flap, hy = 74 - 152 * lift, ex = hx + (58 - hx) * p, ey = hy + (150 + Math.sin(pats) * 15 - hy) * p;
+    return `M ${s * 84} 30 Q ${s * (124 + 8 * p)} ${42 - 24 * lift + 62 * p} ${s * ex} ${ey}`;
+  };
+  let foot = -1;
+  return redraw(<DripArt id={id} light={light} mood={mood} />, (el) => {
+    const q = el.props as { stroke?: string; cy?: number; fill?: string };
+    if (el.type === "g" && q.stroke === "#35a5d8") return <g stroke="#35a5d8" strokeWidth={24} strokeLinecap="round" fill="none"><path d={arm(-1)} /><path d={arm(1)} /></g>;
+    if (el.type === "ellipse" && q.cy === 118) { const s = foot; foot = 1; const a = run + (s > 0 ? Math.PI : 0); return <ellipse transform={`translate(${s * 36 + Math.cos(a) * 20 * legs} ${120 + Math.sin(a) * 15 * legs}) rotate(${Math.cos(a) * 24 * legs})`} rx={30} ry={17} fill="#2f98cb" />; }
+    return undefined;
+  });
+};
 /** A leaf on the wind, 60 long. */
 export const Leaf: React.FC<{ x: number; y: number; rot: number }> = ({ x, y, rot }) => (
   <g transform={`translate(${x} ${y}) rotate(${rot})`}><path d="M -30 4 Q -6 -26 32 -4 Q 4 22 -30 4 Z" fill="#e9a24a" stroke="#b8702f" strokeWidth={3.5} strokeLinejoin="round" /><path d="M -40 9 Q -6 2 24 -3" stroke="#b8702f" strokeWidth={3.5} fill="none" strokeLinecap="round" /></g>

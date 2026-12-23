@@ -5,6 +5,7 @@ import { Grain, groundY } from "../../lib/cute/lawn";
 import { FONT, lightOf, mixSky, pop, ramp, track, type Cam } from "../../lib/cute/stage";
 import { Rock, Rodney } from "./act1";
 import { along, axisX, Bedsheet, Daisy, BOOM_AT, bobAt, fidget, glide, HERO, Inside, LeftyHand, leftyWith, MoreSea, RodneyHand, RodneyUp, Runner, shiver, Strain, TinyPuffs, wayWith, Wrigglers } from "./act3props";
+import { DRIP_HANGS, during, eyes, FallingDrip } from "./act12props";
 import { RodneyArt, SparkHand, type Bend, type Pt } from "./cast";
 import { BoomArt } from "./castMore";
 import { Says, useS, type S } from "./engine";
@@ -86,20 +87,20 @@ export const Scene7: React.FC = () => {
   );
 };
 
-/** One of the hanging drops, just above the bucket, turns round. */
+/** Drip, where we left her in scene 4, and a finger lower: the dashes show where she was. */
 const HangingDrip: React.FC<{ s: S }> = ({ s }) => {
-  const { f } = s, talk = s.at("a3_01"), end = s.end("a3_01");
-  const cam = track(f, [[0, { x: 1480, y: 690, z: 1.75 }], [s.cuts[0], { x: 1470, y: 710, z: 1.95 }]]), at: Pt = [SPOT.bucket, 690];
-  const turn = 180 * (1 - pop(f, 8, 24)), legs = ramp(f, 6, 16);
+  const { f } = s, H = DRIP_HANGS, y = H.y + H.lower + Math.sin(f / 16) * 2.5;
+  const cam = track(f, [[0, H.cam], [s.cuts[0], { ...H.cam, z: H.cam.z + 0.1 }]]), hi = during(f, 34, 66, 7);
+  const look = eyes(f, [[0, 0, 1.8], [22, 0, 0], [70, 0, 1.9]]);
   return (
     <Svg>
       <Garden f={0} cam={cam} sky={sky} cover={1} {...KID}>
-        <g transform={`translate(${at[0]} ${at[1] + Math.sin(f / 16) * 3}) scale(${0.62 + s.mouth("drip") * 0.015}) rotate(${Math.sin(f / 14) * 3})`} opacity={1}>
-          <DripArt id="d" light={L} yaw={turn} wave={f > talk - 2 && f < end ? f / 3 : 0} mood={live(s, "drip", 3, { look: f < end + 4 ? [0, 0] : [0, 1.9], brow: legs * 0.3 })} />
+        <g opacity={0.8 * during(f, 4, 74, 10)} fill="none" stroke="#e8f8ff" strokeWidth={4} strokeLinecap="round"><path transform={`translate(${H.x} ${H.y}) scale(${H.s})`} d="M -74 -48 C -44 -72 4 -96 22 -142 C 26 -108 62 -80 88 -44" strokeWidth={7} strokeDasharray="4 17" /></g>
+        <g transform={`translate(${H.x} ${y}) scale(${H.s}) rotate(${Math.sin(f / 14) * 2})`}>
+          <FallingDrip id="d" light={L} waves={hi * 0.8} wave={f / 3} mood={{ look, smile: 1, brow: 0.3, shut: f > 24 && f < 28 }} />
         </g>
       </Garden>
-      <Rain f={0} slow={1} cam={cam} clear={[[1130, 520, 260], [620, 300, 300]]} /><Grain />
-      <Says by={{ drip: near(cam, at[0], at[1], -500, -190) }} />
+      <Rain f={0} slow={1} cam={cam} clear={[[960 + (H.x - cam.x) * cam.z, 540 + (y - cam.y) * cam.z, 250]]} /><Grain />
     </Svg>
   );
 };
@@ -257,12 +258,13 @@ export const Scene9: React.FC = () => {
   const s = useS(); const { f } = s;
   const at = s.beat("flash"), plink = s.beat("plink"), up = s.beat("up"), safe = s.beat("safe"), bucket = s.beat("bucket"), was = s.at("a3_28"), day = lit(FAST, strikeGlow(f, at)), l = lightOf(day);
   const HIM: Cam = { x: 1300, y: -120, z: 1.15 }, PAIL: Cam = { x: 1500, y: 820, z: 1.85 };
-  const cam = f < up ? glide(f, [[plink - 40, GARDEN_WIDE], [plink - 8, PAIL]]) : f < safe - 30 ? glide(f, [[up, PAIL], [up + 26, HIM]]) : glide(f, [[safe - 26, HIM], [safe - 2, GARDEN_WIDE], [safe + 14, GARDEN_WIDE], [bucket + 22, PAIL]]);
+  const cam = f < up ? glide(f, [[plink - 52, GARDEN_WIDE], [plink - 28, PAIL]]) : f < safe - 30 ? glide(f, [[up, PAIL], [up + 26, HIM]]) : glide(f, [[safe - 26, HIM], [safe - 2, GARDEN_WIDE], [safe + 14, GARDEN_WIDE], [bucket + 22, PAIL]]);
   // Boom: there in the same frame, plum-sized; and off after her at once, growing as he goes
   const gone = Math.max(0, f - s.end("a3_26") + 4), dist = Math.min(1, gone / 260), bx = RODNEY.x + 262 + gone * 5.2, by = RODNEY.y - 40 - gone * 0.8;
   const v = Math.max(...[0, 2, 4, 6, 8, 10].map((b) => { const i = s.lines.find((q) => q.key === "a3_26_boom")!; return f - b >= i.from && f - b < i.from + i.dur ? (1 - b / 12) * (b ? 0.85 : s.mouth("boom")) : 0; }));
   const boom = f >= at ? pop(f, at - 5, 12) : 0;
-  const fall = Math.min(1, Math.max(0, (f - plink + 17) / 17)), rim = groundY(SPOT.bucket) - 4, pops = pop(f, plink + 5, 14), dy0 = 330 + (rim - 330) * fall * fall;
+  // the end of the fall that began in scene 4: the same way down, through the place where time stopped, arms still up
+  const rim = groundY(SPOT.bucket) - 4, pops = pop(f, plink + 5, 14), dy0 = rim - Math.max(0, plink - f) * 17;
   const inIt = f >= plink, bob = Math.sin(f / 9) * 3;
   const glow = f > safe - 6 && f < safe + 44 ? ramp(f, safe, safe + 30) : -1, foot = groundY(SPOT.pole) + 60;
   const dazed = f > at + 1 && f < at + 40, spin = 1 - (1 - Math.min(1, Math.max(0, (f - at) / 70))) ** 2;
@@ -277,8 +279,9 @@ export const Scene9: React.FC = () => {
         {/* what she left goes safely down him, into the ground */}
         {glow >= 0 ? <g opacity={1 - ramp(f, safe + 34, safe + 44)}><circle cx={SPOT.pole} cy={-190 + (foot + 190) * glow} r={120} fill="url(#Lglow)" /><path d={`M ${SPOT.pole} ${Math.max(-80, -190 + (foot + 190) * glow - 190)} V ${-190 + (foot + 190) * glow}`} stroke="#fff3c4" strokeWidth={22} strokeLinecap="round" opacity={0.8} /><ellipse cx={SPOT.pole} cy={foot} rx={330 * ramp(f, safe + 24, safe + 42)} ry={52 * ramp(f, safe + 24, safe + 42)} fill="url(#Lglow)" /></g> : null}
         {/* Drip and her bucket: she is in it, so its front is drawn over her */}
-        {f > plink - 17 ? <g transform={`translate(${SPOT.bucket} ${inIt ? rim - 6 - pops * 42 + bob : dy0}) scale(.5 ${inIt ? 0.5 : 0.56})`}><DripArt id="d" light={l} wave={s.talking("drip") ? f / 3 : 0} mood={live(s, "drip", 3, { look: f < s.at("a3_27") ? [0, 0.4] : f > bucket ? [0, 0] : f > s.end("a3_27") ? [-0.4, -1.4] : [0, 1.1], smile: 1 })} /></g> : null}
-        {f > plink - 17 ? <><clipPath id="pail"><path d="M -80 -79 C -60 -62 60 -62 80 -79 V 20 H -80 Z" /></clipPath><g transform={`translate(${SPOT.bucket} ${groundY(SPOT.bucket) + 76})`}><g clipPath="url(#pail)"><Bucket light={l} water /></g></g></> : null}
+        {f > plink - 31 && !inIt ? <g transform={`translate(${SPOT.bucket} ${dy0}) scale(${ramp(f, plink - 9, plink - 2, DRIP_HANGS.s, 0.5)})`}><g stroke="#e8f8ff" strokeWidth={9} strokeLinecap="round" opacity={0.75}>{[-70, 0, 66].map((x, i) => <path key={x} d={`M ${x + 14} ${-160 - (i % 2) * 40} v -130`} />)}</g><FallingDrip id="d" light={l} up={1} run={f / 1.9} legs={1 - ramp(f, plink - 8, plink - 3)} mood={{ look: [0, f < plink - 9 ? 0 : 1.6], open: 0.8, smile: 1, brow: 0.3 }} /></g> : null}
+        {inIt ? <g transform={`translate(${SPOT.bucket} ${rim - 6 - pops * 42 + bob}) scale(.5)`}><DripArt id="d" light={l} wave={s.talking("drip") ? f / 3 : 0} mood={live(s, "drip", 3, { look: f < s.at("a3_27") ? [0, 0.4] : f > bucket ? [0, 0] : f > s.end("a3_27") ? [-0.4, -1.4] : [0, 1.1], smile: 1 })} /></g> : null}
+        {inIt || f > plink - 17 ? <><clipPath id="pail"><path d="M -80 -79 C -60 -62 60 -62 80 -79 V 20 H -80 Z" /></clipPath><g transform={`translate(${SPOT.bucket} ${groundY(SPOT.bucket) + 76})`}><g clipPath="url(#pail)"><Bucket light={l} water /></g></g></> : null}
         {inIt && f < plink + 22 ? Array.from({ length: 7 }, (_, i) => { const t = (f - plink) / 22, a = (-160 + i * 23) * (Math.PI / 180); return <circle key={i} cx={SPOT.bucket + Math.cos(a) * 150 * t} cy={rim + Math.sin(a) * 210 * t + 210 * t * t} r={8 * (1 - t * 0.6)} fill="#8fe0f7" opacity={1 - t * t} />; }) : null}
         {boom > 0 && bx < 4200 ? <g transform={`translate(${bx} ${by}) scale(${1.25 * boom})`}><BoomArt id="bm" light={l} t={f / 30} voice={v} distance={dist * 0.8} walking={gone > 0 ? 1 : 0} mood={{ open: v > 0.1 ? 0.15 + v * 0.75 : 0, look: [f < at + 14 ? 0 : 1.2, 0], smile: 1 }} /></g> : null}
       </Garden>
