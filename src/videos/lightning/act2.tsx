@@ -4,7 +4,7 @@ import { Grain, groundY, Stand } from "../../lib/cute/lawn";
 import { blink, Layer, lightOf, mixSky, pop, ramp, rnd, track, type Cam } from "../../lib/cute/stage";
 import type { Mood } from "../../lib/cute/cast";
 import { Rodney } from "./act1";
-import { arrive, bump, Chum, climb, dart, during, eyes, FarGarden, Growing, IcyGuest, IndoorBolt, Leaf, lineOf, Push, StairBlocks, startOf, stretch, wobble, type Way } from "./act12props";
+import { arrive, bump, Chum, climb, dart, DRIP_HANGS, during, eyes, FallingDrip, FarGarden, Growing, IcyGuest, IndoorBolt, Leaf, lineOf, Push, StairBlocks, startOf, stretch, wobble, type Way } from "./act12props";
 import { Crackle, type Bend, type Pt } from "./cast";
 import { Says, useS } from "./engine";
 import type { Limb } from "./flash";
@@ -29,24 +29,36 @@ export const Scene4: React.FC = () => {
   return s.f < s.cuts[0] ? <SlowDown /> : s.f < s.cuts[1] ? <TwoKinds /> : <OutSheComes />;
 };
 
-/** The world runs down and stops. Rock does not notice. */
+/** The world runs down and stops, and one drop stops right in front of us. Rock does not notice. */
 const SlowDown: React.FC = () => {
   const s = useS(); const { f } = s;
-  const one = s.at("a2_01"), still = one + 176, slow = (g: number) => ramp(g, one + 64, still), t = worldClock(f, slow), T = worldClock(still + 1, slow);
-  const sky = mixSky(SKY.yellow, SKY.storm, ramp(f, one + 50, still)), L = lightOf(sky), up = s.beat("up");
-  const cam = track(f, [[0, { x: 700, y: 700, z: 1.36 }], [one + 58, { x: 690, y: 705, z: 1.4 }], [one + 150, { x: 790, y: 770, z: 1.75 }], [still + 4, { x: 900, y: 806, z: 2.1 }], [up, { x: 905, y: 806, z: 2.16 }], [up + 62, { x: 1130, y: -110, z: 1.45 }], [s.cuts[0] + 10, { x: 1060, y: -800, z: 1.3 }]]);
+  const one = s.at("a2_01"), still = s.beat("still"), slow = (g: number) => ramp(g, still - 78, still), t = worldClock(f, slow), T = worldClock(still + 1, slow);
+  const sky = mixSky(SKY.yellow, SKY.storm, ramp(f, still - 90, still)), L = lightOf(sky), rock = s.beat("rock"), up = s.beat("up"), hang = DRIP_HANGS.cam;
+  const cam = track(f, [[0, { x: 700, y: 700, z: 1.36 }], [one + 58, { x: 720, y: 705, z: 1.4 }], [still - 70, { x: 1500, y: 375, z: 1.3 }], [still - 60, { x: 1500, y: 380, z: 1.3 }], [still + 2, hang], [rock, { ...hang, z: hang.z + 0.06 }], [rock + 26, { x: 900, y: 806, z: 2.1 }], [up, { x: 905, y: 806, z: 2.16 }], [up + 60, { x: 1130, y: -110, z: 1.45 }], [s.cuts[0] + 10, { x: 1060, y: -800, z: 1.3 }]]);
   const rx = SPOT.rock, ry = groundY(rx);
   // everything the wind carries ends up hanging about Rock
   const leaf = (dx: number, dy: number, v: number, i: number) => <Leaf key={i} x={rx + dx + (t - T) * v} y={ry + dy + Math.sin(t / 8 + i) * 18 - (t - T) * 0.8} rot={(t - T) * 11 + i * 70} />;
+  // Drip: `w` is how much of the fall is left on the world's own clock. Far off and small, then right here
+  const w = Math.max(0, T - t), b = s.at("a2_01b"), c = s.at("a2_01c"), said = s.end("a2_01c");
+  const dx = DRIP_HANGS.x + w * 5, dy = DRIP_HANGS.y - w * 27 + (f > still ? Math.sin((f - still) / 16) * 2.5 : 0) + wobble(f, still, 24) * 9, ds = DRIP_HANGS.s / (1 + w * 0.045);
+  const legs = 1 - ramp(f, still + 34, still + 46), arms = 1 - ramp(f, still + 38, still + 50), hi = during(f, b + 2, s.end("a2_01b") + 4, 7), pat = during(f, said - 8, said + 34, 7);
+  const dl = eyes(f, [[0, 0, 0.3], [still - 24, 0, 0], [still + 28, 0, 1.9], [still + 48, 0, 0], [c + 4, 0, 1.7], [c + 34, 0, 0], [said - 6, -0.5, 1.9], [said + 26, 0, 0]]);
   return (
     <Svg>
       <Garden f={t * 1.6} cam={cam} sky={sky} cover={1} wind={1} minus={0.8 * ramp(f, up, up + 30)} weather={t / 6} kid={{ duck: true, wave: t / 3.4 }} volcano={{ look: [-0.4, -0.7], shut: false, smile: 0.4 }}
         rodney={<Rodney s={s} L={L} look={[-1, -0.4]} tie={t * 14} brow={0.7} smile={0.1} />}>
         <Stand x={rx} foot={98} s={1.05} dy={80} w={140}><RockArt id="r" light={L} mood={{ look: [0, 0], smile: 0, shut: blink(f, 5) && f < one + 60 }} /></Stand>
         {leaf(-225, -60, 9, 0)}{leaf(150, -10, 12, 1)}{leaf(238, -182, 10, 2)}
+        {w < 60 ? <g transform={`translate(${dx} ${dy}) scale(${ds}) rotate(${wobble(f, still, 30) * 7 + (f > still ? Math.sin((f - still) / 14) * 2 : 0)})`}>
+          {/* the wind of the fall, as long as there is any */}
+          <g stroke="#e8f8ff" strokeWidth={9} strokeLinecap="round" opacity={0.75 * Math.min(1, (1 - slow(f)) * 1.6)}>{[-70, 0, 66].map((x, i) => <path key={x} d={`M ${x + 14} ${-160 - i % 2 * 40} v ${-150 * (1 - slow(f))}`} />)}</g>
+          <FallingDrip id="d" light={L} up={arms} run={f / 1.9} legs={legs} waves={hi} wave={f / 3} pat={pat} pats={f / 2.6} mood={{ ...live(s, "drip", 3, { look: dl, smile: f > still + 26 && f < still + 48 ? 0.2 : 1, brow: f > still + 26 && f < still + 48 ? 0.8 : 0.3, shut: f < still + 60 ? false : undefined }), ...(f < still + 14 ? { open: 0.8 * (1 - ramp(f, still, still + 14)) } : {}) }} />
+          {pat > 0.6 ? [0, 1].map((i) => { const k = ((f / 2.6 / (Math.PI * 2) + i * 0.5) % 1); return <path key={i} d={`M ${-58 - 30 - k * 26} ${178 + k * 16} q ${30 + k * 26} 14 ${60 + k * 52} 0`} stroke="#e8f8ff" strokeWidth={7} strokeLinecap="round" fill="none" opacity={0.8 * (1 - k)} />; }) : null}
+        </g> : null}
       </Garden>
-      <Rain f={f} slow={slow} cam={cam} clear={[[960 + (rx - cam.x) * cam.z, 540 + (ry - 30 - cam.y) * cam.z, 118 * cam.z]]} />
+      <Rain f={f} slow={slow} cam={cam} clear={[[960 + (rx - cam.x) * cam.z, 540 + (ry - 30 - cam.y) * cam.z, 118 * cam.z], [960 + (dx - cam.x) * cam.z, 540 + (dy - cam.y) * cam.z, (60 + 90 * ds) * cam.z]]} />
       <Grain />
+      <Says by={{ drip: near(cam, DRIP_HANGS.x, DRIP_HANGS.y + 10, -560, -170, 1, { max: 14 }), a2_01b: near(cam, DRIP_HANGS.x, DRIP_HANGS.y + 10, -640, -190, 1, { max: 30 }) }} />
     </Svg>
   );
 };
