@@ -164,34 +164,36 @@ const Shed: React.FC<{ s: S }> = ({ s }) => {
 };
 
 /** The pole is shorter in this one picture, and the bird and the volcano bigger, so that five faces can be read on a phone. */
+/** The speech starts at the top of the long pole, on the picture the scene before leaves off with, and slides down it with him. */
+const HIGH = EXTRA + 431, ATOP = { x: 1256.7, y: TOP2.y, z: TOP2.z * RODNEY.s, e: HIGH };
 const STAGE = { rodney: [1190, 236] as Pt, bird: 572, sunny: [400, 268] as Pt, volcano: 1.5 };
 /** Eyelids by the frame: [frame, how shut]. */
 const lidsOf = (f: number, keys: [number, number][]) => track(f, keys.map(([at, k]): [number, { k: number }] => [at, { k }])).k;
 /** Rodney practises, all of it. They go one by one, each on a line of their own, and he sees none of it. */
 const Speech: React.FC<{ s: S }> = ({ s }) => {
   const { f } = s;
-  const b = s.at("a1_09b"), c = s.at("a1_09c"), d = s.at("a1_09d"), e = s.at("a1_09e"), quiet = s.end("a1_09e"), small = s.at("a1_10"), after = s.end("a1_10"), go = s.at("a1_11") + 5;
+  const nine = s.at("a1_09a"), b = s.at("a1_09b"), c = s.at("a1_09c"), d = s.at("a1_09d"), last = s.at("a1_09e"), quiet = s.end("a1_09e"), small = s.at("a1_10"), after = s.end("a1_10"), go = s.at("a1_11") + 5;
   const awake = f >= go, wake = (k: number) => k * (1 - ramp(f, go, go + 3)), jump = (h: number, i: number) => hop(f, go + i * 2, h, 15);
   // heavy, a slow blink, a fight, gone; the bird, Rock, Sunny, the volcano
   const bird = wake(lidsOf(f, [[b + 2, 0], [b + 22, 0.55], [b + 34, 1], [b + 42, 1], [b + 52, 0.5], [b + 58, 0.5], [b + 63, 0], [b + 78, 0.1], [b + 98, 0.72], [b + 108, 1]]));
   const rock = wake(lidsOf(f, [[c - 14, 0], [c + 12, 0.5], [c + 24, 1], [c + 34, 1], [c + 44, 0.55], [c + 50, 0.55], [c + 55, 0.05], [c + 66, 0.1], [c + 84, 0.75], [c + 94, 1]]));
   const sunny = wake(lidsOf(f, [[d - 12, 0], [d + 14, 0.5], [d + 28, 0.62], [d + 42, 1], [d + 96, 1], [d + 100, 0], [d + 130, 0], [d + 152, 0.6], [d + 160, 0.35], [d + 176, 1]]));
-  const volcano = wake(lidsOf(f, [[e - 46, 0], [e - 32, 0.5], [e - 25, 1], [e - 19, 1], [e - 12, 0.5], [e - 8, 0], [e + 2, 0.1], [e + 12, 0.8], [e + 22, 1]]));
+  const volcano = wake(lidsOf(f, [[last - 46, 0], [last - 32, 0.5], [last - 25, 1], [last - 19, 1], [last - 12, 0.5], [last - 8, 0], [last + 2, 0.1], [last + 12, 0.8], [last + 22, 1]]));
   // he nods, sinks, is up again wide awake, and sinks for good; the morning goes with him
   const sink = wake(ramp(f, d + 34, d + 92) * (1 - ramp(f, d + 96, d + 106)) + ramp(f, d + 164, d + 226)), jerk = wobble(f, d + 98, 30);
   const sky = mixSky(SKY.morning, { ...SKY.dusk, stars: 0, win: 0, lx: SKY.morning.lx, ly: SKY.morning.ly }, 0.62 * sink), L = lightOf(sky);
-  const cam = track(f, [[s.cuts[2], { x: 960, y: 540, z: 1 }], [b - 4, { x: 960, y: 540, z: 1.01 }], [b + 24, { x: 1080, y: 510, z: 1.13 }], [c - 14, { x: 1080, y: 512, z: 1.14 }], [c + 14, { x: 985, y: 590, z: 1.14 }], [d - 16, { x: 985, y: 592, z: 1.15 }], [d + 16, { x: 890, y: 505, z: 1.08 }], [e - 78, { x: 890, y: 505, z: 1.09 }], [e - 50, { x: 890, y: 545, z: 1.13 }], [quiet - 8, { x: 890, y: 545, z: 1.14 }], [quiet + 26, { x: 960, y: 540, z: 1 }], [go - 1, { x: 960, y: 540, z: 1 }], [go + 30, { x: 990, y: 500, z: 1.06 }]]);
+  const cam = track(f, [[nine + 22, ATOP], [b - 8, { x: 960, y: 540, z: 1, e: 0 }], [b + 24, { x: 1080, y: 510, z: 1.13, e: 0 }], [c - 14, { x: 1080, y: 512, z: 1.14, e: 0 }], [c + 14, { x: 985, y: 590, z: 1.14, e: 0 }], [d - 16, { x: 985, y: 592, z: 1.15, e: 0 }], [d + 16, { x: 890, y: 505, z: 1.08, e: 0 }], [last - 78, { x: 890, y: 505, z: 1.09, e: 0 }], [last - 50, { x: 890, y: 545, z: 1.13, e: 0 }], [quiet - 8, { x: 890, y: 545, z: 1.14, e: 0 }], [quiet + 26, { x: 960, y: 540, z: 1, e: 0 }], [go - 1, { x: 960, y: 540, z: 1, e: 0 }], [go + 30, { x: 990, y: 500, z: 1.06, e: 0 }]]); const e = cam.e;
   // Rodney, delighted: a nod for every fact, a pause for the good ones, and at the end he waits for the applause
-  const [rx, ry] = STAGE.rodney, say = s.mouth("rodney");
-  const beats = [b + 34, b + 96, c + 14, c + 62, d + 8, d + 52, d + 108, d + 156, e + 12, e + 58], nod = beats.reduce((a, at) => a + bump(f, at, 18), 0) + 1.5 * bump(f, quiet + 6, 26);
-  const proud = Math.max(during(f, c - 24, c - 2, 6), during(f, d - 30, d - 4, 6), during(f, e - 34, e - 6, 6), during(f, quiet + 32, quiet + 56, 6)), listen = during(f, quiet + 56, small - 3, 7), doubt = f > small - 8 && !awake;
+  const rx = STAGE.rodney[0], ry = STAGE.rodney[1] - e, by = STAGE.bird - e * 0.5, say = s.mouth("rodney");
+  const beats = [b + 34, b + 96, c + 14, c + 62, d + 8, d + 52, d + 108, d + 156, last + 12, last + 58], nod = beats.reduce((a, at) => a + bump(f, at, 18), 0) + 1.5 * bump(f, quiet + 6, 26);
+  const proud = Math.max(during(f, c - 24, c - 2, 6), during(f, d - 30, d - 4, 6), during(f, last - 34, last - 6, 6), during(f, quiet + 32, quiet + 56, 6)), listen = during(f, quiet + 56, small - 3, 7), doubt = f > small - 8 && !awake;
   const at = after + 34, zx = 1010 + Math.sin((f - after) / 13) * 16, zy = 690 - (f - after + 14) * 8.4, pass = f > after + 18 && f < after + 74 && !awake;
-  const look = eyes(f, [[0, 0, -0.1], [b + 30, 0.6, -0.3], [b + 88, 0, 0], [c + 10, -0.5, -0.6], [c + 58, 0.3, -0.1], [d, 0.8, -0.3], [d + 50, 0, 0], [d + 104, -0.4, -0.7], [d + 150, 0.5, -0.2], [e + 2, 0, 0], [quiet + 58, 1.1, 0], [quiet + 70, 0, 0], [small - 8, 0, 0.7], [after + 18, -1.2, 1.2], [at, -1.3, 0], [at + 14, -0.9, -1.2], [after + 74, 0, 0]]);
+  const look = eyes(f, [[0, 0, -0.1], [b + 30, 0.6, -0.3], [b + 88, 0, 0], [c + 10, -0.5, -0.6], [c + 58, 0.3, -0.1], [d, 0.8, -0.3], [d + 50, 0, 0], [d + 104, -0.4, -0.7], [d + 150, 0.5, -0.2], [last + 2, 0, 0], [quiet + 58, 1.1, 0], [quiet + 70, 0, 0], [small - 8, 0, 0.7], [after + 18, -1.2, 1.2], [at, -1.3, 0], [at + 14, -0.9, -1.2], [after + 74, 0, 0]]);
   const tilt = Math.sin(f / 19) * 2.5 * (doubt ? 0.3 : 1) + listen * 11 + wobble(f, go, 20) * 6;
   // who is still up watches the one who is going
-  const rl = eyes(f, [[0, 0.8, -1.3], [b + 60, 0.8, -0.9], [c - 6, 0, 0], [go, 0.6, -1.2]]), sl = eyes(f, [[0, 1.1, 0], [b + 40, 1.1, 0.4], [c + 30, 0.9, 1], [d - 8, 0.6, 0.2], [d + 100, 0, 0], [d + 122, 0.9, 0.2], [go, 0.9, 0]]), vl = eyes(f, [[0, 0.9, -0.9], [b + 50, 0.9, -0.3], [c + 30, 0.9, 0.5], [d + 30, -1, -0.8], [e - 78, 0, 0.1], [e - 10, 0.6, -0.8], [go, 0.8, -0.9]]), bl = eyes(f, [[0, 0, -1.4], [b - 4, 0, 0], [b + 62, 0.2, -1.4], [go, 0, -1.4]]);
-  const deep = breath(f - c, 84), quick = breath(f - b, 46), warm = breath(f - d, 66), huge = breath(f - e + 40, 104);
-  const bs = bird > 0.9 ? 1 : 0, bt = ramp(f, b + 98, b + 116) * (awake ? 1 - ramp(f, go, go + 4) : 1), rt = ramp(f, c + 86, c + 108) * (awake ? 1 - ramp(f, go, go + 4) : 1), vt = ramp(f, e + 12, e + 32) * (awake ? 1 - ramp(f, go, go + 4) : 1);
+  const rl = eyes(f, [[0, 0.8, -1.3], [b + 60, 0.8, -0.9], [c - 6, 0, 0], [go, 0.6, -1.2]]), sl = eyes(f, [[0, 1.1, 0], [b + 40, 1.1, 0.4], [c + 30, 0.9, 1], [d - 8, 0.6, 0.2], [d + 100, 0, 0], [d + 122, 0.9, 0.2], [go, 0.9, 0]]), vl = eyes(f, [[0, 0.9, -0.9], [b + 50, 0.9, -0.3], [c + 30, 0.9, 0.5], [d + 30, -1, -0.8], [last - 78, 0, 0.1], [last - 10, 0.6, -0.8], [go, 0.8, -0.9]]), bl = eyes(f, [[0, 0, -1.4], [b - 4, 0, 0], [b + 62, 0.2, -1.4], [go, 0, -1.4]]);
+  const deep = breath(f - c, 84), quick = breath(f - b, 46), warm = breath(f - d, 66), huge = breath(f - last + 40, 104);
+  const bs = bird > 0.9 ? 1 : 0, bt = ramp(f, b + 98, b + 116) * (awake ? 1 - ramp(f, go, go + 4) : 1), rt = ramp(f, c + 86, c + 108) * (awake ? 1 - ramp(f, go, go + 4) : 1), vt = ramp(f, last + 12, last + 32) * (awake ? 1 - ramp(f, go, go + 4) : 1);
   const foot = groundY(SPOT.pole) + 62, sx = STAGE.sunny[0], sy = STAGE.sunny[1] + sink * 112 - jerk * 46 - jump(40, 1), vs = STAGE.volcano;
   const pole = mix("#6d76a4", sky.shade, 0.2);
   return (
@@ -201,14 +203,17 @@ const Speech: React.FC<{ s: S }> = ({ s }) => {
         {/* the volcano, a size up, over the one that lives there */}
         <FarShore cam={cam}><g transform={`translate(700 700) rotate(${vt * -3}) scale(${vs * (1 + 0.03 * huge * vt)} ${vs * (1 - 0.07 * vt + 0.09 * huge * vt) + jump(0.12, 3)})`}><Sleeper k={volcano} air={huge} big={1.4}><VolcanoArt id="vz" light={L} t={f} mood={{ look: vl, smile: awake ? 0 : 0.5, open: awake ? 0.5 : 0, brow: awake ? 0.8 : volcano > 0.05 && volcano < 0.95 ? 0.4 : undefined, shut: volcano < 0.03 && !awake && blink(f, 4) }} /></Sleeper></g></FarShore>
         <HouseAgain L={L} on={0} />
+        {/* the wisps of the long pole, where the scene before had them */}
+        {e > 60 ? <g transform={`translate(${ATOP.x - TOP2.x / RODNEY.s} ${ATOP.y - TOP2.y / RODNEY.s}) scale(${1 / RODNEY.s})`}>{WISPS.map(([x, y, k], i) => <path key={i} transform={`translate(${x + f * 0.25 * k} ${y}) scale(${k})`} d="M -120 0 q 26 -44 74 -26 q 34 -40 78 -10 q 52 -18 66 36 Z" fill="#fff" opacity={0.75} />)}</g> : null}
         <g>
           <path d={`M ${rx - 9} ${ry + 90} L ${rx - 13} ${foot} H ${rx + 13} L ${rx + 9} ${ry + 90} Z`} fill="url(#Gpole)" /><path d={`M ${rx - 14} ${foot - 210} H ${rx + 14} M ${rx} ${foot - 90} H ${SPOT.shed - 146} M ${rx} ${foot - 190} H ${SPOT.shed - 146}`} stroke={pole} strokeWidth={10} strokeLinecap="round" />
+          {e > 2 ? Array.from({ length: Math.floor(e / 300) }, (_, i) => <path key={i} d={`M ${rx - 14} ${ry + 330 + i * 300} h 28`} stroke={pole} strokeWidth={13} strokeLinecap="round" />) : null}
           <path d={`M ${rx - 34} ${foot + 6} Q ${rx} ${foot - 22} ${rx + 34} ${foot + 6} Z`} fill={pole} />
         </g>
-        <g transform={`translate(${rx + 2} ${STAGE.bird})`}><path d="M -46 4 H 46" stroke="#767fae" strokeWidth={15} strokeLinecap="round" />
+        <g transform={`translate(${rx + 2} ${by})`}><path d="M -46 4 H 46" stroke="#767fae" strokeWidth={15} strokeLinecap="round" />
           <g transform={`translate(${-10 * bt} ${-3 - jump(26, 0)}) rotate(${-24 * bt - bird * 5 * (1 - bt)}) scale(${1.62 * (1 + 0.03 * quick * bs)} ${1.62 * (1 - 0.1 * bt + 0.09 * quick * bs)})`}><Sleeper k={bird}><Bird id="bird" light={L} look={bl} ajar={bt * (0.4 + quick)} shock={0.35 * during(f, b + 61, b + 80, 5) + (awake ? 0.9 * (1 - ramp(f, go + 14, go + 30)) : 0)} shut={bird < 0.03 && !awake && f < b && blink(f, 3)} /></Sleeper></g></g>
         <g transform={`translate(${rx} ${ry - jump(10, 0)})`}><g transform={`translate(0 ${104 + nod * 8 - proud * 8}) rotate(${tilt}) scale(${(1 + nod * 0.03) * (doubt ? 0.95 : 1)} ${(1 - nod * 0.06 + proud * 0.05) * (doubt ? 0.93 : 1)}) translate(0 -104)`}>
-          <RodneyArt id="ro" light={L} tie={-4 + nod * 9 + Math.sin(f / 9) * 3} mood={{ look, open: say, smile: doubt ? (pass ? -0.5 : 0.05) : 1, brow: doubt ? 1.1 : awake ? 0.6 : listen > 0.4 ? 0.8 : 0.35, shut: blink(f, 2) && say === 0 && (f < e || awake) }} />
+          <RodneyArt id="ro" light={L} tie={-4 + nod * 9 + Math.sin(f / 9) * 3} mood={{ look, open: say, smile: doubt ? (pass ? -0.5 : 0.05) : 1, brow: doubt ? 1.1 : awake ? 0.6 : listen > 0.4 ? 0.8 : 0.35, shut: blink(f, 2) && say === 0 && (f < last || awake) }} />
         </g></g>
         <Stand x={SPOT.rock - 40} foot={98} s={1.3} dy={80} w={150} rot={-7 * rt} sq={rt * 0.09 - deep * rt * 0.1} lift={jump(24, 1)}><Sleeper k={rock} air={deep}><RockArt id="r" light={L} mood={{ look: rl, smile: 0, open: awake ? 0.4 : 0, frown: true, brow: awake ? 0.7 : rock > 0.05 && rock < 0.95 ? 0.4 : undefined, shut: rock < 0.03 && !awake && blink(f, 5) }} /></Sleeper>{rt > 0.9 && !awake ? <g transform="translate(13 42)"><Snore r={22} air={deep} /></g> : null}</Stand>
         {/* each has their own size of Z */}
@@ -220,9 +225,9 @@ const Speech: React.FC<{ s: S }> = ({ s }) => {
         <Zzz f={f} from={d + 56} wake={d + 97} x={sx + 130} y={sy - 90} s={86} color="#ffd64f" edge="#a8601c" every={30} life={90} rise={150} drift={90} />
         <Zzz f={f} from={d + 188} wake={go} x={sx + 130} y={sy - 90} s={86} color="#ffd64f" edge="#a8601c" every={40} life={96} rise={210} drift={70} />
       </Layer>
-      <Layer cam={cam} depth={SHORE_DEPTH}><Zzz f={f} from={e + 30} wake={go} x={735} y={410} s={250} color="#ff9a7a" edge="#6b3158" every={400} life={260} rise={250} drift={70} /></Layer>
+      <Layer cam={cam} depth={SHORE_DEPTH}><Zzz f={f} from={last + 30} wake={go} x={735} y={410} s={250} color="#ff9a7a" edge="#6b3158" every={400} life={260} rise={250} drift={70} /></Layer>
       <Grain />
-      <Says by={{ rodney: { ...near(cam, rx, ry + 20, 0, 0), x: 1610, y: 262, max: 17 }, ...Object.fromEntries(["a1_09d", "a1_09e"].map((k) => [k, { ...near(cam, rx, ry + 20, 0, 0), x: 1900, y: 270, max: 14 }])), a1_10: { ...near(cam, rx, ry + 20, 0, 0), x: 1530, y: 300, size: 40 } }} />
+      <Says by={{ a1_09a: near(cam, rx, ry, 420, 26, 1, { max: 17 }), rodney: { ...near(cam, rx, ry + 20, 0, 0), x: 1610, y: 262, max: 17 }, ...Object.fromEntries(["a1_09d", "a1_09e"].map((k) => [k, { ...near(cam, rx, ry + 20, 0, 0), x: 1900, y: 270, max: 14 }])), a1_10: { ...near(cam, rx, ry + 20, 0, 0), x: 1530, y: 300, size: 40 } }} />
     </Svg>
   );
 };

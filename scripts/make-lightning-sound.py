@@ -153,12 +153,15 @@ def signature(gap, rise, roll, dur, soft):
     body = raw(6.2, dur - gap); x = np.arange(len(body)) / SR; tumble = 0.65 + 0.35 * np.sin(TAU * (1.9 * x + 0.35 * np.sin(TAU * 0.43 * x))); add(o, gap, norm(body) * smooth(x / 0.35) * tumble * np.exp(-x / (1.5 * roll)), 0.95)
     y = warm(o, 1.7) + 0.55 * norm(middle(warm(o, 2.6))) * np.sqrt(np.mean(o ** 2)) * np.minimum(1, np.abs(o) / (o.std() + 1e-9))
     return padded(y, lambda s: 1 / np.sqrt(1 + (s / (soft * 1.5)) ** 4))
-def crack():  # the first instant of the same thunder, played fast: the recording itself has nothing crisp in it
+def crack(note=False):  # the first instant of the same thunder, played fast: the recording itself has nothing crisp in it
     o = np.zeros(int(0.55 * SR)); src = padded(rec("nri-Thunder", 4.05, 6.5), between(90, 2600, 2))
     for k, g, f in ((4.2, 0.8, 0.035), (2.6, 0.9, 0.06), (1.5, 0.6, 0.1)): y = norm(resample(src, k))[:len(o)]; x = np.arange(len(y)) / SR; add(o, 0, y * smooth(x / 0.012) * np.exp(-x / f), g)
-    add(o, 0, beat(HIGH, 4.2, 0.5, 0.014, 0.09), 0.5); return room(o, 0.12)
+    # only his birth still has the note in it (Mike, 2026-12-23: at the pole there was "a bit of the old one" left)
+    if note: add(o, 0, beat(HIGH, 4.2, 0.5, 0.014, 0.09), 0.5)
+    else: clap = padded(rec("nri-Thunder", 4.15, 4.65), between(75, 3400, 2)); x = np.arange(len(clap)) / SR; add(o, 0, norm(clap) * smooth(x / 0.012) * np.exp(-x / 0.12), 0.8)
+    return room(o, 0.12)
 def birth():  # time has stopped: we get his attack, bitten off after a tenth of a second. What is left hanging is the bed "instant"
-    o = np.zeros(int(0.5 * SR)); x = t(0.105); a = crack()[:len(x)] / 4 + beat(HIGH, 4.2, 0.105, 0.014, 0.3)[:len(x)] / 4; a[-240:] *= np.linspace(1, 0, 240); add(o, 0, a); return o
+    o = np.zeros(int(0.5 * SR)); x = t(0.105); a = crack(True)[:len(x)] / 4 + beat(HIGH, 4.2, 0.105, 0.014, 0.3)[:len(x)] / 4; a[-240:] *= np.linspace(1, 0, 240); add(o, 0, a); return o
 def instant(n):  # his two notes, held still: hang() for ever
     x = np.arange(n) / SR; k = lambda f: round(f * n / SR) * SR / n
     return sum(g * np.sin(TAU * k(f) * x + i) * (1 + 0.25 * lfo(n, 2 + i % 3, i)) for i, (f, g) in enumerate(((220, 0.5), (329.63, 0.7), (330.9, 0.5), (440, 0.7), (659.3, 0.55), (880.6, 0.35))))

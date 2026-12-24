@@ -122,7 +122,7 @@ export const NARRATION: Record<string, NarrationClip> = {
   "rc_03_narrator": { file: "narration/lightning/rc_03_narrator.mp3", durationSeconds: 3.15 },
   "rc_04_narrator": { file: "narration/lightning/rc_04_narrator.mp3", durationSeconds: 2.475 },
   "rc_05_rodney": { file: "narration/lightning/rc_05_rodney.mp3", durationSeconds: 1.476 },
-  "rc_06_narrator": { file: "narration/lightning/rc_06_narrator.mp3", durationSeconds: 7.825 },
+  "rc_06_narrator": { file: "narration/lightning/rc_06_narrator.mp3", durationSeconds: 7.275 },
   "rc_12_ember": { file: "narration/lightning/rc_12_ember.mp3", durationSeconds: 1.548 },
   "rc_13_narrator": { file: "narration/lightning/rc_13_narrator.mp3", durationSeconds: 5.5 },
   "rc_14_narrator": { file: "narration/lightning/rc_14_narrator.mp3", durationSeconds: 9.625 },

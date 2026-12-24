@@ -1240,13 +1240,13 @@
     "durationSeconds": 3.15
   },
   "rc_17_boom": {
-    "hash": "81f6bf5fd0b6b107",
+    "hash": "5542970e67059ef0",
     "outFile": "rc_17_boom.mp3",
-    "durationSeconds": 2.592
+    "durationSeconds": 2.916
   },
   "rc_18_narrator": {
-    "hash": "0d435a97e4da3b6b",
+    "hash": "ba92f5d6617a0c58",
     "outFile": "rc_18_narrator.mp3",
-    "durationSeconds": 2.05
+    "durationSeconds": 1.875
   }
 }

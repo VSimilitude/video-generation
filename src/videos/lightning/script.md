@@ -86,7 +86,8 @@ RODNEY (a1_06): And when Flash comes, I am going to shake her hand.
 ROCK (a1_07): You have no hands.
 *All the way back up. He looks left, right, down the whole of himself. 2 s.*
 RODNEY (a1_08): I have noticed that.
-*He practises. The wide, with everybody in it (for this picture only the pole is shorter, and the bird and
+*He practises, and we slide down the pole with him while he talks: the pole gets shorter as we come down, and
+the garden comes up to meet us. The wide, with everybody in it (for this picture only the pole is shorter, and the bird and
 the volcano a size bigger, so the faces read on a phone). He is delighted and notices nothing. They fall asleep one by
 one, and the camera leans to each: lids heavy, a slow blink, a fight, gone. Asleep is a flat, heavy,
 drooping lid with lashes and an open mouth (`sleep.tsx`), and everybody has their own size of Z.*
@@ -269,7 +270,7 @@ The light runs back down to Rodney, his hand goes in. Her arms and then her step
 cloud. Drip goes back up. The rain runs up. (The last of it is in scene 9's own picture.)*
 
 ### 9. Real speed (place 1, the wide from scene 3)
-*Dead still, one second: two bars in the corner, one drop hanging right in front of us, one ting. Then time gets going:
+*Dead still, two seconds: two bars in the corner, one drop hanging right in front of us, one ting. Then time gets going:
 the drops start slowly and gather speed, for 0.8 s, up to full rain. A breath.*
 *The rain is rain. FLASH, cloud to Rodney, same bends, dead ends and all, six frames. Boom in the
 same frame, plum-sized and crisp. The kid's wave finishes.*
@@ -377,8 +378,8 @@ NARRATOR (rc_19): He can. He will.
 ## New end of the thunder episode (its rc_16 to rc_18)
 *Card: WHY DOES LIGHTNING ZIGZAG? Boom small on the horizon, looking after her.*
 NARRATOR (rc_16): Next time. Why does lightning zigzag?
-BOOM (rc_17): I would ask her. She always leaves.
-NARRATOR (rc_18): Then we will slow her down.
+BOOM (rc_17): I would ask her. But she always leaves.
+NARRATOR (rc_18): Leave that to me.
 
 ## Where each part came from (for the two-writer assessment)
 - **B (Fable):** the premise and the chain "one question", one long blink then the replay at

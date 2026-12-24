@@ -1143,11 +1143,11 @@ export default {
     rc_16_narrator: { text: "Next time. Why does lightning zigzag?", ...NARRATOR, speed: 0.9 },
     // From below the horizon, muffled — TRUE (the light on the moon is
     // his; the shape is where you are standing). Kokoro; caps legal.
-    rc_17_boom: { text: "I would ask her. She always leaves.", ...BOOM },
+    rc_17_boom: { text: "I would ask her. But she always leaves.", ...BOOM },
     // 0.92. The episode's last spoken line. Last picture: one more far,
     // silent flash out past the island. The kid at the window holds up
     // ten fingers anyway — and waves. The lit summit, the island, the
     // half moon. ---
-    rc_18_narrator: { text: "Then we will slow her down.", ...NARRATOR, speed: 0.92 },
+    rc_18_narrator: { text: "Leave that to me.", ...NARRATOR, speed: 0.92 },
   },
 };

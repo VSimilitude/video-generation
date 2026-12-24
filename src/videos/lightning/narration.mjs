@@ -143,8 +143,8 @@ export default {
     rc_03_narrator: n("And when it has cooled down, you can dig this up."),
     rc_04_narrator: n("Glass. In the shape of lightning."),
     rc_05_rodney: rodney("It has hands!", { emotion: "happy" }),
-    // spelled for the voice: fulgurite, FULL-gyuh-rite; the word itself is on the card
-    rc_06_narrator: n("It is called a full gyuh rite. Some museums have one. So you can go and look at lightning, and for once, it stays."),
+    // spelled for the voice: fulgurite, FULL-ger-ite (Mike, 2026-12-23); the word itself is on the card
+    rc_06_narrator: n("It is called a fullgurrite. Some museums have one. So you can go and look at lightning, and for once, it stays."),
     rc_12_ember: ember("I make glass, too!"),
     rc_13_narrator: n("She does. Some lava cools into shiny black glass. That is called obsidian."),
     rc_14_narrator: n("And you can make a tiny Flash yourself. On a dry day, rub your socks on the carpet, and reach for a doorknob. That little snap is a real spark."),

@@ -641,7 +641,7 @@ const NextTimeCard: React.FC<{ from: number; until: number; x: number; y: number
 const LAST_FLASH = { from: { x: 718, y: 424 }, to: { x: 738, y: 467 } } as const;
 
 const S26_BUBBLES: Record<string, string> = {
-  rc_17_boom: "I would ask her. She always leaves.",
+  rc_17_boom: "I would ask her. But she always leaves.",
 };
 
 const EndCardScene: SceneFC = ({ scene }) => {
