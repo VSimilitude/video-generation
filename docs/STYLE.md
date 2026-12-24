@@ -331,7 +331,8 @@ Approved by Mike on 2026-12-22 from the ep-7 stills. Episodes 1–6 keep the old
 - **The fun fact comes out of the episode's own story** (Mike, 2026-12-23), and there is no fixed
   way in. In lightning a character asks for it: she always leaves, so "Does she ever leave
   anything behind?" "Now here is the amazing part." (`AmazingPart` in `src/lib/cute/wow.tsx`,
-  ep 7) is allowed but not standard: Mike is unsure he likes it. "Take a guess" was tried and dropped ("the
+  ep 7) is out: Mike dislikes it, as if the rest was not amazing. On trial in tides: his own "Now here's
+  something amazing" with a small banner. "Take a guess" was tried and dropped ("the
   guessing lead-in, it's not very clear"). Then the fact one step at a time with the picture moving along,
   a reaction for the audience, and one thing a kid can go and do. Wind's Sahara scene is
   the model (Mike: it "really nailed that"). Put big numbers in a unit the episode has
