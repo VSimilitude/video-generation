@@ -143,7 +143,7 @@ export const SHIFT = 47;
 export const pulledPath = (p: Pulled, a: number, f: number, from = 0, to = 360) => {
   let d = "";
   for (let at = from; at <= to; at += 3) {
-    const q = (at * Math.PI) / 180, c = Math.cos(q), s = Math.sin(q), w = Math.sin(at * 0.21 + f / 9) * 1.6;
+    const q = (at * Math.PI) / 180, c = Math.cos(q), s = Math.sin(q), w = Math.sin(at * 0.20943 + f / 9) * 0.7;
     const k = c > 0 ? lerp(p.mid, p.near, soft(c, 0, 1)) : lerp(p.mid, p.far, soft(-c, 0, 1)), R = ringR(at, a) + w, r = SEA_BASE + w;
     d += `${d ? "L" : "M"} ${lerp(r * c, SHIFT + R * c, k).toFixed(1)} ${lerp(r * s, R * s, k).toFixed(1)} `;
   }
@@ -153,7 +153,7 @@ export const pulledPath = (p: Pulled, a: number, f: number, from = 0, to = 360) 
 export const SeaHalf: React.FC<{ side: 1 | -1; k: number; fill: string; foam: string; f: number }> = ({ side, k, fill, foam, f }) => {
   if (k <= 0.01) return null;
   const a = 90.8 * Math.min(1, k); let d = "";
-  for (let i = 0; i <= 40; i++) { const at = (side > 0 ? 0 : 180) - a + (i / 40) * a * 2, r = SEA_BASE + Math.sin(at * 0.21 + f / 9) * 1.6, q = (at * Math.PI) / 180; d += `${i ? "L" : "M"} ${(Math.cos(q) * r).toFixed(1)} ${(Math.sin(q) * r).toFixed(1)} `; }
+  for (let i = 0; i <= 40; i++) { const at = (side > 0 ? 0 : 180) - a + (i / 40) * a * 2, r = SEA_BASE + Math.sin(at * 0.20943 + f / 9) * 0.7, q = (at * Math.PI) / 180; d += `${i ? "L" : "M"} ${(Math.cos(q) * r).toFixed(1)} ${(Math.sin(q) * r).toFixed(1)} `; }
   return <g opacity={0.94}><path d={`${d} L 0 0 Z`} fill={fill} /><path d={d} stroke={foam} strokeWidth={7} strokeLinecap="round" fill="none" /></g>;
 };
 /** Her pull on something at (x, y): dots running towards her and a head. `size` 1 is the most. */
