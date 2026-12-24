@@ -9,7 +9,7 @@ bubbles, melts for every cut). Rules: "The look from ep 7 on" in `docs/STYLE.md`
 - Flash: `WarmBolt` as in panel 2 of `FlashCompare.tsx`; at the touch `BlazeBolt`, lit from Rodney up,
   only along the path that reached him. At real speed six frames, no face readable, one soft
   brightening of the sky, never a full white frame, never two within a second.
-- Lefty is her long left arm. The Zigs are small separate bolts for scene 6 only.
+- Lefty is her long left arm. Her other branches are small separate bolts for scene 6 only.
 - Puff: `PuffArt` with `cheeks={0} cheeky`. Inside the bolt they sit curled; only the light travels.
 - Plus is PINK (the stills still show gold), minus violet. Rodney's spark hand is small and pink.
 - Rodney: `RodneyArt`. The pole is very tall; the shed and bucket are at its foot, bucket outside.
@@ -51,7 +51,7 @@ Done: the reading is recorded and the level is set by line key in `engine.tsx` (
   his mouth shuts: copy `BoomMotion.tsx`, which Mike loves. `hush` for listening.
 - Puff is `PuffArt` with `cheeks={0} cheeky`. The Puffs inside the bolt are the big picture of the
   film: start from `PuffsTest.tsx`, with real Puffs in place of the balls.
-- "Take a guess" has no "amazing part" card. That is a trial Mike asked for, not an omission.
+- The fun fact is the glass she leaves in the sand (fulgurite). "Take a guess" was tried and dropped: Mike found the guessing lead-in unclear.
 - Scene 7: "over Rodney all this time" only holds while the top of the frame stays below y 390 in
   pole-top units.
 - No sound exists for the plink or the duck. If a joke needs one, make it with `scripts/make-sfx.py`.

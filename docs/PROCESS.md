@@ -34,6 +34,12 @@ the lightning episode; `src/videos/lightning/scripts/` is the worked example.
    shortlist three with three or four lines each, write `src/videos/<slug>/casting.json` and run
    `python3 scripts/casting-page.py` on it. He picks on his phone; the picks and notes are in
    `~/workarea/project-data/private-pages/state/casting/picks.json`. Never a video of voices.
+9. **Drafts for Mike go on the Mac's private page, never on gh-pages** (Mike, 2026-12-23):
+   `python3 scripts/draft-page.py <CompositionId> "<Title>" "what changed"` after a full render to
+   `out/<Id>.mp4`. Full quality over Tailscale; his notes, each with its time in the film, are in
+   `~/workarea/project-data/private-pages/state/drafts/<id, lowercase>.json`.
+   Read them with `python3 scripts/draft-notes.py <Id>`; when one is acted on, mark it with
+   `... done <seconds> "what was done"` and it dims on his page with that answer.
 
 ## 2. Scaffold
 
@@ -49,6 +55,11 @@ the lightning episode; `src/videos/lightning/scripts/` is the worked example.
   "kay-o-koh") — this is much cheaper before scenes exist.
 - If unsure about the voice, `--audition <slug>:<lineKey> <dir>` and pick by
   ear.
+
+- Then check every clip by machine, before building: `scripts/voice-check.py` (are the words
+  understood) and `scripts/voice-gaps.py` (a hole in the middle of a sentence; Mike caught
+  "I have noticed... that." by ear on 2026-12-23). Re-shoot with another `emotion` or `speed`.
+  The engine levels every line to the same loudness: quiet has to be done in the cut.
 
 ## 4. Build scenes
 

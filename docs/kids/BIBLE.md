@@ -684,7 +684,10 @@ property of light. Line counts below are the ep-3 revision-2 cast table
   volume only).
 
 ### Flash
-- **Casting, locked: NONE, EVER.** The lightning, she/her — **a silent
+- **EXCEPTION, once (Mike, 2026-12-23): she speaks in `FlashQuestion`**, in time slowed down, MiniMax
+  `English_captivating_female1` at 1.18. At real speed she is still silent and gone in six frames.
+  Look from now on: the thick bolt with arms (`WarmBolt`, `BlazeBolt` in `src/videos/lightning/cast.tsx`).
+- **Casting otherwise, locked: NONE.** The lightning, she/her — **a silent
   constant** (world rule 4). Blue-white zig, the same body every time
   (Violet's same-blob law), on screen **≤6 frames per appearance**, gone
   before anyone finishes a sentence. Introduced by name once (`a1_46`,
@@ -992,7 +995,10 @@ what a script may not break.
 7. **The volcano rule** (ledger, above) binds every coastal scene in every
    episode — since ep 5: awake, continuously visible, summit lit, Ember's
    island beside him; speech rare and at the reservation casting only.
-8. **One roll-call variant per episode, fired twice** (series signature;
+8. **[Relaxed by Mike, 2026-12-23: "Let's be more original with the role calls. They're feeling
+   repetitive." The name-list greeting ("Hi, X! Hi, Xy! Hi, other X! Hi, X the third!") is retired until
+   he or the kids ask for it. A crowd still gets a joke of its own, fired twice if it earns it, but a new
+   kind each time: in lightning, every branch thinks she is the leader.]** One roll-call variant per episode, fired twice (series signature;
    shape is fixed).
 9. **Measured comedy standard** (`docs/roles/audience.md`): a kid-graded
    laugh every ≤25–30s; track the MAX gap (≤50s), on spoken lines, against
@@ -1035,12 +1041,13 @@ what a script may not break.
     the kid can go and look up. The Narrator states it plainly; awe is held
     in silence before any button. A fact about the viewer ("your bath",
     "your next breath") is a fine second beat but does not discharge the
-    rule on its own. House opener: "Now here is the amazing part." (eps 2,
-    3). CYOA shorts are exempt. Ledger: ep 1 dinosaur puddle; ep 2
+    rule on its own. "Now here is the amazing part." (eps 2, 3, 7) is no longer the house
+    opener: the fact comes out of the story (Mike, 2026-12-23; STYLE). CYOA shorts are exempt. Ledger: ep 1 dinosaur puddle; ep 2
     Sahara→Amazon; ep 3 black midday sky on the Moon; ep 4 oxygen in your
     next breath + tree mass from air; ep 5 ground-up mountains + the K
     island; ep 6 lightning ≈5× hotter than the Sun's surface + Lake
-    Maracaibo. All six comply — no retrofit.
+    Maracaibo; ep 7 moonwalkers + moon rock; lightning: fulgurites, the
+    glass lightning leaves in sand. All comply — no retrofit.
 18. **Aim for one myth-bust per episode** (Math via Mike, 2026-10-18). The
     MYTH stamp (born ep 1 Sc 14 "clouds are not pillows"; fired twice in
     ep 3 Sc 15–16 "it is not the sea" / "show us the paint") is a house
@@ -1080,6 +1087,22 @@ with the island and spoke once; Blue's payoff FIRED (PROVISIONAL).
 (Puff), wrong-about-self (Ray), ambition-from-one-spot (Pip),
 impatience-vs-slow (Ember), **on-time-vs-far / "far is a ruler" (Boom)**;
 nor a talking hero with a silent partner (Boom/Flash spent it).
+
+**LIGHTNING — SHIPPED 2026-12-23.** "One Question for Flash" (`FlashQuestion`, 10:39), made after ep 7 and
+watched between ep 6 and ep 7. Design of record: `src/videos/lightning/script.md` + `narration.mjs`. Mike: "Boom
+that's it. Ship it". The kids' verdict is still to come. Watching order: volcano, thunder, lightning, moon,
+tides, ocean. Ep 6's end card now leads here ("But she always leaves." / "Leave that to me.").
+- **Rodney** (new): the lightning rod on the shed, bow tie, MiniMax `English_Gentle-voiced_man`, 1.0. Polite, proud
+  of a bucket, and a plus. Slow talker; Flash is a fast one and a minus (Mike likes that). Want, granted: a handshake.
+- **Lefty**: Flash's left arm. Only goes left. He is the one who gets there.
+- **Boom**: `BoomArt` shape "both", a wavy edge when loud, smooth and still when he listens. His question ("Do you ever hear me?")
+  is answered: only when she comes back down the same way. "She heard me."
+- **Puff**: `PuffArt`, `cheeks={0} cheeky`. **Ember**: `EmberArt`. The set for ep 7 on is in the lightning and moon folders.
+- **Words:** crackle in two kinds, plus and minus. No electrons, circuits or batteries: kept for a possible more advanced
+  spin-off series. Lightning is made of air so hot that it glows; never "fire".
+- **Myth:** never strikes twice (BUSTED, Empire State Building). **Fun fact:** fulgurites. **Real footage** is allowed when the true thing is
+  hard to believe (credit on screen and on the end card).
+- **Arc spent:** asking a question for somebody who cannot; the one-blink episode in slow time.
 
 **Ep 7 tease = "WHY DOES THE MOON CHANGE SHAPE?" — PROVISIONAL (showrunner
 call, decision-log TOP; Mike has NOT ruled).** The ep-6 end card already

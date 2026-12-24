@@ -29,3 +29,4 @@ tmp/
 
 # Review stills and other throwaway output
 scratchpad/
+__pycache__/

@@ -1235,18 +1235,18 @@
     "durationSeconds": 5.65
   },
   "rc_16_narrator": {
-    "hash": "54de0ac7197ae0c9",
+    "hash": "25c6c297b2a4740c",
     "outFile": "rc_16_narrator.mp3",
-    "durationSeconds": 3.225
+    "durationSeconds": 3.15
   },
-  "rc_17_sunny": {
-    "hash": "ef27a0f4d200f473",
-    "outFile": "rc_17_sunny.mp3",
-    "durationSeconds": 1.85
+  "rc_17_boom": {
+    "hash": "5542970e67059ef0",
+    "outFile": "rc_17_boom.mp3",
+    "durationSeconds": 2.916
   },
   "rc_18_narrator": {
-    "hash": "dc83f482299f94cc",
+    "hash": "ba92f5d6617a0c58",
     "outFile": "rc_18_narrator.mp3",
-    "durationSeconds": 1.95
+    "durationSeconds": 1.875
   }
 }
