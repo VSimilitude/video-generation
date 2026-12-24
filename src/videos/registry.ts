@@ -92,6 +92,13 @@ import {
   HEIGHT as FLASH_QUESTION_HEIGHT,
 } from "./lightning/Video";
 import {
+  HundredthBallVideo,
+  timeline as hundredthBallTimeline,
+  FPS as HUNDREDTH_BALL_FPS,
+  WIDTH as HUNDREDTH_BALL_WIDTH,
+  HEIGHT as HUNDREDTH_BALL_HEIGHT,
+} from "./tides/Video";
+import {
   KidDemoVideo,
   timeline as kidDemoTimeline,
   FPS as KID_DEMO_FPS,
@@ -351,6 +358,18 @@ export const VIDEOS: VideoEntry[] = [
     width: MOON_WIDTH,
     height: MOON_HEIGHT,
     durationInFrames: missingMoonTimeline().durationInFrames,
+  },
+  {
+    id: "HundredthBall",
+    title: "Nipper and the Hundredth Ball",
+    description:
+      "Nipper, a crab as big as your thumbnail, wants a hundred sand balls in one line. He gets to ninety-nine, and the sea comes in. Why does it do that? A Little Big World episode after the moon.",
+    component: HundredthBallVideo,
+    fps: HUNDREDTH_BALL_FPS,
+    width: HUNDREDTH_BALL_WIDTH,
+    height: HUNDREDTH_BALL_HEIGHT,
+    durationInFrames: hundredthBallTimeline().durationInFrames,
+    hidden: true,
   },
   {
     id: "DripChooses",
