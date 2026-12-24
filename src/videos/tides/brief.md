@@ -35,6 +35,7 @@ Pick what the story can carry. 1 to 4 are the lesson; 5 to 8 are for Math, and a
 showed that: a gift).
 
 ## Fun fact, in the trial format "Take a guess" (see `src/videos/lightning/brief.md`)
+**Superseded 2026-12-23:** the guessing is dropped; see "The way into the fun fact" in `script.md`.
 Question, two seconds, two or three guesses with Rock's "Four.", the answer plainly, the number again
 in a unit this episode has made funny, one button, one thing to go and do. No "amazing part" line.
 Mike has not ruled on the format yet, so keep it in one separate scene. Pick one:

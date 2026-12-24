@@ -1,4 +1,4 @@
-# "Nipper and the Hundredth Ball" (merged script, version 2, after its writer's review)
+# "Nipper and the Hundredth Ball" (merged script, version 3: the fun fact has a new way in)
 
 Mike picked draft B's premise, 2026-12-23, and singled out "I'm the tide!" and "Righto." From draft A:
 the walk to the beach, "Who did that?" / "I did.", the horseshoe crabs, Rock on holiday. Faults listed in
@@ -227,33 +227,35 @@ NIPPER (a3_32): Righto. One. [co_09]
 
 ## Recap
 
-### 11. Take a guess (place 1, then place 3)
-*A round brown shell with a long spike of a tail walks into the picture, straight past Rock, and out.*
-NARRATOR (rc_01): Horseshoe crabs wait for the biggest tides as well. How long have there been horseshoe crabs? Take a guess.
-*2 s held. Nobody moves.*
-DRIP (rc_02): A thousand years!
-NIPPER (rc_03): Since lunch?
-ROCK (rc_04): Four.
-NARRATOR (rc_05): More than four hundred million years.
-*2.5 s. The bay. The sea is right up the sand, under a full moon, and out of it comes one shell. Then ten. Then as far
-as you can see.*
-ROCK (rc_06): So close.
-NARRATOR (rc_07): They were here long before the first dinosaur. And on the highest tides of May and June, they climb out of the sea to lay their eggs in the sand.
-NARRATOR (rc_08): The biggest crowd in the world comes to Delaware Bay, between New Jersey and Delaware.
-NIPPER (rc_09): Have any of them done a hundred?
+### 11. The other end of the tide (place 1, same evening, then place 3)
+*A round brown shell with a long spike of a tail walks up out of the edge of the sea. Straight past Nipper, straight
+past Rock, all the way across, and out. She is enormous next to him, and in no hurry. Everybody's eyes go with her. 2 s.*
+NIPPER (rc_01): Oi. Who was that?
+NARRATOR (rc_02): That was a horseshoe crab. Nipper waits for the sea to go all the way out. She waits for it to come all the way in.
+*A small banner swings down over the picture, with a chime. The beach stays where it is, and goes on moving.*
+NARRATOR (rc_03): Now here's something amazing.
+*1 s, and the banner is pulled up again.*
+NARRATOR (rc_04): There have been horseshoe crabs for more than four hundred million years. They were here long before the first dinosaur.
+*2.5 s held. VISUAL JOKE. She walks through again. A good while after her, out of breath, comes one small dinosaur.*
+ROCK (rc_05): That is a lot of ten thousand years.
+NARRATOR (rc_06): And on the highest tides of May and June, they climb out of the sea to lay their eggs in the sand.
+*The bay. The sea is right up the sand, under a full moon, and out of it comes one shell. Then ten. Then as far as you
+can see. 2.5 s.*
+NARRATOR (rc_07): The biggest crowd in the world comes to Delaware Bay, between New Jersey and Delaware.
+NIPPER (rc_08): Have any of them done a hundred?
 
 ### 12. The stone, and the edge (place 1, then place 4)
-NARRATOR (rc_10): Next time you are by the sea, put a stone at the edge of the water. Come back in an hour, and see where the edge is now. Real beaches run early or late, because the land gets in the way.
-ROCK (rc_11): Not me. I am on holiday.
+NARRATOR (rc_09): Next time you are by the sea, put a stone at the edge of the water. Come back in an hour, and see where the edge is now. Real beaches run early or late, because the land gets in the way.
+ROCK (rc_10): Not me. I am on holiday.
 *The lowest tide. The camera goes out along the empty sand, past the last of it, to a wide black rocky lip. Drip is on it,
 looking over.*
-DRIP (rc_12): Nipper. The bottom keeps going.
+DRIP (rc_11): Nipper. The bottom keeps going.
 *Over the lip and down. Green, blue, dark blue.*
 *End card: WHAT IS AT THE BOTTOM OF THE SEA?*
-NARRATOR (rc_13): Next time. What is at the bottom of the sea?
-SUNNY (rc_14): Not me! My light has never been down there!
+NARRATOR (rc_12): Next time. What is at the bottom of the sea?
+SUNNY (rc_13): Not me! My light has never been down there!
 *Down again, into the black. 2 s. Very far below, one small blue light blinks. And blinks.*
-NARRATOR (rc_15): Then whose light is that?
+NARRATOR (rc_14): Then whose light is that?
 
 ---
 
@@ -261,7 +263,7 @@ NARRATOR (rc_15): Then whose light is that?
 - **B (Fable):** Nipper, the hundred, "I'm the tide!", "Righto. One.", the waves, the plughole, "Pull me, then.",
   "going along", the flag and window, stacked piles, reading the sea, "I am all here.", "That is MY line!".
 - **A (Opus):** the walk to the beach and the far pile told with it, "Who did that?" / "I did.", the straight-through
-  camera, Rock on holiday, the horseshoe crabs, "So close.", the edge and the blue light.
+  camera, Rock on holiday, the horseshoe crabs, the edge and the blue light.
 - **New in the merge:** the shrinking and growing count (the real tide table as the plot), his sensible wrong theory,
   the black sand as Drip's present, the last "Righto. One." as the happy end, "Have any of them done a hundred?"
 - **Banked:** Barnaby and Keith the barnacles, for another episode.
@@ -272,6 +274,13 @@ moonrise in scene 2, the spade as a gauge, which pile hit him, why a bucket does
 real beaches, Sunny's morning, the glow through the sand, the split present, the held ball, "Now me.", "more than
 four hundred million". Kept against advice: "Righto. A hundred and one.", because Mike loves the word; and Rock's
 "I am on holiday." Moving the waves after the myth was not taken: they introduce Drip as the big slow one.
+
+## The way into the fun fact (version 3, Mike, 2026-12-23)
+"Take a guess" is out (not clear). His line, on trial here: **"Now here's something amazing."** with a small banner. The
+old "Now here is the amazing part." implied that the rest was not amazing. The fact still comes out of the story: Nipper
+asks who that was, and she wants the other end of the same tide. "Ten thousand years" is Rock's number for anything
+old (ep 5); four hundred million is forty thousand of them. Do not say that they have laid eggs on beaches for that
+long: only that there have been horseshoe crabs.
 
 ## To check
 - Sand bubbler crabs: thumbnail-sized, feed when the sea is out, leave balls of cleaned sand.
