@@ -11,6 +11,9 @@ const INK = "#2b2440";
 /** The feet of whoever stands just in front of the line. */
 export const FEET = 993;
 
+/** How far v is from a to b, eased, 0..1. (`ramp` counts frames and never takes less than one.) */
+export const part = (v: number, a: number, b: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+
 // --- the sky, in screen pixels ----------------------------------------------
 /** Screen height of the horizon under this camera. */
 export const hz = (cam: Cam) => 540 + (HORIZON - cam.y) * cam.z;
@@ -92,14 +95,14 @@ export const Pinch: React.FC<{ s?: number }> = ({ s = 1 }) => (s <= 0.01 ? null 
  * The kit's Drip lets her arms hang, so those are masked away and two others drawn.
  */
 export const CarryDrip: React.FC<{ id?: string; f: number; edge: number; sky: Sky; mood?: Mood; out?: number; heap?: number; s?: number }> = ({ id = "d", f, edge, sky, mood, out = 0, heap = 1, s = 1.15 }) => {
-  const [x, y] = dripAt(edge), b = Math.sin(f / 17) * 6, hx = -out * 150, hy = 78 - out * 38, put = `translate(${x} ${y + b}) scale(${s})`;
+  const [x, y] = dripAt(edge), b = Math.sin(f / 17) * 6, hx = -out * 150, hy = 98 - out * 46, put = `translate(${x} ${y + b}) scale(${s})`;
   return (
     <g>
       <mask id={`${id}arms`} maskUnits="userSpaceOnUse" x={x - 900} y={y - 900} width={1800} height={1800}><rect x={x - 900} y={y - 900} width={1800} height={1800} fill="#fff" /><g transform={put}><path d="M -86 34 q -30 14 -36 40 M 86 34 q 30 14 36 40" stroke="#000" strokeWidth={32} strokeLinecap="round" fill="none" /><path d="M 22 -142 C 26 -96 112 -52 112 22 C 112 84 62 120 0 120 C -62 120 -112 84 -112 22 C -112 -40 -26 -78 22 -142 Z" fill="#fff" /></g></mask>
       <g mask={`url(#${id}arms)`}><TideDrip id={id} f={f} edge={edge} sky={sky} mood={mood} s={s} /></g>
       <g transform={put}>
         <path d={`M -92 42 Q ${-96 + hx * 0.4} ${84 - out * 20} ${hx - 34} ${hy + 6} M 92 42 Q ${92 + hx * 0.3} ${98} ${hx + 34} ${hy + 8}`} stroke="#2f98cb" strokeWidth={23} strokeLinecap="round" fill="none" />
-        <g transform={`translate(${hx} ${hy - 8})`}><Pinch s={heap * 1.05} /></g>
+        <g transform={`translate(${hx} ${hy - 8})`}><Pinch s={heap * 0.92} /></g>
         <path d={`M ${hx - 40} ${hy + 4} q 16 16 34 8 M ${hx + 40} ${hy + 4} q -16 16 -34 8`} stroke="#35a5d8" strokeWidth={22} strokeLinecap="round" fill="none" />
       </g>
     </g>
@@ -112,17 +115,19 @@ export const ShellSeat: React.FC = () => (
 );
 
 // --- the two rings ---------------------------------------------------------------
-const PULL = { moon: 0.19, sunny: 0.12 };
+// 1/r² = 1 - pull · cos 2θ is an ellipse, and pulls written like that simply add up: so the sum of hers and his is an ellipse
+// too. `keep` holds the area: the sea changes shape and never changes amount.
+const PULL = { moon: 0.35, sunny: 0.2 };
 const at2 = (deg: number, dir: number) => Math.cos(((deg - dir) * Math.PI) / 90);
-/** Height of the sea at `deg`: her piles towards `dm`, and `k` (0..1) of his towards `ds`, added up. */
-export const seaR = (deg: number, dm: number, ds: number, k: number) => 208 * (1 + PULL.moon * at2(deg, dm) + PULL.sunny * k * at2(deg, ds));
+/** Height of the sea at `deg`: her pull towards `dm`, and `k` (0..1) of his towards `ds`, added up. */
+export const seaR = (deg: number, dm: number, ds: number, k: number, m = PULL.moon) => { const q = PULL.sunny * k, keep = 1 - (m * m + q * q + 2 * m * q * at2(dm, ds)); return (208 * Math.pow(keep, 0.25)) / Math.sqrt(1 - m * at2(deg, dm) - q * at2(deg, ds)); };
 const loop = (r: (deg: number) => number, f: number) => { let d = ""; for (let i = 0; i < 120; i++) { const q = (i * 3 * Math.PI) / 180, R = r(i * 3) + Math.sin(i * 0.63 + f / 9) * 1.5; d += `${i ? "L" : "M"} ${(Math.cos(q) * R).toFixed(1)} ${(Math.sin(q) * R).toFixed(1)} `; } return `${d}Z`; };
 /**
  * The world, her ring of sea and his. `own` 0..1 shows his ring by itself, in gold, laid across hers; `k` adds his piles to
  * hers for real; `gold` 0..1 keeps the part he added gold. Same two numbers in both, so nothing is drawn by eye.
  */
 export const TwoRings: React.FC<{ f: number; dm: number; ds: number; own: number; k: number; gold: number; turn: number }> = ({ f, dm, ds, own, k, gold, turn }) => {
-  const sum = (d: number) => seaR(d, dm, ds, k), hers = (d: number) => seaR(d, dm, ds, 0), his = (d: number) => 208 * (1 + PULL.sunny * 1.15 * at2(d, ds));
+  const sum = (d: number) => seaR(d, dm, ds, k), hers = (d: number) => seaR(d, dm, ds, 0), his = (d: number) => seaR(d, dm, ds, 1.3, 0);
   return (
     <g>
       <path d={loop(sum, f)} fill="#4fb4e6" opacity={0.95} />
@@ -136,3 +141,13 @@ export const TwoRings: React.FC<{ f: number; dm: number; ds: number; own: number
 };
 /** A fat little arrow at the origin, pointing right, that arrives with a pop. */
 export const Arrow: React.FC<{ f: number; at: number; out: number; x: number; y: number; rot: number; color?: string }> = ({ f, at, out, x, y, rot, color = "#ffd45e" }) => { const k = pop(f, at, 14) * (f < out ? 1 : Math.max(0, 1 - (f - out) / 8)); return k <= 0.01 ? null : <g transform={`translate(${x} ${y}) rotate(${rot}) translate(${Math.sin(f / 4) * 8} 0) scale(${k})`}><path d="M -46 -15 H 4 V -36 L 48 0 L 4 36 V 15 H -46 Z" fill={color} stroke="#2b2558" strokeWidth={6} strokeLinejoin="round" /></g>; };
+
+/** A small wind wave that runs in over the top of whoever is at (x, y), and falls flat on the sand behind. `k` 0..1. */
+export const Breaker: React.FC<{ k: number; x: number; y: number; s?: number; fill?: string }> = ({ k, x, y, s = 1, fill = "#a9b4ea" }) => { if (k <= 0 || k >= 1) return null; const fall = Math.min(1, Math.max(0, (k - 0.6) / 0.32)), up = Math.sin(Math.min(1, k * 1.7) * Math.PI * 0.5); return (
+  <g transform={`translate(${x + (330 - k * 660) * s} ${y + 60 * fall}) scale(${s * (1 + fall * 0.5)} ${s * up * (1 - fall * 0.9)}) translate(0 -120)`} opacity={Math.min(1, k * 6) * (1 - Math.max(0, (k - 0.86) / 0.14))}>
+    <path d="M 210 124 C 170 -20 80 -130 -50 -120 C -120 -112 -150 -70 -130 -40 C -104 -66 -66 -62 -56 -30 C -44 10 -90 70 -170 124 Q 20 146 210 124 Z" fill={fill} /><path d="M 60 -96 C -10 -140 -110 -120 -132 -46 M -20 -40 q 30 40 10 90 M -168 122 Q 20 144 206 122" stroke="#fffaf0" strokeWidth={14} strokeLinecap="round" fill="none" />
+  </g>); };
+/** The line of a hundred seen from so far off that the set's own balls are dots: a little bigger, with an edge. */
+export const FarLine: React.FC<{ n: number; xOf: (n: number) => number; y: number; k: number; black?: boolean }> = ({ n, xOf, y, k, black }) => (k <= 0.01 ? null : <g opacity={k}>{Array.from({ length: n }, (_, i) => <circle key={i} cx={xOf(i + 1)} cy={y} r={22} fill="#ffedc0" stroke="#9c7550" strokeWidth={5} />)}{black ? <circle cx={xOf(n + 1) + 8} cy={y} r={32} fill="#241d33" stroke="#fff6d8" strokeWidth={6} /> : null}</g>);
+/** Somebody is at home on the island: a glow, and a spark or two. At the island's place on the screen. */
+export const Hearth: React.FC<{ f: number; cam: Cam; k: number }> = ({ f, cam, k }) => { if (k <= 0.01) return null; const x = 1085 + (cam.x - (960 + (cam.x - 960) * 0.1)); return <g opacity={k} transform={`translate(${x} ${HORIZON - 38})`}><circle r={70} fill="url(#Lglow)" />{[0, 1, 2, 3].map((i) => { const t = (f / 40 + i / 4) % 1; return <circle key={i} cx={(i - 1.5) * 16 + Math.sin(t * 6 + i) * 6} cy={-10 - t * 70} r={7 * (1 - t * 0.6)} fill="#ffb24a" opacity={1 - t} />; })}</g>; };
