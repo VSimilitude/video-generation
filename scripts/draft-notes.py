@@ -3,7 +3,8 @@
   python3 scripts/draft-notes.py <CompositionId> done <seconds> "what was done"     seconds as listed
 Marks are kept beside the notes, never inside them: his page writes the notes file whole."""
 import json, os, pathlib, sys
-d = pathlib.Path.home() / "workarea/project-data/private-pages/state/drafts"; k = sys.argv[1].lower()
+d = pathlib.Path.home() / "workarea/project-data/private-pages/state/drafts"; cuts = json.loads((d.parent.parent / "sites/drafts/drafts.json").read_text())
+k = cuts[sys.argv[1]]["file"].removesuffix(".mp4").lower()  # the notes of the cut that is up now
 read = lambda p: json.loads(p.read_text()) if p.exists() else {}
 notes, marks = read(d / f"{k}.json").get("notes", []), read(d / f"{k}-done.json")
 key = lambda at: str(int(at)) if float(at) == int(at) else str(at)  # as the page writes the number
