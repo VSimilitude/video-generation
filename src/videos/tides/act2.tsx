@@ -2,14 +2,12 @@ import React from "react";
 import { Audio, Sequence, staticFile } from "remotion";
 import { DripArt, type Mood } from "../../lib/cute/cast";
 import { Grain } from "../../lib/cute/lawn";
-import { blink, Bubble, FONT, Layer, lightOf, mixSky, pop, ramp, SKIES, toScreen, track, type Cam, type Sky } from "../../lib/cute/stage";
+import { blink, Bubble, FONT, lightOf, mixSky, pop, ramp, SKIES, toScreen, track, type Cam, type Sky } from "../../lib/cute/stage";
 import { clamp01, soft, Cast, Crab, DOWN, Halo, HatRock, lerp, Mound, Pull, pulledPath, SeaHalf, Seaweed, SeaLetter, seaAt, SHIFT, ShellHat, skyAt, Through, Twinkle, WalkKid, WalkLegs, WalkWagon, type Pt } from "./act2props";
 import { hold, Says, useS, type S, type SceneDef } from "./engine";
 import { MOUTHS } from "./mouths";
-import { ballX, bump, darkOf, during, EDGE, eyes, Flag, LINE, live, MoonArt, near, ringPath, ringR, RoundWindow, Shore, Space, STRETCH, SunnyArt, Svg, TideDrip, wobble, World, WORLD_R } from "./sets";
+import { ballX, bump, darkOf, during, eyes, Flag, LINE, live, MoonArt, near, ringPath, RoundWindow, Shore, Space, STRETCH, SunnyArt, Svg, TideDrip, wobble, World, WORLD_R } from "./sets";
 import { SandBall } from "./cast";
-
-// ACT 2 STATE: round 2 of the contact sheets (out/sheet.mjs makes them); next: round 3, full size stills.
 
 /** Rock and Nipper after the sea has been: everybody stands where they stand when the camera goes down. */
 const HOME: Cam = { x: 310, y: 880, z: 1.6 };
@@ -146,7 +144,7 @@ const BeachLive: React.FC<{ s: S; f: number; turn: number; k: number; open: numb
   return (
     <RoundWindow id="bl" {...WINDOW_LOW} k={k} zoom={0.62} cx={960} cy={540}>
       <Shore id="BL" f={f} cam={{ x: 640, y: 812, z: 1 }} sky={sky} edge={edge} wet={edge - (rising ? 60 : 330)} balls={still ? 0 : rising ? 9 : Math.max(0, Math.floor((x - 60 - 400) / 46) + 1)}
-        inSky={<><g transform={`translate(1010 ${400 + (1 - midnight) * 120}) scale(.95)`} opacity={midnight}><MoonArt id="wm" phase={0.07} {...darkOf(sky)} mood={{ look: [0, 0.8] }} /></g><g transform={`translate(1010 ${400 + (1 - noon) * 120}) scale(.52)`} opacity={noon}><SunnyArt id="ws" t={f} mood={{ open: 0 }} /></g></>}>
+        inSky={<><g transform={`translate(1010 ${400 + (1 - midnight) * 360}) scale(.95)`}><MoonArt id="wm" phase={0.07} {...darkOf(sky)} mood={{ look: [0, 0.8] }} /></g><g transform={`translate(1010 ${400 + (1 - noon) * 360}) scale(.52)`}><SunnyArt id="ws" t={f} mood={{ open: 0 }} /></g></>}>
         <TideDrip id="wd" f={f} edge={edge + 20} sky={sky} up={soft(h, 0.5, 0.9)} wave={h > 0.8 ? f / 4 : 0} mood={{ open: h > 0.8 ? 0.5 : 0, look: [-0.6, 0.2] }} s={0.95} />
         <Cast x={x} y={LINE + 66} w={90} tall={0} sun={0} />
         <Crab id="nl" light={L} x={x} s={0.95} t={f / 30} walk={moving ? 1 : 0} lift={bump(f, s.beat("in1"), 10) * 24 + bump(f, s.beat("in2"), 10) * 24} rot={moving ? (rising ? -5 : 5) : 0}
@@ -247,7 +245,7 @@ const Scene6: React.FC = () => {
       {f >= fz && f < sum + 6 ? <g><rect width={1920} height={1080} fill="#fff" opacity={0.75 * (1 - ramp(f, fz, fz + 8))} /><g opacity={1 - ramp(f, sum - 2, sum + 6)}><path fillRule="evenodd" d="M 0 0 H 1920 V 1080 H 0 Z M 46 46 V 1034 H 1874 V 46 Z" fill="#fffaf0" /><g transform="translate(112 112)" fill="#fffaf0"><rect x={0} y={0} width={20} height={62} rx={8} /><rect x={34} y={0} width={20} height={62} rx={8} /></g></g></g> : null}
       <Grain />
       <Says by={{ rock: { x: wagX + 240, y: 210, tx: wagX, ty: 545 }, drip: { x: 330, y: 190, tx: dripX + 10, ty: cy - 60 } }} />
-      {CALLS.map(([, b, t], i) => <Bubble key={b} text={t} x={i % 2 ? 420 : 300} y={380} tx={WINDOW_LOW.x + (lerp(LOW, HIGH, seaAt(turn, A)) - 165 - 640) * 0.62} ty={WINDOW_LOW.y + 20} from={s.beat(b)} to={s.beat(b) + 46} size={72} fill={i % 2 ? "#f7e2b4" : "#d5f1ff"} />)}
+      {CALLS.map(([, b, t], i) => <Bubble key={b} text={t} x={i % 2 ? 420 : 300} y={380} tx={WINDOW_LOW.x + (lerp(LOW, HIGH, seaAt(turn, A)) - 165 - 640) * 0.62} ty={WINDOW_LOW.y + 20} from={s.beat(b)} to={s.beat(b) + 32} size={72} fill={i % 2 ? "#f7e2b4" : "#d5f1ff"} />)}
       {CALLS.map(([from, b]) => <Sequence key={b} from={s.beat(b)} durationInFrames={17} layout="none"><Audio src={staticFile("narration/tides/a2_19_nipper.mp3")} startFrom={from} volume={0.8} /></Sequence>)}
     </Svg>
   );
@@ -270,7 +268,7 @@ const Badge: React.FC<React.PropsWithChildren<{ id: string; k: number; from: Pt;
 /** From a pile to the thin part: about six hours. */
 const Sixes: React.FC<{ k: number; z: number }> = ({ k, z }) => {
   const r = 300 * z, q = (a: number): Pt => [TURN.x + Math.cos((a * Math.PI) / 180) * r, TURN.y + Math.sin((a * Math.PI) / 180) * r * 0.94];
-  return <g opacity={k}>{[45, 135, 225, 315].map((a, i) => { const [x0, y0] = q(a + 28), [x1, y1] = q(a - 28), [x, y] = q(a); return <g key={a}><path d={`M ${x0} ${y0} Q ${TURN.x + (x - TURN.x) * 1.09} ${TURN.y + (y - TURN.y) * 1.09} ${x1} ${y1}`} stroke="#fff0c4" strokeWidth={7} strokeLinecap="round" strokeDasharray="1 17" fill="none" /><g transform={`translate(${TURN.x + (x - TURN.x) * 1.2} ${TURN.y + (y - TURN.y) * 1.14}) scale(${pop(k * 20, i * 2, 12)})`}><text textAnchor="middle" y={14} fontFamily={FONT} fontWeight={700} fontSize={46} fill="#fff6d8" stroke="#2b2558" strokeWidth={9} paintOrder="stroke" strokeLinejoin="round">6 hours</text></g></g>; })}</g>;
+  return <g opacity={k}>{[45, 135, 225, 315].map((a, i) => { const [x0, y0] = q(a + 28), [x1, y1] = q(a - 28), [x, y] = q(a); return <g key={a}><path d={`M ${x0} ${y0} Q ${TURN.x + (x - TURN.x) * 1.09} ${TURN.y + (y - TURN.y) * 1.09} ${x1} ${y1}`} stroke="#fff0c4" strokeWidth={7} strokeLinecap="round" strokeDasharray="1 17" fill="none" /><g transform={`translate(${TURN.x + (x - TURN.x) * 1.17} ${TURN.y + (y - TURN.y) * 1.2}) scale(${pop(k * 20, i * 2, 12)})`}><text textAnchor="middle" y={18} fontFamily={FONT} fontWeight={700} fontSize={52} fill="#fff6d8" stroke="#2b2558" strokeWidth={9} paintOrder="stroke" strokeLinejoin="round">6 hours</text></g></g>; })}</g>;
 };
 
 /** The Big Word: the sea brings it, takes it away again, and brings it back. The flag is ready the second time. */
@@ -287,10 +285,10 @@ const Card: React.FC<{ s: S }> = ({ s }) => {
         <g transform={`translate(${FLAG_X} ${LINE + 30}) rotate(${wobble(f, in2 + 22, 30) * 9}) scale(1.9)`}><Flag f={f} umbrella={brolly} /></g>
         <Cast x={CARD_X - back * 30} y={LINE + 66} w={90} tall={60} sun={0.6} />
         <Crab id="n" light={L} x={CARD_X - back * 30} s={0.8} t={f / 30} walk={back} lift={back * 26 + 14 * bump(f, in1 + 26, 12)} mood={live(s, "nipper", 5, { look, smile: 0.8, })} sq={0.04 * first} />
-        {["T", "I", "D", "E"].map((c, i) => { const k = sea(3 * (f > out - 12 && f < in2 - 4 ? 3 - i : i)), x = [1010, 1212, 1428, 1668][i] + (1 - k) * 1700, b = Math.sin(f / 11 + i * 1.3); return x > 2600 ? null : <g key={c}><SeaLetter c={c} font={FONT} x={x} y={LINE + 10 + b * 7} size={390} rot={b * 3 + (1 - k) * 14} /><path d={`M ${x - 130} ${LINE + 14 + b * 5} q 34 -26 66 -4 q 34 24 66 0 q 34 -26 66 0 q 30 22 60 -2 l -20 44 q -110 26 -224 0 Z`} fill={sky.seaA} opacity={0.95} /><path d={`M ${x - 130} ${LINE + 14 + b * 5} q 34 -26 66 -4 q 34 24 66 0 q 34 -26 66 0 q 30 22 60 -2`} stroke="#fffaf0" strokeWidth={9} strokeLinecap="round" fill="none" /></g>; })}
+        {["T", "I", "D", "E"].map((c, i) => { const k = sea(3 * (f > out - 5 && f < in2 - 4 ? 3 - i : i)), x = [1010, 1212, 1428, 1668][i] + (1 - k) * 1700, b = Math.sin(f / 11 + i * 1.3); return x > 2600 ? null : <g key={c}><SeaLetter c={c} font={FONT} x={x} y={LINE + 10 + b * 7} size={390} rot={b * 3 + (1 - k) * 14} /><path d={`M ${x - 130} ${LINE + 14 + b * 5} q 34 -26 66 -4 q 34 24 66 0 q 34 -26 66 0 q 30 22 60 -2 l -20 44 q -110 26 -224 0 Z`} fill={sky.seaA} opacity={0.95} /><path d={`M ${x - 130} ${LINE + 14 + b * 5} q 34 -26 66 -4 q 34 24 66 0 q 34 -26 66 0 q 30 22 60 -2`} stroke="#fffaf0" strokeWidth={9} strokeLinecap="round" fill="none" /></g>; })}
       </Shore>
       <Grain />
-      {(() => { const [tx, ty] = toScreen(cam, CARD_X, 846); return <Bubble text="So the sea is not coming to me." x={tx - 540} y={ty - 230} tx={tx} ty={ty} max={16} from={say} to={say + 66} />; })()}
+      {(() => { const [tx, ty] = toScreen(cam, CARD_X, 846); return <Bubble text="So the sea is not coming to me." x={tx - 540} y={ty - 230} tx={tx} ty={ty} max={16} from={say} to={say + 61} />; })()}
     </Svg>
   );
 };
@@ -298,7 +296,7 @@ const Card: React.FC<{ s: S }> = ({ s }) => {
 /** The same crab, the same flag, seen from outside: he stands on the world, and it is carrying him into the pile. */
 const Outside: React.FC<{ s: S }> = ({ s }) => {
   const { f } = s, t0 = s.beat("outside"), said = s.end("a2_21"), ask = s.at("a2_22");
-  const cam = track(f, [[t0, { x: 690, y: 1640, z: 4.6 }], [t0 + 44, { x: 1060, y: 1200, z: 3.4 }], [s.dur, { x: 1070, y: 1190, z: 3.35 }]]);
+  const cam = track(f, [[t0 + 4, { x: 1060, y: 1739, z: 4.6 }], [t0 + 44, { x: 1060, y: 1200, z: 3.4 }], [s.dur, { x: 1070, y: 1190, z: 3.35 }]]);
   const turn = -90 - 40 * ramp(f, t0 + 10, s.dur + 40) / ramp(s.dur, t0 + 10, s.dur + 40), grab = ramp(f, said - 6, said + 10);
   const q = (turn * Math.PI) / 180, r = 212, nx = cam.x + Math.cos(q - 0.12) * r * cam.z, ny = cam.y + Math.sin(q - 0.12) * r * cam.z;
   const L = { x: -0.8, y: -0.6, shade: "#2a2466", rim: "#fff3cf", k: 0.8 };
@@ -321,7 +319,7 @@ const Outside: React.FC<{ s: S }> = ({ s }) => {
         </g>
       </Space>
       <Grain />
-      <Bubble text="I am going to the sea!" x={nx - 330} y={ny - 330} tx={nx} ty={ny} max={14} from={t0 + 8} to={said + 12} />
+      <Bubble text="I am going to the sea!" x={nx - 400} y={ny - 300} tx={nx} ty={ny} max={14} from={t0 + 8} to={said + 12} />
       <Says by={{ a2_22: { x: nx - 300, y: ny - 330, tx: nx, ty: ny, max: 15 } }} />
     </Svg>
   );
@@ -343,4 +341,3 @@ export const ACT2: SceneDef[] = [
     cuts: (_at, _end, beat) => [beat("card"), beat("outside")],
     sfx: (at, end, beat) => [[at("a2_10") + 62, "pop-up", 0.35], [at("a2_11") + 4, "paper", 0.5], [at("a2_11") + 104, "squeak", 0.4], [end("a2_12") - 2, "squeak", 0.4], [beat("melt"), "plink", 0.4], [beat("melt") + 14, "plink", 0.4], [beat("melt") + 28, "plink", 0.4], [beat("freeze"), "click", 0.6], [at("a2_17") + 132, "pop-up", 0.4], [beat("wash1"), "splash", 0.3], [beat("wash2"), "splash", 0.3], [beat("wash2") + 20, "pop-up", 0.5]] },
 ];
-void Layer; void EDGE; void ringR;
