@@ -55,9 +55,6 @@ file (or `act1props.tsx` and so on) and say so in the report.
 3. "The next evening" card before scene 11: scene 10 ends with the sea in, and he needs dry sand to start again.
 
 ## State
-- Foundation committed (3ada0a1). Three Opus builders started 2026-12-23 about midnight in `../wt-tides-1`, `-2`, `-3`
-  (branches `ep-tides-1..3`, acts 1 to 3). Main session does act 4 and the sound in `wt-tides`.
-- Act 4 done (main session, in `ep-tides`). Sea sounds made from a real recording: `scripts/make-tides-sound.py`, names in `sounds.ts`;
-  `sound.ts` still only has the sea bed: place slide, slide-out, over, lap, scuttle, roll, lamp, deep after the merge.
-- `out/look.sh <name> <from> <to> <every>` makes a contact sheet; `node out/cuts.mjs` lists the scene starts.
-- Then: merge the three, render, contact sheets, a fresh review, fixes, full render, `draft-page.py HundredthBall`.
+- All four acts merged into `ep-tides`, sound in `sound.ts`. Film 9:09. Next: review render (`out/review.mp4`), a fresh reviewer, fixes,
+  full render, `python3 scripts/draft-page.py HundredthBall "Nipper and the Hundredth Ball" "First cut"`.
+- `a2_19` is played word by word inside `act2.tsx`, not by the engine.
