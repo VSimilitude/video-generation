@@ -5,6 +5,12 @@ work), then this (where we are). Memory auto-loads the decision record.
 Everything below is committed and pushed on `main` unless marked otherwise.
 This file is CURRENT STATE, not a journal — git log holds the history.
 
+## LIGHTNING SHIPPED 2026-12-23 — `FlashQuestion`, live on the gallery and the hub
+
+Watched between ep 6 and ep 7; ep 6's end card was changed to lead into it. Read the top entry of
+docs/LEARNINGS.md and docs/PROCESS.md before starting tides (branch `ep-tides`, story written).
+Waiting on: the kids' verdicts. The gallery plays `public/films/FlashQuestion.mp4`.
+
 ## EP 7 SHIPPED 2026-12-22 — `MissingMoon`, live on the gallery and the hub
 
 New look (`src/lib/cute/`), new way of working (one session, one second writer, no crew);

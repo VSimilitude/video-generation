@@ -12,6 +12,32 @@ and abandoned. Newest entries at the top.
 
 ---
 
+## 2026-12-23 — lightning (One Question for Flash): two writers, a drafts page, five cuts in a day
+
+Story, casting, build, five cuts and release in one day and one session. Mike on the last cut: "Boom that's
+it. Ship it". The kids have not seen it yet.
+
+- **Two writers and a merge is now standard** (Mike: "keep this going forward"). Same brief, two drafts that never saw
+  each other. Fable brought the premise and the shape (Boom's question, one blink in slow time, the replay); Opus
+  brought Rodney and most of the jokes. The review of the merged script found eleven real problems.
+- **All of them missed the "but why?"** The brief had ruled out plus and minus, so nothing said why the ground reaches up. Mike
+  asked. Check the brief itself for gaps before it goes to two writers.
+- **Mike picks the premise on a short pitch, without names or verdicts**, then the voices on a casting page.
+- **The drafts page beats everything before it** (Mike: "works much better for this"): notes with a time in the film,
+  open ones on top, answered ones dimmed with what was done. Notes land 2 to 11 s after the moment they mean.
+- **I posted the wrong cut once**: the page was made while the render was still running. Now one command renders,
+  checks the length, and only then posts.
+- **A re-staged scene can lose what was liked.** The sleep gag became a picture of its own and the slide down the pole was gone.
+  Compare the new scene with the last cut, not only with the note that asked for it.
+- **When he hears "a bit of the old sound", he is right.** The hummed note was replaced in the thunder and left in the crack.
+  Search for every use of a sound before calling it replaced.
+- **Respelled words: read the phonemes first.** `phonemizer` in node_modules shows what the voice will say in a second. "full gyuh rite"
+  is "full JYE-uh rite"; "fullgurrite" is right.
+- **The guessing game for the fun fact did not work** (not clear). The fact that worked comes out of the story and pays off two
+  earlier jokes.
+- **Too much for one session.** This one also held the thunder ending, the tides story and the drafts page, and ran out of
+  context. Mike: one episode per session, infrastructure elsewhere.
+
 ## 2026-12-22 — ep 7 build notes (The Case of the Missing Moon): a new look and a smaller process
 
 First episode built on the Mac, by Opus 5.6 in one session, with one Fable

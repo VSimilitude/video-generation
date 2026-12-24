@@ -340,14 +340,12 @@ export const VIDEOS: VideoEntry[] = [
     width: FLASH_QUESTION_WIDTH,
     height: FLASH_QUESTION_HEIGHT,
     durationInFrames: flashQuestionTimeline().durationInFrames,
-    // Being built: remove when films/FlashQuestion.mp4 exists and Mike has said yes.
-    hidden: true,
   },
   {
     id: "MissingMoon",
     title: "The Case of the Missing Moon",
     description:
-      "Somebody is eating the moon, a little more every night, and Detective Drip is on the case. The moon says she is fine. Why does the moon change shape? Episode seven of Little Big World.",
+      "Somebody is eating the moon, a little more every night, and Detective Drip is on the case. The moon says she is fine. Why does the moon change shape? A Little Big World episode.",
     component: MissingMoonVideo,
     fps: MOON_FPS,
     width: MOON_WIDTH,
