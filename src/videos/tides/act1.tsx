@@ -7,7 +7,6 @@ import { AtSky, Drops, Fly, Hole, HoleFront, InHole, Ocean, PlugCard, PullLine, 
 import { hold, Says, useS, type SceneDef } from "./engine";
 import { ballX, breathe, Bucket, bump, darkOf, DOOR, during, EDGE, eyes, halo, Hat, Letters, LINE, live, MoonArt, near, ROCK, Shadow, Shore, SPADE_X, Stamp, Svg, TideDrip, wobble } from "./sets";
 
-// ACT 1 STATE: first full draft of all scenes written; checks and polish rounds to do.
 // Cold open and act one: scenes 1 to 4 and the title. Staging in script.md, rules in BUILD.md.
 
 type Pt = [number, number];
@@ -47,7 +46,7 @@ const Open: React.FC = () => {
   const crab = <Crab L={L} x={nx} rot={(rolling ? -wob * 0.25 : 0) + (scuttle > 0.5 ? Math.sin(f * 1.3) * 3 : 0)} hop={Math.max(hopOf(f, out, 56, 13), hopOf(f, thumb + 12, 24, 9), scuttle * Math.abs(Math.sin(f * 0.8)) * 7)} sq={breathe(f) - tall * 0.2 + (eating ? Math.sin(f / 2.3) * 0.05 : 0)} t={f / 30} walk={scuttle * 1.4} ball={held} arms={eating ? 0.25 + 0.25 * Math.sin(f / 2.3) : tall * 0.75 + during(f, out, out + 26, 5) * 0.9 + (rolling ? 0.05 : 0)} snap={f > out && f < out + 40 ? 0.5 + 0.5 * Math.sin(f / 2) : eating ? 0.5 + 0.5 * Math.sin(f / 2.3) : undefined} mood={mood} />;
   return (
     <Svg>
-      <Shore f={f} cam={cam} sky={sky} edge={2140 + Math.min(f, 600) * 0.2} wet={f < line ? 260 + f * 0.6 : undefined} balls={balls} volcano={{ look: [0.4, 0.4] }}>
+      <Shore f={f} cam={cam} sky={sky} edge={2140 + Math.min(f, 600) * 0.2} wet={260 + f * 0.6 + ramp(f, line - 6, line + 46) * 1230} balls={balls} volcano={{ look: [0.4, 0.4] }}>
         <Hole />
         <g transform={`translate(${98} ${LINE + 56})`}><ShopSign turn={ramp(f, out + 4, out + 16)} swing={wobble(f, out + 16, 40) * 14 + bump(f, who + 100, 8) * -9 + Math.sin(f / 21) * 1.5} /></g>
         {/* he has eaten here: clean pale tracks */}
@@ -269,8 +268,8 @@ const PullMe: React.FC = () => {
   const up = Math.max(during(f, rest - 14, you - 2, 14), during(f, twice - 10, how - 2, 14), during(f, every - 10, me - 4, 14));
   const WIDE_: Cam = { x: 250, y: 726, z: 1.26 }, CLOSE: Cam = { x: 196, y: 912, z: 2.4 }, SKYW: Cam = { x: 240, y: 256, z: 1.1 };
   const cam = late ? track<Cam>(f, [[s.cuts[1], { x: 270, y: 760, z: 1.46 }], [thought - 14, { x: 270, y: 760, z: 1.48 }], [thought + 2, { x: 200, y: 928, z: 2.6 }], [end + 34, { x: 200, y: 928, z: 2.7 }], [end + 50, { x: 256, y: 786, z: 1.58 }], [s.dur, { x: 250, y: 790, z: 1.66 }]]) : track<Cam>(f, [[0, { x: 300, y: 760, z: 1.5 }], [sun - 22, { x: 300, y: 760, z: 1.5 }], [sun - 4, { x: 330, y: 800, z: 1.34 }], [rest - 14, { x: 330, y: 800, z: 1.34 }], [rest + 4, SKYW], [you - 14, SKYW], [you + 2, CLOSE], [twice - 10, CLOSE], [twice + 8, SKYW], [how - 14, SKYW], [how + 2, CLOSE], [every - 10, CLOSE], [every + 8, SKYW], [me - 16, SKYW], [me + 2, WIDE_], [bk - 12, WIDE_], [bk + 6, { x: 130, y: 786, z: 1.6 }], [rk - 14, { x: 126, y: 790, z: 1.66 }], [rk + 6, { x: -100, y: 664, z: 1.28 }], [r3 + 10, { x: -100, y: 664, z: 1.28 }], [ohh, { x: -96, y: 676, z: 1.38 }], [tiny - 10, { x: -96, y: 676, z: 1.38 }], [tiny + 14, WIDE_], [s.cuts[0], { ...WIDE_, z: 1.3 }]]);
-  const moonLook = eyes(f, [[0, -0.2, 0.9], [rest - 4, -0.2, 0.7], [rest + 34, 0, 0.1], [you - 6, -0.5, 0.9], [twice, -0.4, 0.8], [twice + 70, 0, 0], [twice + 112, 0.9, 0.2], [how, -0.5, 0.9], [every + 12, 0, 0.1], [every + 50, -0.2, 0.8], [every + 86, 0, 0.1], [me, -0.2, 1], [bk + 6, -0.8, 1], [rk + 6, -0.8, 0.9], [ohh + 4, 0, 0], [tiny, -0.4, 0.9]]);
-  const lowM = { x: late ? 1350 : 1130 + during(f, rk - 12, tiny + 12, 16) * 190, y: skyTop(cam), s: 1.06 }, moon = { x: lowM.x + ((f > you && f < how ? 1240 : 780) - lowM.x) * up, y: lowM.y + (400 - lowM.y) * up, s: lowM.s + (2.6 - lowM.s) * up, mood: live(s, "moon", 1, { look: moonLook, smile: f > ohh && f < tiny ? 0.2 : 0.6, brow: f > twice + 60 && f < how ? 0.5 : undefined }) };
+  const moonLook = eyes(f, [[0, -0.2, 0.9], [rest - 4, -0.2, 0.7], [rest + 34, 0, 0.1], [you - 6, -0.5, 0.9], [twice, -0.4, 0.8], [twice + 42, 1, -0.7], [twice + 50, 0.2, -1], [twice + 58, -1, -0.5], [twice + 72, 0, 0.1], [twice + 112, 0.9, 0.2], [how, -0.5, 0.9], [every + 12, 0, 0.1], [every + 50, -0.2, 0.8], [every + 86, 0, 0.1], [me, -0.2, 1], [bk + 6, -0.8, 1], [rk + 6, -0.8, 0.9], [ohh + 4, 0, 0], [tiny, -0.4, 0.9]]);
+  const lowM = { x: late ? 1350 : 1130 + during(f, rk - 12, tiny + 12, 16) * 190, y: skyTop(cam), s: 1.06 }, moon = { x: lowM.x + ((f > you && f < how ? 1240 : 780) - lowM.x) * up, y: lowM.y + (400 + Math.sin(f / 19) * 7 + (f > twice && f < how ? ramp(f, twice + 66, twice + 90) * 22 : 0) - lowM.y) * up, s: lowM.s + (2.45 + ((f - (f < you ? rest : f < how ? twice : every)) / 140) * 0.36 - lowM.s) * up, mood: live(s, "moon", 1, { look: moonLook, smile: f > ohh && f < tiny ? 0.2 : 0.6, brow: f > twice + 60 && f < how ? 0.5 : undefined }) };
   // the pull, three times
   const face: Pt = toScreen(cam, 190, FOOT - 104), rim: Pt = toScreen(cam, BUCKET[0], BUCKET[1] - 78), top: Pt = toScreen(cam, ROCK.x + 14, ROCK.y - 340), sea: Pt = toScreen(cam, dx + 20, LINE - 232), from: Pt = [moon.x - 30, moon.y + 104 * moon.s];
   const lines: [Pt, number, number][] = [[face, r1, bk - 14], [rim, r2, rk - 14], [top, r3 - 2, ohh + 60], [face, tiny + 46, s.cuts[0]], [rim, tiny + 74, s.cuts[0]], [sea, tiny + 112, s.cuts[0]]];
@@ -299,6 +298,8 @@ const PullMe: React.FC = () => {
         {f > r2 && f < tiny + 40 && !late ? <g transform={`translate(${fly[0]} ${fly[1]}) scale(1.25)`}><Fly f={f} fly={flying ? 1 : 0} look={f < off ? eyes(f, [[land, 0, 0], [land + 12, 1, -1], [land + 34, 0.9, 0], [land + 44, 0, 0]]) : [0, 0.9]} /></g> : null}
       </Beach>
       {late ? null : lines.map(([to, a, b], i) => <PullLine key={i} f={f} k={ramp(f, a, a + 14)} o={1 - ramp(f, b - 8, b)} from={from} to={to} />)}
+      {/* somebody does go by, but does not say thank you */}
+      {!late && f > twice + 40 && f < twice + 74 ? (() => { const q = (f - twice - 40) / 34, x = 1900 - q * 2100, y = 90 + q * 190; return <g opacity={Math.sin(q * Math.PI)}><path d={`M ${x} ${y} l 230 -21`} stroke="#fff6d8" strokeWidth={8} strokeLinecap="round" opacity={0.45} /><path transform={`translate(${x} ${y}) rotate(${q * 200}) scale(2.6)`} d="M0 -9 L2.6 -2.8 9 -2.5 4 1.8 5.6 8.4 0 4.8 -5.6 8.4 -4 1.8 -9 -2.5 -2.6 -2.8Z" fill="#fff6d8" stroke="#fff6d8" strokeWidth={3} strokeLinejoin="round" /></g>; })() : null}
       {/* everything, a little */}
       {late ? null : [[380, 760], [640, 800], [900, 830], [1160, 800], [1420, 760]].map(([x, y], i) => <PullLine key={i} f={f} k={ramp(f, every + 14 + i * 3, every + 40 + i * 3)} o={(1 - ramp(f, me - 24, me - 14)) * 0.6} w={9} from={from} to={[x, y]} />)}
       <Grain />
@@ -309,7 +310,7 @@ const PullMe: React.FC = () => {
 
 export const ACT1: SceneDef[] = [
   { id: "s01", Comp: Scene1, items: [[1.4], "co_01_nipper", [0.4], "co_02_narrator", [0.2], "co_03_narrator", [0.4], "co_04_nipper", [7.9], "co_05_narrator", hold(2), "co_06_rock", [0.8]],
-    beats: (at, end) => ({ walk: end("co_04") + 10, rest: end("co_04") + 156, thud: end("co_04") + 156 + 58, hat: at("co_05") - 6 }), cuts: (_a, _e, b) => [b("walk"), b("rest")],
+    beats: (at, end) => ({ walk: end("co_04") + 14, rest: end("co_04") + 156, thud: end("co_04") + 156 + 58, hat: at("co_05") - 6 }), cuts: (_a, _e, b) => [b("walk"), b("rest")],
     sfx: (at, end, b) => [[8, "pop-up", 0.25], [at("co_01") + 24, "pop-up", 0.35], [at("co_01") + 34, "click", 0.4], [at("co_02") + 36, "step-2", 0.4], [at("co_02") + 152, "pop-down", 0.4], [at("co_04") + 10, "plink", 0.3], ...[31, 36, 41, 46, 90, 95, 100, 105].map((d, i): [number, string, number] => [at("co_04") + d, i % 2 ? "step-1" : "step-2", 0.25]), [at("co_04") + 67, "plink", 0.3], [at("co_04") + 114, "plink", 0.3],
       ...[66, 88, 110, 132].map((d): [number, string, number] => [b("walk") + d, "squeak", 0.4]), [b("rest") + 8, "squeak", 0.4], [b("rest") + 28, "squeak", 0.5], [b("thud"), "stamp", 0.4], [b("hat"), "pop-down", 0.4]] },
   { id: "s02", Comp: Scene2, items: [[3.3], "co_07_nipper", [2.1], "co_08_drip", [7.7], "co_09_nipper", [0.9]],
@@ -319,7 +320,7 @@ export const ACT1: SceneDef[] = [
   { id: "s03", Comp: Scene3, items: [[0.8], "a1_01_drip", [1.1], "a1_02_drip", [0.4], "a1_03_narrator", [0.2], "a1_04_drip", [0.6], "a1_05_nipper", [0.2], "a1_06_drip", [0.3], "a1_07_nipper", [6.8], "a1_08_rock", [0.5], "a1_09_narrator", [1.9]],
     beats: (at, end) => ({ big: end("a1_01") - 10, search: end("a1_07") + 6 }), cuts: (at) => [at("a1_09") + 256],
     sfx: (at, end, b) => [[b("big") + 8, "splash", 0.7], [b("search") + 18, "pop-up", 0.3], [b("search") + 54, "click", 0.3], [b("search") + 72, "pop-down", 0.35], [at("a1_09") + 26, "stamp-big", 0.6], [at("a1_09") + 240, "zip", 0.3]] },
-  { id: "s04", Comp: Scene4, items: [[0.6], "a1_10_nipper", [0.9], "a1_11_sunny", [0.2], "a1_12_narrator", [0.3], "a1_13_moon", [0.6], "a1_14_nipper", [0.3], "a1_15_moon", [0.3], "a1_16_nipper", [0.2], "a1_17_moon", [0.4], "a1_18_nipper", hold(2.4), "a1_19_nipper", hold(2.5), "a1_20_rock", hold(3), "a1_21_rock", [0.4], "a1_22_narrator", [0.3], "a1_23_narrator", [0.3], "a1_24_drip", [1.9], "a1_25_nipper", [1]],
-    cuts: (at, end) => [at("a1_23") - 6, end("a1_24") + 8],
+  { id: "s04", Comp: Scene4, items: [[0.6], "a1_10_nipper", [0.9], "a1_11_sunny", [0.2], "a1_12_narrator", [0.3], "a1_13_moon", [0.6], "a1_14_nipper", [0.3], "a1_15_moon", [0.3], "a1_16_nipper", [0.2], "a1_17_moon", [0.4], "a1_18_nipper", hold(2.4), "a1_19_nipper", hold(2.5), "a1_20_rock", hold(3), "a1_21_rock", [0.4], "a1_22_narrator", [0.3], "a1_23_narrator", [0.3], "a1_24_drip", [2.1], "a1_25_nipper", [1]],
+    cuts: (at, end) => [at("a1_23") - 6, end("a1_24") + 14],
     sfx: (at, end) => [[end("a1_18") + 52, "step-2", 0.35], [end("a1_19") + 28, "plink", 0.25], [at("a1_25") - 14, "plink", 0.4]] },
 ];
