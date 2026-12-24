@@ -136,23 +136,18 @@ export default {
     a3_43_narrator: n("She hears you. Every time she comes back."),
     a3_44_boom: boom("She <#0.15#> heard me.", { emotion: "calm", speed: 0.8 }), // quiet: slower here, turned down in the cut (Mike, 2026-12-23)
     a3_45_boom: boom("I have to go. I have so much to tell her."),
-    rc_01_narrator: n("One cloud made more lightning than any other cloud we have ever measured. How many flashes, in one minute? Take a guess."),
-    rc_02_drip: drip("One hundred!"), // re-shot: "A hundred!" had a funny accent (Mike)
-    rc_03_rodney: rodney("Is it two? I have had two."),
-    rc_04_rock: rock("Four."),
-    rc_05_narrator: n("Thank you, Rock."),
-    rc_06_narrator: n("Two thousand six hundred."),
-    rc_07_narrator: n("Rodney. Say how do you do."),
-    rc_08_rodney: { sameAs: "a3_07_rodney" },
-    rc_09_narrator: n("While you said that, nearly thirty flashes."),
-    rc_10_rodney: rodney("Too long."),
-    // led up to, or the volcano comes from nowhere (Mike, 2026-12-23)
-    rc_11_narrator: n("Now, what could make a cloud like that?"),
-    rc_11b_narrator: n("A volcano. A volcano under the sea. It is called Hunga, in Tonga."),
-    rc_11c_narrator: n("Ash, and water, and hail, all rubbing past each other. The same crackle as ours."),
-    rc_12_ember: ember("When can I do that?"),
-    rc_13_volcano: volcano("Presently."),
-    rc_14_narrator: n("You can look that one up. And on a dry day, rub your socks on the carpet, and reach for a doorknob. That tiny snap is a real spark."),
+    // The fun fact comes out of the story (Mike, 2026-12-23: the guessing lead-in is not clear; "much better"):
+    // she always leaves, so does she ever leave anything? Fulgurites: NPS, NASA. Obsidian is volcanic glass.
+    rc_01_rodney: rodney("Does she ever leave anything behind?"),
+    rc_02_narrator: n("Sometimes. When lightning goes into sand, it is so hot that the sand melts."),
+    rc_03_narrator: n("And when it has cooled down, you can dig this up."),
+    rc_04_narrator: n("Glass. In the shape of lightning."),
+    rc_05_rodney: rodney("It has hands!", { emotion: "happy" }),
+    // spelled for the voice: fulgurite, FULL-gyuh-rite; the word itself is on the card
+    rc_06_narrator: n("It is called a full gyuh rite. Some museums have one. So you can go and look at lightning, and for once, it stays."),
+    rc_12_ember: ember("I make glass, too!"),
+    rc_13_narrator: n("She does. Some lava cools into shiny black glass. That is called obsidian."),
+    rc_14_narrator: n("And you can make a tiny Flash yourself. On a dry day, rub your socks on the carpet, and reach for a doorknob. That little snap is a real spark."),
     // the storm does it, all at once, and we see it do it (Mike, 2026-12-23)
     rc_15_narrator: n("The storm was nearly gone. But it had one more big one left."),
     rc_15b_narrator: n("And that was all the lights."),
