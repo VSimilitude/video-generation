@@ -3,7 +3,7 @@ import { Grain } from "../../lib/cute/lawn";
 import { Bubble, blink, lightOf, mixSky, pop, ramp, rnd, SKIES, toScreen, track, type Cam } from "../../lib/cute/stage";
 import type { Light, Mood } from "../../lib/cute/cast";
 import { NipperArt, TINTS } from "./cast";
-import { AtSky, Drops, Fly, Hole, HoleFront, InHole, Ocean, PlugCard, PullLine, RockHere, SandBall, Seaweed, ShellArt, ShopSign, Suitcase, Thumb, WalkKid, WalkLegs, WalkWagon, Wavelet } from "./act1props";
+import { AtSky, Drops, Fly, Hole, HoleFront, InHole, MiniTide, Ocean, PlugCard, PullLine, RockHere, SandBall, Seaweed, ShellArt, ShopSign, Suitcase, Thumb, WalkKid, WalkLegs, WalkWagon, Wavelet } from "./act1props";
 import { hold, Says, useS, type SceneDef } from "./engine";
 import { ballX, breathe, Bucket, bump, darkOf, DOOR, during, EDGE, eyes, halo, Hat, Letters, LINE, live, MoonArt, near, ROCK, Shadow, Shore, SPADE_X, Stamp, Svg, TideDrip, wobble } from "./sets";
 
@@ -62,7 +62,7 @@ const Open: React.FC = () => {
       </Shore>
       <Grain />
       <Says by={{ co_01: near(cam, nx, FOOT - FACE - (inHole ? 60 : 0), 350, -330) }} />
-      {([["One ball. Ten steps.", 0, 56], ["One ball. Ten steps.", 58, 114], ["I am doing a hundred, all in one line!", 116, 218]] as [string, number, number][]).map(([t, a, b]) => { const q = near(cam, nx, FOOT - FACE, f > line + 24 ? 130 : 300, -340); return <Bubble key={a} text={t} x={q.x} y={q.y} tx={q.tx} ty={q.ty} max={20} from={go + a} to={go + b} />; })}
+      {([["One ball. Ten steps.", 0, 56], ["One ball. Ten steps.", 58, 114], ["I am doing a hundred, all in one line!", 116, 213]] as [string, number, number][]).map(([t, a, b]) => { const q = near(cam, nx, FOOT - FACE, f > line + 24 ? 130 : 300, -340); return <Bubble key={a} text={t} x={q.x} y={q.y} tx={q.tx} ty={q.ty} max={20} from={go + a} to={go + b} />; })}
     </Svg>
   );
 };
@@ -115,13 +115,14 @@ const Scene2: React.FC = () => {
   const s = useS(), { f } = s, h = s.at("co_07"), hi = s.at("co_08"), turn = s.beat("turn"), home = s.beat("home"), one = s.at("co_09"), full = h + 80;
   const balls = f < h ? 14 + ramp(f, -30, h - 8) * 82 : 96 + pop(f, h + 10, 12) + pop(f, h + 45, 12) + pop(f, full, 12);
   // the sea goes out in front of him until he has ninety-nine, waits, and comes back over all of them
-  const u = Math.min(1, Math.max(0, (f - turn) / (home - turn))), back = ramp(Math.pow(u, 1.25), 0, 1), out = Math.min(EDGE.day1, ballX(balls) + 60 + 620 * (1 - ramp(f, 10, h - 4))), edge = f < turn ? out + Math.sin(f / 16) * 6 * ramp(f, full, full + 20) : EDGE.day1 - back * (EDGE.day1 - EDGE.high);
+  const u = Math.min(1, Math.max(0, (f - turn) / (home - turn))), back = ramp(Math.pow(u, 1.25), 0, 1), out = Math.min(EDGE.day1, ballX(balls) + 330 + 420 * (1 - ramp(f, 10, h - 20))), edge = f < turn ? out + Math.sin(f / 16) * 6 * ramp(f, full, full + 20) : EDGE.day1 - back * (EDGE.day1 - EDGE.high);
   const night = ramp(f, h - 26, h + 96), sky = mixSky(mixSky(mixSky(SKIES.day, SKIES.gold, ramp(f, 0, 46)), SKIES.sunset, ramp(f, 40, h + 6)), mixSky(SKIES.night, SKIES.late, ramp(f, turn + 40, home) * 0.45), night), L = lightOf({ ...sky, lx: f > h + 60 ? -0.7 : sky.lx });
   // where he is
   const toe = ramp(f, full + 16, full + 27) - ramp(f, full + 36, full + 45), along = f < h ? ballX(balls) + 92 : track(f, [[h, { x: ballX(96) + 92 }], [h + 10, { x: ballX(97) + 70 }], [h + 38, { x: ballX(97) + 70 }], [h + 45, { x: ballX(98) + 60 }], [h + 70, { x: ballX(98) + 60 }], [full, { x: STAND + 30 }], [full + 14, { x: STAND }]]).x + toe * 176;
   const nx = f < turn ? along : Math.min(along, edge - 74), pushed = f > turn && nx < STAND - 2, speed = pushed && f < home + 4 ? Math.min(1, Math.max(0.25, Math.sin(u * Math.PI) * 1.3)) : 0;
   const cam = f < turn ? track<Cam>(f, [[0, { x: along + 260, y: 700, z: 0.92 }], [h - 10, { x: along + 140, y: 744, z: 1.16 }], [h + 40, { x: along + 60, y: 756, z: 1.26 }], [full - 10, { x: 4900, y: 770, z: 1.4 }], [hi - 18, { x: 4910, y: 770, z: 1.4 }], [hi + 10, { x: 4960, y: 752, z: 1.36 }]]) : track<Cam>(f, [[turn, { x: 4960, y: 752, z: 1.36 }], [turn + 60, { x: edge - 60, y: 740, z: 1.24 }], [home - 30, { x: edge - 30, y: 740, z: 1.24 }], [home + 6, { x: 330, y: 730, z: 1.24 }], [one - 40, { x: 340, y: 730, z: 1.24 }], [one - 10, { x: 216, y: 908, z: 2.3 }], [s.dur, { x: 214, y: 908, z: 2.4 }]]);
-  const kidX = SPADE_X + 60 - Math.max(0, f - h + 8) * 15;
+  // the two of them follow the water out along its dry side; the kid leans over and puts the spade in at the edge; they go home together
+  const plant = h - 19, leave = h - 8, kidX = f < leave ? Math.min(SPADE_X - 164, out - 142) : SPADE_X - 164 - (f - leave) * 16, still = f < leave ? ramp(out, EDGE.day1 - 90, EDGE.day1 - 4) : 0, reach = ramp(f, plant - 12, plant - 1) * (1 - ramp(f, leave - 6, leave)), way = f < leave ? 0.8 : -0.8;
   const run = f < h ? 1 : Math.max(during(f, h, h + 10, 2), during(f, h + 37, h + 46, 2), during(f, h + 69, full + 2, 2), during(f, full + 15, full + 46, 3), speed);
   const mx = 640, my = 770 - ramp(f, h + 88, hi + 70) * 380 - ramp(f, turn, turn + 70) * 95 - ramp(f, turn + 70, home) * 45;
   const look = eyes(f, [[0, 0.8, 0.2], [h + 4, -0.7, 0.3], [h + 24, 0.7, 0], [h + 42, -0.7, 0.3], [h + 60, 0.7, 0], [full - 6, -0.7, 0.3], [full + 9, 0, 1], [full + 18, 1, 0.8], [full + 46, 0, 0], [full + 60, 1, 0.6], [hi - 20, 1, 0], [hi + 8, 1, -0.4], [turn + 16, 0.5, -0.8], [turn + 44, 0.8, -0.6], [turn + 62, 1, 0.2], [home - 40, 0.4, -0.7], [home + 6, 1, 0.1], [home + 22, 0.6, 0.2], [home + 36, 0, 1], [one - 8, 0, 0], [one + 22, 0, 0.8], [s.end("co_09") + 5, 0, 0]]);
@@ -130,7 +131,8 @@ const Scene2: React.FC = () => {
   const [bx, by] = toScreen(cam, edge + 170, LINE - 40);
   return (
     <Svg>
-      <Shore f={f} cam={cam} sky={sky} edge={edge} wet={f > turn ? edge - 300 : undefined} balls={balls} reached={f > turn ? edge + 30 : undefined} spade={f > h - 14} behind={f < h + 60 ? <g><Shadow x={kidX} y={868} w={80} /><g transform={`translate(${kidX} 866) scale(${f < h - 8 ? 0.8 : -0.8} .8)`}><WalkKid id="k" light={L} t={f / 30} run={f < h - 8 ? 0 : 1} spade={f < h - 14} /></g><Shadow x={kidX - 170} y={862} w={96} /><g transform={`translate(${kidX - 170} 860) scale(${f < h - 8 ? 0.8 : -0.8} .8)`}><WalkLegs light={L} t={f / 30} walk={f < h - 8 ? 0 : 1} top={1100} /></g></g> : null} volcano={{ look: [0.7, 0.2] }}
+      <Shore f={f} cam={cam} sky={sky} edge={edge} wet={f > turn ? edge - 300 : undefined} balls={balls} reached={f > turn ? edge + 30 : undefined} spade={f >= plant} behind={f < h + 76 ? <g><Shadow x={kidX - 138} y={902} w={88} /><g transform={`translate(${kidX - 138} 900) scale(${way} .8)`}><WalkLegs light={L} t={f / 30} walk={1 - still} top={1150} /></g>
+        <Shadow x={kidX} y={908} w={70} /><g transform={`translate(${kidX} 906) rotate(${reach * 12}) scale(${way} .8)`}><WalkKid id="k" light={L} t={f / 30} run={1 - still} up={reach * 0.62} spade={f < plant - 12} hand={f >= plant - 12 && f < plant ? <g transform={`rotate(${20 - reach * 16}) translate(0 26) scale(1.2)`}><rect x={-9} y={-20} width={18} height={130} rx={9} fill="#f2b84b" /><path d="M -34 -26 h 68" stroke="#f2b84b" strokeWidth={18} strokeLinecap="round" /><path d="M -44 108 Q 0 94 44 108 L 36 180 Q 0 200 -36 180 Z" fill="#e8574f" /></g> : null} /></g></g> : null} volcano={{ look: [0.7, 0.2] }}
         inSky={<g transform={`translate(${mx} ${my}) scale(1.15)`}>{halo(250, 0.7 * night)}<MoonArt id="m" phase={0.07} {...darkOf(sky)} mood={{ look: [0.5, 0.7], smile: 0.8, shut: blink(f, 1) }} /></g>}>
         {f > turn + 60 ? <Hole dark={0.8} /> : null}
         {f > home - 60 ? <RockHere light={L} mood={{ look: [1, 0.3], smile: 0.4, shut: blink(f, 5) }} /> : null}
@@ -185,8 +187,10 @@ const Midnight: React.FC = () => {
   // Drip: small waves over her head, one a second, and then the big one; and she is slow, and wide, and underneath
   const small = [2, 32, 60, 88, 116].filter((a) => a < big - 8), after = Array.from({ length: 60 }, (_, i) => s.at("a1_03") - 10 + i * 34);
   const hit = Math.max(...small.map((a) => bump(f, a + 6, 14)), 0), under = ramp(f, big + 9, big + 14) * (1 - ramp(f, big + 24, big + 36)), swell = ramp(f, slow - 4, slow + 44) * (1 - ramp(f, oi + 8, oi + 70)), pull = during(f, who + 28, s.end("a1_06") + 8, 10);
-  const edge = EDGE.high - swell * 44 + pull * -14 + Math.sin(f / 30) * 5, dx = edge + 190;
-  const dripLook = eyes(f, [[0, 0, 0], [s.at("a1_02") - 2, 0, 0], [s.at("a1_03") + 6, 0.8, -0.9], [s.at("a1_03") + 48, 0, 0.1], [s.at("a1_03") + 90, 0.4, -1], [slow, 0, 0], [oi + 4, -1, 0.5], [who + 44, 0.2, -1], [s.at("a1_07"), -1, 0.4], [p + 20, -0.6, 0.6], [p + 100, -1, 0.3], [myth + 30, 0.6, -0.6], [myth + 56, 0, 0], [myth + 128, -0.4, 0.4]]);
+  // the tide comes along the coast to us, one small bulge after another, from somebody else
+  const mini = (i: number) => 1290 + i * 400 - 10.5 * (f - myth - 146), high = ramp(f, myth + 196, myth + 240);
+  const edge = EDGE.high - swell * 44 - high * 26 + pull * -14 + Math.sin(f / 30) * 5, dx = edge + 190;
+  const dripLook = eyes(f, [[0, 0, 0], [s.at("a1_02") - 2, 0, 0], [s.at("a1_03") + 6, 0.8, -0.9], [s.at("a1_03") + 48, 0, 0.1], [s.at("a1_03") + 90, 0.4, -1], [slow, 0, 0], [oi + 4, -1, 0.5], [who + 44, 0.2, -1], [s.at("a1_07"), -1, 0.4], [p + 20, -0.6, 0.6], [p + 100, -1, 0.3], [myth + 30, 0.6, -0.6], [myth + 56, 0, 0], [myth + 128, 0.9, 0], [myth + 206, 0, 0]]);
   // Nipper: watches, asks, and then looks for the plughole
   const a = p + 12, b = p + 58, c = p + 100, d = p + 150, e = p + 184;
   const nx = track(f, [[0, { x: 146 }], [slow + 10, { x: 146 }], [slow + 44, { x: 104 }], [oi - 6, { x: 104 }], [oi + 6, { x: 160 }], [p, { x: 160 }], [a, { x: 218 }], [b - 6, { x: 218 }], [b + 9, { x: WEED }], [c, { x: WEED }], [c + 36, { x: -262 }], [d, { x: -300 }], [d + 8, { x: -250 }], [e - 4, { x: 130 }], [e + 8, { x: 172 }], [myth + 60, { x: 172 }], [myth + 80, { x: 160 }]]).x;
@@ -195,9 +199,9 @@ const Midnight: React.FC = () => {
   const lift = during(f, a + 2, b - 6, 8), tiny = pop(f, a + 18, 10), peek = during(f, a + 24, b - 10, 4), wig = ramp(f, b + 12, b + 18), off = ramp(f, myth + 34, myth + 44);
   const look = eyes(f, [[0, 0.9, -0.2], [s.at("a1_02"), 0.9, -0.3], [s.at("a1_03") + 4, 1, -0.6], [slow, 1, -0.2], [oi + 30, 1, -0.3], [who + 44, 0.5, -1], [who + 66, 1, -0.2], [s.at("a1_07") + 10, 1, 0], [s.at("a1_07") + 52, 0, 0.2], [p - 2, 1, 1], [a + 20, 0.6, 1], [b - 6, -1, 0.7], [b + 14, 0, 0], [b + 24, 0, -0.3], [b + 34, 0, 0], [c, -1, 0.2], [c + 12, -0.8, -0.2], [e, -0.4, -0.2], [e + 12, -1, -0.8], [myth + 4, 0.6, -1], [myth + 40, 0, -1], [myth + 60, 0.9, 0], [myth + 140, 1, -0.2]]);
   const rockLook = eyes(f, [[0, 0.6, 0.1], [big + 6, 1, 0], [slow, 0.8, 0.1], [oi, 0.9, 0.5], [p + 6, 1.3, 1], [b, 0.4, 1.6], [b + 14, -0.6, 1.6], [c + 12, -1.2, 1.4], [c + 24, -1.9, 1], [d - 6, -2.6, 0], [d + 6, -2, -1.6], [d + 13, 0, -2.4], [d + 21, 2, -1.6], [e, 2.6, 0], [e + 12, 1.4, 1], [s.at("a1_08") + 20, 0, 0], [myth + 6, 0.8, -1], [myth + 50, 0.4, 0.2], [myth + 80, 0, 0]]);
-  const seven = s.at("a1_07"), cam = track<Cam>(f, [[0, { x: 420, y: 730, z: 1.38 }], [big - 4, { x: 450, y: 740, z: 1.5 }], [s.at("a1_03") - 6, { x: 450, y: 740, z: 1.5 }], [s.at("a1_03") + 40, { x: 690, y: 690, z: 1.1 }], [slow - 6, { x: 660, y: 690, z: 1.1 }], [slow + 60, { x: 430, y: 726, z: 1.36 }], [oi - 14, { x: 420, y: 730, z: 1.38 }], [oi + 4, { x: 226, y: 870, z: 2.1 }], [who - 14, { x: 230, y: 868, z: 2.16 }], [who + 6, { x: 500, y: 712, z: 1.24 }], [seven - 14, { x: 500, y: 706, z: 1.26 }], [seven + 4, { x: 236, y: 860, z: 2 }], [p - 2, { x: 236, y: 860, z: 2.04 }], [p + 12, { x: 236, y: 910, z: 2.3 }], [b - 8, { x: 236, y: 910, z: 2.36 }], [b + 12, { x: -80, y: 870, z: 1.94 }], [c - 2, { x: -84, y: 868, z: 1.98 }], [c + 26, { x: -70, y: 800, z: 1.56 }], [s.at("a1_08") - 6, { x: 0, y: 796, z: 1.56 }], [s.at("a1_08") + 14, { x: 10, y: 790, z: 1.7 }], [gone + 2, { x: 10, y: 790, z: 1.7 }], [myth + 6, { x: 270, y: 740, z: 1.34 }], [myth + 70, { x: 270, y: 740, z: 1.34 }], [myth + 126, { x: 260, y: 770, z: 1.5 }], [myth + 176, { x: 640, y: 660, z: 0.94 }], [myth + 226, { x: 700, y: 660, z: 0.94 }], [s.cuts[0] + 4, { x: 5200, y: 660, z: 0.94 }]]);
+  const seven = s.at("a1_07"), cam = track<Cam>(f, [[0, { x: 420, y: 730, z: 1.38 }], [big - 4, { x: 450, y: 740, z: 1.5 }], [s.at("a1_03") - 6, { x: 450, y: 740, z: 1.5 }], [s.at("a1_03") + 40, { x: 690, y: 690, z: 1.1 }], [slow - 6, { x: 660, y: 690, z: 1.1 }], [slow + 60, { x: 430, y: 726, z: 1.36 }], [oi - 14, { x: 420, y: 730, z: 1.38 }], [oi + 4, { x: 226, y: 870, z: 2.1 }], [who - 14, { x: 230, y: 868, z: 2.16 }], [who + 6, { x: 500, y: 712, z: 1.24 }], [seven - 14, { x: 500, y: 706, z: 1.26 }], [seven + 4, { x: 236, y: 860, z: 2 }], [p - 2, { x: 236, y: 860, z: 2.04 }], [p + 12, { x: 236, y: 910, z: 2.3 }], [b - 8, { x: 236, y: 910, z: 2.36 }], [b + 12, { x: -80, y: 870, z: 1.94 }], [c - 2, { x: -84, y: 868, z: 1.98 }], [c + 26, { x: -70, y: 800, z: 1.56 }], [s.at("a1_08") - 6, { x: 0, y: 796, z: 1.56 }], [s.at("a1_08") + 14, { x: 10, y: 790, z: 1.7 }], [gone + 2, { x: 10, y: 790, z: 1.7 }], [myth + 6, { x: 270, y: 740, z: 1.34 }], [myth + 70, { x: 270, y: 740, z: 1.34 }], [myth + 122, { x: 270, y: 750, z: 1.4 }], [myth + 158, { x: 760, y: 690, z: 1.02 }], [myth + 218, { x: 640, y: 690, z: 1.06 }], [s.cuts[0] + 12, { x: 5200, y: 680, z: 0.96 }]]);
   const card = pop(f, myth - 4, 12) * (1 - ramp(f, myth + 66, myth + 76)), shake = wobble(f, myth + 26, 16) * 9;
-  const mk = during(f, who - 8, seven - 4, 14), moon = { x: 1130 + mk * 190, y: skyTop(cam) + mk * 70, s: 1.02 + mk * 0.6, mood: { look: eyes(f, [[0, -0.2, 0.9], [who + 30, -0.4, 0.9], [who + 52, 1, -0.5], [s.end("a1_06") + 30, -0.3, 0.9]]), smile: f > who + 50 && f < s.end("a1_06") + 30 ? 0.1 : 0.7, shut: blink(f, 1) } };
+  const mk = during(f, who - 8, seven - 4, 14), moon = { x: 1050 + mk * 270, y: skyTop(cam) + mk * 70, s: 1.02 + mk * 0.6, mood: { look: eyes(f, [[0, -0.2, 0.9], [who + 30, -0.4, 0.9], [who + 52, 1, -0.5], [s.end("a1_06") + 30, -0.3, 0.9]]), smile: f > who + 50 && f < s.end("a1_06") + 30 ? 0.1 : 0.7, shut: blink(f, 1) } };
   const crab = <g><Crab L={NL} x={nx} foot={foot} ball t={f / 24} walk={scuttle * 1.4} hop={Math.max(scuttle * Math.abs(Math.sin(f * 0.7)) * 7, hopOf(f, big + 10, 40, 14), hopOf(f, myth + 26, 26, 12))} rot={lift * 9 + scuttle * Math.sin(f) * 2 + during(f, c + 6, d, 6) * -7} sq={breathe(f) + lift * 0.1} cross={during(f, oi - 4, who + 10, 6) * 0.9} droop={off * 0.8 * (1 - ramp(f, myth + 90, myth + 110))}
     mood={live(s, "nipper", 5, { look, smile: f > e && f < myth + 80 ? -0.1 : f > oi - 6 && f < who ? 0 : 0.5, brow: f > p && f < myth ? 0.4 : undefined })} />
     {wig > 0 && off < 1 ? <g transform={`translate(${nx + off * 60} ${foot - 103 * 0.93 + off * 96 - (1 - wig) * 14}) rotate(${Math.sin(f / 5) * 3 * scuttle + off * 40}) scale(.72)`} opacity={1}><Seaweed f={f} wig={1 - off} /></g> : null}</g>;
@@ -217,25 +221,28 @@ const Midnight: React.FC = () => {
             <g transform={`translate(${lift * -6} ${-lift * 98}) rotate(${lift * 26})`}><ShellArt /></g></g>
           {f < b + 14 ? <g transform={`translate(${WEED} ${FOOT - 12}) scale(.72)`}><Seaweed f={f} /></g> : null}
           {behind ? null : crab}
-          {f > myth + 130 ? Array.from({ length: 22 }, (_, i) => { const q = (((f - myth) * (0.9 + rnd(i, 3) * 0.6) + i * 53) % 100) / 100, x = 700 + i * 240 + q * 300, y = LINE - 150 + rnd(i, 4) * 300; return <path key={i} d={`M ${x} ${y} h ${130 * ramp(f, myth + 130, myth + 170)}`} stroke="#cfeaff" strokeWidth={8} strokeLinecap="round" opacity={Math.sin(q * Math.PI) * 0.65} />; }) : null}
+          {f > myth + 124 ? Array.from({ length: 12 }, (_, i) => { const x = mini(i), k = ramp(x, dx + 60, dx + 230); return k <= 0 || x > cam.x + 1300 ? null : <MiniTide key={i} id={`mt${i}`} f={f + i * 9} x={x} y={LINE - 20 + (i % 3) * 44} sky={NIGHT} up={k} wave={i % 3 === 1 ? f / 4 : 0} mood={{ look: [-0.9, 0], open: i % 2 ? 0.5 : 0, smile: 1, shut: blink(f, i) }} />; }) : null}
+          {f > myth + 130 ? Array.from({ length: 22 }, (_, i) => { const q = (((f - myth) * (0.9 + rnd(i, 3) * 0.6) + i * 53) % 100) / 100, x = 700 + i * 240 + (1 - q) * 300 - 300, y = LINE - 130 + rnd(i, 4) * 300; return <path key={i} d={`M ${x} ${y} h ${130 * ramp(f, myth + 130, myth + 170)}`} stroke="#cfeaff" strokeWidth={8} strokeLinecap="round" opacity={Math.sin(q * Math.PI) * 0.65} />; }) : null}
         </Beach>
-        {card > 0.01 ? <g transform={`translate(1520 380) scale(${card * 1.1}) rotate(2)`}><PlugCard f={f} /><Stamp f={f} at={myth + 26} x={0} y={6} top="MYTH" bottom="BUSTED" s={1.14} /></g> : null}
+        {card > 0.01 ? <g transform={`translate(1580 420) scale(${card}) rotate(2)`}><PlugCard f={f} /><Stamp f={f} at={myth + 26} x={0} y={6} top="MYTH" bottom="BUSTED" s={1.14} /></g> : null}
       </g>
       <Grain />
       <Says by={{ drip: near(cam, dx + 20, LINE - 40, 440, -320, 1, { max: 22 }), a1_04: near(cam, dx + 20, LINE - 40, 470, -330, 1, { max: 18 }), a1_06: near(cam, dx + 30, LINE - 40, 520, -130, 1, { max: 18 }), nipper: near(cam, nx, FOOT - FACE, 100, -470, 1, { max: 17 }), rock: near(cam, ROCK.x + 30, 800, 470, -250) }} />
     </Svg>
   );
 };
-/** A very long way along the coast: morning, the sea far out, and somebody who has all the beach there is. Drawn the other way round: the sea is on the left. */
+/** A very long way along the coast, the same night, the same Moon, low from here. The last of their sea is just leaving. Drawn the other way round: the sea is on the left. */
 const Elsewhere: React.FC = () => {
-  const s = useS(), { f } = s, c = s.cuts[0], n = f - c, sky = mixSky(SKIES.dawn, SKIES.gold, 0.35), L = lightOf({ ...sky, lx: 0.8 }), E = 15600, X = E - 210, wave = n > 34;
-  const cam = track<Cam>(n, [[-20, { x: E + 2300, y: 690, z: 0.94 }], [28, { x: E - 640, y: 690, z: 0.94 }], [52, { x: E - 700, y: 690, z: 0.94 }], [92, { x: X - 60, y: 880, z: 2.1 }], [200, { x: X - 60, y: 880, z: 2.2 }]]);
+  const s = useS(), { f } = s, c = s.cuts[0], n = f - c, sky = mixSky(SKIES.night, NIGHT, 0.45), L = lightOf({ ...sky, lx: 0.7 }), E = 15600, X = E - 260, wave = n > 40, out = E - 40 + ramp(n, 6, 74) * 760;
+  const cam = track<Cam>(n, [[-24, { x: E + 2700, y: 690, z: 0.96 }], [30, { x: E - 250, y: 690, z: 0.96 }], [56, { x: E - 250, y: 700, z: 0.98 }], [96, { x: X + 40, y: 830, z: 1.72 }], [200, { x: X + 36, y: 832, z: 1.8 }]]);
+  const hz = 540 + (690 - cam.y) * cam.z, last = E + 210 + ramp(n, 6, 90) * 1000;
   return (
     <Svg>
       <g transform="translate(1920 0) scale(-1 1)">
-        <Shore id="F" f={f} cam={cam} sky={sky} edge={E} wet={E - 900} waves={0.35} inSky={<AtSky cam={cam} x={960 - (960 + (cam.x - 960) * 0.1) * cam.z} y={540 - cam.y * cam.z} s={cam.z}><rect x={2700} y={690} width={2400} height={1500} fill="url(#Fsea)" /></AtSky>}>
-          {Array.from({ length: 60 }, (_, i) => <g key={i} transform={`translate(${X + 40 - i * 34} ${LINE + 40}) scale(.42)`}><circle r={30} fill="#d3ab74" /><circle cx={-4} cy={-5} r={24} fill="#f6dfae" /></g>)}
-          <Crab id="far" L={L} x={X + 6} foot={LINE + 100} k={0.36} tint={TINTS.teal} t={f / 26} arms={wave ? 0.8 + 0.2 * Math.sin(n / 3) : 0.1} snap={wave ? 0.5 + 0.5 * Math.sin(n / 3) : 0.3} hop={wave ? Math.abs(Math.sin(n / 7)) * 12 : 0} rot={wave ? Math.sin(n / 5) * 5 : 0} mood={{ look: [n < 34 ? 0.4 : 0, 0], smile: 1.2, open: during(f, c + 62, c + 100, 6) * 0.6, shut: blink(f, 2) }} />
+        <Shore id="F" f={f} cam={cam} sky={sky} edge={out} wet={E - 520} waves={0.35} inSky={<><AtSky cam={cam} x={1330} y={hz - 86} s={1.05}><g transform="scale(-1 1)">{halo(250, 0.8)}<MoonArt id="m" phase={0.07} {...darkOf(sky)} mood={{ look: [-0.5, 0.7], smile: 0.8, shut: blink(f, 1) }} /></g></AtSky><AtSky cam={cam} x={960 - (960 + (cam.x - 960) * 0.1) * cam.z} y={540 - cam.y * cam.z} s={cam.z}><rect x={2700} y={690} width={2400} height={1500} fill="url(#Fsea)" /></AtSky></>}>
+          {Array.from({ length: 60 }, (_, i) => <g key={i} transform={`translate(${X - 50 - i * 34} ${LINE + 40}) scale(.42)`}><circle r={30} fill="#d3ab74" /><circle cx={4} cy={-5} r={24} fill="#f6dfae" /></g>)}
+          {[0, 1, 2, 3, 4].map((i) => <MiniTide key={i} id={`mf${i}`} f={f + i * 9} x={last + i * 430} y={LINE - 6 + (i % 3) * 40} sky={sky} s={i ? 0.52 : 0.62} wave={i ? 0 : f / 4} mood={{ look: [i || n < 22 ? 0.9 : -0.9, i ? 0 : 0.3], open: i ? 0 : 0.45, smile: 1, shut: blink(f, i) }} />)}
+          <Crab id="far" L={L} x={X + 6} foot={LINE + 104} k={0.4} tint={TINTS.teal} t={f / 26} arms={wave ? 0.8 + 0.2 * Math.sin(n / 3) : 0.1} snap={wave ? 0.5 + 0.5 * Math.sin(n / 3) : 0.3} hop={wave ? Math.abs(Math.sin(n / 7)) * 12 : 0} rot={wave ? Math.sin(n / 5) * 5 : 0} mood={{ look: [n < 76 ? 0.9 : 0, 0], smile: 1.2, open: during(f, c + 62, c + 100, 6) * 0.6, shut: blink(f, 2) }} />
         </Shore>
       </g>
       <Grain />
@@ -250,14 +257,14 @@ const Scene4: React.FC = () => {
   return <PullMe />;
 };
 const Along: React.FC = () => {
-  const s = useS(), { f } = s, a = s.at("a1_23"), go = a + 84, lean = ramp(f, a + 136, a + 214), d = s.at("a1_24"), slide = Math.max(0, f - go) / 130;
-  const x = 230 + ramp(f, go, a + 214) * 190 + ramp(f, d - 10, s.cuts[1] + 14) * 640;
+  const s = useS(), { f } = s, a = s.at("a1_23"), go = a + 84, lean = ramp(f, go + 6, a + 206), d = s.at("a1_24"), last = s.cuts[1] + 14, v = (q: number) => Math.max(0, q) ** 2 / (Math.max(0, q) + 24), slide = v(f - go) / 112;
+  const x = 150 + v(f - go) * 1.55 + Math.max(0, f - d) ** 1.35 * 1.75, ride = ramp(f, d - 12, d + 10);
   const z = track(f, [[a - 8, { z: 1.12 }], [a + 40, { z: 1 }], [s.cuts[1], { z: 1 }]]).z;
   return (
     <Svg>
-      <g transform={`translate(960 540) scale(${z}) translate(-960 -540)`}><Ocean f={f} sky={NIGHT} mx={1360} lean={lean} lines={ramp(f, a + 44, a + 84)} slide={slide} dripX={x} moonMood={{ shut: blink(f, 1) }} dripMood={live(s, "drip", 3, { look: f > d - 8 ? [0.5, 0] : f > go ? [1, 0.1] : eyes(f, [[a, 0, 0], [a + 44, 0.9, -1]]) })} /></g>
+      <g transform={`translate(960 540) scale(${z}) translate(-960 -540)`}><Ocean f={f} sky={NIGHT} mx={1560} mark={ramp(f, go - 14, go + 6)} ride={ride} lean={lean} lines={ramp(f, a + 44, a + 84)} slide={slide} dripX={Math.min(x, 1240)} moonMood={{ shut: blink(f, 1) }} dripMood={live(s, "drip", 3, { look: f > d - 8 ? [0.5, 0] : f > go ? [1, 0.1] : eyes(f, [[a, 0, 0], [a + 44, 0.9, -1]]) })} /></g>
       <Grain />
-      <Says by={{ drip: { x: x - 40, y: 350, tx: x + 20, ty: 640, max: 18 } }} />
+      <Says by={{ drip: { x: Math.min(x, 1240) - 150, y: 370, tx: Math.min(x, 1240) + 10, ty: 640, max: 18 } }} />
     </Svg>
   );
 };
@@ -304,7 +311,7 @@ const PullMe: React.FC = () => {
       {/* everything, a little */}
       {late ? null : [[380, 760], [640, 800], [900, 830], [1160, 800], [1420, 760]].map(([x, y], i) => <PullLine key={i} f={f} k={ramp(f, every + 14 + i * 3, every + 40 + i * 3)} o={(1 - ramp(f, me - 24, me - 14)) * 0.6} w={9} from={from} to={[x, y]} />)}
       <Grain />
-      <Says by={{ nipper: near(cam, nx, FOOT - FACE, 40, -420, 1, { max: 21 }), a1_14: near(cam, nx, FOOT - FACE, 90, -530, 1, { max: 15 }), a1_16: near(cam, nx, FOOT - FACE, 90, -540, 1, { max: 15 }), a1_25: { ...near(cam, nx, FOOT - FACE, 0, 0, 1, { max: 14 }), x: 960, y: 250 }, sunny: { ...near(cam, 340, 1140, 700, -150, 1, { max: 18 }), size: 58 }, moon: { x: 1410, y: 330, tx: moon.x + 30, ty: moon.y + 60, max: 18 }, a1_15: { x: 560, y: 360, tx: moon.x - 30, ty: moon.y + 60, max: 18 }, rock: near(cam, ROCK.x + 30, 800, 430, -270) }} />
+      <Says by={{ nipper: near(cam, nx, FOOT - FACE, 40, -420, 1, { max: 21 }), a1_14: near(cam, nx, FOOT - FACE, 90, -530, 1, { max: 15 }), a1_16: near(cam, nx, FOOT - FACE, 90, -540, 1, { max: 15 }), a1_25: { ...near(cam, nx, FOOT - FACE, 0, 0, 1, { max: 14 }), x: 960, y: 250 }, sunny: { ...near(cam, 340, 1140, 700, -150, 1, { max: 18 }), size: 58 }, moon: { x: 1410, y: 330, tx: moon.x + 30, ty: moon.y + 60, max: 18 }, a1_15: { x: 560, y: 360, tx: moon.x - 30, ty: moon.y + 60, max: 18 }, rock: near(cam, ROCK.x + 30, 800, 430, -270), a1_10: near(cam, nx, FOOT - FACE, 100, -330, 1, { max: 13 }), a1_18: near(cam, nx, FOOT - FACE, 44, -262, 1, { max: 9 }), a1_19: near(cam, nx, FOOT - FACE, 26, -300, 1, { max: 9 }) }} />
     </Svg>
   );
 };

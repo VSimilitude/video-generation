@@ -4,18 +4,18 @@ import { DripArt, MoonArt, RockArt, Soft, type Light, type Mood } from "../../li
 import { SKY_DEPTH } from "../../lib/cute/lawn";
 import { FONT, lightOf, ramp, rnd, toScreen, type Cam, type Sky } from "../../lib/cute/stage";
 import { SandBall, SunHat } from "./cast";
-import { DOOR, halo, LINE, ROCK, Shadow } from "./sets";
+import { DOOR, halo, LINE, ROCK, Shadow, TideDrip } from "./sets";
 
 /*
  * THE WALK TO THE BEACH, side on, everybody going right. Each piece has its feet or wheels at y 0 and its middle at x 0.
  * Scene 1 walks it for real; scene 6 tells the two piles of sea with it.
  */
 const SKIN = "#f3b58e", SKIN2 = "#dc9576";
-/** The kid from behind, about 400 tall. `t` seconds moves the legs; `run` 0 stands, 1 runs; `up` 0..1 lifts the right hand, with `hand` in it. */
+/** The kid from behind, barefoot, about 400 tall. `t` seconds moves the legs; `run` 0 stands, 1 runs; `up` 0..1 lifts the right hand, with `hand` in it. */
 export const WalkKid: React.FC<{ id: string; light: Light; t: number; run?: number; up?: number; hand?: React.ReactNode; spade?: boolean }> = ({ id, light, t, run = 1, up = 0, hand, spade }) => {
   const q = t * 15, sw = Math.sin(q) * run, bob = Math.abs(Math.cos(q)) * 16 * run;
   const hx = 78 + 26 * up + sw * 22 * (1 - up), hy = 82 - 176 * up - Math.abs(sw) * 26 * (1 - up);
-  const leg = (s: number) => { const a = Math.sin(q + (s > 0 ? 0 : Math.PI)) * run, l = Math.max(0, Math.cos(q + (s > 0 ? 0 : Math.PI))) * 34 * run; return <g key={s}><path d={`M ${s * 26} -96 Q ${s * 26 + a * 14} -50 ${s * 27 + a * 48} ${-16 - l}`} stroke={s > 0 ? SKIN : SKIN2} strokeWidth={34} strokeLinecap="round" fill="none" /><ellipse cx={s * 27 + a * 48 + 9} cy={-11 - l} rx={30} ry={14} fill={s > 0 ? "#ffd45e" : "#e8b440"} transform={`rotate(${-l * 0.6} ${s * 27 + a * 48} ${-11 - l})`} /></g>; };
+  const leg = (s: number) => { const a = Math.sin(q + (s > 0 ? 0 : Math.PI)) * run, l = Math.max(0, Math.cos(q + (s > 0 ? 0 : Math.PI))) * 34 * run; return <g key={s}><path d={`M ${s * 26} -96 Q ${s * 26 + a * 14} -50 ${s * 27 + a * 48} ${-16 - l}`} stroke={s > 0 ? SKIN : SKIN2} strokeWidth={34} strokeLinecap="round" fill="none" /><ellipse cx={s * 27 + a * 48 + 9} cy={-12 - l} rx={29} ry={13} fill={s > 0 ? SKIN : SKIN2} transform={`rotate(${-l * 0.6} ${s * 27 + a * 48} ${-11 - l})`} /></g>; };
   return (
     <g>
       {leg(-1)}{leg(1)}
@@ -37,24 +37,24 @@ export const WalkKid: React.FC<{ id: string; light: Light; t: number; run?: numb
   );
 };
 /**
- * A pair of grown-up legs in knee-length shorts. The hem is about 290 up. There is no grown-up above the shorts:
+ * A pair of grown-up legs, barefoot, in plain knee-length shorts. The hem is about 290 up. There is no grown-up above the shorts:
  * the cloth goes on up to `top`, so let the edge of the picture (or a clip) cut it off below that.
  */
 export const WalkLegs: React.FC<{ light: Light; t: number; walk?: number; top?: number; speed?: number }> = ({ light, t, walk = 1, top = 780, speed = 5.4 }) => {
   const A = 262, B = 250, W = [0, Math.PI].map((o) => { const p = t * speed + o, a = Math.sin(p) * 0.4 * walk, b = a - (0.07 + Math.max(0, Math.cos(p)) * 0.62 * walk); return { a, b, kx: Math.sin(a) * A, ky: Math.cos(a) * A, x: Math.sin(a) * A + Math.sin(b) * B, y: Math.cos(a) * A + Math.cos(b) * B }; });
   const hip = -Math.max(W[0].y, W[1].y) - 30, deg = 180 / Math.PI;
   const leg = (i: number) => {
-    const w = W[i], near = i === 0, skin = near ? SKIN : SKIN2, cloth = near ? "#4f86c6" : "#3b69a4";
+    const w = W[i], near = i === 0, skin = near ? SKIN : SKIN2, cloth = near ? "#4f6fae" : "#43609a";
     return (
       <g key={i} transform={`translate(${near ? 14 : -14} ${hip})`}>
         <path d={`M ${w.kx * 0.7} ${w.ky * 0.7} Q ${w.kx} ${w.ky} ${w.x} ${w.y}`} stroke={skin} strokeWidth={66} strokeLinecap="round" strokeLinejoin="round" fill="none" />
         {near ? <path d={`M ${w.kx + light.x * 16} ${w.ky + 20} Q ${w.kx + light.x * 18} ${w.ky + 50} ${w.x + light.x * 18} ${w.y - 30}`} stroke={light.rim} strokeWidth={9} strokeLinecap="round" fill="none" opacity={0.5} /> : null}
-        <g transform={`translate(${w.x} ${w.y}) rotate(${-w.b * deg * 0.75})`}><path d="M -40 2 Q -42 -30 -6 -30 Q 40 -30 84 -4 Q 96 14 84 20 H -34 Q -42 16 -40 2 Z" fill={skin} /><path d="M -44 14 H 94 Q 98 30 84 30 H -34 Q -46 30 -44 14 Z" fill={near ? "#8a5a3c" : "#6c442e"} /><path d="M 14 -26 Q 34 0 30 18 M 46 -18 Q 58 0 54 16" stroke={near ? "#8a5a3c" : "#6c442e"} strokeWidth={13} strokeLinecap="round" fill="none" /></g>
-        <g transform={`rotate(${-w.a * deg})`}><path d={`M -76 -10 Q 0 -70 76 -10 L 76 ${A * 0.93} Q 0 ${A * 1.0} -76 ${A * 0.93} Z`} fill={cloth} stroke={cloth} strokeWidth={10} strokeLinejoin="round" /><path d={`M -70 ${A * 0.84} Q 0 ${A * 0.91} 70 ${A * 0.84}`} stroke="#fff" strokeWidth={6} strokeDasharray="14 10" fill="none" opacity={0.55} /></g>
+        <g transform={`translate(${w.x} ${w.y}) rotate(${-w.b * deg * 0.75})`}><path d="M -40 8 Q -42 -30 -6 -30 Q 40 -28 82 2 Q 96 18 84 29 H -34 Q -44 26 -40 8 Z" fill={skin} /><path d="M 62 -10 Q 66 -2 64 6 M 74 -4 Q 78 2 76 8" stroke={near ? SKIN2 : "#c57f62"} strokeWidth={5} strokeLinecap="round" fill="none" /></g>
+        <g transform={`rotate(${-w.a * deg})`}><path d={`M -76 -10 Q 0 -70 76 -10 L 76 ${A * 0.93} Q 0 ${A * 1.0} -76 ${A * 0.93} Z`} fill={cloth} stroke={cloth} strokeWidth={10} strokeLinejoin="round" /></g>
       </g>
     );
   };
-  return <g>{leg(1)}{leg(0)}<path d={`M -100 ${hip + 6} L -108 ${-top} H 108 L 100 ${hip + 6} Q 96 ${hip + 62} 40 ${hip + 66} H -40 Q -96 ${hip + 62} -100 ${hip + 6} Z`} fill="#4f86c6" /></g>;
+  return <g>{leg(1)}{leg(0)}<path d={`M -100 ${hip + 6} L -108 ${-top} H 108 L 100 ${hip + 6} Q 96 ${hip + 62} 40 ${hip + 66} H -40 Q -96 ${hip + 62} -100 ${hip + 6} Z`} fill="#4f6fae" /></g>;
 };
 /** What the wagon does by itself: `roll` is how far it has come (it turns the wheels), `tip` in degrees over the front wheel. Rock rides in it unless `rock` is null. About 330 wide, the rim 112 up. */
 export const WalkWagon: React.FC<{ id: string; light: Light; roll: number; tip?: number; rock?: Mood | null; hat?: boolean; f?: number }> = ({ id, light, roll, tip = 0, rock = {}, hat, f = 0 }) => {
@@ -115,6 +115,8 @@ export const Wavelet: React.FC<{ k: number; h: number; sky: Sky; x: number; y: n
     <g fill="#fffaf0">{[[-134, -44, 13], [-116, -62, 11], [-140, -72, 12], [-124, -98, 12], [-94, -122, 11], [-170, 16, 12], [-140, 12, 15], [-104, 16, 13]].map(([a, b, r], i) => <circle key={i} cx={a} cy={b} r={r} />)}</g>
   </g>
 ));
+/** A small bulge of the tide on its way along the coast, with a face. Its foot is at (x, y); `up` 0..1 as in TideDrip. */
+export const MiniTide: React.FC<{ id: string; f: number; x: number; y: number; sky: Sky; s?: number; up?: number; mood?: Mood; wave?: number }> = ({ id, f, x, y, sky, s = 0.52, up = 1, mood, wave }) => <g transform={`translate(${x} ${y}) scale(${s}) translate(-190 ${-LINE - 10})`}><TideDrip id={id} f={f} edge={0} sky={sky} up={up} mood={mood} wave={wave} /></g>;
 /** Water running off somebody who has just come up. */
 export const Drops: React.FC<{ f: number; at: number; x: number; y: number; n?: number; up?: number }> = ({ f, at, x, y, n = 12, up = 11 }) => { const t = f - at; return t <= 0 || t > 34 ? null : <g fill="#c8f0ff">{Array.from({ length: n }, (_, i) => { const a = (rnd(i, 5) - 0.5) * 2.6, v = up * (0.6 + rnd(i, 6) * 0.7); return <ellipse key={i} cx={x + Math.sin(a) * v * t} cy={y - Math.cos(a) * v * t + 0.62 * t * t} rx={6 + rnd(i, 7) * 7} ry={8 + rnd(i, 7) * 9} opacity={1 - (t / 34) ** 3} />; })}</g>; };
 
@@ -146,24 +148,34 @@ export const PlugCard: React.FC<{ f: number }> = ({ f }) => (
       <path d="M 40 66 Q 150 -30 120 -110 M 96 -112 h 48" stroke="#8b93b0" strokeWidth={7} strokeLinecap="round" strokeDasharray="1 14" fill="none" /><g transform="translate(120 -112)"><path d="M -30 0 h 60 l -8 26 h -44 Z" fill="#3a3348" /><circle cy={-12} r={11} fill="none" stroke="#8b93b0" strokeWidth={6} /></g></g></g>
 );
 
-/** The whole ocean from the side. `lean` 0..1 is how far it has leaned along to her: the sides go down a little, the middle fills. */
-export const Ocean: React.FC<{ f: number; sky: Sky; mx: number; lean: number; lines: number; slide: number; dripX: number; dripMood?: Mood; moonMood?: Mood; my?: number }> = ({ f, sky, mx, lean, lines, slide, dripX, dripMood, moonMood, my = 220 }) => {
-  const L = lightOf(sky), top = (x: number) => 690 + lean * (62 - 178 * Math.exp(-(((x - mx) / 560) ** 2))), wav = (x: number) => Math.sin(x / 47 + f / 7) * 4 + Math.sin(x / 111 - f / 13) * 6;
+/**
+ * The whole ocean from the side. Everything in it goes sideways, towards the place under her: `lean` 0..1 is how far the
+ * far side has gone down and her side has filled (low and wide), `slide` is how far the water has come along (it only
+ * grows), `mark` 0..1 leaves a dotted line where the level was.
+ */
+export const Ocean: React.FC<{ f: number; sky: Sky; mx: number; lean: number; lines: number; slide: number; mark: number; dripX: number; ride: number; dripMood?: Mood; moonMood?: Mood; my?: number }> = ({ f, sky, mx, lean, lines, slide, mark, dripX, ride, dripMood, moonMood, my = 220 }) => {
+  const L = lightOf(sky), LEVEL = 640, top = (x: number) => LEVEL + lean * (104 - 132 * Math.exp(-(((x - mx) / 760) ** 2))), wav = (x: number) => Math.sin((x - slide * 420) / 47) * 4 + Math.sin((x - slide * 420) / 111) * 5 + Math.sin(f / 13 + x / 300) * 3;
   let d = ""; for (let x = -60; x <= 1980; x += 20) d += `${d ? "L" : "M"} ${x} ${(top(x) + wav(x)).toFixed(1)} `;
-  // everything in the water moves along, towards the place under her, and slower the nearer it gets
-  const go = (x0: number, k: number) => mx + (x0 - mx) * (1 - 0.42 * Math.min(1, k));
+  const on = Math.min(1, slide * 5), dy = top(dripX) - 86 + Math.sin(f / 13) * 4;
   return (
     <g>
       <defs><linearGradient id="Osky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={sky.top} /><stop offset=".5" stopColor={sky.mid} /><stop offset=".72" stopColor={sky.low} /></linearGradient><linearGradient id="Osea" gradientUnits="userSpaceOnUse" x1="0" y1="540" x2="0" y2="1080"><stop offset="0" stopColor="#5aa9e0" /><stop offset=".4" stopColor="#2f62ad" /><stop offset="1" stopColor="#1a2360" /></linearGradient></defs>
       <rect width={1920} height={1080} fill="url(#Osky)" />
-      {Array.from({ length: 90 }, (_, i) => <circle key={i} cx={rnd(i, 1) * 1920} cy={rnd(i, 2) * 600} r={1.6 + rnd(i, 3) ** 3 * 4} fill="#fff3cf" opacity={0.45 + 0.4 * Math.sin(f / 14 + i)} />)}
-      {Array.from({ length: 11 }, (_, i) => { const x = 60 + i * 180, to = go(x, slide); return <PullLine key={i} f={f} k={ramp(lines * 100, i * 5, 50 + i * 5)} from={[mx, my]} to={[to, top(to) - 10]} w={9} o={0.75} />; })}
-      <g transform={`translate(${mx} ${my}) scale(1.55)`}>{halo(260, 0.8)}<MoonArt id="m" phase={0.07} dark={sky.mid} darkCrater={sky.mid} darkK={0} mood={{ look: [0, 0.9], smile: 0.7, ...moonMood }} /></g>
-      <g transform={`translate(${dripX} ${top(dripX) - 86 + Math.sin(f / 13) * 5}) rotate(${(dripX > mx ? -1 : 1) * Math.min(1, slide) * 9}) scale(1.02)`}><DripArt id="od" light={L} mood={dripMood} lift={0.42} hold={<g />} /></g>
+      {Array.from({ length: 90 }, (_, i) => <circle key={i} cx={rnd(i, 1) * 1920} cy={rnd(i, 2) * 560} r={1.6 + rnd(i, 3) ** 3 * 4} fill="#fff3cf" opacity={0.45 + 0.4 * Math.sin(f / 14 + i)} />)}
+      {Array.from({ length: 9 }, (_, i) => { const x = 60 + i * 225; return <PullLine key={i} f={f} k={ramp(lines * 100, i * 5, 60 + i * 5)} from={[mx, my]} to={[x, top(x) - 10]} w={9} o={0.7 - 0.4 * on} />; })}
+      <g transform={`translate(${mx} ${my}) scale(1.55)`}>{halo(260, 0.8)}<MoonArt id="m" phase={0.07} dark={sky.mid} darkCrater={sky.mid} darkK={0} mood={{ look: [-0.5, 0.8], smile: 0.7, ...moonMood }} /></g>
+      {/* where the level was */}
+      {mark > 0 ? <path d={`M -20 ${LEVEL} H ${2000 * mark}`} stroke="#fff6d8" strokeWidth={8} strokeLinecap="round" strokeDasharray="2 26" fill="none" /> : null}
+      {ride > 0.05 ? [0, 1, 2, 3].map((i) => <path key={i} d={`M ${dripX - 150 - i * 16 - ((f * 9 + i * 70) % 90)} ${dy + 62 - i * 38} h ${-(90 + i * 24) * ride}`} stroke="#eafaff" strokeWidth={11 - i * 1.5} strokeLinecap="round" opacity={0.75 * ride} />) : null}
+      <g transform={`translate(${dripX} ${dy}) rotate(${8 * on + 9 * ride})`}><DripArt id="od" light={L} mood={dripMood} lift={0.42} hold={<g />} /></g>
       <path d={`${d} L 1980 1140 L -60 1140 Z`} fill="url(#Osea)" opacity={0.93} /><path d={d} stroke="#eafaff" strokeWidth={10} strokeLinecap="round" fill="none" opacity={0.9} />
       <g clipPath="url(#Obody)"><defs><clipPath id="Obody"><path d={`${d} L 1980 1140 L -60 1140 Z`} /></clipPath></defs>
-        {Array.from({ length: 66 }, (_, i) => { const lane = (rnd(i, 41) + (slide * (0.5 + rnd(i, 44) * 0.5)) * 0.9) % 1, side = i % 2 ? 1 : -1, x = mx + side * (1240 * (1 - lane) + 40), y = 740 + rnd(i, 42) * 330, len = 26 + 110 * ramp(slide * 100, 0, 12) * (1 - lane * 0.7); return <path key={i} d={`M ${x} ${y} h ${side * len}`} stroke="#bfeaff" strokeWidth={5 + rnd(i, 43) * 4} strokeLinecap="round" opacity={0.55 * Math.min(1, lane * 6) * (1 - lane ** 4)} />; })}
-        {([[250, 900, "#ff9f6b", 1], [1690, 960, "#ffd45e", 1.2], [560, 1000, "#ff8fb0", 0.8]] as const).map(([x, y, c, k], i) => { const px = go(x, slide * 1.1); return <g key={i} transform={`translate(${px} ${y + Math.sin(f / 10 + i) * 6}) scale(${(x < mx ? -1 : 1) * k} ${k}) rotate(${Math.sin(f / 5 + i) * 4})`}><path d={`M -40 0 L -78 ${-24 + Math.sin(f / 2.4) * 8} L -78 ${24 + Math.sin(f / 2.4) * 8} Z`} fill={c} stroke={c} strokeWidth={8} strokeLinejoin="round" /><ellipse rx={54} ry={34} fill={c} /><ellipse cx={-6} cy={16} rx={34} ry={14} fill="#fff" opacity={0.35} /><circle cx={26} cy={-8} r={13} fill="#fff" /><circle cx={slide > 0.05 ? 21 : 29} cy={-8} r={7} fill="#2b2440" /><ellipse cx={46} cy={10} rx={4} ry={slide > 0.05 ? 7 : 2} fill="#2b2440" /></g>; })}
+        {/* seaweed holds on, and leans with the water */}
+        {[90, 330, 700, 980, 1290, 1540, 1810].map((x, i) => { const b = (x < mx ? 1 : -1) * on * (118 + Math.sin(f / 6 + i) * 14) + (1 - on) * Math.sin(f / 18 + i) * 14, h = 150 + (i % 3) * 34; return <path key={x} d={`M ${x} 1100 Q ${x + b * 0.1} ${1100 - h * 0.6} ${x + b} ${1100 - h * (1 - on * 0.24)} M ${x + 26} 1100 Q ${x + 26 + b * 0.1} ${1100 - h * 0.4} ${x + 26 + b * 0.8} ${1100 - h * 0.7}`} stroke={i % 2 ? "#3f9a7a" : "#2f7d72"} strokeWidth={17} strokeLinecap="round" fill="none" />; })}
+        {/* the water itself: streaks, all going her way */}
+        {Array.from({ length: 58 }, (_, i) => { const left = i % 5 !== 0, span = left ? mx + 160 : 1960 - mx + 200, k = (rnd(i, 41) + slide * (0.55 + rnd(i, 44) * 0.35) * (left ? 1 : 1.6)) % 1, x = left ? -120 + k * span : 2040 - k * span, y = LEVEL + 60 + rnd(i, 42) ** 1.2 * 370, len = (30 + 190 * on * (0.6 + rnd(i, 45) * 0.6)) * (left ? -1 : 1); return <g key={i} opacity={0.75 * Math.min(1, k * 8, (1 - k) * 5)}><path d={`M ${x} ${y} h ${len}`} stroke="#bfeaff" strokeWidth={5 + rnd(i, 43) * 5} strokeLinecap="round" opacity={0.6} />{on > 0.3 ? <circle cx={x} cy={y} r={5 + rnd(i, 43) * 4} fill="#eafaff" /> : null}</g>; })}
+        {/* and whoever is in it: most of them enjoy it */}
+        {([[-70, 850, "#ffd45e", 1.15, 1], [170, 960, "#ff8fb0", 0.85, 1], [420, 830, "#ff9f6b", 1.05, -1], [-420, 950, "#8fe0b0", 0.95, 1], [-760, 870, "#ff8fb0", 0.8, 1], [1880, 900, "#ffd45e", 0.8, -1]] as const).map(([x0, y, c, k, face], i) => { const left = x0 < mx, x = left ? x0 + Math.min(slide * (610 + i * 30), mx - 90 - x0 - i * 40) : x0 - Math.min(slide * 260, 200), against = left && face < 0, w = against ? 1.1 : 3; return <g key={i} transform={`translate(${x} ${y + Math.sin(f / 10 + i) * 7}) scale(${face * k} ${k}) rotate(${(against ? 12 * on : 0) + Math.sin(f / 5 + i) * 4})`}><path d={`M -40 0 L -78 ${-24 + Math.sin(f / w) * 8} L -78 ${24 + Math.sin(f / w) * 8} Z`} fill={c} stroke={c} strokeWidth={8} strokeLinejoin="round" /><ellipse rx={54} ry={34} fill={c} /><ellipse cx={-6} cy={16} rx={34} ry={14} fill="#fff" opacity={0.35} /><circle cx={26} cy={-8} r={13} fill="#fff" /><circle cx={against && on > 0.1 ? 20 : 29} cy={-8} r={7} fill="#2b2440" /><ellipse cx={46} cy={10} rx={4} ry={on > 0.1 ? 7 : 2} fill="#2b2440" /></g>; })}
       </g>
     </g>
   );
