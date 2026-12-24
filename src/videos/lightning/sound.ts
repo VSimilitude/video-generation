@@ -58,7 +58,8 @@ export const soundOf = (scenes: Placed[]): Bed[] => {
   bed("wind", morning.from, slowing + 10, [[morning.from, 0.4], [storm.from - 20, 0.4], [storm.from + 60, 1], [slowing, 1]], { in: 40, out: 10 });
   bed("leaves", storm.from, slowing + 10, 1, { in: 40, out: 10 });
   bed("wind", real.from, hush, [[real.from, 0.9], [sheet, 0.8], [sheet + 30, 0.4], [film.to, 0.4], [twice.from + 20, 0.8], [answer.from, 0.6]], { out: 8 });
-  bed("birds", morning.from, storm.from + 100, [[morning.from, 0.9], [storm.from, 0.8], [storm.from + 100, 0]], { in: 40 });
+  // birds say good morning, then keep out of the way of the talking (Mike: "lots of chirps while there's dialog")
+  bed("birds", morning.from, storm.from + 100, [[morning.from, 0.85], [shed.at("a1_03"), 0.85], [shed.at("a1_04"), 0.3], [storm.from, 0.3], [storm.from + 100, 0]], { in: 40, duck: 20 });
   bed("birds", answer.from, hush, 0.35, { in: 40, out: 8 });
 
   // slow time is a breath held, with now and then a drop that rings

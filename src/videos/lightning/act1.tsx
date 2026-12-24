@@ -103,7 +103,7 @@ export const Scene2: React.FC = () => {
 const Shed: React.FC<{ s: S }> = ({ s }) => {
   const { f } = s;
   const sky = SKY.morning, L = lightOf(sky), c = s.beat("climb"), birdAt = (e: number) => 96 - e * 0.5;
-  const hand = s.end("a1_06"), no = s.at("a1_07"), no2 = s.end("a1_07"), nine = s.at("a1_09a"), go = s.at("a1_11"), done = s.end("a1_11"), five = s.at("a1_05");
+  const hand = s.end("a1_06"), no = s.at("a1_07"), no2 = s.end("a1_07"), nine = s.at("a1_09a"), go = s.at("a1_11"), five = s.at("a1_05");
   const self0 = no2 + 112;
   const bucket = f >= s.cuts[0] && f < s.cuts[1];
   const cam: Cam & { e: number } = bucket ? { x: SPOT.shed - 6 + (f - s.cuts[0]) * 0.12, y: 862, z: 3 + (f - s.cuts[0]) * 0.004, e: 0 } : track(f, [
@@ -112,12 +112,12 @@ const Shed: React.FC<{ s: S }> = ({ s }) => {
     [c + 56, { x: 1210, y: birdAt(EXTRA) - 40, z: 1.35, e: EXTRA }], [c + 74, { x: 1210, y: birdAt(EXTRA) - 60, z: 1.35, e: EXTRA }], [c + 142, { ...TOP2, y: TOP2.y - 830 }], [c + 172, { ...TOP2, y: TOP2.y - 842 }], [c + 196, TOP2],
     [s.cuts[0], TOP2], [s.cuts[0] + 1, TALL], [five + 156, TALL], [five + 186, TOP2], [hand + 10, TOP2], [no - 5, { ...FOOT, e: EXTRA }], [no2 + 16, { ...FOOT, e: EXTRA }], [no2 + 74, TOP2], [self0, TOP2], [self0 + 16, { ...TOP2, y: TOP2.y + 230 }], [self0 + 22, { ...TOP2, y: TOP2.y + 230 }], [s.at("a1_08") - 4, TOP2],
     // the speech is a picture of its own; we come back when it is over
-    [s.cuts[2], TOP2], [s.cuts[2] + 1, { x: 1000, y: -70, z: 1.2, e: 0 }], [done + 6, { x: 1000, y: -70, z: 1.2, e: 0 }], [done + 40, { x: 1010, y: 800, z: 1.7, e: 0 }]]);
+    [s.cuts[2], TOP2], [s.cuts[2] + 1, { x: 1000, y: -70, z: 1.2, e: 0 }]]);
   const e = cam.e, ry = RODNEY.y - e;
   // Rodney
   const past = c + 118, back = c + 196, line = s.at("a1_04"), self = no2 + 114;
   const look = eyes(f, [[0, 0, 0.3], [past, 0, 1], [past + 14, 0, -1.4], [back - 6, 0, -0.3], [back + 6, 0, 0.1], [line + 98, 0.4, 0.9], [line + 160, 0.2, 1.1], [line + 190, 0, 0.1], [five + 10, 0, 0.2], [five + 100, 0.1, 1.2], [five + 160, 0, 0.1], [s.at("a1_06") + 2, -1, -0.8], [s.at("a1_06") + 56, 0, 0],
-    [hand + 6, 0.1, 1.2], [no2 + 78, -1.4, 0.1], [no2 + 96, 1.4, 0.1], [self, 0, 1.8], [s.at("a1_08") - 5, 0, 0], [nine - 6, -0.9, -0.7], [nine + 40, 0, 0], [go + 30, 0, 0], [go + 120, -1, -0.8], [go + 200, 0, 0.1], [done + 4, -0.7, 1.3]]);
+    [hand + 6, 0.1, 1.2], [no2 + 78, -1.4, 0.1], [no2 + 96, 1.4, 0.1], [self, 0, 1.8], [s.at("a1_08") - 5, 0, 0], [nine - 6, -0.9, -0.7], [nine + 40, 0, 0], [go + 30, 0, 0], [go + 120, -1, -0.8], [go + 200, 0, 0.1]]);
   const nod = bump(f, line + 2, 22) + bump(f, nine + 40, 24) + 0.5 * bump(f, line + 168, 18) + 0.4 * bump(f, s.at("a1_08") + 4, 14) + 1.3 * during(f, self, s.at("a1_08") - 8, 9);
   const shake = bump(f, s.at("a1_06") + 60, 12) + bump(f, s.at("a1_06") + 72, 12), proud = during(f, five + 178, s.at("a1_06"), 10), lean = Math.sin(f / 23) * 1.5 + shake * 6 + (look[0] < -1.2 ? -5 : look[0] > 1.2 ? 5 : 0);
   const dreamy = f > s.at("a1_06") && f < s.at("a1_06") + 50;
@@ -132,8 +132,7 @@ const Shed: React.FC<{ s: S }> = ({ s }) => {
   const by = birdAt(e), first = c + 50;
   const shock = Math.max(during(f, first, c + 96, 5), 0.5 * during(f, hand + 22, hand + 54, 6));
   const birdLook = eyes(f, [[0, -0.6, 0.4], [first, 0, 0], [c + 78, 0, -1.4], [c + 200, 0, -0.5], [hand + 24, 0, -1], [hand + 36, 0, 1.4], [no2 + 30, 0, 1], [no2 + 46, 0, -1.4], [nine, 0, 0.2], [go, 0.2, -1]]);
-  const rockUp = f > done + 30, slowly = ramp(f, done + 46, s.dur - 4);
-  const rockLook = eyes(f, [[0, -0.5, -0.6], [s.at("a1_01") + 14, -0.7, -0.7], [s.at("a1_02") + 20, 0, 0.1], [s.at("a1_03") + 40, 0.9, -0.4], [no - 12, 0.6, -1.3], [no2 + 6, 0.6, -1.3],  [done + 34, 0.6, -1.2], [done + 60, 0.2, -0.3]]);
+  const rockLook = eyes(f, [[0, -0.5, -0.6], [s.at("a1_01") + 14, -0.7, -0.7], [s.at("a1_02") + 20, 0, 0.1], [s.at("a1_03") + 40, 0.9, -0.4], [no - 12, 0.6, -1.3], [no2 + 6, 0.6, -1.3]]);
   const shout = Math.max(during(f, s.at("a1_01"), s.end("a1_01"), 5), during(f, s.at("a1_02"), s.end("a1_02"), 5));
   const up = ramp(f, 0, 30), sun: Pt = [470, 690 - up * 270 - bump(f, s.at("a1_01"), 20) * 34];
   const bead = ramp(f, five + 92, five + 146, 0, 1), foot = groundY(SPOT.pole) + 62;
@@ -151,7 +150,7 @@ const Shed: React.FC<{ s: S }> = ({ s }) => {
           {[0, 1, 2].map((i) => { const k = ramp(f, five + 142 + i * 6, five + 168 + i * 6); return k > 0 && k < 1 ? <ellipse key={i} cx={SPOT.pole} cy={foot + 6} rx={30 + k * 190} ry={8 + k * 34} fill="none" stroke="#ffe9a0" strokeWidth={9 * (1 - k)} /> : null; })}</g> : null}
         <g transform={`translate(${SPOT.pole + 2} ${by - 7})`}><path d="M -24 6 H 24" stroke="#767fae" strokeWidth={12} strokeLinecap="round" /><Bird id="bird" light={L} look={birdLook} shock={shock} shut={blink(f, 3) && shock < 0.1} /></g>
         {rodney}
-        <Stand x={SPOT.rock} foot={98} s={1.05} dy={80} w={140}><RockArt id="r" light={L} mood={{ ...live(s, "rock", 5, { look: rockLook, smile: 0, shut: shout > 0.3 ? true : undefined }), ...(rockUp ? { open: slowly * 0.34, shut: false } : {}) }} /></Stand>
+        <Stand x={SPOT.rock} foot={98} s={1.05} dy={80} w={140}><RockArt id="r" light={L} mood={{ ...live(s, "rock", 5, { look: rockLook, smile: 0, shut: shout > 0.3 ? true : undefined })}} /></Stand>
         {bucket ? <g>
           <g filter="url(#Lb5)"><path d={`M ${SPOT.shed - 50} 800 L ${SPOT.shed + 6} 796 L ${SPOT.shed + 50} 958 L ${SPOT.shed - 34} 964 Z`} fill="#fff3c4" opacity={0.42} /><ellipse cx={SPOT.shed + 6} cy={966} rx={62} ry={9} fill="#fff3c4" opacity={0.5} /></g>
           {Array.from({ length: 9 }, (_, i) => <circle key={i} cx={SPOT.shed - 44 + rnd(i, 1) * 90 + Math.sin(f / 22 + i) * 7} cy={790 + ((rnd(i, 2) * 150 + f * 0.25) % 150)} r={1.6 + rnd(i, 3) * 1.8} fill="#fff8d8" opacity={0.85} />)}

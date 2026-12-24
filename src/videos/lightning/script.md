@@ -104,7 +104,7 @@ RODNEY (a1_10): Too long?
 *Small, to himself. A Z floats up past him. Then everybody is awake at once. (His own "Too long." in
 scene 12 pays this off.)*
 RODNEY (a1_11): It has to be good! I only get one go. Lightning never visits the same place twice. Everybody says so.
-*Rock opens his mouth to answer. It is taking a while. We leave before he gets there.*
+*(No shot of Rock here: Mike, 2026-12-23, it read as a random cut.)*
 
 ### 3. The storm comes in (place 1, yellow-grey, wind)
 *Rodney's bow tie spins like a propeller. FLASH, over the bay. Boom, three counts after her.*
@@ -290,7 +290,7 @@ RODNEY (a3_34): They have hands! They all have hands!
 
 ### 10. The same place, twice (place 1)
 RODNEY (a3_35): And now she will never come back. Never the same place twice.
-*Down the pole. Rock has finally got there.*
+*Down the pole, to Rock.*
 ROCK (a3_36): Who says?
 *MYTH stamp, with its thump.*
 NARRATOR (a3_37): Big myth. Busted. This is the Empire State Building, in New York. Lightning hits it about twenty times a year.

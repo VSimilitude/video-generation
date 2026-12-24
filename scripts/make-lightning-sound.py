@@ -86,9 +86,14 @@ def patter(n, seed=0):  # n samples of steady rain that wrap round, woven from p
             for i in range(m):
                 s = resample(src, R().uniform(0.9, 1.08)); j = R().integers(0, len(s) - g); addc(o, (i + shift) * n / m / SR, s[j:j + g] * w, k)
     return filt(o, lambda q: 1 / np.sqrt(1 + (q / 6500) ** 2))
-def rain(n):  # woven that thick it is only a hiss: single drops, left, right and between, make it rain again
-    mid, l, r = patter(n), patter(n), patter(n); s = mid.std(); near = [filt(drops(n, 0.045), between(500, 7000, 2)) * k * s for k in (3, 4, 4)]
-    return mid * 0.45 + l * 0.7 + near[0] + near[1], mid * 0.45 + r * 0.7 + near[0] + near[2]
+def rain(n):  # only the recording (Mike, 2026-12-23: made-up drops in front of it "sound weird"). Woven thin, so its own drops are heard
+    a = rec("nri-RainDEPO", 0.35, 4.6); a = padded(a, between(180, 11000, 2)); a /= a.std(); side = []
+    for _ in range(2):
+        o = np.zeros(n); g = int(3.0 * SR); w = np.sin(np.linspace(0, np.pi, g)); m = round(n / (g / 2)); shift = R().random()
+        for k in range(m): v = resample(a, R().uniform(0.95, 1.04)); q = R().integers(0, len(v) - g); addc(o, (k + shift) * n / m / SR, v[q:q + g] * w)
+        side.append(o)
+    b = patter(n); b = b / b.std() * side[0].std() * 0.35; l, r_ = side
+    return l * 0.85 + r_ * 0.3 + b, r_ * 0.85 + l * 0.3 + b
 def drops(n, every, size=1.0):  # single drops close by, some on leaves, some in puddles
     o = np.zeros(n); at = 0.0
     while at < n / SR - 0.15:
@@ -131,11 +136,16 @@ def hum(x, f, q=0.022):  # the part of x that sits on f and its overtones
 def middle(x): return padded(x, lambda s: (s / 220) ** 0.55 / (1 + (s / 1900) ** 2))  # less rumble, more of what small speakers have
 def beat(f, a, dur, rise, fall, tuned=0.8):
     src = thunder(a, a + dur); x = t(dur)[:len(src)]; y = norm(middle(src)) + tuned * 1.6 * norm(hum(src, f)); return y * smooth(x / rise) * np.exp(-np.maximum(0, x - rise) / fall)
+def warm(x, k): return np.tanh(k * norm(x)) / k  # a little overdriven: the deep part gets overtones a phone can play, and it growls
 def signature(gap, rise, roll, dur, soft):
-    o = np.zeros(int((dur + 0.1) * SR)); add(o, 0, beat(HIGH, 4.2, min(1.2, dur), rise, 0.16), 0.62); add(o, gap, beat(LOW, 4.9, dur - gap, rise, 0.42), 1.0)
-    r = norm(middle(thunder(7.0, 7.0 + dur - gap))) + 0.7 * norm(hum(thunder(7.0, 7.0 + dur - gap), LOW)); x = np.arange(len(r)) / SR
-    add(o, gap, r * smooth(x / 0.7) * np.exp(-x / roll), 0.42)
-    return padded(o, lambda s: 1 / np.sqrt(1 + (s / soft) ** 4))
+    # real thunder and nothing else (Mike, 2026-12-23: "something a bit more thundery"; before, it hummed two notes): the first
+    # clap of the recording, a second bigger one `gap` later, and its own long roll, which tumbles instead of fading evenly
+    n = int((dur + 0.1) * SR); o = np.zeros(n); raw = lambda a, d: padded(rec("nri-Thunder", a, a + d), between(38, 3400, 2))
+    one = raw(4.15, min(1.4, dur)); x = np.arange(len(one)) / SR; add(o, 0, norm(one) * smooth(x / rise) * np.exp(-x / 0.35), 0.75)
+    two = raw(4.6, dur - gap); x = np.arange(len(two)) / SR; add(o, gap, norm(two) * smooth(x / rise) * np.exp(-x / (0.55 + 0.35 * roll)), 1.25)
+    body = raw(6.2, dur - gap); x = np.arange(len(body)) / SR; tumble = 0.65 + 0.35 * np.sin(TAU * (1.9 * x + 0.35 * np.sin(TAU * 0.43 * x))); add(o, gap, norm(body) * smooth(x / 0.35) * tumble * np.exp(-x / (1.5 * roll)), 0.95)
+    y = warm(o, 1.7) + 0.55 * norm(middle(warm(o, 2.6))) * np.sqrt(np.mean(o ** 2)) * np.minimum(1, np.abs(o) / (o.std() + 1e-9))
+    return padded(y, lambda s: 1 / np.sqrt(1 + (s / (soft * 1.5)) ** 4))
 def crack():  # the first instant of the same thunder, played fast: the recording itself has nothing crisp in it
     o = np.zeros(int(0.55 * SR)); src = padded(rec("nri-Thunder", 4.05, 6.5), between(90, 2600, 2))
     for k, g, f in ((4.2, 0.8, 0.035), (2.6, 0.9, 0.06), (1.5, 0.6, 0.1)): y = norm(resample(src, k))[:len(o)]; x = np.arange(len(y)) / SR; add(o, 0, y * smooth(x / 0.012) * np.exp(-x / f), g)
@@ -155,9 +165,9 @@ def walk():  # going away: the same two notes again and again, each time further
     o = np.zeros(int(7.2 * SR))
     for i, (at, g, s) in enumerate(((0, 1, 1100), (1.75, 0.66, 800), (3.4, 0.42, 620), (4.95, 0.25, 480))): add(o, at, signature(0.36, 0.09, 0.9, 2.2, s), g)
     return o
-once("boom-far", lambda: signature(0.42, 0.13, 1.5, 5.2, 900), -26, cut=1.5)
+once("boom-far", lambda: signature(0.5, 0.09, 1.7, 5.2, 1000), -22, cut=1.5)
 once("boom-crack", crack, -23, peak=-9, cut=0.2)
-once("boom-roll", lambda: signature(0.3, 0.05, 0.9, 3.8, 1700), -25, cut=1.2)
+once("boom-roll", lambda: signature(0.24, 0.035, 1.1, 3.8, 1900), -22, cut=1.2)
 once("boom-walk", walk, -29, cut=1.2)
 once("boom-birth", birth, -25, peak=-11, cut=0.1); loop("instant", 8, instant, -30.4); once("boil", boil, -28, cut=0.004)
 once("boom-held", lambda: hang(2.0) * smooth(t(2.0) / 0.25) * np.exp(-t(2.0) / 0.7), -36, cut=0.4)

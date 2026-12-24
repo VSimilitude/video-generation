@@ -694,7 +694,7 @@ const EndCardScene: SceneFC = ({ scene }) => {
             scene={scene}
             cast={{ boom }}
             text={S26_BUBBLES}
-            at={{ rc_17_boom: { ...S25_BOOM_BUBBLE, tail: "left", tailAt: S25_BOOM.x } }}
+            at={{ rc_17_boom: { x: 1230, y: 372, tail: "left", tailAt: S25_BOOM.x } }}
           />
         </>
       }

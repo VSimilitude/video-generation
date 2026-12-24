@@ -28,7 +28,7 @@ const PLACED = place([
   { id: "morning", Comp: Morning, items: [[2.2]] },
   { id: "s02", Comp: Scene2, beats: (_, end) => ({ climb: end("a1_03") + 6 }), cuts: (at, end) => [end("a1_04") + 8, at("a1_05") - 4, at("a1_09a") + 62, at("a1_11") + 40],
     // the speech: one of them goes on each line, with room after it to see who
-    items: [[0.9], "a1_01_sunny", "a1_02_sunny", [0.5], "a1_03_narrator", [7.1], "a1_04_rodney", hold(2.4), "a1_05_narrator", [0.3], "a1_06_rodney", [2], "a1_07_rock", [4.6], "a1_08_rodney", [0.7], "a1_09a_rodney", [0.3], "a1_09b_rodney", [0.7], "a1_09c_rodney", [1], "a1_09d_rodney", [1.1], "a1_09e_rodney", hold(2.5), "a1_10_rodney", [2.2], "a1_11_rodney", [3.4]] },
+    items: [[0.9], "a1_01_sunny", "a1_02_sunny", [0.5], "a1_03_narrator", [7.1], "a1_04_rodney", hold(2.4), "a1_05_narrator", [0.3], "a1_06_rodney", [2], "a1_07_rock", [4.6], "a1_08_rodney", [0.7], "a1_09a_rodney", [0.3], "a1_09b_rodney", [0.7], "a1_09c_rodney", [1], "a1_09d_rodney", [1.1], "a1_09e_rodney", hold(2.5), "a1_10_rodney", [2.2], "a1_11_rodney", [1.1]] },
   { id: "s03", Comp: Scene3, beats: (at, end) => ({ flash0: at("a1_12") - 90, flash: end("a1_16") - 3 }), items: [[5.3], "a1_12_boom", [1.1], "a1_13_narrator", [2.9], "a1_14_rodney", [0.2], "a1_15_narrator", [1.6], "a1_16_rodney", hold(1.4), "a1_16b_rodney", [0.7], "a1_17_rodney", [0.9]] },
   { id: "s04", Comp: Scene4, beats: (at, end) => ({ still: end("a2_01") + 12, rock: end("a2_01c") + 40, up: at("a2_02") + 58, out: at("a2_04") + 284 }),
     // "And here she comes." starts 276 frames into a2_04
