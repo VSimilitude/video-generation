@@ -1,6 +1,8 @@
 // "Nipper and the Hundredth Ball". Source of truth for every spoken word; staging in script.md.
 const n = (text, speed = 0.95) => ({ text, voice: "af_heart", speed });
 const sunny = (text) => ({ text, voice: "am_puck", speed: 1.0 });
+/** A finished recording, used as it is. */
+const take = (key, text) => ({ engine: "take", file: `tides/takes/${key}.mp3`, text });
 const mm = (cast) => (text, over = {}) => ({ text, engine: "minimax", ...cast, ...over });
 export const NIPPER_VOICE = "English_Strong-WilledBoy"; // Mike, 2026-12-23. Not the Aussie: his "beach" sounds like a swear word
 const nipper = mm({ voiceId: NIPPER_VOICE, emotion: "happy", speed: 1.1 });
@@ -21,7 +23,7 @@ export default {
     co_06_rock: rock("It is very like home."),
     co_07_nipper: nipper("Ninety-seven. Ninety-eight. Ninety-nine."),
     co_08_drip: drip("Hi! It's me! I'm the tide!"),
-    co_09_nipper: nipper("Righto. One."),
+    co_09_nipper: take("co_09_nipper", "Righto. One."), // picked for its T: most takes say "Rido"
     co_10_narrator: n("Nipper and the Hundredth Ball."),
     a1_01_drip: drip("Nobody ever notices me! They only notice the"),
     a1_02_drip: drip("waves."),
@@ -33,9 +35,9 @@ export default {
     a1_08_rock: rock("There is no plughole."),
     a1_09_narrator: n("Big myth. Busted. Nothing drains away, and nothing new comes in. The sea only slides along. When it is high on our beach, it is low on somebody else's."),
     a1_10_nipper: nipper("Then who is pulling it?"),
-    a1_11_sunny: sunny("That one is me! All of it! HA! HA!"),
-    a1_12_narrator: n("About a third of it is you."),
-    a1_13_moon: moon("The rest is mine."),
+    a1_11_sunny: take("a1_11_sunny", "That one is me! All of it! HA! HA!"), // moon/rc_09_sunny
+    a1_12_narrator: take("a1_12_narrator", "About a third of it is you."), // moon/rc_10_narrator
+    a1_13_moon: take("a1_13_moon", "The rest is mine."), // moon/rc_11_moon
     a1_14_nipper: nipper("You! Up there! You washed away my ninety-nine!"),
     a1_15_moon: moon("I do it twice a day. Nobody ever says thank you."),
     a1_16_nipper: nipper("How do you pull a whole sea from all the way up there?"),
@@ -43,7 +45,7 @@ export default {
     a1_18_nipper: nipper("Pull me, then."),
     a1_19_nipper: nipper("Pull the bucket."),
     a1_20_rock: rock("Now me."),
-    a1_21_rock: rock("Ohh yeah. That is the stuff."),
+    a1_21_rock: take("a1_21_rock", "Ohh yeah. That is the stuff."), // wind/a2_08_narrator
     a1_22_narrator: n("Her pull is tiny. She cannot lift a crab, or a bucket. She does not even lift the sea."),
     a1_23_narrator: n("But the sea is enormous, and it is all joined up, and water can slide. So the whole ocean leans her way, all at once."),
     a1_24_drip: drip("I am not going up! I am going along!"),
@@ -80,11 +82,11 @@ export default {
     a3_08_nipper: nipper("When does he stop?"),
     a3_09_moon: moon("When we pull in one line. Look for me. When I am round, or when you cannot find me at all."),
     a3_10_narrator: n("Then his piles go on top of hers. The fat parts get fatter. So the thin parts get thinner."),
-    a3_11_nipper: nipper("Less sea on my beach?"),
+    a3_11_nipper: take("a3_11_nipper", "So, more beach?"),
     a3_12_narrator: n("It goes out further than you have ever seen."),
     a3_13_narrator: n("So Nipper stopped shouting at the sea, and started reading it."),
     a3_14_narrator: n("And every morning he looked for the Moon. Thin. Thinner. And then, nothing at all."),
-    a3_15_moon: moon("I am all here."),
+    a3_15_moon: take("a3_15_moon", "I am all here."), // moon/co_05_moon
     a3_16_narrator: n("That evening, the two of them pulled in one line. And the sea went out, and out, and out."),
     a3_17_narrator: n("One rule. The sea always comes back. So watch it, and stay with a grown-up."),
     a3_18_drip: drip("I am going out! And you are all still"),
@@ -102,16 +104,16 @@ export default {
     a3_30_nipper: nipper("Righto. A hundred and one."),
     a3_31_narrator: n("And then the sea came back. It always does."),
     a3_32_nipper: { sameAs: "co_09_nipper" },
-    rc_01_nipper: nipper("One. Two. Three."),
-    rc_02_nipper: nipper("Oi! I was here first!", { emotion: "angry" }),
-    rc_03_narrator: n("Now here's something amazing."),
-    rc_04_narrator: n("Horseshoe crabs were here first. More than four hundred million years ago."),
-    rc_05_narrator: n("Then came trees. Then dinosaurs. Then birds."),
-    rc_06_nipper: nipper("Then me.", { emotion: "sad" }),
-    rc_07_rock: rock("Hello again."),
-    rc_08_narrator: n("She came for the big tide, same as Nipper. Every May and June, horseshoe crabs ride the highest tides up the sand to lay their eggs."),
-    rc_09_narrator: n("And more of them come to Delaware Bay, between New Jersey and Delaware, than anywhere else in the world."),
-    rc_10_nipper: nipper("I am never going there.", { emotion: "surprised" }),
+    rc_01_nipper: take("rc_01_nipper", "One. Two. Three."), // as approved in the sketch
+    rc_02_nipper: take("rc_02_nipper", "Oi! I was here first!"), // as approved in the sketch
+    rc_03_narrator: n("Now here's something amazing.", 1),
+    rc_04_narrator: n("Horseshoe crabs were here first. More than four hundred million years ago.", 1),
+    rc_05_narrator: n("Then came trees. Then dinosaurs. Then birds.", 1),
+    rc_06_nipper: take("rc_06_nipper", "Then me."), // as approved in the sketch
+    rc_07_rock: take("rc_07_rock", "Hello again."), // as approved in the sketch
+    rc_08_narrator: n("She came for the big tide, same as Nipper. Every May and June, horseshoe crabs ride the highest tides up the sand to lay their eggs.", 1),
+    rc_09_narrator: n("And more of them come to Delaware Bay, between New Jersey and Delaware, than anywhere else in the world.", 1),
+    rc_10_nipper: take("rc_10_nipper", "I am never going there."), // as approved in the sketch
     rc_11_narrator: n("Next time you are by the sea, put a stone at the edge of the water. Come back in an hour, and see where the edge is now. Real beaches run early or late, because the land gets in the way."),
     rc_12_rock: rock("Not me. I am on holiday."),
     rc_13_drip: drip("Nipper. The bottom keeps going."),

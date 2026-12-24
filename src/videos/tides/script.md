@@ -179,7 +179,7 @@ NIPPER (a3_08): When does he stop?
 MOON (a3_09): When we pull in one line. Look for me. When I am round, or when you cannot find me at all.
 NARRATOR (a3_10): Then his piles go on top of hers. The fat parts get fatter. So the thin parts get thinner.
 *The Moon walks round until she is beside him. The rings swing together: very tall one way, very thin the other.*
-NIPPER (a3_11): Less sea on my beach?
+NIPPER (a3_11): So, more beach?
 NARRATOR (a3_12): It goes out further than you have ever seen.
 *He looks at the ball in his claw. He holds it a bit tighter.*
 
