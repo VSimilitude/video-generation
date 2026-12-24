@@ -2,6 +2,7 @@ import React from "react";
 import { DripArt, KidArt, RockArt, type Light } from "../../lib/cute/cast";
 import { Grain, HORIZON, SKY_DEPTH } from "../../lib/cute/lawn";
 import { blink, Layer, lightOf, mixSky, pop, ramp, rnd, SKIES, track, type Cam } from "../../lib/cute/stage";
+import { WalkLegs } from "./act1props";
 import { NipperArt } from "./cast";
 import { hold, Says, useS, type SceneDef } from "./engine";
 import { S11_ITEMS, S11_SFX, Scene11 } from "./scene11";
@@ -13,11 +14,6 @@ const Card: React.FC = () => { const { f } = useS(); return <Svg><DayCard f={f} 
 
 /** A flat grey stone to put down. Bottom at y 0. */
 const Stone: React.FC<{ s?: number }> = ({ s = 1 }) => <g transform={`scale(${s})`}><path d="M -40 0 C -56 -26 -26 -46 6 -44 C 40 -42 58 -20 44 0 Q 0 10 -40 0 Z" fill="#8f86a6" /><path d="M -26 -26 Q -4 -40 22 -34" stroke="#c9c2dc" strokeWidth={8} strokeLinecap="round" fill="none" /></g>;
-/** Knee-length shorts and what is under them. Feet at y 0. */
-const Legs: React.FC<{ step?: number }> = ({ step = 0 }) => (
-  <g>{[-1, 1].map((s) => <g key={s} transform={`translate(${s * 44} 0)`}><path d={`M 0 -330 L ${s * 2 + step * s * 14} -14`} stroke="#d99a78" strokeWidth={44} strokeLinecap="round" /><path d={`M ${-14 + step * s * 14} -2 h 46`} stroke="#c78865" strokeWidth={26} strokeLinecap="round" /></g>)}
-    <path d="M -96 -640 H 96 L 104 -250 Q 54 -236 8 -250 L 0 -420 L -8 -250 Q -54 -236 -104 -250 Z" fill="#4f6fae" /><path d="M -102 -272 Q -54 -258 -8 -272 M 8 -272 Q 54 -258 102 -272" stroke="#3d5890" strokeWidth={8} fill="none" /></g>
-);
 /** Land that gets in the way: a headland out in the water. Foot at y 0. */
 const Headland: React.FC<{ light: Light }> = ({ light }) => (
   <g><path d="M -330 30 C -320 -90 -270 -150 -240 -250 C -180 -330 40 -350 150 -300 C 250 -250 290 -120 330 30 Z" fill="#8d7288" /><path d="M -240 -250 C -180 -330 40 -350 150 -300 C 210 -270 220 -230 200 -214 q -30 26 -58 0 q -34 34 -72 4 q -38 32 -78 2 q -36 26 -70 -4 q -40 26 -70 -2 q -40 18 -46 -10 Z" fill="#7fbf7a" />
@@ -31,9 +27,9 @@ const E0 = 1500, E1 = 2180;
 const Stone12: React.FC = () => {
   const s = useS(), { f } = s, a = s.at("rc_11"), back = a + HOUR, land = a + LAND, no = s.at("rc_12"), out = s.end("rc_12") + 12;
   // an hour in two seconds: the light moves, the sea goes, the stone stays where it is
-  const hour = ramp(f, back - 12, back + 62), sky = mixSky(SKIES.day, SKIES.gold, hour), L = lightOf(sky);
+  const hour = ramp(f, back - 12, back + 62), sky = mixSky(SKIES.day, SKIES.gold, hour * 0.3), L = lightOf(sky);
   const edge = E0 + (E1 - E0) * hour, put = a + 74;
-  const cam = track<Cam>(f, [[0, { x: 1360, y: 640, z: 1.12 }], [back + 40, { x: 1420, y: 640, z: 1.08 }], [land - 8, { x: 1640, y: 640, z: 1 }], [land + 26, { x: 2620, y: 620, z: 1 }], [no - 26, { x: 2680, y: 620, z: 1 }], [no - 2, { x: 80, y: 660, z: 1.18 }], [out, { x: 80, y: 660, z: 1.18 }]]);
+  const cam = track<Cam>(f, [[0, { x: 1360, y: 640, z: 1.12 }], [back + 40, { x: 1420, y: 640, z: 1.08 }], [land - 8, { x: 1640, y: 640, z: 1 }], [land + 26, { x: 2620, y: 620, z: 1 }], [no - 26, { x: 2680, y: 620, z: 1 }], [no - 2, { x: -150, y: 660, z: 1.18 }], [out, { x: -150, y: 660, z: 1.18 }]]);
   const kx = track(f, [[0, { x: 1180 }], [a + 36, { x: 1380 }], [put + 30, { x: 1380 }], [back, { x: 1180 }], [back + 56, { x: 1330 }]]).x, bend = during(f, put - 12, put + 24, 10), step = Math.sin(f / 3.2) * (Math.abs(kx - track(f - 3 < 0 ? 0 : f - 3, [[0, { x: 1180 }], [a + 36, { x: 1380 }], [put + 30, { x: 1380 }], [back, { x: 1180 }], [back + 56, { x: 1330 }]]).x) > 0.6 ? 1 : 0);
   // round the headland the long way, and late
   const go = ramp(f, land + 34, no - 34), dx = 3330 - go * 900, dip = Math.sin(Math.min(1, go * 1.3) * Math.PI) * 74, puff = f > land + 20;
@@ -41,10 +37,10 @@ const Stone12: React.FC = () => {
   return (
     <Svg>
       <Shore f={f} cam={cam} sky={sky} edge={edge} wet={Math.max(E0 - 380, edge - 900)}
-        inSky={<g transform={`translate(${300 + hour * 250} ${230 + hour * 60}) scale(1.05)`}><SunnyArt id="su" t={f} mood={{ look: [0.3, 0.6], open: 0, smile: 1, shut: blink(f, 6) }} /></g>}
+        inSky={<g transform={`translate(${1180 + hour * 130 + ramp(f, land - 8, land + 26) * 260 - ramp(f, no - 26, no - 2) * 1180} ${225 + hour * 25}) scale(1.05)`}><SunnyArt id="su" t={f} mood={{ look: [0.3, 0.6], open: 0, smile: 1, shut: blink(f, 6) }} /></g>}
         behind={<><Shadow x={ROCK.x} y={ROCK.y} w={150} /><g transform={`translate(${ROCK.x} ${ROCK.y - 98 * ROCK.s}) scale(${ROCK.s})`}><RockArt id="r" light={L} mood={rk} /><g transform="translate(12 -84) rotate(4) scale(.95)"><Hat /></g></g></>}>
         {f < land + 30 ? <>
-          <Shadow x={kx - 290} y={918} w={150} /><g transform={`translate(${kx - 290} 914) scale(1.42)`}><Legs step={step} /></g>
+          <Shadow x={kx - 290} y={918} w={150} /><g transform={`translate(${kx - 250} 914) scale(1.02)`}><WalkLegs light={L} t={f / 30} walk={step ? 1 : 0} top={1100} /></g>
           {f > put ? <g transform={`translate(${E0 - 30} ${LINE + 22 - (1 - pop(f, put, 12)) * 60})`}><Stone s={1.25} /></g> : null}
           <Shadow x={kx} y={966} w={90} /><g transform={`translate(${kx} ${804 + bend * 34 - Math.abs(step) * 8}) scale(1 ${1 - bend * 0.14})`}><KidArt id="k" light={L} up={f > put ? ramp(f, back + 58, back + 70) * 0.9 : bend * 0.2} wave={f / 4} /></g>
         </> : null}
@@ -54,7 +50,7 @@ const Stone12: React.FC = () => {
         </> : null}
       </Shore>
       <Grain />
-      <Says by={{ rock: near(cam, ROCK.x, 800, 430, -300, 1, { max: 16 }) }} />
+      <Says by={{ rock: near(cam, ROCK.x, 800, 440, -250, 1, { max: 16 }) }} />
     </Svg>
   );
 };
@@ -119,12 +115,12 @@ const End: React.FC = () => {
       {[[1500, 560, "#ffb45e", 1.1, -1], [1250, 700, "#ffb45e", 0.8, -1], [1660, 760, "#ffb45e", 0.9, -1], [620, 900, "#ff8a9a", 1.2, 1], [1500, 3010, "#7f8fd8", 1.5, -1]].map(([x, yy, c, k, dir], i) => { const sy = up(yy as number); return sy < -100 || sy > 1180 ? null : <g key={i} transform={`translate(${(x as number) + (dir as number) * f * 1.6} ${sy + Math.sin(f / 14 + i) * 10}) scale(${(dir as number) * (k as number)} ${k})`}><Fish c={c as string} f={f + i * 7} /></g>; })}
       {f < down + 40 ? <g transform={`translate(${1010 + Math.sin(f / 9) * 34} ${330 + stone * 560 + Math.max(0, f - down) * 16}) rotate(${f * 5})`} opacity={0.95}><Stone s={0.8} /></g> : null}
       <g transform={`translate(0 ${f > down ? away : 0})`} opacity={1}>
-        {card > 0 ? <><Letters f={f} at={24} text="What is at the bottom" x={1060} y={430} size={112} step={1} /><Letters f={f} at={46} text="of the sea?" x={1060} y={590} size={150} fill="#ffd45e" step={1} /></> : null}
+        {card > 0 ? <><Letters f={f} at={24} text="What is at the bottom" x={1060} y={480} size={112} step={1} /><Letters f={f} at={46} text="of the sea?" x={1060} y={645} size={150} fill="#ffd45e" step={1} /></> : null}
       </g>
-      {f > sun - 16 && f < down + 30 ? <g transform={`translate(1560 ${-150 + ramp(f, sun - 16, sun + 4) * 130 - ramp(f, down, down + 26) * 330}) scale(1.05)`}><SunnyArt id="su" t={f} flare={s.mouth("sunny") * 0.5} mood={live(s, "sunny", 6, { look: [-0.4, 1], brow: 0.8 })} /></g> : null}
+      {f > sun - 16 && f < down + 30 ? <g transform={`translate(1690 ${-260 + ramp(f, sun - 16, sun + 4) * 440 - ramp(f, down, down + 26) * 520}) scale(.8)`}><SunnyArt id="su" t={f} flare={s.mouth("sunny") * 0.5} mood={live(s, "sunny", 6, { look: [-0.4, 1], brow: 0.8 })} /></g> : null}
       {f > blinkAt - 2 ? <g transform={`translate(${1090 + Math.sin(f / 22) * 16} ${700 + Math.cos(f / 27) * 10})`}><circle r={330} fill="url(#Dlamp)" opacity={glow} /><circle r={15} fill="#e8fdff" opacity={glow} /></g> : null}
       <Grain />
-      <Says by={{ sunny: { x: 1010, y: 210, tx: 1450, ty: 90, max: 22 } }} />
+      <Says by={{ sunny: { x: 1090, y: 175, tx: 1570, ty: 190, max: 22 } }} />
     </Svg>
   );
 };

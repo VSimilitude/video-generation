@@ -55,6 +55,8 @@ file (or `act1props.tsx` and so on) and say so in the report.
 3. "The next evening" card before scene 11: scene 10 ends with the sea in, and he needs dry sand to start again.
 
 ## State
-- All four acts merged into `ep-tides`, sound in `sound.ts`. Film 9:09. Next: review render (`out/review.mp4`), a fresh reviewer, fixes,
-  full render, `python3 scripts/draft-page.py HundredthBall "Nipper and the Hundredth Ball" "First cut"`.
+- All four acts merged into `ep-tides`, sound in `sound.ts`. A fresh review of the first full render gave 23 points (4 MUST), nearly all
+  taken. Fix round running since 2026-12-24 00:00: act builders in `../wt-tides-1..3` (their lists went by message), act 4 by the main session.
+- Then merge again, render `out/review.mp4`, check the points, full render to `out/HundredthBall.mp4`, `python3 scripts/draft-page.py
+  HundredthBall "Nipper and the Hundredth Ball" "First cut"`, delete the watchdog, hand-off, push message to Mike's phone.
 - `a2_19` is played word by word inside `act2.tsx`, not by the engine.
