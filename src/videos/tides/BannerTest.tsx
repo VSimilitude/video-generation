@@ -10,10 +10,10 @@ import { BirdArt, DinoArt, FarShell, HorseshoeArt, NipperArt, SandBall, SunHat, 
 import { MOUTHS, WORDS } from "./mouths";
 
 // Scene 11, "I was here first", as a moving sketch for Mike: every line, first-take voices.
-const AT = { rc_01_nipper: 12, rc_02_nipper: 128, rc_03_narrator: 196, rc_04_narrator: 254, rc_05_narrator: 382, rc_06_nipper: 486, rc_07_rock: 572, rc_08_narrator: 636, rc_09_narrator: 884, rc_10_nipper: 1052 };
+const AT = { rc_01_nipper: 12, rc_02_nipper: 128, rc_03_narrator: 196, rc_04_narrator: 254, rc_05_narrator: 382, rc_06_nipper: 486, rc_07_rock: 572, rc_08_narrator: 636, rc_09_narrator: 884, rc_10_nipper: 1082 };
 type Key = keyof typeof AT;
-const BANNER = 184, OUT = 262, WALK = 326, TREE = 392, DINO = 424, BIRD = 444, JOIN = 480, STOP = 552, BAY = 626, WINDOW = 1034;
-export const TIDES_BANNER_FRAMES = 1142;
+const BANNER = 184, OUT = 262, WALK = 326, TREE = 392, DINO = 424, BIRD = 444, JOIN = 480, STOP = 552, BAY = 626, WINDOW = 1064;
+export const TIDES_BANNER_FRAMES = 1172;
 const BALLS = [[430, 15, 91], [570, 36, 104], [710, 57, 117]]; // x, rolled out on its number, squashed
 const mouth = (f: number, k: Key) => { const d = Number(MOUTHS[k]?.[f - AT[k]] ?? 0) / 9; return d < 0.12 ? 0 : 0.12 + d * 0.75; };
 const says = (f: number, ...ks: Key[]) => Math.max(...ks.map((k) => mouth(f, k)));

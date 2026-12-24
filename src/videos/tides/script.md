@@ -246,7 +246,7 @@ NIPPER (rc_06): Then me.
 ROCK (rc_07): Hello again.
 *The bay, night, full moon, the sea right up the sand.*
 NARRATOR (rc_08): She came for the big tide, same as Nipper. Every May and June, horseshoe crabs ride the highest tides up the sand to lay their eggs.
-NARRATOR (rc_09): And the biggest crowd in the world comes to Delaware Bay, between New Jersey and Delaware.
+NARRATOR (rc_09): And more of them come to Delaware Bay, between New Jersey and Delaware, than anywhere else in the world.
 *One shell. Ten. As far as you can see. The picture shrinks into the round window, and Nipper is looking at it, holding
 one ball very tightly.*
 NIPPER (rc_10): I am never going there.

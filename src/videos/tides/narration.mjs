@@ -110,7 +110,7 @@ export default {
     rc_06_nipper: nipper("Then me.", { emotion: "sad" }),
     rc_07_rock: rock("Hello again."),
     rc_08_narrator: n("She came for the big tide, same as Nipper. Every May and June, horseshoe crabs ride the highest tides up the sand to lay their eggs."),
-    rc_09_narrator: n("And the biggest crowd in the world comes to Delaware Bay, between New Jersey and Delaware."),
+    rc_09_narrator: n("And more of them come to Delaware Bay, between New Jersey and Delaware, than anywhere else in the world."),
     rc_10_nipper: nipper("I am never going there.", { emotion: "surprised" }),
     rc_11_narrator: n("Next time you are by the sea, put a stone at the edge of the water. Come back in an hour, and see where the edge is now. Real beaches run early or late, because the land gets in the way."),
     rc_12_rock: rock("Not me. I am on holiday."),

@@ -8,7 +8,7 @@ export const MOUTHS: Record<string, string> = {
  "rc_06_nipper": "00003456777899987532100000000",
  "rc_07_rock": "0000004885689976554336766788863000000000",
  "rc_08_narrator": "0000000000256523799997325655326862001234332222210000000247776653336885102211000000000000000000001797458999999999997324687554455200000000599964434641013677775333246777763253112577777754321113566642454100234444555555422333455434543344321000233200000000000000",
- "rc_09_narrator": "000000000049999613863676432102688876545665423444444210000258998632453368766655554113432111000000000000254369999999633578644544554212575357654422221000000000000000000",
+ "rc_09_narrator": "00000000003899999988884114554331001246653342135665554455410222110000000000000002333489999997324676444544432245434665554222222100000000003772037999877887655664235642455422222110000000000000000000",
  "rc_10_nipper": "000048987788974100000000378877889998546631245554443333333310000000"
 };
 /** The spoken words of every line, for the bubbles. */
@@ -110,7 +110,7 @@ export const WORDS: Record<string, string> = {
  "rc_06_nipper": "Then me.",
  "rc_07_rock": "Hello again.",
  "rc_08_narrator": "She came for the big tide, same as Nipper. Every May and June, horseshoe crabs ride the highest tides up the sand to lay their eggs.",
- "rc_09_narrator": "And the biggest crowd in the world comes to Delaware Bay, between New Jersey and Delaware.",
+ "rc_09_narrator": "And more of them come to Delaware Bay, between New Jersey and Delaware, than anywhere else in the world.",
  "rc_10_nipper": "I am never going there.",
  "rc_11_narrator": "Next time you are by the sea, put a stone at the edge of the water. Come back in an hour, and see where the edge is now. Real beaches run early or late, because the land gets in the way.",
  "rc_12_rock": "Not me. I am on holiday.",
