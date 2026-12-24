@@ -49,7 +49,7 @@ const Open: React.FC = () => {
     <Svg>
       <Shore f={f} cam={cam} sky={sky} edge={2140 + Math.min(f, 600) * 0.2} wet={f < line ? 260 + f * 0.6 : undefined} balls={balls} volcano={{ look: [0.4, 0.4] }}>
         <Hole />
-        <g transform={`translate(118 ${LINE + 56})`}><ShopSign turn={ramp(f, out + 6, out + 16)} swing={wobble(f, out + 16, 40) * 14 + bump(f, who + 100, 8) * -9 + Math.sin(f / 21) * 1.5} /></g>
+        <g transform={`translate(${98} ${LINE + 56})`}><ShopSign turn={ramp(f, out + 4, out + 16)} swing={wobble(f, out + 16, 40) * 14 + bump(f, who + 100, 8) * -9 + Math.sin(f / 21) * 1.5} /></g>
         {/* he has eaten here: clean pale tracks */}
         {eating || (f > eat && f < line) ? <path d={`M 372 ${FOOT - 4} H ${Math.max(373, f < eat + 66 ? nx + 40 : 680)}`} stroke="#f0d3a2" strokeWidth={20} strokeLinecap="round" opacity={0.7} /> : null}
         {drop < 1 && f < move + 19 ? <g transform={`translate(${case_} ${LINE + 72 - 62 * ramp(-case_, -340, -DOOR)})`}><Suitcase light={L} /></g> : null}
@@ -57,7 +57,7 @@ const Open: React.FC = () => {
         {inHole ? <><InHole><Crab L={L} shade={false} x={DOOR} foot={LINE + 172 - rise} mood={mood} /></InHole><HoleFront /></> : <><HoleFront />{crab}</>}
         {rolling || (f >= roll - 8 && !held && f < roll + 72) ? <g transform={`translate(${nx + wob * 1.3} ${FOOT + 4 - 20 * size}) rotate(${wob * 5}) scale(${0.72 * size})`}><SandBall id="A1ball" light={L} /></g> : null}
         {/* the tasty bits: green, on the sand in front of him, until he gets there */}
-        {f > who + 80 && f < eat + 70 ? Array.from({ length: 15 }, (_, i) => { const x = 404 + i * 23, gone = ramp(nx, x - 74, x - 52), y = FOOT - 6 + rnd(i, 3) * 26; return gone >= 1 ? null : <g key={i} transform={`translate(${x - gone * 40} ${y - Math.sin(gone * Math.PI * 0.6) * 44}) scale(${1 - gone * 0.6}) rotate(${rnd(i, 4) * 90})`}><path d="M -10 0 Q 0 -11 10 0 Q 0 11 -10 0 Z" fill={i % 3 ? "#57a84f" : "#e8574f"} stroke="#fff6d8" strokeWidth={2} /></g>; }) : null}
+        {f > who + 80 && f < eat + 70 ? Array.from({ length: 15 }, (_, i) => { const x = 404 + i * 23, gone = ramp(nx, x - 74, x - 52), y = FOOT - 6 + rnd(i, 3) * 26; return gone >= 1 ? null : <g key={i} transform={`translate(${x - gone * 40} ${y - Math.sin(gone * Math.PI * 0.6) * 44}) scale(${(1 - gone * 0.6) * pop(f, who + 80 + i, 10) * 1.15}) rotate(${rnd(i, 4) * 90})`}><path d="M -10 0 Q 0 -11 10 0 Q 0 11 -10 0 Z" fill={i % 3 ? "#57a84f" : "#8a6a3c"} /></g>; }) : null}
         {eating ? Array.from({ length: 10 }, (_, i) => { const k = ((f + i * 2.3) % 16) / 16; return <circle key={i} cx={nx - 84 - k * (30 + rnd(i, 3) * 80)} cy={FOOT - 6 - Math.sin(k * Math.PI) * (34 + rnd(i, 5) * 50)} r={5 + rnd(i, 4) * 6} fill={i % 2 ? "#fbe6b8" : "#c99a60"} opacity={1 - k ** 4} />; }) : null}
         {th > 0 ? <g transform={`translate(712 ${FOOT + 8 - (1 - th) * 560})`}><g transform="scale(.94) rotate(5)"><Thumb light={L} /></g></g> : null}
       </Shore>
@@ -120,7 +120,7 @@ const Scene2: React.FC = () => {
   // where he is
   const toe = ramp(f, full + 16, full + 27) - ramp(f, full + 36, full + 45), along = f < h ? ballX(balls) + 92 : track(f, [[h, { x: ballX(96) + 92 }], [h + 10, { x: ballX(97) + 70 }], [h + 38, { x: ballX(97) + 70 }], [h + 45, { x: ballX(98) + 60 }], [h + 70, { x: ballX(98) + 60 }], [full, { x: STAND + 30 }], [full + 14, { x: STAND }]]).x + toe * 176;
   const nx = f < turn ? along : Math.min(along, edge - 74), pushed = f > turn && nx < STAND - 2, speed = pushed && f < home + 4 ? Math.min(1, Math.max(0.25, Math.sin(u * Math.PI) * 1.3)) : 0;
-  const cam = f < turn ? track<Cam>(f, [[0, { x: along + 260, y: 700, z: 0.92 }], [h - 6, { x: along + 200, y: 700, z: 0.98 }], [full - 10, { x: 4900, y: 770, z: 1.4 }], [hi - 18, { x: 4910, y: 770, z: 1.4 }], [hi + 10, { x: 4960, y: 752, z: 1.36 }]]) : track<Cam>(f, [[turn, { x: 4960, y: 752, z: 1.36 }], [turn + 60, { x: edge - 60, y: 740, z: 1.24 }], [home - 30, { x: edge - 30, y: 740, z: 1.24 }], [home + 6, { x: 330, y: 730, z: 1.24 }], [one - 40, { x: 340, y: 730, z: 1.24 }], [one - 10, { x: 216, y: 908, z: 2.3 }], [s.dur, { x: 214, y: 908, z: 2.4 }]]);
+  const cam = f < turn ? track<Cam>(f, [[0, { x: along + 260, y: 700, z: 0.92 }], [h - 10, { x: along + 140, y: 744, z: 1.16 }], [h + 40, { x: along + 60, y: 756, z: 1.26 }], [full - 10, { x: 4900, y: 770, z: 1.4 }], [hi - 18, { x: 4910, y: 770, z: 1.4 }], [hi + 10, { x: 4960, y: 752, z: 1.36 }]]) : track<Cam>(f, [[turn, { x: 4960, y: 752, z: 1.36 }], [turn + 60, { x: edge - 60, y: 740, z: 1.24 }], [home - 30, { x: edge - 30, y: 740, z: 1.24 }], [home + 6, { x: 330, y: 730, z: 1.24 }], [one - 40, { x: 340, y: 730, z: 1.24 }], [one - 10, { x: 216, y: 908, z: 2.3 }], [s.dur, { x: 214, y: 908, z: 2.4 }]]);
   const kidX = SPADE_X + 60 - Math.max(0, f - h + 8) * 15;
   const run = f < h ? 1 : Math.max(during(f, h, h + 10, 2), during(f, h + 37, h + 46, 2), during(f, h + 69, full + 2, 2), during(f, full + 15, full + 46, 3), speed);
   const mx = 640, my = 770 - ramp(f, h + 88, hi + 70) * 380 - ramp(f, turn, turn + 70) * 95 - ramp(f, turn + 70, home) * 45;
@@ -164,7 +164,7 @@ const Title: React.FC = () => {
 // 3. The middle of the night.
 
 /** Where the seaweed lies, and the shell. */
-const WEED = -118, SHELL = 306;
+const WEED = -118, SHELL = 322;
 /** How high she can stand in this shot: never sitting in the water. */
 const skyTop = (cam: Cam) => Math.min(155, 540 + (690 - cam.y) * cam.z - 262);
 /** Night, the sea in, Rock, the bucket, his front door: everything of scenes 3 and 4 that does not act. */
@@ -189,7 +189,7 @@ const Midnight: React.FC = () => {
   const dripLook = eyes(f, [[0, 0, 0], [s.at("a1_02") - 2, 0, 0], [s.at("a1_03") + 6, 0.8, -0.9], [s.at("a1_03") + 48, 0, 0.1], [s.at("a1_03") + 90, 0.4, -1], [slow, 0, 0], [oi + 4, -1, 0.5], [who + 44, 0.2, -1], [s.at("a1_07"), -1, 0.4], [p + 20, -0.6, 0.6], [p + 100, -1, 0.3], [myth + 30, 0.6, -0.6], [myth + 56, 0, 0], [myth + 128, -0.4, 0.4]]);
   // Nipper: watches, asks, and then looks for the plughole
   const a = p + 12, b = p + 58, c = p + 100, d = p + 150, e = p + 184;
-  const nx = track(f, [[0, { x: 146 }], [slow + 10, { x: 146 }], [slow + 44, { x: 104 }], [oi - 6, { x: 104 }], [oi + 6, { x: 160 }], [p, { x: 160 }], [a, { x: 226 }], [b - 6, { x: 226 }], [b + 9, { x: WEED }], [c, { x: WEED }], [c + 36, { x: -262 }], [d, { x: -300 }], [d + 8, { x: -250 }], [e - 4, { x: 130 }], [e + 8, { x: 172 }], [myth + 60, { x: 172 }], [myth + 80, { x: 160 }]]).x;
+  const nx = track(f, [[0, { x: 146 }], [slow + 10, { x: 146 }], [slow + 44, { x: 104 }], [oi - 6, { x: 104 }], [oi + 6, { x: 160 }], [p, { x: 160 }], [a, { x: 218 }], [b - 6, { x: 218 }], [b + 9, { x: WEED }], [c, { x: WEED }], [c + 36, { x: -262 }], [d, { x: -300 }], [d + 8, { x: -250 }], [e - 4, { x: 130 }], [e + 8, { x: 172 }], [myth + 60, { x: 172 }], [myth + 80, { x: 160 }]]).x;
   const foot = track(f, [[p, { y: FOOT }], [c, { y: FOOT }], [c + 36, { y: FOOT - 10 }], [d, { y: 960 }], [d + 8, { y: 905 }], [e - 4, { y: 905 }], [e + 10, { y: FOOT - 10 }]]).y, behind = f > d + 4 && f < e;
   const scuttle = Math.max(during(f, slow + 10, slow + 45, 4), during(f, oi - 6, oi + 7, 2), during(f, p, a, 2), during(f, b - 6, b + 9, 2), during(f, c, e + 9, 4) * 0.7);
   const lift = during(f, a + 2, b - 6, 8), tiny = pop(f, a + 18, 10), peek = during(f, a + 24, b - 10, 4), wig = ramp(f, b + 12, b + 18), off = ramp(f, myth + 34, myth + 44);
@@ -207,14 +207,14 @@ const Midnight: React.FC = () => {
         <Beach f={f} cam={cam} edge={edge} moon={moon} rock={live(s, "rock", 5, { look: rockLook, smile: 0.1, shut: blink(f, 5) && !(f > c && f < e + 20) })} back={behind ? crab : null}>
           <g transform={`translate(${dx} ${LINE + 10}) skewX(${-pull * (11 + Math.sin(f / 3) * 2)}) scale(1 ${1 + pull * 0.13}) translate(${-dx} ${-LINE - 10})`}><TideDrip f={f} edge={edge} sky={NIGHT} up={(1 - under) * (1 - hit * 0.12)} s={1.15 + swell * 0.42} mood={live(s, "drip", 3, { look: dripLook, shut: hit > 0.35 || (f > big && f < big + 40) || (blink(f, 3) && !s.talking("drip")), smile: f > big + 30 && f < s.at("a1_04") ? -0.2 : 0.9, brow: pull > 0.3 ? 0.8 : f > big + 34 && f < s.at("a1_03") + 60 ? 0.2 : undefined })} wave={0} /></g>
           {small.map((q) => <Wavelet key={q} k={(f - q) / 26} h={0.86} sky={NIGHT} x={dx + 70} y={LINE + 6} travel={560} />)}
-          <Wavelet k={(f - big) / 40} h={2.05} sky={NIGHT} x={dx + 10} y={LINE + 14} travel={560} />
+          <Wavelet k={(f - big) / 40} h={2.05} sky={NIGHT} x={dx + 10} y={LINE + 42} travel={560} />
           <Drops f={f} at={big + 12} x={dx} y={LINE - 120} n={22} up={17} /><Drops f={f} at={big + 34} x={dx} y={LINE - 150} n={9} up={6} />
           {after.map((q, i) => <Wavelet key={q} k={(f - q) / 46} h={0.34 + rnd(i, 9) * 0.1} sky={NIGHT} x={dx + 170 + (i % 3) * 90} y={LINE + 58 + (i % 2) * 26} travel={620} />)}
           {/* the wind that makes them */}
           {[0, 1, 2, 3, 4].map((i) => { const q = ((f - s.at("a1_03") - i * 17) % 85) / 60, on = f > s.at("a1_03") + i * 17 && f < slow - 10 + i * 6; return on && q > 0 && q < 1 ? <path key={i} transform={`translate(${1500 - q * 1050} ${640 + i * 34})`} d="M 0 0 q 60 -20 120 0 t 120 0 q 46 -14 44 -40 q -6 -26 -30 -16" stroke="#eef0ff" strokeWidth={8} strokeLinecap="round" fill="none" opacity={Math.sin(q * Math.PI) * 0.7} pathLength={1} /> : null; })}
           {/* under the shell is a smaller shell, and somebody lives in it */}
-          <g transform={`translate(${SHELL} ${FOOT + 8}) scale(.86)`}><g transform={`translate(${-6} ${-tiny * 2}) scale(.5)`} opacity={lift > 0.05 ? 1 : 0}><ShellArt fill="#ffe3a8" line="#d9a54e" />{peek > 0.05 ? [-1, 1].map((q) => <g key={q}><path d={`M ${q * 20} 0 q 0 ${-30 * peek} ${-46} ${-34 * peek}`} stroke="#e8b06a" strokeWidth={9} fill="none" strokeLinecap="round" opacity={0} /><circle cx={q * 21} cy={6 - peek * 34} r={15} fill="#fff" /><circle cx={q * 21 - 5} cy={3 - peek * 34} r={8} fill="#2b2440" /></g>) : null}</g>
-            <g transform={`translate(${lift * 6} ${-lift * 84}) rotate(${lift * 26})`}><ShellArt /></g></g>
+          <g transform={`translate(${SHELL} ${FOOT + 8}) scale(.86)`}><g transform={`translate(16 ${-tiny * 2}) scale(.6)`} opacity={lift > 0.05 ? 1 : 0}><ShellArt fill="#ffe3a8" line="#d9a54e" />{peek > 0.05 ? [-1, 1].map((q) => <g key={q}><path d={`M ${q * 20} 0 q 0 ${-30 * peek} ${-46} ${-34 * peek}`} stroke="#e8b06a" strokeWidth={9} fill="none" strokeLinecap="round" opacity={0} /><circle cx={q * 21} cy={6 - peek * 34} r={15} fill="#fff" /><circle cx={q * 21 - 5} cy={3 - peek * 34} r={8} fill="#2b2440" /></g>) : null}</g>
+            <g transform={`translate(${lift * -6} ${-lift * 98}) rotate(${lift * 26})`}><ShellArt /></g></g>
           {f < b + 14 ? <g transform={`translate(${WEED} ${FOOT - 12}) scale(.72)`}><Seaweed f={f} /></g> : null}
           {behind ? null : crab}
           {f > myth + 130 ? Array.from({ length: 22 }, (_, i) => { const q = (((f - myth) * (0.9 + rnd(i, 3) * 0.6) + i * 53) % 100) / 100, x = 700 + i * 240 + q * 300, y = LINE - 150 + rnd(i, 4) * 300; return <path key={i} d={`M ${x} ${y} h ${130 * ramp(f, myth + 130, myth + 170)}`} stroke="#cfeaff" strokeWidth={8} strokeLinecap="round" opacity={Math.sin(q * Math.PI) * 0.65} />; }) : null}
@@ -302,7 +302,7 @@ const PullMe: React.FC = () => {
       {/* everything, a little */}
       {late ? null : [[380, 760], [640, 800], [900, 830], [1160, 800], [1420, 760]].map(([x, y], i) => <PullLine key={i} f={f} k={ramp(f, every + 14 + i * 3, every + 40 + i * 3)} o={(1 - ramp(f, me - 24, me - 14)) * 0.6} w={9} from={from} to={[x, y]} />)}
       <Grain />
-      <Says by={{ nipper: near(cam, nx, FOOT - FACE, 40, -420, 1, { max: 21 }), a1_14: near(cam, nx, FOOT - FACE, 90, -530, 1, { max: 15 }), a1_16: near(cam, nx, FOOT - FACE, 90, -540, 1, { max: 15 }), a1_25: { ...near(cam, nx, FOOT - FACE, 0, 0, 1, { max: 14 }), x: 960, y: 250 }, sunny: { ...near(cam, 500, 1130, 540, -110, 1, { max: 18 }), size: 58 }, moon: { x: 1410, y: 330, tx: moon.x + 30, ty: moon.y + 60, max: 18 }, a1_15: { x: 560, y: 360, tx: moon.x - 30, ty: moon.y + 60, max: 18 }, rock: near(cam, ROCK.x + 30, 800, 430, -270) }} />
+      <Says by={{ nipper: near(cam, nx, FOOT - FACE, 40, -420, 1, { max: 21 }), a1_14: near(cam, nx, FOOT - FACE, 90, -530, 1, { max: 15 }), a1_16: near(cam, nx, FOOT - FACE, 90, -540, 1, { max: 15 }), a1_25: { ...near(cam, nx, FOOT - FACE, 0, 0, 1, { max: 14 }), x: 960, y: 250 }, sunny: { ...near(cam, 340, 1140, 700, -150, 1, { max: 18 }), size: 58 }, moon: { x: 1410, y: 330, tx: moon.x + 30, ty: moon.y + 60, max: 18 }, a1_15: { x: 560, y: 360, tx: moon.x - 30, ty: moon.y + 60, max: 18 }, rock: near(cam, ROCK.x + 30, 800, 430, -270) }} />
     </Svg>
   );
 };

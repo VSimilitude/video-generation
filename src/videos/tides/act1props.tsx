@@ -80,7 +80,7 @@ export const WalkWagon: React.FC<{ id: string; light: Light; roll: number; tip?:
 export const Hole: React.FC<{ dark?: number; k?: number }> = ({ dark = 0, k = 1 }) => <g transform={`translate(${DOOR} ${LINE + 2}) scale(${k})`}><ellipse cy={-6} rx={104} ry={29} fill={interpolateColors(dark, [0, 1], ["#d3a270", "#8d7484"])} /><ellipse rx={80} ry={20} fill={interpolateColors(dark, [0, 1], ["#5b3b46", "#2a2142"])} /></g>;
 export const HoleFront: React.FC = () => <path d={`M ${DOOR - 88} ${LINE} Q ${DOOR} ${LINE + 46} ${DOOR + 88} ${LINE} Q ${DOOR + 116} ${LINE + 8} ${DOOR + 108} ${LINE + 22} Q ${DOOR} ${LINE + 62} ${DOOR - 108} ${LINE + 22} Q ${DOOR - 116} ${LINE + 8} ${DOOR - 88} ${LINE} Z`} fill="#ecc690" />;
 /** Only what is above the front lip of the hole. */
-export const InHole: React.FC<React.PropsWithChildren> = ({ children }) => <g><defs><clipPath id="A1hole"><path d={`M ${DOOR - 400} ${LINE - 500} H ${DOOR + 400} V ${LINE - 14} H ${DOOR + 88} V ${LINE} Q ${DOOR} ${LINE + 46} ${DOOR - 88} ${LINE} V ${LINE - 14} H ${DOOR - 400} Z`} /></clipPath></defs><g clipPath="url(#A1hole)">{children}</g></g>;
+export const InHole: React.FC<React.PropsWithChildren> = ({ children }) => <g><defs><clipPath id="A1hole"><path d={`M ${DOOR - 400} ${LINE - 500} H ${DOOR + 400} V ${LINE - 36} H ${DOOR + 88} V ${LINE} Q ${DOOR} ${LINE + 46} ${DOOR - 88} ${LINE} V ${LINE - 36} H ${DOOR - 400} Z`} /></clipPath></defs><g clipPath="url(#A1hole)">{children}</g></g>;
 /** A shop sign on a stick. `turn` 0..1 flips it from CLOSED to OPEN. Foot at y 0. */
 export const ShopSign: React.FC<{ turn: number; swing?: number }> = ({ turn, swing = 0 }) => {
   const c = Math.cos(turn * Math.PI), open = c < 0;
@@ -106,10 +106,13 @@ export const ShellArt: React.FC<{ fill?: string; line?: string }> = ({ fill = "#
 export const Seaweed: React.FC<{ f: number; wig?: number }> = ({ f, wig = 0 }) => (
   <g>{[-62, -40, -20, 0, 22, 42, 62].map((x, i) => { const n = Math.sin(f / 9 + i) * 4, lie = 1 - wig, e = x * (1.25 + lie * 0.55), y = 62 + (i % 3) * 12 - lie * (26 + (i % 3) * 8); return <path key={x} d={`M ${x * 0.3} 6 C ${x * 0.9} ${-8 + lie * 10} ${x * 1.3 + n} ${y * 0.4} ${e + n} ${y}`} stroke={i % 2 ? "#3f9a63" : "#2f7d58"} strokeWidth={19} strokeLinecap="round" fill="none" />; })}<path d="M -26 8 Q 0 -10 26 8" stroke="#6cc07e" strokeWidth={13} strokeLinecap="round" fill="none" />{[[-52, 34], [48, 30], [6, 40]].map(([x, y], i) => <circle key={i} cx={x} cy={y * (0.6 + wig * 0.4)} r={7} fill="#8fd68f" />)}</g>
 );
-/** A small wave in a hurry, running left. Foot of it at y 0; `h` 1 is about 130 high; k 0..1 is its life. */
+/** A small wave in a hurry, running left. Foot of it at y 20; `h` 1 is about 130 high; k 0..1 is its life. */
 export const Wavelet: React.FC<{ k: number; h: number; sky: Sky; x: number; y: number; travel?: number }> = ({ k, h, sky, x, y, travel = 380 }) => (k <= 0 || k >= 1 ? null : (
   <g transform={`translate(${x + travel * (0.5 - k)} ${y}) scale(${h} ${h * (0.35 + 0.65 * Math.sin(k * Math.PI))})`} opacity={Math.min(1, Math.sin(k * Math.PI) * 3)}>
-    <path d="M 210 14 C 170 -70 90 -138 -34 -132 C -112 -126 -150 -84 -132 -50 C -106 -78 -64 -74 -54 -40 C -44 -10 -90 6 -170 16 Q 20 34 210 14 Z" fill={interpolateColors(0.28, [0, 1], [sky.seaA, "#ffffff"])} /><path d="M 74 -108 C 0 -154 -108 -134 -134 -56 M 8 -52 q 26 26 4 56 M 74 -44 q 18 18 4 42" stroke="#fffaf0" strokeWidth={14} strokeLinecap="round" fill="none" />
+    <path d="M 300 20 C 220 10 176 -40 128 -88 C 84 -130 16 -152 -52 -138 C -112 -126 -146 -88 -136 -44 C -116 -80 -80 -88 -58 -66 C -28 -36 -60 6 -176 20 Q 40 34 300 20 Z" fill={interpolateColors(0.28, [0, 1], [sky.seaA, "#ffffff"])} />
+    <path d="M -30 -58 C 6 -30 -10 6 -70 22 Q 100 32 300 20 C 220 10 176 -40 128 -88 C 100 -60 40 -70 -30 -58 Z" fill={sky.seaB} opacity={0.4} />
+    <g stroke="#fffaf0" strokeLinecap="round" fill="none"><path d="M 30 -58 C 62 -36 74 -14 74 6 M 92 -58 C 126 -34 146 -14 156 6" strokeWidth={7} opacity={0.55} /><path d="M 112 -100 C 72 -134 10 -150 -50 -136 C -108 -124 -140 -90 -135 -50" strokeWidth={15} /></g>
+    <g fill="#fffaf0">{[[-134, -44, 13], [-116, -62, 11], [-140, -72, 12], [-124, -98, 12], [-94, -122, 11], [-170, 16, 12], [-140, 12, 15], [-104, 16, 13]].map(([a, b, r], i) => <circle key={i} cx={a} cy={b} r={r} />)}</g>
   </g>
 ));
 /** Water running off somebody who has just come up. */
