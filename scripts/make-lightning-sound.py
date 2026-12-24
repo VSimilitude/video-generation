@@ -6,7 +6,7 @@ Recordings: ~/workarea/project-data/video_generation/sounds/nps. The general eff
 
 Every file is made as loud as it should be in the film, so its level in sound.ts is about 1. The voices are at -24 LUFS.
 A loop of L seconds is written L + 1 s long: the last second is the first one again, and the engine melts the two."""
-import importlib.util, os, subprocess, sys, zlib
+import importlib.util, os, re, subprocess, sys, zlib
 import numpy as np
 sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -117,14 +117,21 @@ def slowdown():
     open_ = 420 + 1250 * np.exp(-((q - 0.05) / 0.3) ** 2); body = sum(np.sin(k * ph + k * 0.3) * np.exp(-(k * f / open_) ** 1.3) * k ** -0.25 for k in range(1, 15))
     add(o, WIND - lead, room(norm(body) * smooth(y / lead) ** 1.5 * np.exp(-np.maximum(0, q - 0.12) / 0.62), 0.25), 2.1)
     return o
+REWIND, SPIN = 68 / 30, 24 / 30  # as long as the picture runs backwards (s08 `rewind` to s09 `stop`), and takes to get going (`go` to `full`)
 def rain_back():
-    # 40 frames: the same record pulled backwards, from nothing to too fast. Drops swell up and are bitten off.
-    d = 40 / 30; x = t(d); v = 0.12 + 1.6 * smooth(x / 0.95); n = int(4 * SR); src = patter(n); src = src / src.std() * 0.7 + drops(n, 0.1, 7); p = np.cumsum(v)
-    y = np.interp(p, np.arange(n), src[::-1]) * (0.4 + 0.6 * x / d) + 1.1 * np.interp(p, np.arange(n), turning(n)[::-1]) * smooth(x / 0.12) * (1 - 0.35 * x / d); return y + breeze(d, 260, 3200, lambda u: u ** 2.2) * 2.0
-def spin_up():  # and let go: up to speed, a little past it, and the chord is gone in the rain
-    d = 0.75; x = t(d); v = track(x, [(0, 0.22), (0.4, 1.12), (0.6, 1.0)]); n = int(2 * SR); return np.interp(np.cumsum(v), np.arange(n), turning(n)) * smooth(x / 0.04) * (1 - smooth((x - 0.35) / 0.4))
+    # the same record pulled backwards all the way: rain and chord, quicker and quicker. Drops swell up and are bitten off.
+    # On the last frames somebody stops it dead: the pitch drops out of it, and there is nothing. The file is found from its end.
+    d = REWIND; x = t(d); v = track(x, [(0, 0.15), (0.4, 0.95), (d - 0.13, 1.5), (d, 0.12)]); n = int(5 * SR); src = patter(n); src = src / src.std() * 0.75 + drops(n, 0.08, 7); p = np.cumsum(v)
+    y = np.interp(p, np.arange(n), src[::-1]) * (0.7 + 0.3 * x / d) + 1.7 * np.interp(p, np.arange(n), turning(n)[::-1]) * smooth(x / 0.12); return (y + breeze(d, 260, 3200, lambda u: 0.25 + 0.75 * u ** 1.5) * 1.5) * (1 - 0.9 * smooth((x - d + 0.05) / 0.05))
+def spin_up():
+    # slowdown() in a mirror: a soft low note leans upwards, the record turns again, slowly and quicker, one speed for rain,
+    # wind and chord; at full speed the chord is gone in the rain, and the bed "rain" has taken over
+    d = SPIN + 0.7; x = t(d); u = np.clip(x / SPIN, 0, 1); v = np.maximum(smooth(u), 0.1); p = np.cumsum(v); n = int(3 * SR); rn = patter(n); w = filt(R().standard_normal(n), between(200, 900, 2))
+    air_ = rn / rn.std() + drops(n, 0.055, 5) + 0.7 * norm(w); y = 0.75 * np.interp(p, np.arange(n), air_) * (0.5 + 0.5 * u) + 2.6 * np.interp(p, np.arange(n), turning(n)) * (1 - smooth((x / SPIN - 0.72) / 0.45))
+    m = int(0.2 * SR); y = y / np.sqrt(np.convolve(y ** 2, np.ones(m) / m, "same") + 1e-9) * smooth(x / 0.09) * (0.6 + 0.4 * u) * (1 - smooth((x - SPIN) / 0.7))
+    f = 78 * 2 ** (1.9 * smooth(x / SPIN)); ph = TAU * np.cumsum(f) / SR; body = sum(np.sin(k * ph + k * 0.3) * np.exp(-(k * f / 700) ** 1.3) * k ** -0.25 for k in range(1, 12)); return y + 1.5 * norm(body) * smooth(x / 0.12) * np.exp(-np.maximum(0, x - 0.2) / 0.28)
 loop("rain", 24, rain, -32)
-once("slowdown", slowdown, -19, peak=-9, cut=0.6); once("rain-back", rain_back, -25, cut=0.004); once("spin-up", spin_up, -26, cut=0.05)
+once("slowdown", slowdown, -19, peak=-9, cut=0.6); once("rain-back", rain_back, -22, cut=0.004); once("spin-up", spin_up, -20.5, peak=-9, cut=0.1)
 
 # --- Boom ------------------------------------------------------------------
 # His signature, the same in every version: da-DUMMM, a falling fifth (E, then A) that the real thunder is made to
@@ -169,6 +176,7 @@ once("boom-far", lambda: signature(0.5, 0.09, 1.7, 5.2, 1000), -22, cut=1.5)
 once("boom-crack", crack, -23, peak=-9, cut=0.2)
 once("boom-roll", lambda: signature(0.24, 0.035, 1.1, 3.8, 1900), -22, cut=1.2)
 once("boom-walk", walk, -29, cut=1.2)
+once("boom-big", lambda: signature(0.3, 0.02, 2.3, 7.5, 2300), -18.5, peak=-8, cut=2.0)  # one more, and the biggest of them
 once("boom-birth", birth, -25, peak=-11, cut=0.1); loop("instant", 8, instant, -30.4); once("boil", boil, -28, cut=0.004)
 once("boom-held", lambda: hang(2.0) * smooth(t(2.0) / 0.25) * np.exp(-t(2.0) / 0.7), -36, cut=0.4)
 once("boom-pea", lambda: resample(signature(0.42, 0.08, 0.5, 3.4, 2200), 4.4), -32, cut=0.1)
@@ -364,6 +372,19 @@ once("bell-puff", lambda: tail(bell(880, 2.4, 0.8) + 0.7 * bell(1318.5, 2.4, 0.7
 once("runup", lambda: runup(22, 100 / 30), -28, cut=0.6); once("jump", jump, -28); once("again", again, -28, cut=0.3); once("run-down", lambda: runs(False), -30, cut=0.3); once("run-up", lambda: runs(True), -29, cut=0.3)
 for i, f in enumerate((880, 740, 659.3, 554.4)): once(f"dim-{i + 1}", lambda: room(np.concatenate([bell(f, 0.9, 0.22) * (1 - 0.5 * t(0.9) / 0.9), np.zeros(SR // 5)]), 0.15), -33)
 
+# --- a polite volcano, and a house without lights --------------------------------------
+def throat(): # ahem: two small deep puffs, the first a grumble, the second a round one with smoke in it
+    o = np.zeros(int(1.3 * SR))
+    for at, d, a, b, g in ((0, 0.16, 118, 104, 0.5), (0.24, 0.42, 150, 84, 1.0)):
+        x = t(d); u = x / d; f = a * (b / a) ** u; add(o, at, (tone(f, tuple((m, 0.75 / m ** 0.55) for m in range(1, 9))) * (0.8 + 0.2 * np.sin(TAU * 27 * x)) * 0.6 + norm(band(len(x), 160, 900)) * 0.22) * np.sin(u ** 0.45 * np.pi) ** 1.2, g)
+    add(o, 0.4, breeze(0.7, 260, 900, lambda u: np.exp(-u * 4) * np.minimum(1, u / 0.1)), 0.5); return room(o, 0.22)
+def mains(x, f): return tone(f, ((1, 0.5), (2, 0.8), (3, 0.55), (4, 0.5), (5, 0.25), (6, 0.2)))
+def dip(): # a flicker: the hum of the house trips over itself
+    d = 0.3; x = t(d); u = x / d; return room(np.concatenate([(mains(x, 100 - 32 * np.sin(u * np.pi)) + 0.25 * band(len(x), 1200, 4200) * (np.sin(TAU * 50 * x) > 0.5)) * np.sin(u * np.pi) ** 0.7, np.zeros(SR // 8)]), 0.12)
+def droop(): # and then all of it runs out, softly, like a toy with no battery
+    d = 1.25; x = t(d); f = 196 * (48 / 196) ** (smooth(x / 1.1) ** 0.8); y = mains(x, f) * (1 + 0.15 * np.sin(TAU * 9 * x)); o = np.zeros(int(1.6 * SR)); add(o, 0, y * smooth(x / 0.015) * (1 - smooth((x - 0.35) / 0.9)) ** 1.3, 1.0); add(o, 0, sweep(t(0.2), 420, 170, 0.02) * env(t(0.2), 0.001, 0.03), 0.8); return room(o, 0.18)
+once("throat", throat, -25, cut=0.2); once("dip", dip, -31); once("droop", droop, -22.5, cut=0.2)
+
 # --- the bedsheet, the myth, two thousand six hundred ---------------------------------
 def sheet(): # a big soft flap, and it settles
     o = np.zeros(int(1.6 * SR))
@@ -390,8 +411,11 @@ def socks(): # on the carpet, to and fro
 once("sheet", sheet, -27, cut=0.3); loop("projector", 6, projector, -37); once("swarm", swarm, -28, cut=0.8); once("ticks", ticks, -30); once("socks", socks, -35, cut=0.2)
 
 # --- how long everything is -----------------------------------------------------------
-if not only:
+OUT = f"{ROOT}/src/videos/lightning/sounds.ts"
+if only:  # the others stay as they are, and so do their lines
+    SECONDS = {**{k: float(v) for k, v in re.findall(r'"([^"]+)": ([\d.]+),', open(OUT).read())}, **SECONDS}
+else:
     for f in ("pop-up", "pop-down", "boing", "zip", "wrong", "splash", "step-1", "step-2", "paper", "pencil", "squeak", "plink"):
         SECONDS[f] = round(float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"{ROOT}/public/sfx/{f}.mp3"], capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL).stdout), 3)
-    with open(f"{ROOT}/src/videos/lightning/sounds.ts", "w") as out:
-        out.write("// GENERATED by scripts/make-lightning-sound.py. Seconds of every sound the film uses; for a bed, of one time round.\nexport const SECONDS = {\n" + "".join(f'  "{k}": {v:g},\n' for k, v in SECONDS.items()) + "} as const;\nexport type SoundName = keyof typeof SECONDS;\n")
+with open(OUT, "w") as out:
+    out.write("// GENERATED by scripts/make-lightning-sound.py. Seconds of every sound the film uses; for a bed, of one time round.\nexport const SECONDS = {\n" + "".join(f'  "{k}": {v:g},\n' for k, v in SECONDS.items()) + "} as const;\nexport type SoundName = keyof typeof SECONDS;\n")

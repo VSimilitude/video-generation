@@ -203,9 +203,8 @@ FLASH (a2_26): One step. Then I have a look. [a2_11]
 ## Act three: the ground reaches up
 
 ### 7. One swimming pool (place 3, still slow)
-*Drip is still hanging over the bucket, in the same picture as in scene 4, a finger lower than before: a few
-dashes show where Drip was. A small wave to us, a look down at the bucket. Nobody speaks.*
-*Flash's tip comes into the top of the frame, right of the pole, full of tiny minuses. The pool
+*Straight on Flash: her tip in the top of the frame, right of the pole, full of tiny minuses. (Drip hangs over
+the bucket in every picture of slow time that shows the spot, and does nothing about it.) The pool
 ruler slides in under her. Same duck.*
 NARRATOR (a3_02): She is one swimming pool away. And she is full of minus. That pulls all the plus in the ground up towards her.
 *Pink pluses wriggle up through the grass from everywhere and climb whatever is nearest.*
@@ -264,9 +263,13 @@ NARRATOR (a3_23): Do you ever hear him?
 FLASH (a3_24): Only when I come back down the same way. Then he is still going. So yes. I hear him.
 *One last run, without a word.*
 NARRATOR (a3_25): The same path, again and again, all in one blink. That is why lightning flickers. Now, once more from the start, at the real speed.
-*Everything runs backwards for one second: the drops go up, the path rolls back into the cloud.*
+*Two small triangles in the corner, and everything runs backwards for over two seconds. Boom shrinks back into her arm.
+The light runs back down to Rodney, his hand goes in. Her arms and then her steps are taken back one by one, up into the
+cloud. Drip goes back up. The rain runs up. (The last of it is in scene 9's own picture.)*
 
 ### 9. Real speed (place 1, the wide from scene 3)
+*Dead still, one second: two bars in the corner, one drop hanging right in front of us, one ting. Then time gets going:
+the drops start slowly and gather speed, for 0.8 s, up to full rain. A breath.*
 *The rain is rain. FLASH, cloud to Rodney, same bends, dead ends and all, six frames. Boom in the
 same frame, plum-sized and crisp. The kid's wave finishes.*
 BOOM (a3_26): Present! [co_03]
@@ -316,7 +319,7 @@ BOOM (a3_45): I have to go. I have so much to tell her.
 ### 12. Take a guess (place 1, then place 4)
 NARRATOR (rc_01): One cloud made more lightning than any other cloud we have ever measured. How many flashes, in one minute? Take a guess.
 *2 s held. Nobody moves.*
-DRIP (rc_02): A hundred!
+DRIP (rc_02): One hundred!
 RODNEY (rc_03): Is it two? I have had two.
 ROCK (rc_04): Four.
 NARRATOR (rc_05): Thank you, Rock.
@@ -329,23 +332,35 @@ RODNEY (rc_08): How do you do. [a3_07]
 NARRATOR (rc_09): While you said that, nearly thirty flashes.
 *1 s.*
 RODNEY (rc_10): Too long.
-*Rock, very slowly, looks proud. Then the camera drops: the cloud is standing on the sea.*
-NARRATOR (rc_11): And it came out of a volcano, under the sea. Hunga, in Tonga. Ash, and water, and hail, all rubbing past each other. The same crackle as ours.
-*Back in the garden everybody turns and looks at the horizon. The island's bubble first.*
+*Rock, very slowly, looks proud.*
+NARRATOR (rc_11): Now, what could make a cloud like that?
+*Everybody thinks. Rodney looks at Rock. Rock looks at Rodney. Behind them our volcano, politely, clears his throat: one
+small puff of smoke. Slowly every head turns to him.*
+*Back to the glittering cloud, and the camera drops down what holds it up, to the sea and the summit under it.*
+NARRATOR (rc_11b): A volcano. A volcano under the sea. It is called Hunga, in Tonga.
+*Into the column. Each jumps as it is named; pluses and minuses come off them, as they did off the icy guests.*
+NARRATOR (rc_11c): Ash, and water, and hail, all rubbing past each other. The same crackle as ours.
+*Back in the garden everybody is still looking at the horizon. The island's bubble first.*
 EMBER (rc_12): When can I do that?
 *1.6 s, the volcano's own gap.*
 VOLCANO (rc_13): Presently.
 NARRATOR (rc_14): You can look that one up. And on a dry day, rub your socks on the carpet, and reach for a doorknob. That tiny snap is a real spark.
-*Inset: finger, brass doorknob, snap. A Boom the size of a pea takes a bow. No bubble.*
+*Inset: the whole kid from behind, in pyjamas and striped socks, shuffling along the carpet, hair standing up more and more;
+then the finger, the brass doorknob, snap. A Boom the size of a pea takes a bow. No bubble.*
 
 ### 13. The lights go out (place 1, place 5, place 1)
-NARRATOR (rc_15): The storm walked off over the hill. And on its way out, it put the lights out.
-*Dusk. The windows go dark: one, two, three. The last one waits, as if it might get away with it.
-Then that one too.*
-*VISUAL JOKE, and the lesson again with no words. Inside, from above, blue dark. The kid, arms
-out. Step. Stop. Feel. Step. Stop. The duck: squeak. The other way. Dotted footprints stay on the
-floor: a perfect zigzag. A hand finds the door. 6 s. As it
-opens, FLASH, very far off, six frames: do not open the what? The door.*
+*A calm dusk. Boom is nearly over the hill.*
+NARRATOR (rc_15): The storm was nearly gone. But it had one more big one left.
+*From behind the hill the cloud piles up again, dark. The wind lays the grass and the washing flat, rain sweeps in. FLASH,
+inside the cloud behind the hill, six frames, no bolt to be seen; and Boom in the same instant, up from behind the hill, his
+biggest roll. Every window flickers, all together, twice. They hold. Then all of them are dark at the same instant.*
+NARRATOR (rc_15b): And that was all the lights.
+*Inside, blue dark, from behind the kid, arms out, feeling.*
+NARRATOR (rc_15c): The kid did not know the way either. One step. Then a look.
+*VISUAL JOKE, and the lesson again. On "One step." one step, in eight frames, with her own small sound, and a dead stop. On
+"Then a look." both hands feel. Five more like it, nobody speaking: right, left, the duck (squeak), left, right, the door.
+The footprints stay on the floor: a perfect zigzag. As it opens, FLASH, very far off, six frames: do not open the what? The
+door.*
 *The door opens. Silver light. The clouds have cleared, and the full moon is rising at left over
 the sea, small and far, with no face you can read and no voice. Drip on the rim of her bucket, on
 the lawn, looks up at it. 2.5 s.*
@@ -385,6 +400,8 @@ NARRATOR (rc_18): Then we will slow her down.
   "I didn't even get to do." because "How do" alone was not understood. The minus sets off downwards; nothing
   comes up. "Stepped leader" by its whole name. Where Boom comes from, one step at a time: hot air, a jump, a
   wave, a sound, a face.
+- **From Mike, third round of notes:** no wave from Drip in scene 7; a longer rewind, a freeze and a slow start; a way in to
+  the volcano; a kid round the socks; a storm that visibly takes the lights, all at once; and the dark house said out loud.
 - **New in the merge:** the question itself ("Do you ever hear me?") and its answer, the Narrator
   as the one who asks and is talked over, Lefty lost and found inside one lightning.
 

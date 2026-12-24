@@ -1,16 +1,17 @@
 import React from "react";
-import { DripArt, RockArt, type Light, type Mood } from "../../lib/cute/cast";
+import { DripArt, KidArt, RockArt, type Light, type Mood } from "../../lib/cute/cast";
 import { groundY, Stand } from "../../lib/cute/lawn";
-import { FONT, H, Layer, pop, ramp, rnd, W, type Cam } from "../../lib/cute/stage";
+import { FONT, H, Layer, pop, ramp, rnd, W, type Cam, type Sky } from "../../lib/cute/stage";
 import { Letters } from "../moon/props";
 import { Crackle, RodneyArt, type Pt } from "./cast";
 import { BoomArt } from "./castMore";
 import type { S } from "./engine";
 import { MOUTHS } from "./mouths";
-import { Bucket, Duck, mix } from "./sets";
+import { Bucket, Duck, mix, SPOT } from "./sets";
+import { redraw } from "./sleep";
 
 // What only the last act needs: Boom's voice as waves, a face that falls, Drip in her
-// pail, the postcard, the cloud over Tonga, the doorknob, and the kid from above.
+// pail, the postcard, the cloud over Tonga, the kid in socks, one more storm, and the dark house.
 
 // --- people ----------------------------------------------------------------
 
@@ -48,6 +49,38 @@ export const DripPail: React.FC<{ x: number; y?: number; s?: number; light: Ligh
     <clipPath id="pail4"><path d="M -80 -79 C -60 -62 60 -62 80 -79 V 20 H -80 Z" /></clipPath><g clipPath="url(#pail4)"><Bucket light={light} water /></g>
   </g>
 );
+
+type Arm = { x: number; y: number; bend?: number };
+/**
+ * The kid from behind, as KidArt, with arms and feet of their own: `left` and `right` are where the hands are,
+ * `slide` moves the feet along the floor (never off it), `lift` picks one up, `socks` puts striped ones on, `hair`
+ * 0..1 makes it stand on end.
+ */
+export const KidMoves: React.FC<{ id: string; light: Light; left: Arm; right: Arm; slide?: number; lift?: number; socks?: boolean; hair?: number; fingers?: boolean; point?: boolean; f: number }> = ({ id, light, left, right, slide = 0, lift = 0, socks, hair = 0, fingers, point, f }) => {
+  let foot = -1;
+  const arm = (k: 1 | -1, { x, y, bend = 0 }: Arm) => `M ${k * 50} 12 Q ${(k * 50 + x) / 2} ${(12 + y) / 2 + 16 + bend} ${x} ${y}`;
+  const hand = (k: 1 | -1, { x, y }: Arm) => {
+    const a = Math.atan2(y - 12, x - k * 50) * (180 / Math.PI);
+    return <g key={k} transform={`translate(${x} ${y}) rotate(${a})`}><circle r={18} fill="#f3b58e" />{point && k > 0 ? <path d="M 6 2 H 40" stroke="#f3b58e" strokeWidth={13} strokeLinecap="round" /> : fingers ? [-34, 0, 34].map((q) => <path key={q} transform={`rotate(${q + Math.sin(f / 3 + q) * 7})`} d="M 10 0 H 30" stroke="#f3b58e" strokeWidth={10} strokeLinecap="round" />) : null}</g>;
+  };
+  return (
+    <g>
+      {/* on end: every hair away from every other */}
+      {hair > 0.02 ? <g stroke="#7a4a35" strokeLinecap="round" fill="none">{Array.from({ length: 19 }, (_, i) => { const a = (-172 + i * 9.1) * (Math.PI / 180), n = 74 + hair * (52 + rnd(i, 121) * 46), w = Math.sin(f / 2.3 + i * 1.7) * 5 * hair, c = Math.cos(a), q = Math.sin(a); return <path key={i} d={`M ${c * 70} ${-92 + q * 70} Q ${c * (n - 22) - q * w * 2} ${-92 + q * (n - 22) + c * w * 2} ${c * n - q * w} ${-92 + q * n + c * w}`} strokeWidth={8.5 - (i % 3) * 1.5} />; })}</g> : null}
+      {redraw(<KidArt id={id} light={light} up={0} />, (el) => {
+        const q = el.props as { stroke?: string; cy?: number; r?: number };
+        if (el.type === "g" && q.stroke === "#ef7468") return <g><g stroke="#ef7468" strokeWidth={34} strokeLinecap="round" fill="none"><path d={arm(-1, left)} /><path d={arm(1, right)} /></g>{hand(-1, left)}{hand(1, right)}</g>;
+        if (el.type === "circle" && q.cy === 82) return <g />;
+        if (el.type === "ellipse" && q.cy === 158) {
+          const k = foot; foot = 1;
+          const x = k * 32 + k * slide * 20, y = 158 - Math.max(0, k * lift) * 26;
+          return socks ? <g transform={`translate(${x} ${y})`}><path d="M -19 -20 H 19 V 8 Q 34 6 42 14 Q 46 26 32 29 H -12 Q -24 28 -22 12 Z" fill="#ff9f8f" stroke="#c96a68" strokeWidth={4} strokeLinejoin="round" /><path d="M -19 -2 H 19 M -20 10 H 20" stroke="#fff6e6" strokeWidth={7} /></g> : <ellipse cx={x} cy={y} rx={30} ry={15} fill="#f3b58e" />;
+        }
+        return undefined;
+      })}
+    </g>
+  );
+};
 
 // --- the postcard ----------------------------------------------------------
 
@@ -167,16 +200,10 @@ export const LittleLights: React.FC<{ f: number; at: number; dur: number; off: n
 
 // --- socks, a doorknob, and somebody very small ------------------------------
 
-const Sock: React.FC<{ x: number; dy?: number }> = ({ x, dy = 0 }) => (
-  <g transform={`translate(${x} ${dy})`}>
-    <path d="M -40 -760 V -190 H 40 V -760 Z" fill="#f3b58e" /><path d="M -46 -210 H 46 V -76 Q 60 -66 120 -56 Q 156 -46 150 -14 Q 146 0 122 0 H -30 Q -50 0 -48 -30 Z" fill="#ff9f8f" stroke="#c96a68" strokeWidth={6} strokeLinejoin="round" />
-    <path d="M -46 -186 H 46 M -46 -146 H 46 M -46 -106 H 46" stroke="#fff6e6" strokeWidth={18} /><path d="M 104 -58 Q 92 -30 104 -2" stroke="#fff6e6" strokeWidth={12} fill="none" />
-  </g>
-);
-/** The round window at the end: first the socks on the carpet, then up to the doorknob, the snap, and a Boom the size of a pea taking a bow. */
+/** The round window at the end: the kid in socks along the carpet, hair standing up; then the doorknob from close by, the snap, and a Boom the size of a pea taking a bow. */
 export const Doorknob: React.FC<{ f: number; from: number; reach: number; snap: number; bow: number }> = ({ f, from, reach, snap, bow }) => {
-  const k = pop(f, from, 22), up = ramp(f, reach - 6, reach + 18), near = ramp(f, reach + 14, snap - 2), on = f >= snap && f < snap + 8;
-  const rub = f < reach + 4 ? Math.sin((f - from) / 4.2) : 0, zoom = 1 + 2.4 * ramp(f, snap + 5, snap + 30), hand = near * 118;
+  const k = pop(f, from, 22), near = ramp(f, reach + 14, snap - 2), on = f >= snap && f < snap + 8;
+  const rub = f < reach + 4 ? Math.sin((f - from) / 4.2) : 0, close = ramp(f, reach + 2, reach + 16), walk = Math.min(1, Math.max(0, (f - from) / (reach - from))), point = ramp(f, reach - 14, reach + 4), kx = -225 + 175 * walk, zoom = 1 + 2.4 * ramp(f, snap + 5, snap + 30), hand = near * 118;
   const born = pop(f, snap + 5, 18), b = ramp(f, bow, bow + 12) * (1 - ramp(f, bow + 26, bow + 38)), after = f > bow + 34;
   // the gap between finger and brass, in window units
   const gx = 34, gy = -26;
@@ -184,9 +211,20 @@ export const Doorknob: React.FC<{ f: number; from: number; reach: number; snap: 
     <g transform={`translate(960 520) scale(${k})`}>
       <clipPath id="dk"><circle r={430} /></clipPath><circle r={450} fill="#1f1a4a" opacity={0.25} transform="translate(0 14)" /><circle r={448} fill="#fff6e2" />
       <g clipPath="url(#dk)">
-        <g transform={`scale(${zoom}) translate(${-(gx - 10) * Math.min(1, (zoom - 1) / 2.4)} ${-(gy - 8) * Math.min(1, (zoom - 1) / 2.4)}) translate(0 ${(1 - up) * -980})`}>
+        {/* the whole kid, from behind, shuffling along the carpet to the door */}
+        {close < 1 ? <g transform={`translate(206 34) scale(${1 + 2.6 * close}) translate(-206 -34)`}>
+          <rect x={-460} y={-460} width={920} height={700} fill="#d9a7a0" /><rect x={-460} y={196} width={920} height={44} fill="#b98078" />{[[-330, -250], [-130, -300]].map(([x, y], i) => <g key={x}><rect x={x} y={y} width={130} height={i ? 100 : 150} rx={10} fill="#fff6e2" stroke="#b98078" strokeWidth={9} /><path d={i ? `M ${x + 26} ${y + 72} l 26 -34 l 22 24 l 14 -14 l 18 24 Z` : `M ${x + 40} ${y + 60} a 26 26 0 1 0 52 0 a 26 26 0 1 0 -52 0 M ${x + 65} ${y + 88} v 34`} fill={i ? "#7dbb8b" : "#ffc95e"} stroke={i ? "none" : "#e8a93a"} strokeWidth={7} /></g>)}
+          <rect x={148} y={-250} width={262} height={490} rx={14} fill="#6f4468" stroke="#4a2f50" strokeWidth={14} /><rect x={226} y={-206} width={140} height={150} rx={14} fill="none" stroke="#8a5a80" strokeWidth={9} /><rect x={226} y={70} width={140} height={132} rx={14} fill="none" stroke="#8a5a80" strokeWidth={9} /><circle cx={206} cy={38} r={24} fill="#a9713a" /><circle cx={205} cy={35} r={21} fill="#ffc95e" /><ellipse cx={198} cy={27} rx={7} ry={5} fill="#fff3c4" />
+          <rect x={-460} y={240} width={920} height={240} fill="#8a5a50" /><path d="M -460 262 H 300 L 352 430 H -460 Z" fill="#5a7ab8" /><path d="M -460 282 H 304 M -460 408 H 340" stroke="#ffd98a" strokeWidth={10} strokeDasharray="34 20" />
+          {/* where they have been, the pile lies the other way */}
+          {Array.from({ length: 26 }, (_, i) => { const x = -440 + i * 28; return x > kx + 20 ? null : <path key={i} d={`M ${x} ${330 + (i % 2) * 30} q 14 -9 26 -2`} stroke="#86a2dc" strokeWidth={7} strokeLinecap="round" fill="none" />; })}
+          {Array.from({ length: 12 }, (_, i) => { const t = (f - from - 12 - i * 6) / 26; if (t < 0 || t > 1.6) return null; const x = -225 + 175 * Math.min(1, (12 + i * 6) / (reach - from)) + (i % 2 ? 40 : -40); return <Crackle key={i} kind={i % 2 ? "minus" : "plus"} x={x + (rnd(i, 98) - 0.5) * 70 * t} y={322 - pop(t, 0, 1) * (30 + rnd(i, 99) * 60)} r={13} o={1 - ramp(t * 10, 11, 16)} />; })}
+          <ellipse cx={kx} cy={336} rx={92} ry={13} fill="#2a3a70" opacity={0.4} />
+          <g transform={`translate(${kx} 100) rotate(${rub * 3.2 + 2} 0 210) scale(1.3)`}><KidMoves id="sk" light={{ x: 0.7, y: -0.6, shade: "#4c3a78", rim: "#ffe3a8", k: 0.7 }} f={f} socks slide={rub} hair={ramp(f, from + 18, reach)} point={point > 0.3} left={{ x: -96 - rub * 8, y: 66 + rub * 8 }} right={{ x: 96 + 50 * point - rub * 8 * (1 - point), y: 66 - rub * 8 * (1 - point) - 108 * point }} /></g>
+        </g> : null}
+        <g opacity={close} transform={`scale(${zoom * (0.7 + 0.3 * close)}) translate(${-(gx - 10) * Math.min(1, (zoom - 1) / 2.4)} ${-(gy - 8) * Math.min(1, (zoom - 1) / 2.4)})`}>
           {/* the wall, the door */}
-          <rect x={-460} y={-460} width={920} height={1700} fill="#d9a7a0" /><rect x={-460} y={1108} width={420} height={34} fill="#b98078" /><rect x={-40} y={-460} width={520} height={1604} fill="#6f4468" /><path d="M -40 -460 V 1144" stroke="#4a2f50" strokeWidth={16} /><rect x={210} y={-420} width={300} height={400} rx={26} fill="none" stroke="#8a5a80" strokeWidth={14} /><rect x={210} y={180} width={300} height={500} rx={26} fill="none" stroke="#8a5a80" strokeWidth={14} />
+          <rect x={-660} y={-660} width={1320} height={1320} fill="#d9a7a0" /><rect x={-40} y={-660} width={720} height={1320} fill="#6f4468" /><path d="M -40 -660 V 660" stroke="#4a2f50" strokeWidth={16} /><rect x={210} y={-420} width={300} height={400} rx={26} fill="none" stroke="#8a5a80" strokeWidth={14} /><rect x={210} y={180} width={300} height={500} rx={26} fill="none" stroke="#8a5a80" strokeWidth={14} />
           <circle cx={156} cy={10} r={104} fill="#a9713a" /><circle cx={150} cy={-4} r={92} fill="#ffc95e" /><path d="M 82 44 A 92 92 0 0 0 226 48" stroke="#d9942e" strokeWidth={16} fill="none" strokeLinecap="round" /><ellipse cx={118} cy={-44} rx={28} ry={17} fill="#fff3c4" transform="rotate(-36 118 -44)" />
           {/* finger */}
           <g transform={`translate(${-108 + hand} 0)`}>
@@ -194,40 +232,106 @@ export const Doorknob: React.FC<{ f: number; from: number; reach: number; snap: 
           </g>
           {on ? <g fill="none" strokeLinejoin="round" strokeLinecap="round"><path d="M 34 4 l 10 -16 l 6 14 l 14 -12" stroke="#8fc0ff" strokeWidth={13} /><path d="M 34 4 l 10 -16 l 6 14 l 14 -12" stroke="#fff" strokeWidth={6} /></g> : null}
           {f > snap + 4 ? <g transform={`translate(${gx - 15} ${gy - 22}) rotate(${b * 34} 0 24) scale(${0.25 * born} ${0.25 * born * (1 - b * 0.12)})`}><BoomArt id="pea" light={{ x: 0.7, y: -0.6, shade: "#4c3a78", rim: "#ffe3a8", k: 0.8 }} t={f / 30} voice={0.5 * (1 - ramp(f, snap + 10, snap + 40))} mood={{ look: b > 0.2 ? [0.2, 1] : [0, 0], shut: b > 0.5, smile: 1, open: !after && b < 0.1 && f < bow ? 0.5 : 0, brow: 0.15 }} /></g> : null}
-          {/* the carpet, one floor down */}
-          <g transform="translate(0 980)">
-            <rect x={-460} y={158} width={920} height={340} fill="#5a7ab8" />{Array.from({ length: 46 }, (_, i) => <path key={i} d={`M ${-450 + i * 20} 166 q ${rub * 6} -14 ${4 + rub * 9} -24`} stroke={i % 2 ? "#7f9ad2" : "#4a66a4"} strokeWidth={11} strokeLinecap="round" fill="none" />)}{[250, 330].map((y) => <path key={y} d={`M -460 ${y} H 460`} stroke="#ffd98a" strokeWidth={12} strokeDasharray="42 26" />)}
-            <g opacity={1 - ramp(up, 0.25, 0.7)}><Sock x={-150 + rub * 46} dy={172} /><Sock x={80 - rub * 46} dy={196} /></g>
-            {Array.from({ length: 12 }, (_, i) => { const t = (f - from - 14 - i * 6) / 26; if (t < 0 || t > 1.6) return null; const x = -170 + rnd(i, 97) * 340; return <Crackle key={i} kind={i % 2 ? "minus" : "plus"} x={x + (rnd(i, 98) - 0.5) * 90 * t} y={176 - pop(t, 0, 1) * (60 + rnd(i, 99) * 90)} r={16} o={1 - ramp(t, 1.1, 1.6)} />; })}
-          </g>
         </g>
       </g>
     </g>
   );
 };
 
-// --- place 5 ----------------------------------------------------------------
+// --- one more big one -------------------------------------------------------
 
-/** The kid's way across the dark house: left and right again, as even as her steps in the sky. */
-export const STEPS: Pt[] = [[250, 440], [478, 790], [706, 440], [934, 790], [1162, 446], [1390, 790], [1634, 690]];
-/** The kid from above in pyjamas, arms out, facing along `turn` degrees. `feel` -1..1 sweeps the arms, `step` swings the feet, `jump` 0..1 is a fright. */
-export const KidAbove: React.FC<{ turn: number; step: number; feel: number; jump?: number }> = ({ turn, step, feel, jump = 0 }) => (
-  <g transform={`rotate(${turn}) scale(${1 + jump * 0.12})`}>
-    <ellipse cx={6 + jump * 10} cy={10 + jump * 12} rx={72} ry={86} fill="#0c0d2c" opacity={0.45} />
-    {[-1, 1].map((k) => <ellipse key={k} cx={22 + k * step * 40} cy={k * 28} rx={30} ry={16} fill="#c99488" />)}
-    <g transform={`rotate(${feel * 17})`}><path d={`M 4 -50 Q 58 -86 ${106 - jump * 30} ${-52 - jump * 40} M 4 50 Q 58 86 ${106 - jump * 30} ${52 + jump * 40}`} stroke="#c06a78" strokeWidth={30} strokeLinecap="round" fill="none" />{[-1, 1].map((k) => <g key={k} transform={`translate(${110 - jump * 30} ${k * (54 + jump * 40)})`}><circle r={16} fill="#c99488" />{[-24, 4, 32].map((a) => <path key={a} transform={`rotate(${a * k})`} d="M 8 0 H 24" stroke="#c99488" strokeWidth={9} strokeLinecap="round" />)}</g>)}</g>
-    <ellipse rx={46} ry={70} fill="#c06a78" /><ellipse cx={-14} rx={30} ry={58} fill="#a4566c" opacity={0.5} />{[[-34, -34], [-30, 40], [24, 50], [22, -52]].map(([x, y]) => <path key={`${x}${y}`} transform={`translate(${x} ${y})`} d="M0 -9 L2.6 -2.8 9 -2.5 4 1.8 5.6 8.4 0 4.8 -5.6 8.4 -4 1.8 -9 -2.5 -2.6 -2.8Z" fill="#d9bd84" />)}
-    <g transform={`rotate(${feel * -24})`}><path d="M 46 0 C 46 40 14 54 -10 52 C -44 48 -56 20 -54 -2 C -52 -36 -28 -54 -4 -52 C 24 -50 46 -30 46 0 Z" fill="#6a4450" /><path d="M -10 -6 q -18 -6 -22 8 q 6 14 20 6 M 8 -30 q -20 -6 -30 0 M 10 30 q -16 8 -30 2" stroke="#523442" strokeWidth={6} fill="none" strokeLinecap="round" /><path d="M -44 -6 l -20 -6 l 6 12 l -8 10 l 20 -2" fill="#6a4450" /></g>
+/** The washing, as Garden hangs it, and then a storm that lays it flat: `blow` 0..1. Garden's own is taken off the line. */
+const Washing: React.FC<{ light: Light; f: number; blow: number }> = ({ light, f, blow }) => {
+  const [a, b] = SPOT.line, top = 716, wash: [number, string, string][] = [[0.14, "sock", "#ff9f8f"], [0.29, "sock", "#ff9f8f"], [0.52, "shirt", "#ffe08f"], [0.76, "towel", "#8fd0e8"]];
+  return (
+    <g>
+      {[a, b].map((x) => <g key={x}><path d={`M ${x} ${top - 16} V ${groundY(x) + 34}`} stroke="#8a5a48" strokeWidth={15} strokeLinecap="round" /><circle cx={x} cy={top - 20} r={12} fill="#a9714a" /></g>)}
+      <path d={`M ${a} ${top} Q ${(a + b) / 2 - blow * 40} ${top + 60 - blow * 40} ${b} ${top}`} stroke="#fff3d8" strokeWidth={4} fill="none" />
+      {wash.map(([t, kind, c], i) => (
+        <g key={i} transform={`translate(${a + (b - a) * t - blow * 14} ${top + Math.sin(t * Math.PI) * (30 - 20 * blow)}) rotate(${Math.sin(f / 9 + i * 1.3) * 4 * (1 - blow) + blow * (76 + Math.sin(f * 1.1 + i * 2) * 9)}) skewX(${blow * Math.sin(f * 0.9 + i) * 9})`}>
+          <path d={kind === "sock" ? "M -14 0 H 14 V 46 Q 34 50 34 62 Q 32 74 8 72 Q -14 72 -14 54 Z" : kind === "shirt" ? "M -34 0 H 34 L 62 26 L 46 44 L 36 36 V 92 H -36 V 36 L -46 44 L -62 26 Z" : "M -38 0 H 38 V 104 Q 0 114 -38 104 Z"} fill={c} stroke={mix(c, light.shade, 0.35)} strokeWidth={4} strokeLinejoin="round" />
+          {kind === "sock" ? <path d="M -14 14 H 14 M -14 26 H 14" stroke="#fff6e6" strokeWidth={6} /> : kind === "towel" ? <path d="M -36 22 H 36 M -36 84 H 36" stroke="#fff6e6" strokeWidth={8} /> : <path d="M -14 0 Q 0 16 14 0" stroke="#e0b04a" strokeWidth={5} fill="none" />}
+          <rect x={-18} y={-10} width={8} height={20} rx={3} fill="#ef7468" /><rect x={10} y={-10} width={8} height={20} rx={3} fill="#ef7468" />
+        </g>))}
+    </g>
+  );
+};
+/** A Garden with its washing out in the wind. */
+export const blowing = (garden: React.ReactElement, light: Light, f: number, blow: number): React.ReactElement =>
+  redraw(garden, (el) => { const q = el.props as { effort?: unknown; wind?: unknown; f?: unknown }; return typeof el.type === "function" && typeof q.effort === "number" && q.wind !== undefined ? <Washing light={light} f={f} blow={blow} /> : undefined; });
+const BLADES = Array.from({ length: 74 }, (_, i) => { const x = -140 + rnd(i, 131) * 2500; return { x, y: groundY(x) + 60 + rnd(i, 132) * 250, s: 1 + rnd(i, 133) * 0.8, k: i % 3 }; });
+/** Long grass all over the lawn, standing or laid flat (`blow` 0..1), and what the wind carries. */
+export const Gale: React.FC<{ f: number; sky: Sky; blow: number }> = ({ f, sky, blow }) => (
+  <g>
+    {BLADES.map((b, i) => <path key={i} transform={`translate(${b.x} ${b.y}) scale(${b.s}) rotate(${Math.sin(f / 26 + b.x / 160) * 5 * (1 - blow) - blow * (62 + Math.sin(f / 2.4 + b.x / 90) * 11)})`} d="M -6 0 q -4 -24 -12 -38 M 0 0 q 0 -30 2 -50 M 6 0 q 6 -24 14 -36" stroke={b.k ? sky.grass : sky.edge} strokeWidth={5} strokeLinecap="round" fill="none" opacity={b.k ? 0.85 : 0.6} />)}
+    {blow > 0.05 ? Array.from({ length: 9 }, (_, i) => { const u = (((f * (0.017 + rnd(i, 134) * 0.008) + rnd(i, 135)) % 1) + 1) % 1, x = 2700 - u * 3000, y = 560 + rnd(i, 136) * 430 + Math.sin(u * 9 + i) * 34; return <g key={i} opacity={blow * 0.8}><path d={`M ${x} ${y} q 90 -26 190 0 q 60 16 110 -4`} stroke="#dfe3ff" strokeWidth={5} strokeLinecap="round" fill="none" opacity={0.4} />{i % 2 ? <path transform={`translate(${x - 40} ${y + 26}) rotate(${f * 13 + i * 60})`} d="M -17 0 Q 0 -15 17 0 Q 0 15 -17 0 Z" fill="#7fae6a" /> : null}</g>; }) : null}
   </g>
 );
-/** Footprints from step to step as far as leg `i`, `k` 0..1 of the way along it. `glow` lights them. */
-export const Footprints: React.FC<{ i: number; k: number; glow: number }> = ({ i, k, glow }) => {
-  const c = mix("#b9c2f2", "#ffffff", glow);
-  return <g>{STEPS.slice(0, i + 1).flatMap(([px, py], j) => {
-    const [qx, qy] = STEPS[j + 1] ?? [px, py], len = Math.hypot(qx - px, qy - py), n = Math.round(len / 52), a = (Math.atan2(qy - py, qx - px) * 180) / Math.PI;
-    return Array.from({ length: n + 1 }, (_, d) => { const u = d / n; return j === i && u > k - 0.06 ? null : <g key={`${j}-${d}`} transform={`translate(${px + (qx - px) * u} ${py + (qy - py) * u}) rotate(${a}) translate(0 ${d % 2 ? 14 : -14})`} fill={c} opacity={0.8 + 0.2 * glow}><ellipse rx={14} ry={7.5} />{[-5, 0, 5].map((t) => <circle key={t} cx={18} cy={t} r={2.8} />)}</g>; });
-  })}</g>;
+const PILE: [number, number, number][] = Array.from({ length: 30 }, (_, i) => { const row = Math.floor(i / 10), c = i % 10; return [(c - 4.5) * 118 + (rnd(i, 141) - 0.5) * 60, -330 + row * 140 + Math.abs(c - 4.5) ** 2 * 11 + rnd(i, 142) * 40, 104 + rnd(i, 143) * 46]; });
+/** The storm piling up behind the hill: its foot at 0,0. `up` 0..1 raises it, `glow` 0..1 is lightning somewhere inside it. */
+export const StormPile: React.FC<{ f: number; sky: Sky; up: number; glow: number }> = ({ f, sky, up, glow }) => {
+  if (up <= 0.01) return null;
+  const a = mix(mix(sky.top, sky.mid, 0.35), "#cfd8ff", glow * 0.5), b = mix(mix(sky.top, sky.mid, 0.75), "#eef2ff", glow * 0.55);
+  return (
+    <g><g transform={`translate(${(1 - up) * 2300} 0)`} fill={a}><rect x={-1700} y={-1700} width={3400} height={1180} />{Array.from({ length: 9 }, (_, i) => <ellipse key={i} cx={-1700 + (rnd(i, 148) - 0.5) * 120} cy={-560 - i * 105} rx={210 + rnd(i, 149) * 110} ry={100} />)}{Array.from({ length: 15 }, (_, i) => <ellipse key={i} cx={-1720 + i * 235 + Math.sin(f / 30 + i) * 10} cy={-520 + rnd(i, 145) * 46} rx={200 + rnd(i, 146) * 70} ry={84 + rnd(i, 147) * 34} />)}</g>
+    <g transform={`translate(0 ${(1 - up) * 560}) scale(1.12)`}>
+      <defs><linearGradient id="SPg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={b} /><stop offset="1" stopColor={a} /></linearGradient><radialGradient id="SPl"><stop offset="0" stopColor="#ffffff" stopOpacity=".95" /><stop offset=".35" stopColor="#dfe6ff" stopOpacity=".6" /><stop offset="1" stopColor="#a9b8ff" stopOpacity="0" /></radialGradient></defs>
+      <rect x={-560} y={-240} width={1120} height={900} rx={200} fill={a} />
+      {PILE.map(([x, y, r], i) => <g key={i} transform={`translate(${x + Math.sin(f / 22 + i * 1.7) * 8} ${y + (1 - up) * rnd(i, 144) * 160 + Math.cos(f / 26 + i) * 6})`}><circle r={r} fill="url(#SPg)" />{i % 3 ? null : <path d={`M ${-r * 0.8} ${-r * 0.3} Q ${-r * 0.55} ${-r * 0.84} ${r * 0.05} ${-r * 0.88}`} stroke={mix(b, "#ffffff", 0.4)} strokeWidth={6} strokeLinecap="round" fill="none" opacity={0.45} />}</g>)}
+      {glow > 0.01 ? <circle cx={0} cy={-20} r={620} fill="url(#SPl)" opacity={glow} /> : null}
+    </g></g>
+  );
 };
+
+// --- place 5: the dark house ------------------------------------------------
+
+/** A spot on its floor: `u` left to right, `v` 0 near us to 1 at the wall with the door in it. Also how big things are there. */
+export const onFloor = (u: number, v: number): { x: number; y: number; s: number } => { const s = 1 / (1 + 1.2 * v); return { x: 960 + u * 1040 * s, y: -50 + 1065 * s, s }; };
+/** The kid's way to the door: right, left, right, left, as even as her steps in the sky, only upwards. */
+export const STEPS: Pt[] = [[-0.4, 0.03], [0.4, 0.14], [-0.42, 0.28], [0.42, 0.44], [-0.44, 0.63], [0.36, 0.84], [0.08, 1.04]];
+/** The house in the dark, from behind the kid. `door` 0..1 opens it on the night; `out` is what is out there. `things` stand on the floor, far ones first. */
+export const DarkRoom: React.FC<{ door: number; flash: number; out?: React.ReactNode; floor?: React.ReactNode; things: [number, React.ReactNode][] }> = ({ door, flash, out, floor, things }) => {
+  const wall = onFloor(0, 1.12).y, D = onFloor(STEPS[6][0], 1.12), dw = 196, dh = 312, dx = D.x - dw / 2, dy = wall - dh, light = mix("#b9c6f6", "#ffffff", flash);
+  const at = (u: number, v: number, art: React.ReactNode): [number, React.ReactNode] => { const p = onFloor(u, v); return [v, <g key={`${u}${v}`} transform={`translate(${p.x} ${p.y}) scale(${p.s})`}><ellipse rx={150} ry={26} fill="#0c0d2c" opacity={0.45} />{art}</g>]; };
+  const set = [
+    at(0.86, 0.12, <><path d="M -150 -40 V -250 Q -150 -330 -60 -330 H 90 Q 170 -330 170 -250 V -40 Z" fill="#4a4f94" /><path d="M -190 0 V -150 Q -190 -186 -150 -186 Q -112 -186 -112 -150 V -100 H 130 V -150 Q 130 -186 168 -186 Q 206 -186 206 -150 V 0 Z" fill="#5d64b0" /><path d="M -112 -100 H 130" stroke="#8188d2" strokeWidth={10} strokeLinecap="round" /></>),
+    at(-0.86, 0.3, <><path d="M -170 -170 V 0 M 150 -170 V 0" stroke="#4d4688" strokeWidth={24} strokeLinecap="round" /><rect x={-210} y={-200} width={400} height={38} rx={16} fill="#6a62ac" /><path d="M 60 -200 v -44 h 54 v 44 Z M 114 -232 q 26 2 18 22 l -18 6" fill="#8d95dc" stroke="#8d95dc" strokeWidth={6} /><path d="M -110 -204 q 40 -50 90 0 Z" fill="#7a5a88" /></>),
+    at(-0.86, 0.68, <>{[-52, -26, 0, 26, 52].map((a) => <path key={a} transform={`translate(0 -110) rotate(${a})`} d="M 0 0 Q 46 -110 0 -230 Q -46 -110 0 0 Z" fill="#3f7280" stroke="#5a96a0" strokeWidth={6} />)}<path d="M -66 -120 H 66 L 48 0 H -48 Z" fill="#7a5a88" /></>),
+    at(0.8, 0.98, <><rect x={-170} y={-270} width={340} height={270} rx={16} fill="#4d4688" />{[0, 1, 2].map((i) => <g key={i}><rect x={-148} y={-252 + i * 84} width={296} height={70} rx={10} fill="#5d5598" /><circle cy={-217 + i * 84} r={9} fill="#a9b0e8" /></g>)}<path d="M -60 -270 q 6 -84 40 -84 q 34 0 40 84 Z" fill="#6a62ac" /></>),
+    ...things,
+  ].sort((a, b) => b[0] - a[0]);
+  return (
+    <g>
+      <defs>
+        <linearGradient id="DRo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a2f74" /><stop offset=".72" stopColor="#8d99dc" /><stop offset=".73" stopColor="#35657a" /><stop offset="1" stopColor="#23505c" /></linearGradient>
+        <linearGradient id="DRb" gradientUnits="userSpaceOnUse" x1="0" y1={wall} x2="0" y2="1080"><stop offset="0" stopColor={light} stopOpacity=".8" /><stop offset="1" stopColor={light} stopOpacity=".08" /></linearGradient>
+        <radialGradient id="DRv" gradientUnits="userSpaceOnUse" cx="960" cy="600" r="1150"><stop offset=".35" stopColor="#0b0c2a" stopOpacity=".12" /><stop offset="1" stopColor="#0b0c2a" stopOpacity=".82" /></radialGradient>
+        <clipPath id="DRd"><path d={`M ${dx} ${wall} V ${dy + 70} Q ${dx} ${dy} ${dx + dw / 2} ${dy} Q ${dx + dw} ${dy} ${dx + dw} ${dy + 70} V ${wall} Z`} /></clipPath>
+      </defs>
+      <rect width={1920} height={1080} fill="#2a2e68" /><rect y={wall - 92} width={1920} height={92} fill="#33387a" /><path d={`M 0 ${wall - 92} H 1920`} stroke="#4d53a0" strokeWidth={7} />
+      {/* on the wall: a clock, and drawings */}
+      <g transform="translate(600 170)"><circle r={62} fill="#4a4f94" stroke="#6a70ba" strokeWidth={10} /><path d="M 0 0 V -36 M 0 0 L 26 14" stroke="#b9c0f0" strokeWidth={8} strokeLinecap="round" /></g>{[[290, 150, -4], [1330, 130, 3], [1520, 165, -3]].map(([x, y, r], i) => <g key={x} transform={`translate(${x} ${y}) rotate(${r})`}><rect x={-62} y={-46} width={124} height={96} rx={6} fill="#6a70ba" /><path d={["M -36 26 L -6 -20 L 18 26 Z", "M -30 0 a 24 24 0 1 0 48 0 a 24 24 0 1 0 -48 0", "M -8 -30 L -24 4 H 0 L -10 34 L 26 -6 H 4 L 14 -30 Z"][i]} fill="#a9b0e8" /></g>)}
+      <rect y={wall} width={1920} height={1080 - wall} fill="#30356e" />
+      {Array.from({ length: 33 }, (_, i) => { const u = -2.4 + i * 0.15, a = onFloor(u, 1.12), b = onFloor(u, -0.12); return <path key={i} d={`M ${a.x} ${a.y} L ${b.x} ${b.y}`} stroke="#262a5c" strokeWidth={5} />; })}<path d={`M 0 ${wall} H 1920`} stroke="#1f2350" strokeWidth={9} />
+      <g transform={`translate(${onFloor(0, 0.36).x} ${onFloor(0, 0.36).y})`}><ellipse rx={470} ry={112} fill="#4c4488" /><ellipse rx={410} ry={92} fill="none" stroke="#7d6cb8" strokeWidth={11} strokeDasharray="38 24" /></g>
+      {/* the door, and the night outside it */}
+      <g clipPath="url(#DRd)"><rect x={dx} y={dy} width={dw} height={dh} fill="url(#DRo)" />{flash > 0 ? <rect x={dx} y={dy} width={dw} height={dh} fill="#dfe6ff" opacity={0.4 * flash} /> : null}{out}</g>
+      {door > 0.01 ? <path d={`M ${dx} ${wall} H ${dx + dw} L ${dx + dw + 330} 1080 H ${dx - 420} Z`} fill="url(#DRb)" opacity={door * 0.75} /> : null}
+      <g transform={`translate(${dx + dw} ${wall}) scale(${1 - door * 0.82} 1) skewY(${door * 7})`}><path d={`M 0 0 V ${70 - dh} Q 0 ${-dh} ${-dw / 2} ${-dh} Q ${-dw} ${-dh} ${-dw} ${70 - dh} V 0 Z`} fill="#5b4478" /><path d={`M -30 -30 V -200 Q -34 -268 ${-dw / 2} -270 Q ${30 - dw} -268 ${30 - dw} -200 V -30 Z`} fill="none" stroke="#7d62a0" strokeWidth={8} /><circle cx={24 - dw} cy={-132} r={11} fill="#ffdf8a" /></g>
+      <path d={`M ${dx - 8} ${wall} V ${dy + 70} Q ${dx - 8} ${dy - 10} ${dx + dw / 2} ${dy - 10} Q ${dx + dw + 8} ${dy - 10} ${dx + dw + 8} ${dy + 70} V ${wall}`} stroke="#7a80c8" strokeWidth={15} fill="none" />
+      {floor}
+      {set.map(([, art], i) => <React.Fragment key={i}>{art}</React.Fragment>)}
+      <rect width={1920} height={1080} fill="url(#DRv)" opacity={1 - 0.4 * door} />
+    </g>
+  );
+};
+/** Footprints from step to step as far as leg `i`, `k` 0..1 of the way along it, lying on the floor. `glow` lights them. */
+export const Footprints: React.FC<{ i: number; k: number; glow: number }> = ({ i, k, glow }) => (
+  <g fill={mix("#b9c2f2", "#ffffff", glow)}>{STEPS.slice(0, Math.min(STEPS.length - 1, i + 1)).flatMap(([pu, pv], j) => {
+    const [qu, qv] = STEPS[j + 1], A = onFloor(pu, pv), B = onFloor(qu, qv), n = Math.round(Math.hypot(B.x - A.x, B.y - A.y) / (74 * A.s)), a = (Math.atan2((B.y - A.y) * 2.2, B.x - A.x) * 180) / Math.PI;
+    return Array.from({ length: n + 1 }, (_, d) => { const u = d / n; if (j === i && u > k - 0.06) return null; const p = onFloor(pu + (qu - pu) * u, pv + (qv - pv) * u); return <g key={`${j}-${d}`} transform={`translate(${p.x} ${p.y}) scale(${1.6 * p.s} ${0.92 * p.s}) rotate(${a}) translate(0 ${d % 2 ? 15 : -15})`} opacity={0.75 + 0.25 * glow}><ellipse rx={15} ry={8.5} />{[-6, 0, 6].map((t) => <circle key={t} cx={20} cy={t} r={3.2} />)}</g>; });
+  })}</g>
+);
 /** The duck, trodden on at `at`: flat, then a little too tall, with the squeak drawn round it. */
 export const SqueakyDuck: React.FC<{ f: number; at: number; x: number; y: number }> = ({ f, at, x, y }) => {
   const flat = ramp(f, at - 2, at + 1) * (1 - ramp(f, at + 7, at + 12)), tall = ramp(f, at + 8, at + 13) * (1 - ramp(f, at + 14, at + 22)), sq = 1 - 0.5 * flat + 0.2 * tall;

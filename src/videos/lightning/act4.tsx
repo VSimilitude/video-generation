@@ -5,14 +5,14 @@ import { blink, FONT, Layer, lightOf, mixSky, pop, ramp, track, type Cam } from 
 import { darkOf } from "../moon/act1";
 import { Letters, Stamp } from "../moon/props";
 import { glide, MoreSea } from "./act3props";
-import { boomVoice, crestY, Doorknob, DripPail, Footprints, fromScreen, Frown, KidAbove, lightsOn, LittleLights, Postcard, RockIs, RodneyFelt, SqueakyDuck, STEPS, Tonga } from "./act4props";
+import { blowing, boomVoice, crestY, DarkRoom, Doorknob, DripPail, Footprints, fromScreen, Frown, Gale, KidMoves, lightsOn, LittleLights, onFloor, Postcard, RockIs, RodneyFelt, SqueakyDuck, STEPS, StormPile, Tonga } from "./act4props";
 import { ON_RODNEY } from "./act3";
 import { BoomArt, boomSize, EmberArt } from "./castMore";
 import { Says, useS, type S } from "./engine";
 import { Strike, strikeGlow, zigzag } from "./flash";
 import { SOUND_CREDIT } from "./sound";
 import { FOOTAGE } from "./footage";
-import { DarkHouse, Garden, halo, hop, live, lit, mix, near, Rain, RODNEY, SKY, SPOT, Svg, worldClock } from "./sets";
+import { Garden, halo, hop, live, lit, near, Rain, RODNEY, SKY, SPOT, Svg, worldClock } from "./sets";
 
 // Scenes 10 to 13 and the end card: the same place twice, the answer, a guess, and the lights going out.
 
@@ -111,6 +111,8 @@ export const Scene11: React.FC = () => {
 // 12. Take a guess.
 /** Rodney, Rock, Drip and a window with a duck in it, all in one picture. */
 const ALL: Cam = { x: 1250, y: 345, z: 0.8 }, DRIP: Cam = { x: 1530, y: 800, z: 1.75 }, RODN: Cam = { x: 1300, y: -165, z: 1.5 }, ROCK: Cam = { x: 1000, y: 830, z: 1.9 };
+/** All of them again, with the volcano between Rodney and Rock; then him, being modest. */
+const THINK: Cam = { x: 1200, y: 325, z: 0.79 }, HIM: Cam = { x: 800, y: 610, z: 1.7 };
 export const Scene12: React.FC = () => {
   const s = useS(); const { f } = s;
   const c = s.cuts;
@@ -120,14 +122,22 @@ export const Scene12: React.FC = () => {
   if (f >= c[1]) {
     // "Say how do you do."
     const say = s.at("rc_08"), told = s.at("rc_09"), long = s.at("rc_10"), down = s.end("rc_10") + 6, proud = ramp(f, down + 30, down + 74);
-    const cam = f < down ? glide(f, [[c[1], { ...RODN, x: 1180, y: -175, z: 1.5 }], [long, { ...RODN, x: 1180, y: -175, z: 1.58 }]]) : glide(f, [[down, { ...RODN, x: 1180, y: -175, z: 1.58 }], [down + 30, { ...ROCK, x: 930, z: 1.85 }], [c[2], { ...ROCK, x: 930, z: 2.05 }]]);
-    const look: Look = f < say - 10 ? [0, -0.6] : f < say + 22 ? [0, 0] : f < told ? [-1.2, -0.8] : f < told + 60 ? [-1.4 + 2.9 * ramp(f, told, told + 58), -1.1 - 0.3 * Math.sin(ramp(f, told, told + 58) * Math.PI)] : [0, 0.1];
+    // "What could make a cloud like that?" Everybody thinks. Rodney asks Rock, Rock asks Rodney; and somebody behind them clears his throat
+    const ask = s.at("rc_11"), asked = s.end("rc_11"), ahem = s.beat("throat"), turn = s.beat("turn"), puffs = f - ahem;
+    const slowly = (from: Look, to: Look, a: number, len = 34): Look => { const k = ramp(f, a, a + len); return [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k]; };
+    const hm = puffs > -8 && puffs < 9, volc: Mood = { look: f < asked + 22 ? [-0.2, -0.4] : f < turn + 34 ? [0.7, -0.7] : f < turn + 52 ? [0, 0] : [0.8, -0.8], shut: hm || blink(f, 9), open: puffs >= 0 && puffs < 7 ? 0.45 : 0, smile: f > turn + 24 ? 1 : 0.4, brow: puffs > 8 ? 0.8 : undefined };
+    const cam = f >= ask - 12 ? glide(f, [[ask - 12, { ...ROCK, x: 930, z: 2 }], [ask + 40, THINK], [turn + 30, THINK], [c[2] - 6, HIM]]) : f < down ? glide(f, [[c[1], { ...RODN, x: 1180, y: -175, z: 1.5 }], [long, { ...RODN, x: 1180, y: -175, z: 1.58 }]]) : glide(f, [[down, { ...RODN, x: 1180, y: -175, z: 1.58 }], [down + 30, { ...ROCK, x: 930, z: 1.85 }], [ask - 12, { ...ROCK, x: 930, z: 2 }]]);
+    const look: Look = f < say - 10 ? [0, -0.6] : f < say + 22 ? [0, 0] : f < told ? [-1.2, -0.8] : f < told + 60 ? [-1.4 + 2.9 * ramp(f, told, told + 58), -1.1 - 0.3 * Math.sin(ramp(f, told, told + 58) * Math.PI)] : f < ask + 18 ? [0, 0.1] : f < asked + 4 ? [1.1, -1.4] : f < asked + 40 ? [-0.8, 1.7] : slowly([0.8, -1.3], [-1.5, 1.2], turn + 6);
+    const rock: Look = f < down + 34 ? [0.6, -1.2] : f < down + 52 ? [0, 0] : f < ask + 6 ? [0, -0.5] : f < asked + 10 ? [-0.3, -1.4] : f < asked + 46 ? [1, -1.4] : slowly([0.3, -1.4], [-1.2, -1.1], turn);
+    const drip: Look = f < ask + 10 ? [-1, -0.2] : f < asked + 14 ? [0.4, -1.4] : f < asked + 44 ? [-1.2, -1.3] : slowly([0.5, -1.4], [-1.5, -0.4], turn + 12);
     return (
       <Svg>
-        <Garden f={f} cam={cam} sky={sky} cover={1.72} water rodney={<RodneyFelt light={L} mood={live(s, "rodney", 2, { look, brow: f > say + 24 && f < long - 12 ? 0.9 : 0.4, smile: f > say + 24 ? 0.05 : 0.9 })} />}>
-          <RockIs x={SPOT.rock} light={L} sq={-0.05 * proud} mood={{ look: f < down + 34 ? [0.6, -1.2] : f < down + 52 ? [0, 0] : [0, -0.5], smile: -0.1 + 1 * proud, brow: proud > 0.3 ? 0.5 : undefined, shut: f > down + 68 }} />
-          <DripPail x={SPOT.bucket} light={L} f={f} mood={{ look: [-1, -0.2] }} />
+        <Garden f={f} cam={cam} sky={sky} cover={1.72} water kid={{ duck: true, wave: 1 }} volcano={volc} rodney={<g transform={`rotate(${-7 * ramp(f, turn + 6, turn + 40)})`}><RodneyFelt light={L} mood={live(s, "rodney", 2, { look, brow: (f > say + 24 && f < long - 12) || f > ask + 18 ? 0.9 : 0.4, smile: f > say + 24 ? 0.05 : 0.9 })} /></g>}>
+          <RockIs x={SPOT.rock} light={L} sq={-0.05 * proud * (1 - ramp(f, ask - 6, ask + 6))} mood={{ look: rock, smile: -0.1 + 1 * proud * (1 - ramp(f, ask + 2, ask + 14)), brow: proud > 0.3 ? 0.5 : undefined, shut: (f > down + 68 && f < ask + 6) || (f > ask + 12 && blink(f, 5)) }} />
+          <DripPail x={SPOT.bucket} light={L} f={f} mood={{ look: drip, brow: f > ask + 10 ? 0.6 : undefined, smile: f > ask + 10 ? 0.3 : 1, shut: blink(f, 3) }} />
         </Garden>
+        {/* one small puff of smoke, politely */}
+        {puffs >= 0 && puffs < 96 ? <Layer cam={cam} depth={0.5}>{[[0, 0, 25], [-15, 7, 17], [17, 9, 18]].map(([x, y, r], i) => { const k = pop(puffs, i * 2, 14), up = 74 * (1 - Math.exp(-puffs / 18)) + puffs * 0.55; return <circle key={i} cx={700 + x * (0.6 + puffs / 50) + Math.sin(puffs / 13) * 5} cy={HORIZON - 172 - up + y} r={r * k * (1 + puffs / 90)} fill="#f3e6f2" stroke="#b79bc4" strokeWidth={2.5} opacity={1 - ramp(puffs, 52, 96)} />; })}</Layer> : null}
         <LittleLights f={f} at={say + 1} dur={21} off={long - 14} />
         <Grain />
         <Says by={{ rodney: near(cam, RODNEY.x, RODNEY.y, 480, 130) }} />
@@ -162,26 +172,27 @@ const InTonga: React.FC<{ s: S; first: boolean }> = ({ s, first }) => {
     const from = c[0] + 12, say = s.at("rc_06"), all = s.end("rc_06") - from, k = f - say - 2;
     return <Svg><Tonga f={f} cam={glide(f, [[c[0], HEAD], [c[1], HEAD2]])} n={lightsOn(f - from, all)} />{k > 0 ? <g opacity={1 - ramp(f, c[1] - 26, c[1] - 12)}><Letters f={f} at={say + 3} text="2,600" x={960} y={905} size={230} fill="#ffd45e" step={3} /><Letters f={f} at={say + 34} text="in one minute" x={960} y={1020} size={84} step={1} /></g> : null}<Grain /></Svg>;
   }
-  const a = s.at("rc_11"), ash = a + 134, rub = a + 187, same = a + 240;
-  const cam = f < a + 112 ? glide(f, [[c[2], HEAD2], [a + 38, WHOLE], [a + 82, UNDER]]) : f < same - 20 ? glide(f, [[a + 116, UNDER], [a + 146, STEM], [same - 20, { ...STEM, y: 1090, z: 2.95 }]]) : glide(f, [[same - 20, { ...STEM, y: 1090, z: 2.95 }], [same + 26, WHOLE]]);
+  // down from the lights, along what holds them up, to the sea and what is under it: he is there on "under the sea"
+  const a = s.at("rc_11b"), ash = s.at("rc_11c") + 2, rub = ash + 50, same = ash + 104;
+  const cam = f < ash - 24 ? glide(f, [[a - 4, HEAD2], [a + 30, { x: 1000, y: 900, z: 0.72 }], [a + 66, UNDER], [ash - 24, { ...UNDER, z: 0.9 }]]) : f < same - 14 ? glide(f, [[ash - 24, { ...UNDER, z: 0.9 }], [ash + 8, STEM], [same - 14, { ...STEM, y: 1090, z: 2.95 }]]) : glide(f, [[same - 14, { ...STEM, y: 1090, z: 2.95 }], [same + 34, WHOLE]]);
   const jump = (i: number) => hop(f, ash + i * 16, 1, 18);
-  return <Svg><Tonga f={f} cam={cam} n={2600} named={[jump(0), jump(1), jump(2)]} rub={ramp(f, rub - 4, rub + 12)} name={a + 82} /><Grain /></Svg>;
+  return <Svg><Tonga f={f} cam={cam} n={2600} named={[jump(0), jump(1), jump(2)]} rub={ramp(f, rub - 4, rub + 12)} name={a + 98} /><Grain /></Svg>;
 };
 
 /** Everybody turns and looks at our own volcano. So does Ember. */
 const FARSIDE: Cam = { x: 826, y: 700, z: 2.7 };
 const Horizon: React.FC<{ s: S }> = ({ s }) => {
   const { f } = s, from = s.cuts[3], ask = s.at("rc_12"), asked = s.end("rc_12"), pres = s.at("rc_13"), after = s.end("rc_13"), knob = s.beat("knob"), sky = SKY.clearing, L = lightOf(sky);
-  const cam = glide(f, [[from + 26, ALL], [ask - 12, FARSIDE]]), turn = (i: number): Look => (f < from + 8 + i * 6 ? [0, 0] : [-1.3, 0.5 - i * 0.5]);
+  const cam = glide(f, [[from + 26, ALL], [ask - 12, FARSIDE]]), toHim: Look = [-1.3, 0.3];
   const up = pop(f, ask - 24, 24), hops = f < asked ? Math.abs(Math.sin((f - ask) / 5)) * 16 * ramp(f, ask - 2, ask + 4) : f < pres ? Math.abs(Math.sin((f - asked) / 7)) * 7 : 0, sulk = ramp(f, after + 2, after + 12);
   const ex = 985, ey = HORIZON - 68;
   return (
     <Svg>
       <Garden f={f} cam={cam} sky={sky} cover={1.72} water kid={{ duck: true, wave: 1 }}
         volcano={{ look: f < asked + 22 ? [0, 0] : f < after + 16 ? [1.3, 0] : [0, 0.2], open: s.mouth("volcano"), smile: 0.5, shut: (f > asked + 10 && f < asked + 22) || (f > asked + 38 && f < asked + 42) || (f > after + 16 && f < after + 24) }}
-        rodney={<RodneyFelt light={L} mood={live(s, "rodney", 2, { look: f < from + 20 ? [0, 0] : [-1.4, 1.4], smile: 0.7, brow: 0.6 })} />}>
-        <RockIs x={SPOT.rock} light={L} mood={{ look: f < from + 14 ? [0, 0] : [-1.6, -1.3], smile: 0.2, shut: blink(f, 5) }} />
-        <DripPail x={SPOT.bucket} light={L} f={f} mood={live(s, "drip", 3, { look: turn(0) })} />
+        rodney={<RodneyFelt light={L} mood={live(s, "rodney", 2, { look: [-1.4, 1.4], smile: 0.7, brow: 0.6 })} />}>
+        <RockIs x={SPOT.rock} light={L} mood={{ look: [-1.4, -1.2], smile: 0.2, shut: blink(f, 5) }} />
+        <DripPail x={SPOT.bucket} light={L} f={f} mood={live(s, "drip", 3, { look: toHim })} />
       </Garden>
       {up > 0.01 ? <Layer cam={cam} depth={0.5}><clipPath id="isle"><rect x={ex - 200} y={ey - 260} width={400} height={300} /></clipPath><g clipPath="url(#isle)"><g transform={`translate(${ex} ${ey - hops + 70 * (1 - Math.min(1, up))}) rotate(${f < asked ? Math.sin((f - ask) / 5) * 5 : 0}) scale(${0.5 * Math.min(1.08, up)} ${0.5 * Math.min(1.08, up) * (1 - 0.08 * sulk)})`}><EmberArt id="em" light={L} t={f / 30} mood={{ open: s.mouth("ember") * 0.7, brow: undefined, look: f < ask + 14 ? [-1.2, -0.3] : f < asked ? [-0.4, 0] : f < after + 4 ? [-1.3, -0.3] : [0, 0.3], smile: f < asked ? -0.2 : -0.7, shut: f > after + 8 && f < after + 15 }} /><Frown look={f < ask + 14 ? [-1.2, -0.3] : f < asked ? [-0.4, 0] : f < after + 4 ? [-1.3, -0.3] : [0, 0.3]} /></g></g></Layer> : null}
       {f >= knob ? <><rect width={1920} height={1080} fill="#2a2360" opacity={0.42 * ramp(f, knob, knob + 14)} /><Doorknob f={f} from={knob} reach={s.at("rc_14") + 128} snap={s.beat("snap")} bow={s.beat("bow")} /></> : null}
@@ -191,48 +202,67 @@ const Horizon: React.FC<{ s: S }> = ({ s }) => {
   );
 };
 
-// 13. The lights go out.
-/** Out over the hill, and back to the house. */
-const HILL: Cam = { x: 1760, y: 380, z: 0.78 }, HOME: Cam = { x: 345, y: 742, z: 2.15 };
+// 13. One more big one, and all the lights.
+/** The house, the hill and what is behind it; then the house. */
+const HILL: Cam = { x: 1400, y: 470, z: 0.7 }, HOUSE: Cam = { x: 500, y: 705, z: 1.6 };
+/** Six frames of light inside the cloud, and nobody sees where it goes. */
+const SIX = [0.75, 1, 0.9, 0.7, 0.5, 0.25];
 export const Scene13: React.FC = () => {
   const s = useS(); const { f } = s, [inn, out] = s.cuts;
   if (f >= out) return <OneLight s={s} />;
   if (f >= inn) return <Inside s={s} />;
-  const e = s.end("rc_15"), a = s.at("rc_15"), w = [0, 1, 2, 3].map((i) => ramp(f, s.beat(`w${i}`), s.beat(`w${i}`) + 3));
-  const night = ramp(f, a + 40, s.beat("w3") + 10), sky = mixSky(SKY.dusk, SKY.dark, night * 0.85), L = lightOf(sky), cam = glide(f, [[a + 44, HILL], [a + 104, HOME]]);
-  // the last one: it dips, thinks it has been missed, and comes up a little brighter
-  const last = (1 - w[3]) * (1 - 0.35 * hop(f, s.beat("w2") + 8, 1, 14) + 0.08 * ramp(f, s.beat("w2") + 24, s.beat("w2") + 32));
-  const walk = ramp(f, 0, a + 84), bx = 1330 + f * 1.7;
+  const gather = s.beat("gather"), big = s.beat("flashBig"), dark = s.beat("dark"), t = f - big;
+  // the storm: up out of nowhere, hardest as it strikes, and spent by the time the lights are out
+  const up = ramp(f, gather, big - 12), blow = ramp(f, gather + 14, big - 22) * (1 - 0.75 * ramp(f, big + 40, dark + 60)), glow = strikeGlow(f, big), inside = t >= 0 && t < 6 ? SIX[t] : 0;
+  const sky = lit(mixSky(mixSky(SKY.dusk, mixSky(SKY.storm, SKY.dark, 0.45), up), SKY.dark, 0.8 * ramp(f, dark - 6, dark + 30)), 0.7 * glow), L = lightOf(sky);
+  const cam = f < big + 8 ? glide(f, [[0, { ...HILL, x: 1440 }], [big + 8, HILL]]) : glide(f, [[big + 8, HILL], [big + 40, HOUSE], [inn + 20, { ...HOUSE, z: 1.68 }]]);
+  // the power: two dips, everywhere at once; back, and holding; then nothing, everywhere at once
+  const dip = (a: number, n: number) => 0.88 * ramp(t, a, a + 2) * (1 - ramp(t, a + n, a + n + 3)), power = f >= dark ? 1 - ramp(f, dark, dark + 2) : Math.max(0, 1 - dip(4, 4) - dip(34, 6));
+  // Boom: nearly over the hill; then up from behind it, as big as he gets
+  const [px, py] = fromScreen(HILL, 1500, 652, SKY_DEPTH), leaving = (1 - ramp(f, gather, gather + 30)), jump = f >= big ? pop(f, big - 4, 16) * (1 - ramp(f, dark - 20, dark + 10)) : 0, roar = f >= big ? Math.max(0, 1 - Math.max(0, t - 22) / 26) : 0;
+  const to: Look = f < gather + 10 ? [0.6, -0.4] : f < big + 34 ? [1.5, -0.8] : [-1.4, -0.3], hair = Math.sin(f / 2.2);
   return (
     <Svg>
-      <Garden f={f} cam={cam} sky={{ ...sky, win: 0 }} cover={1.5 + 0.4 * ramp(f, 0, e)} water windows={[1 - w[2], Math.min(1, last), 1 - w[0], 1 - w[1]]} kid={{ duck: true, wave: f > s.beat("w0") ? Math.sin(f / 9) * 0.6 : 1 }}
-        inSky={<g transform={`translate(${bx} ${440 + walk * 190})`} opacity={0.92 * (1 - ramp(f, a + 58, a + 92))}><BoomArt id="bm" light={L} t={f / 30} distance={0.95} walking={1} voice={0.12} mood={{ look: [1, -0.1], smile: 1, shut: blink(f, 2) }} /></g>}
-        rodney={<RodneyFelt light={L} mood={{ look: [1.2, 0.4], smile: 0.8, shut: blink(f, 2) }} />}>
-        {/* the kid's window goes properly dark: kid, duck and all */}
-        <rect x={SPOT.house + 66 * 0.7} y={822 - 100 * 0.7} width={92 * 0.7} height={92 * 0.7} rx={11} fill="#14153c" opacity={0.74 * w[3]} />
-        <RockIs x={SPOT.rock} light={L} mood={{ look: f < e ? [0.9, -0.8] : [-1, -0.1], smile: 0, shut: blink(f, 5) }} />
-        <DripPail x={SPOT.bucket} light={L} f={f} mood={{ look: f < a + 60 ? [0.8, -1] : [-1, -0.2], shut: blink(f, 3) }} />
-      </Garden>
+      {blowing(<Garden f={f} cam={cam} sky={{ ...sky, win: 0 }} cover={2} water windows={[power, power, power, power]} kid={{ duck: true, wave: f > big ? 0 : Math.sin(f / 9) * 0.6 }}
+        inSky={<>
+          <g transform={`translate(${px} ${py})`}><StormPile f={f} sky={sky} up={up * (1 - 0.35 * ramp(f, dark, inn))} glow={Math.max(inside, 0.4 * glow)} /></g>
+          {leaving > 0.01 ? <g transform={`translate(${px - 170 + f * 1.4} ${py - 215 + f * 1.5}) scale(.5)`} opacity={0.92 * leaving}><BoomArt id="bm" light={L} t={f / 30} distance={0.95} walking={1} voice={0.1} mood={{ look: [1, -0.1], smile: 1, shut: blink(f, 2) }} /></g> : null}
+          {jump > 0.01 ? <g transform={`translate(${px - 20 + Math.sin(f * 1.3) * 5 * roar} ${py - 20 - 190 * jump}) scale(${1.5 * jump})`}><BoomArt id="bg" light={L} t={f / 30} distance={0.35} voice={roar} mood={{ look: t < 34 ? [-0.3, 0] : [-1.4, 0.6], open: 0.95 * roar, smile: t < 40 ? 1 : 0.1, brow: 0.7, shut: false }} /></g> : null}
+        </>}
+        rodney={<RodneyFelt light={L} tie={-4 - blow * 74 + hair * 12 * blow} mood={{ look: f > big ? [-1.4, 1.3] : [1.4, 0.3], smile: 0.8 - 0.7 * up, brow: up > 0.4 ? 0.8 : undefined, shut: blink(f, 2) && f < big }} />}>
+        {/* with the light gone the window is only dark glass: no kid, no duck */}
+        <rect x={SPOT.house + 66 * 0.7} y={822 - 100 * 0.7} width={92 * 0.7} height={92 * 0.7} rx={11} fill="#14153c" opacity={0.8 * (1 - power)} />
+        <Gale f={f} sky={sky} blow={blow} />
+        <RockIs x={SPOT.rock} light={L} mood={{ look: to, smile: 0, shut: blink(f, 5) && f < big }} />
+        <DripPail x={SPOT.bucket} light={L} f={f} mood={{ look: to, smile: 1 - 0.8 * up, brow: up > 0.4 ? 0.7 : undefined, shut: blink(f, 3) && f < big }} />
+      </Garden>, L, f, blow)}
+      <g transform={`rotate(${13 * blow} 960 540) translate(960 540) scale(1.3) translate(-960 -540)`}><Rain f={f} amount={1.5 * ramp(f, gather + 36, big - 6) * (1 - 0.7 * ramp(f, dark, inn))} /></g>
       <Grain />
     </Svg>
   );
 };
-/** From above, in the dark: a step, a stop, a feel. Nobody says what it reminds them of. */
+/** From behind the kid, in the dark: a step, a stop, a feel. A step, a stop, a feel. */
 const Inside: React.FC<{ s: S }> = ({ s }) => {
-  const { f } = s, from = s.beat("walk"), each = s.beat("each"), door = s.beat("door"), squeak = s.beat("squeak"), strike = strikeGlow(f, s.beat("flash"));
-  const legs = STEPS.length - 1, u = Math.min(legs - 0.001, Math.max(0, (f - from) / each)), i = Math.floor(u), q = u - i, k = ramp(q, 0, 0.42), ang = (j: number) => { const n = Math.min(legs - 1, Math.max(0, j)); return (Math.atan2(STEPS[n + 1][1] - STEPS[n][1], STEPS[n + 1][0] - STEPS[n][0]) * 180) / Math.PI; };
-  const [a, b] = [STEPS[i], STEPS[i + 1]], end = f >= from + legs * each - 1, x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k;
-  const facing = i === legs - 1 ? ang(i) + (0 - ang(i)) * ramp(q, 0.4, 0.8) : ang(i) + (ang(i + 1) - ang(i)) * ramp(q, 0.76, 1), feel = q > 0.42 && !end ? Math.sin(((q - 0.42) / 0.34) * Math.PI * 2) * (q < 0.76 ? 1 : 0) : 0;
-  const fright = f >= squeak && f < squeak + 14 ? Math.sin(((f - squeak) / 14) * Math.PI) : 0, open = ramp(f, door, door + 26), dir = (ang(2) * Math.PI) / 180;
+  const { f } = s, walk = s.beat("walk"), second = s.beat("second"), each = s.beat("each"), door = s.beat("door"), squeak = s.beat("squeak"), flash = s.beat("flash"), strike = strikeGlow(f, flash), L = { ...lightOf(SKY.dark), k: 0.9 };
+  const legs = STEPS.length - 1, start = (j: number) => (j === 0 ? walk : second + (j - 1) * each);
+  let i = 0; while (i < legs - 1 && f >= start(i + 1)) i++;
+  // as she did it: eight quick frames, and a dead stop. Then both hands ask.
+  const n = f - start(i), k = n <= 0 ? 0 : 1 - Math.pow(1 - Math.min(1, n / 9), 2), moving = n > 0 && n < 9, stood = Math.min(n - 11, start(i + 1) - f), feel = f < walk ? ramp(f, s.cuts[0] + 16, s.cuts[0] + 28) * (1 - ramp(f, walk - 10, walk)) : i === legs - 1 ? ramp(n, 9, 14) * 0.4 : ramp(stood, 0, 4);
+  const [a, b] = [STEPS[i], STEPS[i + 1]], u = a[0] + (b[0] - a[0]) * k, v = a[1] + (b[1] - a[1]) * k, p = onFloor(u, v), side = Math.sign(b[0] - a[0]), size = 1.3 * p.s;
+  const fright = f >= squeak && f < squeak + 14 ? Math.sin(((f - squeak) / 14) * Math.PI) : 0, open = ramp(f, door, door + 26), grope = Math.sin(f / 3.4) * 24 * feel, reach = (q: number) => (moving || feel > 0.05) && side === q && f >= walk ? 22 * Math.max(feel, moving ? 1 : 0) : 0;
+  const out = moving ? Math.sin((n / 9) * Math.PI) : 0, duck = onFloor(0.55, 0.4);
+  const kid = (
+    <g transform={`translate(${p.x} ${p.y - out * 16 * p.s - fright * 46 * p.s}) rotate(${side * (moving ? 7 : 0) + Math.sin(f / 6.8) * 2.2 * feel}) scale(${size * (1 - 0.03 * out)} ${size * (1 + 0.04 * fright)}) translate(0 -170)`}>
+      <KidMoves id="k" f={f} light={L} fingers lift={out * side} left={{ x: -132 - reach(-1), y: -6 + grope - fright * 60, bend: 14 }} right={{ x: 132 + reach(1), y: -6 - grope - fright * 60, bend: 14 }} />
+    </g>
+  );
   return (
     <Svg>
-      <DarkHouse f={f} door={open} light={mix("#c9d6ff", "#ffffff", strike)}>
-        <Footprints i={i} k={k} glow={Math.max(0.55 * open, strike)} />
-        <SqueakyDuck f={f} at={squeak} x={STEPS[3][0] + Math.cos(dir) * 92} y={STEPS[3][1] + Math.sin(dir) * 92} />
-        <g transform={`translate(${x - Math.cos(dir) * fright * 26} ${y - Math.sin(dir) * fright * 26})`}><KidAbove turn={facing} step={k > 0 && k < 1 ? Math.sin(q * 30) : 0} feel={end ? 0 : feel} jump={fright} /></g>
-        {/* what is out there, far away: do not open the what? */}
-        <Strike id="k" f={f} at={s.beat("flash")} way={zigzag(1886, 610, 170)} w={4} />
-      </DarkHouse>
+      <DarkRoom door={open} flash={strike}
+        floor={<><Footprints i={i} k={k} glow={Math.max(0.6 * open, strike)} /><ellipse cx={p.x} cy={p.y} rx={96 * p.s} ry={20 * p.s} fill="#0c0d2c" opacity={0.5} /></>}
+        // what is out there, far away: do not open the what?
+        out={<Strike id="k" f={f} at={flash} way={zigzag(onFloor(STEPS[6][0], 1.12).x - 52, onFloor(0, 1.12).y - 286, 150)} w={4} />}
+        things={[[v, kid], [0.4, <g key="duck" transform={`scale(1.25)`} style={{ transformOrigin: `${duck.x}px ${duck.y}px` }}><SqueakyDuck f={f} at={squeak} x={duck.x} y={duck.y - 24} /></g>]]} />
       <Grain />
     </Svg>
   );

@@ -38,18 +38,21 @@ const PLACED = place([
     items: [[0.6], "a2_11_flash", [1.6], "a2_12_narrator", [8.5], hold(1), "a2_13_narrator", [0.3], "a2_14_narrator", [2], "a2_15_flash", "a2_16_narrator", [0.2], "a2_17_flash", "a2_18_narrator", hold(1.2), "a2_19_flash", [1.5]] },
   { id: "s06", Comp: Scene6, beats: (at, end) => ({ fork: end("a2_20") - 6, leave: end("a2_24") + 8, chorus: at("a2_26") }),
     items: [[0.6], "a2_20_flash", [1.5], "a2_21_flash", [0.5], "a2_21b_flash", [0.4], "a2_21c_flash", [0.9], "a2_21d_flash", hold(2.1), "a2_21e_lefty", [1], "a2_22_flash", [1.2], "a2_23_narrator", [0.4], "a2_24_flash", [3.9], "a2_25_narrator", [0.3], "a2_26_flash", [2]] },
-  { id: "s07", Comp: Scene7, cuts: (at) => [at("a3_02") - 37, at("a3_02") + 112, at("a3_05") - 12],
+  { id: "s07", Comp: Scene7, cuts: (at) => [at("a3_02") + 112, at("a3_05") - 12],
     // pole strains on "So things on the ground reach up"; then the slide: over to the weathercock, back down to Rock
     beats: (at, end) => ({ line: at("a3_03") + 6, pan: end("a3_03") + 34, cock: end("a3_03") + 80, on: end("a3_03") + 128, rock: end("a3_03") + 164, grow: end("a3_05") + 2, down: end("a3_09") + 14, right: end("a3_09") + 62, left: end("a3_09") + 112 }),
     // after "Thank you very much!": down (wrong), right (wrong), left and along the arm, then 2.5 s of nothing
-    items: [[4.2], "a3_02_narrator", [0.4], "a3_03_narrator", [6.9], "a3_04_rock", [0.9], "a3_05_narrator", [3.6], hold(1.5), "a3_06_rodney", [0.3], "a3_07_rodney", "a3_08_flash", "a3_09_rodney", [7.7], [2.6]] },
+    items: [[1.35], "a3_02_narrator", [0.4], "a3_03_narrator", [6.9], "a3_04_rock", [0.9], "a3_05_narrator", [3.6], hold(1.5), "a3_06_rodney", [0.3], "a3_07_rodney", "a3_08_flash", "a3_09_rodney", [7.7], [2.6]] },
   // "And where they touch, flash.": the comma is 20 frames before the end of the voice. The dive into the
   // fingertip and the climb back out are camera moves inside the scene, so it has no cuts.
   { id: "s08", Comp: Scene8,
     beats: (at, end) => ({ touch: end("a3_10") - 20, litUp: end("a3_11") + 10, wave: at("a3_13") + 40, out: end("a3_13") + 40, full: end("a3_13") + 150, jump: at("a3_13b") + 72, face: at("a3_13c") + 72, again1: at("a3_17") + 10, again2: at("a3_18") + 10, ring: at("a3_20") - 34, last: end("a3_24") + 30, more1: at("a3_25") + 34, more2: at("a3_25") + 72, rewind: end("a3_25") + 8 }),
     sfx: (_, __, beat) => [[beat("touch"), "crack", 0.8]],
-    items: [[0.5], "a3_10_narrator", [2.6], "a3_11_puff", [2.3], "a3_12_puff", [1.1], "a3_13_narrator", [6.4], "a3_13b_narrator", [1.2], "a3_13c_narrator", [2.2], "a3_14_narrator", [0.8], "a3_15_flash", [1.3], "a3_16_flash", [1], "a3_17_flash", [1.3], "a3_18_flash", [1.3], "a3_19_rodney", hold(2), [2], "a3_20_flash", [0.2], "a3_21_narrator", "a3_22_flash", "a3_23_narrator", hold(2.6), "a3_24_flash", [2.3], "a3_25_narrator", [1.3]] },
-  { id: "s09", Comp: Scene9, beats: (at, end) => ({ flash: at("a3_26"), plink: at("a3_27") - 10, safe: at("a3_29") + 92, bucket: at("a3_29") + 130, up: end("a3_27") + 6 }), sfx: (_, __, beat) => [[beat("plink"), "plink", 0.55]], items: [[1.4], "a3_26_boom", [1.8], "a3_27_drip", [1.3], "a3_28_rodney", [0.3], "a3_29_narrator", [0.9]] },
+    // time runs backwards for REWIND frames: the end of this scene, and the first `stop` frames of the next
+    items: [[0.5], "a3_10_narrator", [2.6], "a3_11_puff", [2.3], "a3_12_puff", [1.1], "a3_13_narrator", [6.4], "a3_13b_narrator", [1.2], "a3_13c_narrator", [2.2], "a3_14_narrator", [0.8], "a3_15_flash", [1.3], "a3_16_flash", [1], "a3_17_flash", [1.3], "a3_18_flash", [1.3], "a3_19_rodney", hold(2), [2], "a3_20_flash", [0.2], "a3_21_narrator", "a3_22_flash", "a3_23_narrator", hold(2.6), "a3_24_flash", [2.3], "a3_25_narrator", [1.5]] },
+  // still backwards; at `stop` everything stands dead still, for a second; at `go` time gets going, and is up to
+  // speed at `full`; then a breath, and the flash
+  { id: "s09", Comp: Scene9, beats: (at, end) => ({ stop: 22, go: 54, full: 78, flash: at("a3_26"), plink: at("a3_27") - 10, safe: at("a3_29") + 92, bucket: at("a3_29") + 130, up: end("a3_27") + 6 }), sfx: (_, __, beat) => [[beat("plink"), "plink", 0.55]], items: [[3.4], "a3_26_boom", [1.8], "a3_27_drip", [1.3], "a3_28_rodney", [0.3], "a3_29_narrator", [0.9]] },
   // the footage follows the voice: the bolt as "see" ends, the roofs answer after "watch the roofs", one wins after Rodney
   { id: "s09b", Comp: Scene9b, cuts: (_, end) => [end("a3_31") + 8 - FOOTAGE.bolt], beats: (at, end) => ({ eyes: end("a3_31") + 8 - FOOTAGE.bolt, slowed: at("a3_32") - 6, roofs: at("a3_33") + 74, win: end("a3_34") + 10 }),
     items: [[0.7], "a3_30_rodney", [0.4], "a3_31_narrator", [1.5], "a3_32_narrator", hold(2), "a3_33_narrator", "a3_34_rodney", [1.8], [2]] },
@@ -59,15 +62,18 @@ const PLACED = place([
     items: [[0.7], "a3_35_rodney", [2.2], "a3_36_rock", [0.9], "a3_37_narrator", [1.3], "a3_38_rodney", [0.3], "a3_39_narrator", [1], "a3_40_rodney", CUT, "a3_41_boom", [1.5]] },
   // he stops on "asked her"; after "She heard me." 1.2 s of nothing before she calls
   { id: "s11", Comp: Scene11, beats: (at, end) => ({ still: at("a3_42") + 32, flash: end("a3_44") + 34 }), items: [[1.4], "a3_42_narrator", hold(2), "a3_43_narrator", hold(3), "a3_44_boom", [2.3], "a3_45_boom", [1.9]] },
-  { id: "s12", Comp: Scene12, cuts: (at, end) => [end("rc_05") + 14, at("rc_07") - 12, at("rc_11") - 8, end("rc_11") + 18],
+  { id: "s12", Comp: Scene12, cuts: (at, end) => [end("rc_05") + 14, at("rc_07") - 12, at("rc_11b") - 14, end("rc_11c") + 18],
+    // nobody knows; then somebody behind them clears his throat, and every head turns
     // she says "That tiny snap" 183 frames into rc_14; the snap is in the silence before it
-    beats: (at) => ({ knob: at("rc_14") + 48, snap: at("rc_14") + 168, bow: at("rc_14") + 216 }), sfx: (_, __, beat) => [[beat("snap"), "crack", 0.3]],
-    items: [[0.8], "rc_01_narrator", hold(2), [0.6], "rc_02_drip", [0.8], "rc_03_rodney", [1.1], "rc_04_rock", [0.6], "rc_05_narrator", [3.8], "rc_06_narrator", hold(2.5), "rc_07_narrator", "rc_08_rodney", [0.3], "rc_09_narrator", hold(1), "rc_10_rodney", [3.2], "rc_11_narrator", [2.8], "rc_12_ember", hold(1.6), "rc_13_volcano", [1.2], "rc_14_narrator", [1.4]] },
-  // after rc_15 nobody speaks: one, two, three, a wait, four; then the kid's six steps of 30 frames; then the door
-  { id: "s13", Comp: Scene13, cuts: (at, end) => [end("rc_15") + 122, at("rc_16") - 90],
-    beats: (at, end) => ({ w0: end("rc_15") + 12, w1: end("rc_15") + 28, w2: end("rc_15") + 44, w3: end("rc_15") + 94, each: 30, walk: end("rc_15") + 136, squeak: end("rc_15") + 136 + 2 * 30 + 12, door: end("rc_15") + 136 + 6 * 30 + 2, flash: end("rc_15") + 136 + 6 * 30 + 14 }),
-    sfx: (_, __, beat) => [...[0, 1, 2, 3].map((i): [number, string, number] => [beat(`w${i}`), "click", 0.6]), [beat("squeak"), "squeak", 0.55]],
-    items: [[1], "rc_15_narrator", [14.7], "rc_16_narrator", [1.8]] },
+    beats: (at, end) => ({ throat: end("rc_11") + 58, turn: end("rc_11") + 80, knob: at("rc_14") + 48, snap: at("rc_14") + 168, bow: at("rc_14") + 216 }), sfx: (_, __, beat) => [[beat("snap"), "crack", 0.3]],
+    items: [[0.8], "rc_01_narrator", hold(2), [0.6], "rc_02_drip", [0.8], "rc_03_rodney", [1.1], "rc_04_rock", [0.6], "rc_05_narrator", [3.8], "rc_06_narrator", hold(2.5), "rc_07_narrator", "rc_08_rodney", [0.3], "rc_09_narrator", hold(1), "rc_10_rodney", [3.2], "rc_11_narrator", [5.4], "rc_11b_narrator", [0.3], "rc_11c_narrator", [2.8], "rc_12_ember", hold(1.6), "rc_13_volcano", [1.2], "rc_14_narrator", [1.4]] },
+  // The storm piles up again (`gather`) and lets go of one more; the windows flicker twice, hold, and are all dark at
+  // the same instant (`dark`). Then the kid: a first step on "One step.", a look on "Then a look.", and five more of
+  // `each` frames; the duck is where the third one lands.
+  { id: "s13", Comp: Scene13, cuts: (at, end) => [end("rc_15b") + 34, at("rc_16") - 90],
+    beats: (at, end) => { const big = end("rc_15") + 30, walk = at("rc_15c") + 57, second = walk + 54, each = 34, door = second + 5 * each - 4; return { gather: at("rc_15") + 44, flashBig: big, dark: big + 72, walk, second, each, squeak: second + each + 8, door, flash: door + 14 }; },
+    sfx: (_, __, beat) => [[beat("squeak"), "squeak", 0.55]],
+    items: [[1.4], "rc_15_narrator", [4.05], "rc_15b_narrator", [2], "rc_15c_narrator", [10.4], "rc_16_narrator", [1.8]] },
   { id: "end", Comp: EndCard, items: [[0.6], "rc_17_narrator", [0.3], "rc_18_sunny", [0.3], "rc_19_narrator", [2.6]] },
 ]);
 export const SCENES = PLACED.scenes;

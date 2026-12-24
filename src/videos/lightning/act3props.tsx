@@ -6,6 +6,7 @@ import { boltPath, Crackle, PLUS, PuffArt, SparkHand, type Bend, type Pt } from 
 import { BoomArt } from "./castMore";
 import { useS } from "./engine";
 import { TIP, WAY, WAY_UP, type Limb } from "./flash";
+import { DRIP_HANGS, FallingDrip } from "./act12props";
 import { SPOT } from "./sets";
 import { redraw } from "./sleep";
 
@@ -174,6 +175,54 @@ export const Runner: React.FC<{ id: string; u: number; tail: number; k?: number;
       <circle cx={x} cy={y} r={soft ? 80 : 125} fill={`url(#${id})`} />
     </g>
   );
+};
+
+// --- time, backwards and stopped -------------------------------------------
+
+/** `slow` for the rewind that starts at `back`: it gathers speed, and runs back slowly enough to see which way. */
+export const backwards = (f: number, back: number) => 1 + 0.72 * ramp(f, back, back + 8);
+/**
+ * Drip where time stopped her in scene 4, right over her bucket: she hangs there through all of slow time,
+ * in every picture that shows the spot. `up` 0..1 is the rewind taking her back up.
+ */
+export const HungDrip: React.FC<{ light: Light; up?: number }> = ({ light, up = 0 }) => (
+  <g transform={`translate(${DRIP_HANGS.x} ${DRIP_HANGS.y + DRIP_HANGS.lower - up * up * 1700}) scale(${DRIP_HANGS.s})`}><FallingDrip id="hd" light={light} up={Math.min(1, up * 6)} mood={{ look: up > 0 ? [0, -1.4] : [0, 1.4], open: up > 0 ? 0.7 : 0, smile: 1, brow: up > 0 ? 0.8 : 0.3 }} /></g>
+);
+/** A drop of water, point up; `r` its round part. `run` stretches it on the way down, below 0 on the way up. */
+const Bead: React.FC<{ x: number; y: number; r: number; run?: number; o?: number }> = ({ x, y, r, run = 0, o = 1 }) => {
+  const v = Math.min(1, Math.abs(run)), way = run < 0 ? -1 : 1;
+  return (
+    <g transform={`translate(${x} ${y})`} opacity={o}>
+      {v > 0.04 ? <path d={`M ${-r * 0.55} 0 L 0 ${-way * r * (1 + 7 * v)} L ${r * 0.55} 0 Z`} fill="#dff3ff" opacity={0.45 * v} /> : null}
+      <path d={`M 0 ${-r * 2} C ${r * 0.4} ${-r} ${r} ${-r * 0.4} ${r} ${r * 0.2} A ${r} ${r} 0 1 1 ${-r} ${r * 0.2} C ${-r} ${-r * 0.4} ${-r * 0.4} ${-r} 0 ${-r * 2} Z`} fill="#9fd8f6" stroke="#e6f7ff" strokeWidth={r * 0.1} /><ellipse cx={-r * 0.36} cy={-r * 0.1} rx={r * 0.17} ry={r * 0.32} transform={`rotate(18 ${-r * 0.36} ${-r * 0.1})`} fill="#fff" />
+    </g>
+  );
+};
+/** Close to us, drops on their way up again: which way time is running. `f` from the start of the rewind; none is left at `off`. */
+export const RisingDrops: React.FC<{ f: number; off?: number }> = ({ f, off = 1e9 }) => (f <= 0 ? null : (
+  <g>{Array.from({ length: 13 }, (_, i) => {
+    const r = 15 + rnd(i, 101) * 17, v = 17 + r * 0.7, start = i * 6.5 - 4, y = 1130 - Math.max(0, f - start) * v * Math.min(1, 0.35 + f / 20);
+    return f < start || y < -160 || start > off - 34 ? null : <Bead key={i} x={90 + ((i * 0.618) % 1) * 1740} y={y} r={r} run={-0.5} o={0.92} />;
+  })}</g>
+));
+/** The one drop that stops right in front of us. It comes up with the others, hangs, and is the first to feel time start again. */
+export const HeroDrop: React.FC<{ f: number; /** how much the world's clock has run since `go` */ fell: number; stop: number; go: number }> = ({ f, fell, stop, go }) => {
+  const since = stop - f, y = f < stop ? 560 + 640 * Math.pow(Math.max(0, since) / stop, 1.35) : 560 + (f > go ? fell * 40 : 0), x = 610, r = 74, run = f < stop ? -0.45 * Math.min(1, since / 5) : f > go ? Math.min(1, (f - go) / 24) : 0;
+  if (y > 1300) return null;
+  return (
+    <g>
+      <Bead x={x} y={y} r={r} run={run} />
+      {/* the garden in it, upside down */}
+      <clipPath id="hdr"><circle r={r * 0.8} /></clipPath><g transform={`translate(${x} ${y + r * 0.16})`} opacity={0.75} clipPath="url(#hdr)"><path d={`M ${-r} ${-r} H ${r} V ${-r * 0.3} Q 0 ${r * 0.02} ${-r} ${-r * 0.3} Z`} fill="#4f9384" /><path d={`M ${-r} ${-r * 0.3} Q 0 ${r * 0.02} ${r} ${-r * 0.3} V ${r} H ${-r} Z`} fill="#cfd0f6" /><path d={`M ${r * 0.18} ${-r * 0.2} V ${r * 0.42}`} stroke="#7f88b0" strokeWidth={4} /><circle cx={r * 0.18} cy={r * 0.46} r={7} fill="#c3cce6" /></g>
+      <ellipse cx={x - r * 0.42} cy={y - r * 0.3} rx={r * 0.15} ry={r * 0.32} transform={`rotate(24 ${x - r * 0.42} ${y - r * 0.3})`} fill="#fff" opacity={0.95} /><circle cx={x + r * 0.38} cy={y + r * 0.62} r={r * 0.09} fill="#fff" opacity={0.8} />
+    </g>
+  );
+};
+/** What time is doing, as on any player: two triangles back, two bars, one triangle on. Drawn by hand, in the corner. */
+export const TimeSign: React.FC<{ f: number; k: number; way: "back" | "stop" | "on" }> = ({ f, k, way }) => {
+  if (k <= 0.01) return null;
+  const d = way === "back" ? "M 4 -46 Q -60 -10 -78 2 Q -54 16 4 50 Q 9 2 4 -46 Z M 88 -44 Q 22 -8 6 1 Q 30 16 88 48 Q 93 2 88 -44 Z" : way === "stop" ? "M -46 -46 Q -28 -50 -14 -45 Q -11 2 -15 48 Q -32 51 -47 47 Q -50 2 -46 -46 Z M 18 -47 Q 34 -50 50 -45 Q 53 2 49 47 Q 32 51 17 47 Q 14 0 18 -47 Z" : "M -40 -52 Q 30 -14 54 1 Q 24 20 -39 54 Q -45 2 -40 -52 Z";
+  return <g transform={`translate(${182 + (way === "back" ? -7 * Math.abs(Math.sin(f / 5)) : 0)} 176) rotate(-3) scale(${0.95 * k})`} opacity={Math.min(1, k * 1.5)} strokeLinejoin="round"><path d={d} fill="#2b2558" stroke="#2b2558" strokeWidth={26} transform="translate(0 6)" /><path d={d} fill="#fff6d8" stroke="#fff6d8" strokeWidth={6} /></g>;
 };
 
 // --- the air in the path, seen from outside --------------------------------

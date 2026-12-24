@@ -2,8 +2,8 @@
 export const SECONDS = {
   "beds/rain": 24,
   "lightning/slowdown": 5.2,
-  "lightning/rain-back": 1.333,
-  "lightning/spin-up": 0.75,
+  "lightning/rain-back": 2.267,
+  "lightning/spin-up": 1.5,
   "lightning/boom-far": 5.3,
   "lightning/boom-crack": 0.55,
   "lightning/boom-roll": 3.9,
@@ -109,5 +109,9 @@ export const SECONDS = {
   "pencil": 0.2,
   "squeak": 0.7,
   "plink": 0.8,
+  "lightning/boom-big": 7.6,
+  "lightning/throat": 1.3,
+  "lightning/dip": 0.425,
+  "lightning/droop": 1.6,
 } as const;
 export type SoundName = keyof typeof SECONDS;

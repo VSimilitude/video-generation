@@ -51,13 +51,17 @@ export const soundOf = (scenes: Placed[]): Bed[] => {
   bed("rain", storm.from + 40, slowing + 6, [[storm.from + 40, 0], [storm.from + 150, 0.9]], { out: 6 });
   hit(slowing, "slowdown", 1, { in: 6, duck: 9, ramp: 12 });
   hit(still + 34, "ting", 0.9);
-  hit(rewind, "rain-back", 1, { in: 3, duck: 6, to: touch.to });
-  hit(real.from, "spin-up");
-  bed("rain", real.from, hush, [[real.from, 1], [real.to, 1], [sheet, 1], [sheet + 30, 0.4], [film.to - 20, 0.4], [twice.from + 10, 0.9], [twice.to, 0.8], [answer.beat("still") + 26, 0.3]], { out: 8 });
+  // the rewind ends on `stop`, in the next scene; then nothing but one drop that rings; and at `go` it all winds up again
+  const stopped = real.beat("stop"), go = real.beat("go"), upTo = real.beat("full");
+  hit(rewind, "rain-back", 1, { in: 3, duck: 6, to: stopped, skip: Math.max(0, Math.round(seconds("lightning/rain-back") * FPS) - (stopped - rewind)) });
+  hit(rewind + 6, "run-down", 0.7);
+  hit(stopped + 9, "ting", 1);
+  hit(go, "spin-up");
+  bed("rain", go + 6, hush, [[go + 6, 0], [upTo, 0.75], [upTo + 10, 1], [real.to, 1], [sheet, 1], [sheet + 30, 0.4], [film.to - 20, 0.4], [twice.from + 10, 0.9], [twice.to, 0.8], [answer.beat("still") + 26, 0.3]], { out: 8 });
 
   bed("wind", morning.from, slowing + 10, [[morning.from, 0.4], [storm.from - 20, 0.4], [storm.from + 60, 1], [slowing, 1]], { in: 40, out: 10 });
   bed("leaves", storm.from, slowing + 10, 1, { in: 40, out: 10 });
-  bed("wind", real.from, hush, [[real.from, 0.9], [sheet, 0.8], [sheet + 30, 0.4], [film.to, 0.4], [twice.from + 20, 0.8], [answer.from, 0.6]], { out: 8 });
+  bed("wind", go + 6, hush, [[go + 6, 0], [upTo + 6, 0.9], [sheet, 0.8], [sheet + 30, 0.4], [film.to, 0.4], [twice.from + 20, 0.8], [answer.from, 0.6]], { out: 8 });
   // birds say good morning, then keep out of the way of the talking (Mike: "lots of chirps while there's dialog")
   bed("birds", morning.from, storm.from + 100, [[morning.from, 0.85], [shed.at("a1_03"), 0.85], [shed.at("a1_04"), 0.3], [storm.from, 0.3], [storm.from + 100, 0]], { in: 40, duck: 20 });
   bed("birds", answer.from, hush, 0.35, { in: 40, out: 8 });
@@ -69,21 +73,24 @@ export const soundOf = (scenes: Placed[]): Bed[] => {
   if (left !== undefined) hit(left - 34, "creak");
   // where Boom begins (below); the breath makes room for his note, which sits on the same strings
   const born = touch.maybe("jump") ?? touch.beat("full") + 18, named = touch.maybe("face") ?? born + 60, moveOn = touch.at("a3_14");
-  bed("held", still + 20, rewind + 10, [...hushed, [seen[0] - 50, 1], [seen[0] - 20, 0.75], [seen[1] + 10, 0.75], [seen[1] + 40, 1], [born - 10, 1], [born + 10, 0.4], [moveOn, 0.4], [moveOn + 40, 1]], { in: 40, out: 10, duck: 5, ramp: 20 });
+  bed("held", still + 20, rewind + 6, [...hushed, [seen[0] - 50, 1], [seen[0] - 20, 0.75], [seen[1] + 10, 0.75], [seen[1] + 40, 1], [born - 10, 1], [born + 10, 0.4], [moveOn, 0.4], [moveOn + 40, 1]], { in: 40, out: 10, duck: 5, ramp: 20 });
   bed("tings", still + 90, rewind, [...hushed.map(([f, k], i): [number, number] => [f, k === 1 || i === 3 ? 1 : 0]), [reach - 10, 1], [reach, 0], [seen[1] + 30, 0], [seen[1] + 60, 1]], { in: 10, out: 10, ramp: 14 });
   // a finger apart: the two sparks sing, closer and closer to one note, until they touch
   hit(reach, "voices", 1, { to: meet, skip: Math.max(0, Math.round(seconds("lightning/voices") * FPS) - (meet - reach)), in: 30, out: 1, ramp: 20 });
 
   // after the rain
-  const [toSea, back, toSea2, back2] = [0, 1, 2, 3].map(guess.cut), dusk = dark.end("rc_15");
+  const [toSea, back, toSea2, back2] = [0, 1, 2, 3].map(guess.cut), gather = dark.beat("gather"), big = dark.beat("flashBig"), out13 = dark.beat("dark"), dusk = gather + 60;
   const ashore: [number, number][] = [[calls, 1], [toSea, 1], [toSea + 20, 0], [back, 0], [back + 20, 1], [toSea2, 1], [toSea2 + 20, 0], [back2, 0], [back2 + 20, 1]];
-  bed("wind", calls, card.to, ashore.map(([f, k]): [number, number] => [f, 0.35 + 0.25 * k]), { in: 20, out: 40 });
+  bed("wind", calls, card.to, [...ashore.map(([f, k]): [number, number] => [f, 0.35 + 0.25 * k]), [gather, 0.6], [big - 20, 1], [out13, 1], [out13 + 80, 0.5]], { in: 20, out: 40 });
   bed("dripping", calls + 10, dusk, ashore, { in: 12, out: 90 });
-  bed("birds", calls + 10, dark.from + 90, ashore.map(([f, k]): [number, number] => [f, 0.6 * k]), { in: 30, out: 90 });
+  bed("birds", calls + 10, dark.from + 70, ashore.map(([f, k]): [number, number] => [f, 0.6 * k]), { in: 30, out: 90 });
   bed("sea", toSea, back + 20, 1, { in: 20, out: 20 });
   bed("sea", toSea2, back2 + 20, 1, { in: 20, out: 20 });
   const [inside, outside] = [dark.cut(0), dark.cut(1)], door = dark.beat("door");
-  bed("crickets", dark.from + 60, card.to, [[inside, 0.9], [inside + 20, 0.5], [door, 0.5], [door + 24, 0.8], [outside + 20, 1], [card.from, 1], [card.from + 40, 0.75]], { in: 100, out: 40 });
+  // one more storm: wind in the leaves, and rain that comes across the hill; we hear the end of it from indoors
+  bed("leaves", gather, inside + 20, [[gather, 0], [big - 20, 1], [out13, 1], [out13 + 60, 0.4]], { out: 30 });
+  bed("rain", gather + 34, door, [[gather + 34, 0], [big - 10, 1], [out13, 0.9], [inside, 0.6], [inside + 20, 0.25], [door, 0]]);
+  bed("crickets", dark.from + 20, card.to, [[gather, 0.9], [gather + 40, 0], [inside + 60, 0], [inside + 160, 0.5], [door, 0.5], [door + 24, 0.8], [outside + 20, 1], [card.from, 1], [card.from + 40, 0.75]], { in: 60, out: 40 });
 
   // --- Boom ----------------------------------------------------------------------
   // his two falling notes come just ahead of him, wherever he comes from
@@ -104,7 +111,9 @@ export const soundOf = (scenes: Placed[]): Bed[] => {
   hit(twice.end("a3_41") - 3, "boom-roll", 1, { to: answer.beat("still"), out: 25 });
   hit(answer.end("a3_45") - 6, "boom-walk", 1);
   hit(guess.end("rc_14") + 4, "boom-pea");
-  hit(dark.from + 6, "boom-walk", 0.85, { duck: 5 });
+  hit(dark.from + 6, "boom-walk", 0.7, { duck: 5, to: gather + 40, out: 40 });
+  // and his biggest, in the same instant as she is
+  hit(big, "boom-crack", 0.9, { duck: 0 }); hit(big, "boom-big", 1);
 
   // --- act one -------------------------------------------------------------------
   const climb = shed.beat("climb"), handshake = shed.end("a1_06"), noHands = shed.end("a1_07");
@@ -204,15 +213,18 @@ export const soundOf = (scenes: Placed[]): Bed[] => {
   // all 2,600 are on as the number has been said (lightsOn, act4props)
   hit(guess.end("rc_06") - 138, "swarm", 1, { duck: 8 });
   hit(guess.at("rc_08") + 1, "ticks");
-  const ash = guess.at("rc_11") + 134;
+  hit(guess.beat("throat"), "throat", 1);
+  const ash = guess.at("rc_11c") + 2;
   [0, 16, 32].forEach((d, i) => hit(ash + d, i === 2 ? "pop-up" : "pop-down", 0.35));
   bed("rubbing", ash + 49, back2 + 10, 0.9, { in: 12, out: 20 });
   hit(guess.end("rc_13") + 4, "pop-down", 0.25);
   hit(guess.beat("knob") + 6, "socks");
 
-  // in the dark: a step, a stop, a feel
-  const walk = dark.beat("walk"), each = dark.beat("each") - dark.from;
-  Array.from({ length: Math.round((door - walk) / each) }, (_, i) => { hit(walk + i * each + 3, "step-1", 0.5); hit(walk + i * each + 11, "step-2", 0.55); });
+  // the whole house trips twice (`dip` in Scene13), and then it all runs out at once
+  hit(big + 4, "dip"); hit(big + 34, "dip"); hit(out13, "droop");
+  // in the dark: a step, a stop, a feel. They are her steps, and her sound for a way that is no way
+  const walk = dark.beat("walk"), second = dark.beat("second"), each = dark.beat("each") - dark.from;
+  [walk, ...[0, 1, 2, 3, 4].map((i) => second + i * each)].forEach((f, i) => { hit(f, "zip", 0.32); hit(f + 7, "step-1", 0.5); hit(f + 11, "step-2", 0.5); if (i === 1 || i === 3 || i === 4) hit(f + 19, "wrong", 0.25); });
   hit(door - 2, "door-open");
   return beds.sort((a, b) => a.from - b.from);
 };
