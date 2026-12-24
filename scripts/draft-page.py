@@ -3,13 +3,15 @@
 Takes out/<Id>.mp4. Page: https://xenon.tail5d1cb3.ts.net/drafts/ ; his notes, each with the time in
 the film, land in ~/workarea/project-data/private-pages/state/drafts/<id>-<cut>.json, lowercase."""
 import html, json, pathlib, subprocess, sys, time
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
+from phone_loudness import audio_filter
 cid, title = sys.argv[1:3]; news = sys.argv[3] if len(sys.argv) > 3 else ""
 root = pathlib.Path.home() / "workarea/project-data/private-pages/sites/drafts"; root.mkdir(parents=True, exist_ok=True)
 listing = root / "drafts.json"; d = json.loads(listing.read_text()) if listing.exists() else {}
 if "--page-only" not in sys.argv:
     stamp = time.strftime("%Y%m%d-%H%M"); film = root / f"{cid}-{stamp}.mp4"
     # picture untouched, index first, sound at phone loudness
-    subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", f"out/{cid}.mp4", "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(film)], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", f"out/{cid}.mp4", "-c:v", "copy", "-af", audio_filter(f"out/{cid}.mp4"), "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(film)], check=True)
     subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-ss", str(min(38, float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(film)], capture_output=True, text=True).stdout) / 2)), "-i", str(film), "-frames:v", "1", "-vf", "scale=1280:-1", str(root / f"{cid}.jpg")], check=True)
     d[cid] = {"title": title, "file": film.name, "cut": time.strftime("%-d %B, %H:%M"), "news": news}; listing.write_text(json.dumps(d, indent=1))
 e = html.escape

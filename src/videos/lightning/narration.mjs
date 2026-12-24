@@ -137,7 +137,7 @@ export default {
     a3_44_boom: boom("She <#0.15#> heard me.", { emotion: "calm", speed: 0.8 }), // quiet: slower here, turned down in the cut (Mike, 2026-12-23)
     a3_45_boom: boom("I have to go. I have so much to tell her."),
     rc_01_narrator: n("One cloud made more lightning than any other cloud we have ever measured. How many flashes, in one minute? Take a guess."),
-    rc_02_drip: drip("A hundred!"),
+    rc_02_drip: drip("One hundred!"), // re-shot: "A hundred!" had a funny accent (Mike)
     rc_03_rodney: rodney("Is it two? I have had two."),
     rc_04_rock: rock("Four."),
     rc_05_narrator: n("Thank you, Rock."),
@@ -146,11 +146,17 @@ export default {
     rc_08_rodney: { sameAs: "a3_07_rodney" },
     rc_09_narrator: n("While you said that, nearly thirty flashes."),
     rc_10_rodney: rodney("Too long."),
-    rc_11_narrator: n("And it came out of a volcano, under the sea. Hunga, in Tonga. Ash, and water, and hail, all rubbing past each other. The same crackle as ours."),
+    // led up to, or the volcano comes from nowhere (Mike, 2026-12-23)
+    rc_11_narrator: n("Now, what could make a cloud like that?"),
+    rc_11b_narrator: n("A volcano. A volcano under the sea. It is called Hunga, in Tonga."),
+    rc_11c_narrator: n("Ash, and water, and hail, all rubbing past each other. The same crackle as ours."),
     rc_12_ember: ember("When can I do that?"),
     rc_13_volcano: volcano("Presently."),
     rc_14_narrator: n("You can look that one up. And on a dry day, rub your socks on the carpet, and reach for a doorknob. That tiny snap is a real spark."),
-    rc_15_narrator: n("The storm walked off over the hill. And on its way out, it put the lights out."),
+    // the storm does it, all at once, and we see it do it (Mike, 2026-12-23)
+    rc_15_narrator: n("The storm was nearly gone. But it had one more big one left."),
+    rc_15b_narrator: n("And that was all the lights."),
+    rc_15c_narrator: n("The kid did not know the way either. One step. Then a look."),
     rc_16_narrator: n("There was one light still on."),
     rc_17_narrator: n("Next time. Why does the moon change shape?"),
     rc_18_sunny: sunny("I CAN ANSWER THAT ONE!"),
