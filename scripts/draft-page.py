@@ -10,7 +10,7 @@ if "--page-only" not in sys.argv:
     stamp = time.strftime("%Y%m%d-%H%M"); film = root / f"{cid}-{stamp}.mp4"
     # picture untouched, index first, sound at phone loudness
     subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", f"out/{cid}.mp4", "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(film)], check=True)
-    subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-ss", "38", "-i", str(film), "-frames:v", "1", "-vf", "scale=1280:-1", str(root / f"{cid}.jpg")], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-ss", str(min(38, float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(film)], capture_output=True, text=True).stdout) / 2)), "-i", str(film), "-frames:v", "1", "-vf", "scale=1280:-1", str(root / f"{cid}.jpg")], check=True)
     d[cid] = {"title": title, "file": film.name, "cut": time.strftime("%-d %B, %H:%M"), "news": news}; listing.write_text(json.dumps(d, indent=1))
 e = html.escape
 # every cut has its own notes: the times belong to it. The file name, lowercase, is the key.
