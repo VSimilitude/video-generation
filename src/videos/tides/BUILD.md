@@ -49,14 +49,18 @@ by Mike: that is how lively a scene must be).
 `sound.ts`, `sets.tsx`, `Video.tsx`: main session. Need something from a set changed? Make a wrapper in your own act
 file (or `act1props.tsx` and so on) and say so in the report.
 
-## Calls made while Mike sleeps (he can overturn any)
+## Calls made while Mike slept (he can overturn any)
 1. Nipper stays coral.
 2. The sea comes in along the line from the side, so the line is the ruler (the script had it "down the beach").
 3. "The next evening" card before scene 11: scene 10 ends with the sea in, and he needs dry sand to start again.
+4. Added by the builders: the CLOSED/OPEN sign, his suitcase, the giant thumb, the seaweed wig, small tides sliding along the coast, the
+   sea carrying him home asleep (scene 5), three windows with 92, 88, 84 for the shrinking days, the shell taken from under him (scene 8).
+5. `a2_19` ("In. Out. In. Out.") is cut into its words and played when the flag is there: inside `act2.tsx`, not by the engine.
+6. He sits on Rock's hat at the end of scene 10, not on Rock.
 
 ## State
-- All four acts merged into `ep-tides`, sound in `sound.ts`. A fresh review of the first full render gave 23 points (4 MUST), nearly all
-  taken. Fix round running since 2026-12-24 00:00: act builders in `../wt-tides-1..3` (their lists went by message), act 4 by the main session.
-- Then merge again, render `out/review.mp4`, check the points, full render to `out/HundredthBall.mp4`, `python3 scripts/draft-page.py
-  HundredthBall "Nipper and the Hundredth Ball" "First cut"`, delete the watchdog, hand-off, push message to Mike's phone.
-- `a2_19` is played word by word inside `act2.tsx`, not by the engine.
+- First cut (9:11) on the drafts page since 2026-12-24 00:13, after a fresh review (23 points, 4 MUST; nearly all taken) and a check of
+  every line in the finished sound. Next: Mike's notes, `python3 scripts/draft-notes.py HundredthBall`.
+- Left as it is: the bubble "Righto. A hundred and one." is on screen twice while two pictures melt (7:30); scenes 3 and 4 are nearly two
+  minutes at night on one patch of beach; other people's ears have not judged the effects.
+- `../wt-tides-1..3` are fully merged; kept for his notes. Then they can go.
