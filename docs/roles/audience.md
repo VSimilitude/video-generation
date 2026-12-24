@@ -17,7 +17,8 @@ family screening.
   2026-11-01 (hub, on ep 6): "can we do one about the lightning person?" Made: `FlashQuestion`,
   2026-12-23, credited in the hub. He also found the child's hands weird; the new look draws the kid whole.
   2026-12-23 (via Mike): did not like the ep-7 look at first. Mike keeps the look (polished enough that
-  he can imagine making the series public). What Math misses is not known.
+  he can imagine making the series public). Part of it was worry
+  that he would have to redo his game to match; Mike told him he does not.
 - **Mike**: full-context reviewer; catches physics-intuition breaks (Indigo
   pitch must go UP — bouncier = higher), visual-grammar problems (single
   motion trails read as sperm → always two offset lines), arc pacing (Sunny's
