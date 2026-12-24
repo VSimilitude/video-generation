@@ -1,13 +1,11 @@
 import React from "react";
-import { DripArt, type Mood } from "../../lib/cute/cast";
+import { RockArt, type Mood } from "../../lib/cute/cast";
 import { Grain } from "../../lib/cute/lawn";
 import { blink, FONT, lightOf, mixSky, pop, ramp, SKIES, toScreen, track, type Cam } from "../../lib/cute/stage";
 import { Arrow, Breaker, CarryDrip, Drops, FarLine, FEET, Hearth, hz, InSky, Kid3, Legs, Loose, Nip, part, Pinch, Prints, Pull, seaR, ShellSeat, Shine, Spade3, TwoRings } from "./act3props";
 import { hold, Says, useS, type Anchor, type S, type SceneDef } from "./engine";
 import { ballX, bump, darkOf, DayCard, during, EDGE, eyes, halo, Hat, hop, LINE, MoonArt, ROCK, RoundWindow, Shadow, Shore, SKY, Space, SPADE_X, SunnyArt, Svg, TideDrip, wobble } from "./sets";
-import { RockArt } from "../../lib/cute/cast";
 
-// ACT 3 STATE: scenes 7 to 10 done and looked at three times; left: last polish, full-size look.
 // Act three: scenes 7 to 10, and the day card. Staging in script.md, rules in BUILD.md.
 
 /** Nipper's mouth while he talks. */
@@ -70,7 +68,7 @@ const Less: React.FC = () => {
 
 const HX = ballX(80) + 86;
 /** Half moon at noon: Sunny right overhead, the Moon low in the west with her left half lit, and hardly any beach. */
-const NOON = { sunny: [1010, 170] as const, moon: [1660, 400] as const };
+const NOON = { sunny: [1010, 170] as const, moon: [1660] as const };
 const NoonSky: React.FC<{ s: S; cam: Cam; sunny?: Mood; moon?: Mood; dy?: number }> = ({ s, cam, sunny, moon, dy = 0 }) => (
   <InSky cam={cam}>
     <g transform={`translate(${NOON.sunny[0]} ${hz(cam) - 422 + dy}) scale(.92)`}><SunnyArt id="s" t={s.f} flare={s.mouth("sunny")} mood={{ brow: 0.3, smile: 1, look: [-0.4, 0.6], shut: blink(s.f, 6) && !s.talking("sunny"), ...sunny, open: s.mouth("sunny") }} /></g>
@@ -100,15 +98,15 @@ const WX = 930, WY = 575, WS = 1.08;
 const Rings: React.FC = () => {
   const s = useS(); const { f } = s, a = s.at("a3_06"), not = s.at("a3_07"), stop = s.at("a3_08"), line = s.at("a3_09"), top = s.at("a3_10"), more = s.at("a3_11");
   const go = ramp(f, s.end("a3_09") + 6, top + 46), ang = -76 * go, R = 640 - 195 * go;
-  const mx = WX + Math.cos((ang * Math.PI) / 180) * R, my = WY + Math.sin((ang * Math.PI) / 180) * R, dm = -90 * go;
-  const sx = WX - 128 * ramp(f, top - 10, top + 30), sy = 124;
+  const mx = WX + Math.cos((ang * Math.PI) / 180) * R, my = WY + Math.sin((ang * Math.PI) / 180) * R + Math.sin(f / 15) * 7, dm = -90 * go;
+  const sx = WX - 128 * ramp(f, top - 10, top + 30), sy = 124 + Math.sin(f / 12) * 5 - during(f, a + 4, a + 56, 8) * Math.abs(Math.sin((f - a) / 5)) * 14;
   const own = ramp(f, a + 14, a + 40) * (1 - ramp(f, a + 128, a + 150)), k = ramp(f, a + 126, a + 172);
   const gold = 0.95 * (1 - 0.75 * ramp(f, a + 186, a + 206)) + 0.7 * ramp(f, top + 4, top + 24) * (1 - ramp(f, more - 4, more + 14)), fat = s.at("a3_10") + 62, thin = s.at("a3_10") + 111;
   const turn = -90 + 90 * ramp(f, s.end("a3_09") + 10, top + 56), h = seaR(turn, dm, -90, k) / 208 - 1; // the sea at the flag
   const pull = during(f, a + 4, a + 210, 12) + during(f, line - 4, line + 66, 8) + ramp(f, top - 8, top + 10);
   const pulse = bump(f, a + 62, 20) + bump(f, a + 84, 20);
   // the window: what that does on the beach, live
-  const big = ramp(f, s.at("a3_12") - 8, s.at("a3_12") + 22), wsky = SKY.noon, wedge = EDGE.half + Math.max(0, -h - 0.075) * 6200 + big * 1300, wc: Cam = { x: 4290 + 400 * big, y: 800 - 110 * big, z: 1.3 - 0.62 * big };
+  const run = ramp(f, s.at("a3_12") + 10, s.end("a3_12") - 16), big = ramp(f, s.at("a3_12") - 8, s.at("a3_12") + 22), wsky = SKY.noon, wedge = EDGE.half + Math.max(0, -h - 0.075) * 6200 + big * 1300, wc: Cam = { x: 4290 + 400 * big, y: 800 - 110 * big, z: 1.3 - 0.62 * big };
   const look = eyes(f, [[0, 0.6, -0.9], [stop - 4, 0, -0.2], [stop + 30, 0.7, -0.9], [line + 150, 0.9, -0.6], [line + 232, -0.6, -1], [line + 262, 0.9, -1], [top + 24, 1, 0], [more - 4, 0, 0], [more + 20, 1, 0]]);
   const see = line + 146, gone = line + 226, ghost = 1 - ramp(f, top - 8, top + 8);
   const sideEye = f > not - 6 && f < stop + 10;
@@ -116,24 +114,23 @@ const Rings: React.FC = () => {
     <Svg>
       <Space f={f}>
         {/* one line: from where she is round, through us, to where nobody can find her */}
-        <path d={`M ${WX} ${1010 - 780 * (1 - ramp(f, line + 8, line + 48))} V 1010`} opacity={0} />
         {f > line ? <path d={`M ${WX} 1000 V ${1000 - 800 * ramp(f, line + 8, line + 50)}`} stroke="#fff6d8" strokeWidth={7} strokeDasharray="4 22" strokeLinecap="round" opacity={0.75 * ghost} /> : null}
-        <Pull f={f} x0={WX - 64} y0={sy + 116} x1={WX - 60} y1={WY - 236} color="#ffc94a" k={Math.min(1, pull) * (1 - ramp(f, top - 8, top + 6)) + pulse * 0} w={13 + pulse * 7} />
+        <Pull f={f} x0={WX - 64} y0={sy + 116} x1={WX - 60} y1={WY - 236} color="#ffc94a" k={Math.min(1, pull) * (1 - ramp(f, top - 8, top + 6))} w={13 + pulse * 7} />
         <Pull f={f} x0={mx - 130} y0={my} x1={WX + 270} y1={WY} k={Math.min(1, pull) * (go < 0.02 ? 1 : 0)} w={13 + pulse * 7} />
         {go > 0.9 ? <><Pull f={f} x0={sx + 20} y0={sy + 112} x1={WX - 70} y1={WY - 300} color="#ffc94a" k={part(go, 0.9, 1) * (1 - big)} /><Pull f={f} x0={mx - 14} y0={my + 100} x1={WX + 60} y1={WY - 300} k={part(go, 0.9, 1) * (1 - big)} /></> : null}
         <g opacity={1 - big} transform={`translate(${WX} ${WY}) scale(${WS})`}><TwoRings f={f} dm={dm} ds={-90} own={own} k={k} gold={gold} turn={turn} /></g>
         {/* how she looks from the beach at the two ends of the line */}
-        {f > see - 4 ? <g opacity={ghost}><g transform={`translate(${WX} 966) scale(${0.62 * pop(f, see, 16)})`}>{halo(200, 0.7)}<MoonArt id="gm" phase={0} doug={0} mood={{ smile: 1, shut: false }} /></g></g> : null}
-        {f > gone - 4 ? <g opacity={ghost} transform={`translate(${WX + 182} 140) scale(${pop(f, gone, 16)})`}><circle r={72} fill="#17153f" opacity={0.35} /><circle r={72} fill="none" stroke="#fff6d8" strokeWidth={6} strokeDasharray="3 17" strokeLinecap="round" opacity={0.9} /></g> : null}
+        {f > see - 4 ? <g opacity={ghost}><g transform={`translate(${WX} 966) scale(${(0.62 + Math.sin(f / 7) * 0.025) * pop(f, see, 16)})`}>{halo(200, 0.7)}<MoonArt id="gm" phase={0} doug={0} mood={{ smile: 1, shut: false }} /></g></g> : null}
+        {f > gone - 4 ? <g opacity={ghost} transform={`translate(${WX + 182} 140) scale(${pop(f, gone, 16)})`}><circle r={72} fill="#17153f" opacity={0.35} /><circle r={72} transform={`rotate(${f * 1.2})`} fill="none" stroke="#fff6d8" strokeWidth={6} strokeDasharray="3 17" strokeLinecap="round" opacity={0.9} /></g> : null}
         <g opacity={1 - big}>
-        <g transform={`translate(${sx} ${sy}) scale(${0.68 + pulse * 0.03})`}><SunnyArt id="s" t={f} flare={during(f, a + 4, a + 50) * 0.4} mood={{ open: 0, smile: f > not && f < line ? 0.2 : 1.1, brow: f > not && f < line ? 0.8 : 0.3, look: go > 0.8 ? [0.8, 0.1] : f > not && f < line + 60 ? [0.9, 0.6] : [0, 0.8], shut: blink(f, 6) }} /></g>
+        <g transform={`translate(${sx} ${sy}) scale(${0.68 + pulse * 0.03})`}><SunnyArt id="s" t={f} flare={during(f, a + 4, a + 50) * 0.4} mood={{ open: 0, smile: f > not && f < line ? 0.2 : 1.1, brow: f > not && f < line ? 0.8 : 0.3, look: go > 0.8 ? [0.8, 0.1] : f > gone && f < s.end("a3_09") ? [1, 0.1] : f > not && f < line + 60 ? [0.9, 0.6] : [0, 0.8], shut: blink(f, 6) }} /></g>
         <g transform={`translate(${mx} ${my - hop(f, line + 80, 26) - hop(f, line + 104, 18)}) scale(${1.12 - 0.32 * go})`}><MoonArt id="m" phase={0.25} dark="#948fcb" darkCrater="#807bb9" tilt={90 * (1 - part(go, 0.6, 1))} mood={{ open: s.mouth("moon"), smile: f < not - 6 ? 0.5 : sideEye ? -0.2 : 0.8, brow: sideEye ? -0.5 : undefined, look: sideEye ? [-0.9, -0.9] : go > 0.9 ? [-0.7, 0.3] : f > line + 76 && f < line + 130 ? [0, 0] : [-0.9, 0.1], shut: blink(f, 1) && !s.talking("moon") }} /></g>
         </g>
         {[[-1, 0], [1, 180]].map(([d], i) => <Arrow key={i} f={f} at={fat + i * 5} out={fat + 46} x={WX - 176} y={WY + d * 236} rot={d * 90} />)}
-        {[-1, 1].map((d, i) => <Arrow key={d} f={f} at={thin + i * 5} out={thin + 56} x={WX + d * 262} y={WY + 104} rot={d > 0 ? 180 : 0} color="#8fe3ff" />)}
+        {[-1, 1].map((d, i) => <Arrow key={d} f={f} at={thin + i * 5} out={thin + 56} x={WX + d * 262} y={WY - 74} rot={d > 0 ? 180 : 0} color="#8fe3ff" />)}
         <RoundWindow id="win" x={262 + 698 * big} y={760 - 220 * big} r={222 + 270 * big} zoom={0.62 + 0.2 * big} cx={960} cy={540} k={pop(f, s.beat("space") + 12, 18)}>
           <Shore id="W" f={f + 400} cam={wc} sky={wsky} edge={wedge} wet={EDGE.half - 420 + (wedge - EDGE.half) * 0.15} balls={80} behind={wedge > SPADE_X - 200 ? null : <Spade3 id="wsp" f={f} x={SPADE_X} sky={wsky} wet />}>
-            <Nip id="wn" f={f} sky={wsky} x={HX + 40} ball s={1.15} fy={1030} lift={hop(f, more - 6, 30, 14)} rot={4 * ramp(f, more - 4, more + 6)} droop={0.4 * (1 - ramp(f, top + 20, top + 40))} mood={say(s, { look, smile: f < top + 20 ? 0 : 1, brow: f < top + 20 ? 0.6 : undefined, open: (f > top + 30 && f < top + 56) || big > 0.4 ? 0.45 : 0 })} />
+            <Nip id="wn" f={f} sky={wsky} x={HX + 40 + 420 * run} ball s={1.15} fy={1030} walk={run > 0.02 && run < 0.98 ? 1.5 : 0} lift={hop(f, more - 6, 30, 14) + hop(f, see + 4, 26, 12) + (run > 0.02 && run < 0.98 ? Math.abs(Math.sin(f / 3)) * 16 : 0) + hop(f, s.end("a3_12") - 14, 46, 14)} rot={4 * ramp(f, more - 4, more + 6) + during(f, gone + 4, gone + 60, 8) * Math.sin((f - gone) / 9) * 8} droop={0.4 * (1 - ramp(f, top + 20, top + 40))} mood={say(s, { look, smile: f < top + 20 ? 0 : 1, brow: f < top + 20 ? 0.6 : undefined, open: (f > top + 30 && f < top + 56) || big > 0.4 ? 0.45 : 0 })} />
           </Shore>
         </RoundWindow>
       </Space>
@@ -284,7 +281,7 @@ const Hundred: React.FC = () => {
   const cam = track<Cam>(f, [[c - 14, { x: 4860, y: 760, z: 1.45 }], [stop, { x: 4920, y: 790, z: 1.6 }], [wide, { x: 4950, y: 810, z: 1.75 }], [wide + 40, { x: 6110, y: 600, z: 0.72 }], [back - 4, { x: 6130, y: 600, z: 0.715 }], [back + 34, near], [hun + 40, { ...near, z: 2.08 }], [ty - 34, { ...near, z: 2.1 }], [ty - 4, { x: 5270, y: 710, z: 1.36 }], [s.dur, { x: 5270, y: 710, z: 1.4 }]]);
   const brace = ramp(f, stop + 12, stop + 20) * (1 - ramp(f, peek - 2, peek + 8)), down = ramp(f, put - 24, put);
   const look = eyes(f, [[0, -0.5, 0.7], [stop + 2, 0, 0], [peek + 6, 1, 0], [peek + 24, 0.9, 0.2], [wide + 6, 1, -0.1], [back + 10, 1, 0], [back + 28, 0, 1], [back + 52, 0, 0], [back + 62, 0, 1], [put - 24, -0.4, 0.9], [put - 8, -0.8, 0.8], [put + 10, 1, 0], [put + 34, -0.8, 0.6], [put + 50, 1, -0.1], [hun - 8, -0.8, 0.6], [hun + 30, -0.9, 0.6], [hun + 62, 0, 0], [ty - 24, 1, -0.9], [my + 4, 1, -0.6], [my + 34, 0.5, -0.8]]);
-  const held = f < put - 24, joy = ramp(f, hun + 16, hun + 40), bx = X100 + 92 * (1 - down), by = FEET - 0.7 * 30 + (LINE - 14 - (FEET - 21)) * down - Math.sin(down * Math.PI) * 44;
+  const held = f < put - 24, joy = ramp(f, hun + 16, hun + 40), bx = X100 + 92 * (1 - down), by = FEET - 0.7 * 30 + (LINE - 14 - (FEET - 21)) * down - Math.sin(down * Math.PI) * 6;
   const H = hz(cam);
   return (
     <Svg>
@@ -351,19 +348,20 @@ const Present: React.FC = () => {
 const SEAT = { x: ROCK.x + 16, y: ROCK.y - 98 * ROCK.s - 146 * ROCK.s };
 const Home: React.FC = () => {
   const s = useS(); const { f } = s, a = s.beat("row"), k0 = s.at("a3_31"), grab = s.beat("grab"), high = s.beat("high"), one = s.at("a3_32"), sky = DUSK(ramp(f, a, high, 0.42, 0.92)), L = lightOf(sky);
-  const edge = track(f, [[k0 - 10, { e: HALT }], [grab + 12, { e: X101 + 60 }], [high, { e: EDGE.high }]]).e;
+  const edge = track(f, [[k0 + 4, { e: HALT }], [grab - 4, { e: HALT - 60 }], [grab + 26, { e: X101 + 70 }], [high, { e: EDGE.high }]]).e;
   const cam = track<Cam>(f, [[a, { x: 2960, y: 440, z: 0.345 }], [k0 - 10, { x: 2985, y: 440, z: 0.348 }], [grab - 8, { x: 4850, y: 720, z: 1.05 }], [grab + 12, { x: 4800, y: 710, z: 1 }], [high, { x: 400, y: 640, z: 1.02 }], [high + 24, { x: 400, y: 640, z: 1.06 }], [one + 2, { x: 400, y: 636, z: 1.36 }], [s.dur, { x: 396, y: 634, z: 1.42 }]]);
-  const go = f > grab + 10, nx = go ? ROLL - Math.pow(Math.max(0, f - grab - 10), 1.35) * 9 : ROLL + 100 * (1 - part(cam.z, 0.4, 0.95)) - 44 * ramp(f, grab - 14, grab - 2);
-  const seated = f > grab + 70, sm = ramp(f, high + 6, high + 30), look = eyes(f, [[seated ? 0 : 0, 0.9, 0.4], [high - 30, 0.9, 0.5], [high + 14, 0.5, 0.6], [one - 12, 0, 0.9], [one + 14, 0, 0]]);
+  const go = f > grab + 6, nx = go ? ROLL - Math.pow(Math.max(0, f - grab - 6), 1.35) * 9 : ROLL + 100 * (1 - part(cam.z, 0.4, 0.95)) - 44 * ramp(f, grab - 14, grab - 2);
+  // he is there before the sea is, and one jump takes him up
+  const foot = f > grab + 90, up = ramp(f, high - 38, high - 20), seated = foot, sm = ramp(f, high + 6, high + 30), look = eyes(f, [[0, 0.9, 0.4], [high - 30, 0.9, 0.5], [high + 14, 0.5, 0.6], [one - 12, 0, 0.9], [one + 14, 0, 0]]);
   return (
     <Svg>
       <Shore f={f + 3800} cam={cam} sky={sky} edge={edge} wet={Math.min(4300, edge - 260)} balls={f < grab ? 101 : 100} black waves={0.5} inSky={<InSky cam={cam}><circle cx={1500} cy={hz(cam) + 30} r={420} fill="url(#Lglow)" opacity={0.7 * (1 - ramp(f, a, high))} /></InSky>}
         behind={<><Spade3 f={f} x={X99 - 100} y={-86} sky={sky} wet={edge < X99} />
-          <Shadow x={ROCK.x} y={ROCK.y} w={150} /><g transform={`translate(${ROCK.x} ${ROCK.y - 98 * ROCK.s}) scale(${ROCK.s})`}><RockArt id="r" light={L} mood={{ smile: 0.4, look: f < one - 6 ? [0.8, 0.2] : [0.1, -1], shut: blink(f, 3) }} /><g transform="translate(12 -84) rotate(4) scale(.95)"><Hat /></g></g></>}>
-        {<TideDrip f={f} edge={edge} sky={sky} mood={{ look: f > high ? [-0.8, -0.8] : [-0.6, 0.3], smile: 1, shut: blink(f, 4) }} s={1.15 + 0.35 * (1 - part(cam.z, 0.4, 0.95))} />}
+          <Shadow x={ROCK.x} y={ROCK.y} w={150} /><g transform={`translate(${ROCK.x} ${ROCK.y - 98 * ROCK.s}) scale(${ROCK.s})`}><RockArt id="r" light={L} mood={{ smile: 0.4, look: f < one - 6 ? [0.8, 0.2] : [0.1, -1], shut: blink(f, 3) }} /><g transform={`translate(12 -84) rotate(4) scale(.95 ${0.95 * (1 - bump(f, high - 20, 14) * 0.2)})`}><Hat /></g></g></>}>
+        <TideDrip f={f} edge={edge} sky={sky} mood={{ look: f > high ? [-0.8, -0.8] : [-0.6, 0.3], smile: 1, shut: blink(f, 4) }} s={1.15 + 0.35 * (1 - part(cam.z, 0.4, 0.95))} />
         {cam.z < 0.8 ? <><Prints x0={300} x={4300} y={1560} gap={84} s={2.4} slope={-0.07} /><Prints x0={340} x={4300} y={1720} gap={150} s={3.6} slope={-0.08} /></> : null}
         <FarLine n={100} xOf={ballX} y={LINE - 14} k={1 - part(cam.z, 0.42, 0.62)} black />
-        {!seated ? <Nip f={f} sky={sky} x={nx} s={0.78 + 0.5 * (1 - part(cam.z, 0.4, 0.95))} ball={f >= grab} black walk={go ? 1.6 : 0} arms={0.2} sq={bump(f, grab - 4, 12) * 0.14} lift={go ? Math.abs(Math.sin(f / 2.4)) * 9 : 0} rot={go ? -6 : 0} mood={{ look: f < k0 ? [0, 0] : f < grab - 10 ? [1, 0] : [-0.8, 0.5], smile: 1.1, open: f < k0 ? 0.4 : 0 }} /> : <Nip f={f} sky={sky} x={SEAT.x} fy={SEAT.y + 14} s={0.74} ball black shadow={0} sq={0.06} rot={wobble(f, grab + 72) * 4} mood={say(s, { look, smile: 0.5 + sm * 0.8, shut: f > high + 34 && f < high + 42 ? true : undefined })} />}
+        {!seated ? <Nip f={f} sky={sky} x={nx} s={0.78 + 0.5 * (1 - part(cam.z, 0.4, 0.95))} ball={f >= grab} black walk={go ? 1.6 : 0} arms={0.2} sq={bump(f, grab - 4, 12) * 0.14} lift={go ? Math.abs(Math.sin(f / 2.4)) * 9 : 0} rot={go ? -6 : 0} mood={{ look: f < k0 ? [0, 0] : f < grab - 10 ? [1, 0] : [-0.8, 0.5], smile: 1.1, open: f < k0 ? 0.4 : 0 }} /> : <Nip f={f} sky={sky} x={140 + (SEAT.x - 140) * up} fy={FEET + (SEAT.y + 14 - FEET) * up - Math.sin(up * Math.PI) * 120} s={0.74} ball black shadow={up > 0 ? 0 : 1} sq={0.06 * up + bump(f, high - 20, 12) * 0.16} rot={wobble(f, high - 16) * 5} mood={say(s, { look, smile: 0.5 + sm * 0.8, shut: f > high + 34 && f < high + 42 ? true : undefined })} />}
       </Shore>
       <Grain />
       <Says by={{ a3_32: over(cam, SEAT.x, SEAT.y - 30, 400, -190) }} />
@@ -396,9 +394,8 @@ export const ACT3: SceneDef[] = [
   },
   {
     id: "s10", Comp: Scene10, items: [[1.4], "a3_26_drip", [2.8], "a3_27_drip", [1.2], "a3_28_nipper", [0.5], "a3_29_ember", [4.4], "a3_30_nipper", [1.6], "a3_31_narrator", [7], hold(2), "a3_32_nipper", [1.6]],
-    beats: (at, end) => ({ near: end("a3_26") + 12, one: at("a3_27") - 30, row: at("a3_30") + 24, grab: end("a3_31") - 8, high: at("a3_32") - 60 }),
+    beats: (at, end) => ({ near: end("a3_26") + 12, one: at("a3_27") - 30, row: at("a3_30") + 24, grab: end("a3_31") - 18, high: at("a3_32") - 60 }),
     cuts: (_a, _e, beat) => [beat("near"), beat("row")],
-    sfx: (at, _e, beat) => [[at("a3_26") + 60, "pop-down", 0.35], [at("a3_30") - 6, "pop-up", 0.4], [beat("grab"), "pop-up", 0.25]],
+    sfx: (at, _e, beat) => [[at("a3_26") + 60, "pop-down", 0.35], [at("a3_30") - 6, "pop-up", 0.4], [beat("grab"), "pop-up", 0.25], [beat("high") - 20, "boing", 0.25]],
   },
 ];
-void DripArt; void LINE;

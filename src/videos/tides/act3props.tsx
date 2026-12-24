@@ -121,7 +121,7 @@ const PULL = { moon: 0.35, sunny: 0.2 };
 const at2 = (deg: number, dir: number) => Math.cos(((deg - dir) * Math.PI) / 90);
 /** Height of the sea at `deg`: her pull towards `dm`, and `k` (0..1) of his towards `ds`, added up. */
 export const seaR = (deg: number, dm: number, ds: number, k: number, m = PULL.moon) => { const q = PULL.sunny * k, keep = 1 - (m * m + q * q + 2 * m * q * at2(dm, ds)); return (208 * Math.pow(keep, 0.25)) / Math.sqrt(1 - m * at2(deg, dm) - q * at2(deg, ds)); };
-const loop = (r: (deg: number) => number, f: number) => { let d = ""; for (let i = 0; i < 120; i++) { const q = (i * 3 * Math.PI) / 180, R = r(i * 3) + Math.sin(i * 0.63 + f / 9) * 1.5; d += `${i ? "L" : "M"} ${(Math.cos(q) * R).toFixed(1)} ${(Math.sin(q) * R).toFixed(1)} `; } return `${d}Z`; };
+const loop = (r: (deg: number) => number, f: number) => { let d = ""; for (let i = 0; i < 120; i++) { const q = (i * 3 * Math.PI) / 180, R = r(i * 3) + Math.sin(i * 0.63 + f / 9) * 0.7; d += `${i ? "L" : "M"} ${(Math.cos(q) * R).toFixed(1)} ${(Math.sin(q) * R).toFixed(1)} `; } return `${d}Z`; };
 /**
  * The world, her ring of sea and his. `own` 0..1 shows his ring by itself, in gold, laid across hers; `k` adds his piles to
  * hers for real; `gold` 0..1 keeps the part he added gold. Same two numbers in both, so nothing is drawn by eye.
