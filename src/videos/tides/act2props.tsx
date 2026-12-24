@@ -98,7 +98,7 @@ export const Halo = halo;
 /** The kid, running, from behind and a little to the side: hair, no face. Feet at y 0, about 250 tall. */
 export const WalkKid: React.FC<{ t: number; go: number }> = ({ t, go }) => {
   const a = Math.sin(t) * 42 * go, b = Math.sin(t) * 38 * go;
-  const leg = (r: number) => <g transform={`translate(0 -82) rotate(${r})`}><path d="M 0 0 V 62" stroke="#f3b58e" strokeWidth={24} strokeLinecap="round" /><path d="M -2 70 h 20" stroke="#ef7468" strokeWidth={22} strokeLinecap="round" /></g>;
+  const leg = (r: number) => <g transform={`translate(0 -82) rotate(${r})`}><path d="M 0 0 V 62" stroke="#f3b58e" strokeWidth={24} strokeLinecap="round" /><path d="M -2 70 h 18" stroke="#e9a57e" strokeWidth={22} strokeLinecap="round" /></g>;
   return (
     <g fill="none" transform={`rotate(${7 * go})`}>
       {leg(a)}{leg(-a)}
@@ -115,7 +115,7 @@ export const WalkKid: React.FC<{ t: number; go: number }> = ({ t, go }) => {
 export const WalkLegs: React.FC<{ t: number; go: number }> = ({ t, go }) => {
   const leg = (p: number, shade: string, skin: string) => {
     const th = Math.sin(t + p) * 19 * go, bend = Math.max(0, Math.cos(t + p)) * 34 * go;
-    return <g transform={`translate(0 -330) rotate(${-th})`}><g transform={`translate(0 170) rotate(${bend})`}><path d="M 0 0 V 128" stroke={skin} strokeWidth={42} strokeLinecap="round" /><path d="M -10 146 h 44" stroke="#8a5a48" strokeWidth={30} strokeLinecap="round" /></g><path d="M -50 -15 H 50 L 44 178 Q 0 190 -44 178 Z" fill={shade} /></g>;
+    return <g transform={`translate(0 -330) rotate(${-th})`}><g transform={`translate(0 170) rotate(${bend})`}><path d="M 0 0 V 128" stroke={skin} strokeWidth={42} strokeLinecap="round" /><path d="M -10 146 h 40" stroke={skin} strokeWidth={30} strokeLinecap="round" /></g><path d="M -50 -15 H 50 L 44 178 Q 0 190 -44 178 Z" fill={shade} /></g>;
   };
   return <g fill="none">{leg(Math.PI, "#43609a", "#d99a76")}{leg(0, "#4f6fae", "#e9ab85")}<path d="M -58 -430 H 58 L 60 -310 Q 0 -276 -60 -310 Z" fill="#4f6fae" /></g>;
 };

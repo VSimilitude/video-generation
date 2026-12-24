@@ -50,6 +50,7 @@ export const soundOf = (scenes: Placed[]): Bed[] => {
   hit(s02.beat("turn") - 10, "tides/slide", 1); hit(s02.beat("turn") + 82, "tides/slide", 0.8, { len: 100 });
   hit(s03.beat("big") - 2, "tides/over", 1, { duck: 0 });
   hit(s03.beat("search") + 100, "tides/scuttle", 0.6); hit(s03.beat("search") + 136, "tides/scuttle", 0.6);
+  hit(s03.at("a1_09") + 146, "tides/slide", 0.7, { len: 154 }); // the small tides on their way along the coast
   hit(s04.at("a1_23") + 40, "tides/slide", 0.8);
 
   // --- scene 5 ---------------------------------------------------------------------------------------------
