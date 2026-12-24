@@ -152,7 +152,7 @@ export const WORLD_R = 138;
 export const STRETCH = { moon: 0.2, spring: 0.3, neap: 0.1, sunny: 0.085, round: 0 };
 /** Height of the sea's outside from the world's middle, `at` degrees (0 = right, clockwise), for a ring stretched `a` towards `dir`. */
 export const ringR = (at: number, a: number, dir = 0, base = 208) => { const q = ((at - dir) * Math.PI) / 180, A = base * (1 + a), B = base / (1 + a); return (A * B) / Math.hypot(B * Math.cos(q), A * Math.sin(q)); };
-export const ringPath = (a: number, dir = 0, base = 208, f = 0) => { let d = ""; for (let i = 0; i < 120; i++) { const at = i * 3, r = ringR(at, a, dir, base) + Math.sin(i * 0.63 + f / 9) * 1.6, q = (at * Math.PI) / 180; d += `${i ? "L" : "M"} ${(Math.cos(q) * r).toFixed(1)} ${(Math.sin(q) * r).toFixed(1)} `; } return `${d}Z`; };
+export const ringPath = (a: number, dir = 0, base = 208, f = 0) => { let d = ""; for (let i = 0; i < 120; i++) { const at = i * 3, r = ringR(at, a, dir, base) + Math.sin(i * 0.6283 + f / 9) * 0.7, q = (at * Math.PI) / 180; d += `${i ? "L" : "M"} ${(Math.cos(q) * r).toFixed(1)} ${(Math.sin(q) * r).toFixed(1)} `; } return `${d}Z`; };
 export const Space: React.FC<React.PropsWithChildren<{ f: number }>> = ({ f, children }) => (
   <g><defs><radialGradient id="Vsp"><stop offset="0" stopColor="#3b3580" /><stop offset="1" stopColor="#17153f" /></radialGradient></defs><rect width={1920} height={1080} fill="url(#Vsp)" /><Stars f={f} />{children}</g>
 );

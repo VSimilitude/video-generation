@@ -1,7 +1,7 @@
 import React from "react";
 import { RockArt, type Mood } from "../../lib/cute/cast";
 import { Grain } from "../../lib/cute/lawn";
-import { blink, FONT, lightOf, mixSky, pop, ramp, SKIES, toScreen, track, type Cam } from "../../lib/cute/stage";
+import { blink, Bubble, FONT, lightOf, mixSky, pop, ramp, SKIES, toScreen, track, type Cam } from "../../lib/cute/stage";
 import { Arrow, Breaker, CarryDrip, Drops, FarLine, FEET, Hearth, hz, InSky, Kid3, Legs, Loose, Nip, part, Pinch, Prints, Pull, seaR, ShellSeat, Shine, Spade3, TwoRings } from "./act3props";
 import { hold, Says, useS, type Anchor, type S, type SceneDef } from "./engine";
 import { ballX, bump, darkOf, DayCard, during, EDGE, eyes, halo, Hat, hop, LINE, MoonArt, ROCK, RoundWindow, Shadow, Shore, SKY, Space, SPADE_X, SunnyArt, Svg, TideDrip, wobble } from "./sets";
@@ -135,7 +135,9 @@ const Rings: React.FC = () => {
         </RoundWindow>
       </Space>
       <Grain />
-      <Says by={{ a3_07: { x: 1500, y: 330, tx: mx - 10, ty: my }, a3_09: { x: 1530, y: 250, tx: mx, ty: my + 10, max: 25, size: 44 }, nipper: { x: 290, y: 420, tx: 290, ty: 770 } }} />
+      {/* her long answer, a piece at a time as she says it */}
+      {([["When we pull in one line. Look for me.", 0, 142], ["When I am round,", 148, 204], ["or when you cannot find me at all.", 206, 322]] as [string, number, number][]).map(([t, a0, b0]) => <Bubble key={a0} text={t} x={1540} y={300} tx={mx} ty={my + 10} max={20} from={line + a0} to={line + b0} />)}
+      <Says by={{ a3_07: { x: 1500, y: 330, tx: mx - 10, ty: my }, nipper: { x: 290, y: 420, tx: 290, ty: 770 } }} />
     </Svg>
   );
 };

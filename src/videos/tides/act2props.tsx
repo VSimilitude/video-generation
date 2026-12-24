@@ -117,7 +117,7 @@ export const WalkLegs: React.FC<{ t: number; go: number }> = ({ t, go }) => {
     const th = Math.sin(t + p) * 19 * go, bend = Math.max(0, Math.cos(t + p)) * 34 * go;
     return <g transform={`translate(0 -330) rotate(${-th})`}><g transform={`translate(0 170) rotate(${bend})`}><path d="M 0 0 V 128" stroke={skin} strokeWidth={42} strokeLinecap="round" /><path d="M -10 146 h 44" stroke="#8a5a48" strokeWidth={30} strokeLinecap="round" /></g><path d="M -50 -15 H 50 L 44 178 Q 0 190 -44 178 Z" fill={shade} /></g>;
   };
-  return <g fill="none">{leg(Math.PI, "#3c7a94", "#d99a76")}{leg(0, "#4e97b0", "#e9ab85")}<path d="M -58 -430 H 58 L 60 -310 Q 0 -276 -60 -310 Z" fill="#4e97b0" /></g>;
+  return <g fill="none">{leg(Math.PI, "#43609a", "#d99a76")}{leg(0, "#4f6fae", "#e9ab85")}<path d="M -58 -430 H 58 L 60 -310 Q 0 -276 -60 -310 Z" fill="#4f6fae" /></g>;
 };
 /** The red wagon with Rock in it, rolling right. Wheels on y 0. `roll` turns the wheels, in degrees. */
 export const WalkWagon: React.FC<{ id: string; roll: number; mood?: Mood; bounce?: number }> = ({ id, roll, mood, bounce = 0 }) => (
