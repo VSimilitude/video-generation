@@ -55,4 +55,6 @@ file (or `act1props.tsx` and so on) and say so in the report.
 3. "The next evening" card before scene 11: scene 10 ends with the sea in, and he needs dry sand to start again.
 
 ## State
-- Foundation done. Next: acts.
+- Foundation committed (3ada0a1). Three Opus builders started 2026-12-23 about midnight in `../wt-tides-1`, `-2`, `-3`
+  (branches `ep-tides-1..3`, acts 1 to 3). Main session does act 4 and the sound in `wt-tides`.
+- Then: merge the three, render, contact sheets, a fresh review, fixes, full render, `draft-page.py HundredthBall`.
