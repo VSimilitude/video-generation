@@ -71,6 +71,7 @@ export const soundOf = (scenes: Placed[]): Bed[] => {
   hit(s10.beat("near") - 30, "tides/slide", 0.6, { len: 150 }); hit(s10.at("a3_29"), "tides/roll", 0.8);
   for (let i = 0; i < 4; i++) hit(s10.end("a3_29") + 16 + i * 27, "tides/roll", 0.9);
   hit(s10.beat("grab"), "tides/scuttle", 0.9); hit(s10.beat("grab") + 26, "tides/scuttle", 0.6);
+  hit(s10.beat("high") - 104, "tides/scuttle", 0.8);
   for (let k = s10.beat("grab") + 6; k < s10.beat("high") - 60; k += 105) hit(k, "tides/slide", 0.9);
   // --- the recap -------------------------------------------------------------------------------------------
   hit(s11.from + 44, "tides/scuttle", 0.35); hit(s11.from + 480, "tides/scuttle", 0.8); hit(s11.from + 512, "tides/scuttle", 0.8);
