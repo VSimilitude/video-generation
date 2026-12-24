@@ -2,7 +2,8 @@ import React from "react";
 import { RockArt, type Mood } from "../../lib/cute/cast";
 import { Grain } from "../../lib/cute/lawn";
 import { blink, Bubble, FONT, lightOf, mixSky, pop, ramp, SKIES, toScreen, track, type Cam } from "../../lib/cute/stage";
-import { Arrow, Breaker, CarryDrip, Drops, FarLine, FEET, Hearth, hz, InSky, Kid3, Legs, Loose, Nip, part, Pinch, Prints, Pull, seaR, ShellSeat, Shine, Spade3, TwoRings } from "./act3props";
+import { Arrow, Breaker, CarryDrip, Drops, FarLine, FarShore, FEET, Hearth, hz, InSky, Loose, Nip, part, Pinch, Prints, Pull, seaR, ShellSeat, Shine, Spade3, TwoRings } from "./act3props";
+import { Hole, WalkKid, WalkLegs } from "./act1props";
 import { hold, Says, useS, type Anchor, type S, type SceneDef } from "./engine";
 import { ballX, bump, darkOf, DayCard, during, EDGE, eyes, halo, Hat, hop, LINE, MoonArt, ROCK, RoundWindow, Shadow, Shore, SKY, Space, SPADE_X, SunnyArt, Svg, TideDrip, wobble } from "./sets";
 
@@ -102,11 +103,11 @@ const Rings: React.FC = () => {
   const sx = WX - 128 * ramp(f, top - 10, top + 30), sy = 124 + Math.sin(f / 12) * 5 - during(f, a + 4, a + 56, 8) * Math.abs(Math.sin((f - a) / 5)) * 14;
   const own = ramp(f, a + 14, a + 40) * (1 - ramp(f, a + 128, a + 150)), k = ramp(f, a + 126, a + 172);
   const gold = 0.95 * (1 - 0.75 * ramp(f, a + 186, a + 206)) + 0.7 * ramp(f, top + 4, top + 24) * (1 - ramp(f, more - 4, more + 14)), fat = s.at("a3_10") + 62, thin = s.at("a3_10") + 111;
-  const turn = -90 + 90 * ramp(f, s.end("a3_09") + 10, top + 56), h = seaR(turn, dm, -90, k) / 208 - 1; // the sea at the flag
+  const day = ramp(f, s.end("a3_09") + 8, top + 66), turn = -90 - 90 * day, h = seaR(turn, dm, -90, k) / 208 - 1; // the world turns on from noon, the way it always turns (scene 6), to the evening side; h is the sea at the flag
   const pull = during(f, a + 4, a + 210, 12) + during(f, line - 4, line + 66, 8) + ramp(f, top - 8, top + 10);
   const pulse = bump(f, a + 62, 20) + bump(f, a + 84, 20);
   // the window: what that does on the beach, live
-  const run = ramp(f, s.at("a3_12") + 10, s.end("a3_12") - 16), big = ramp(f, s.at("a3_12") - 8, s.at("a3_12") + 22), wsky = SKY.noon, wedge = EDGE.half + Math.max(0, -h - 0.075) * 6200 + big * 1300, wc: Cam = { x: 4290 + 400 * big, y: 800 - 110 * big, z: 1.3 - 0.62 * big };
+  const run = ramp(f, s.at("a3_12") + 10, s.end("a3_12") - 16), big = ramp(f, s.at("a3_12") - 8, s.at("a3_12") + 22), wsky = mixSky(SKY.noon, SKIES.sunset, day), wedge = EDGE.half + Math.max(0, -h - 0.075) * 6200 + big * 1300, wc: Cam = { x: 4290 + 400 * big, y: 800 - 110 * big, z: 1.3 - 0.62 * big };
   const look = eyes(f, [[0, 0.6, -0.9], [stop - 4, 0, -0.2], [stop + 30, 0.7, -0.9], [line + 150, 0.9, -0.6], [line + 232, -0.6, -1], [line + 262, 0.9, -1], [top + 24, 1, 0], [more - 4, 0, 0], [more + 20, 1, 0]]);
   const see = line + 146, gone = line + 226, ghost = 1 - ramp(f, top - 8, top + 8);
   const sideEye = f > not - 6 && f < stop + 10;
@@ -127,7 +128,7 @@ const Rings: React.FC = () => {
         <g transform={`translate(${mx} ${my - hop(f, line + 80, 26) - hop(f, line + 104, 18)}) scale(${1.12 - 0.32 * go})`}><MoonArt id="m" phase={0.25} dark="#948fcb" darkCrater="#807bb9" tilt={90 * (1 - part(go, 0.6, 1))} mood={{ open: s.mouth("moon"), smile: f < not - 6 ? 0.5 : sideEye ? -0.2 : 0.8, brow: sideEye ? -0.5 : undefined, look: sideEye ? [-0.9, -0.9] : go > 0.9 ? [-0.7, 0.3] : f > line + 76 && f < line + 130 ? [0, 0] : [-0.9, 0.1], shut: blink(f, 1) && !s.talking("moon") }} /></g>
         </g>
         {[[-1, 0], [1, 180]].map(([d], i) => <Arrow key={i} f={f} at={fat + i * 5} out={fat + 46} x={WX - 176} y={WY + d * 236} rot={d * 90} />)}
-        {[-1, 1].map((d, i) => <Arrow key={d} f={f} at={thin + i * 5} out={thin + 56} x={WX + d * 262} y={WY - 74} rot={d > 0 ? 180 : 0} color="#8fe3ff" />)}
+        {[-1, 1].map((d, i) => <Arrow key={d} f={f} at={thin + i * 5} out={thin + 56} x={WX + d * 262} y={WY + 74} rot={d > 0 ? 180 : 0} color="#8fe3ff" />)}
         <RoundWindow id="win" x={262 + 698 * big} y={760 - 220 * big} r={222 + 270 * big} zoom={0.62 + 0.2 * big} cx={960} cy={540} k={pop(f, s.beat("space") + 12, 18)}>
           <Shore id="W" f={f + 400} cam={wc} sky={wsky} edge={wedge} wet={EDGE.half - 420 + (wedge - EDGE.half) * 0.15} balls={80} behind={wedge > SPADE_X - 200 ? null : <Spade3 id="wsp" f={f} x={SPADE_X} sky={wsky} wet />}>
             <Nip id="wn" f={f} sky={wsky} x={HX + 40 + 420 * run} ball s={1.15} fy={1030} walk={run > 0.02 && run < 0.98 ? 1.5 : 0} lift={hop(f, more - 6, 30, 14) + hop(f, see + 4, 26, 12) + (run > 0.02 && run < 0.98 ? Math.abs(Math.sin(f / 3)) * 16 : 0) + hop(f, s.end("a3_12") - 14, 46, 14)} rot={4 * ramp(f, more - 4, more + 6) + during(f, gone + 4, gone + 60, 8) * Math.sin((f - gone) / 9) * 8} droop={0.4 * (1 - ramp(f, top + 20, top + 40))} mood={say(s, { look, smile: f < top + 20 ? 0 : 1, brow: f < top + 20 ? 0.6 : undefined, open: (f > top + 30 && f < top + 56) || big > 0.4 ? 0.45 : 0 })} />
@@ -167,11 +168,11 @@ const Angler: React.FC = () => {
   const edge = AX + 262 + Math.sin(f / 20) * 9 - wave(eat1, 125) - wave(eat2, 300) - wave(lift3, 480, 18, 4, 24);
   const cam = track<Cam>(f, [[0, { x: AX + 130, y: 790, z: 1.5 }], [j, { x: AX + 110, y: 845, z: 1.82 }], [s.beat("dawn"), { x: AX + 105, y: 850, z: 1.9 }]]);
   // shouting, then thinking better of it
-  const mad = during(f, 0, 46, 6), sit = pop(f, j - 26, 16), floated = ramp(f, lift3 + 12, lift3 + 30), seat = f < lift3 + 12, off = ramp(f, lift3 + 20, lift3 + 58);
+  const up = ramp(f, 10, 25), away = ramp(f, s.beat("dawn") - 20, s.beat("dawn") - 5), toss = up * (1 - away), mad = during(f, 26, 62, 6), sit = pop(f, j - 26, 16), floated = ramp(f, lift3 + 12, lift3 + 30), seat = f < lift3 + 12, off = ramp(f, lift3 + 20, lift3 + 58);
   const thud = lift3 + 40, air = f < thud ? 1 : 0, nod = [nod1, nod1 + 13, nod2, nod2 + 13, nod3, nod3 + 13].reduce((k, a) => k + bump(f, a, 12), 0);
   const bx = AX + 10 + 222 * ramp(f, cast, cast + 22), eaten = f > eat1 + 13, note = f < eat2 + 13 ? ramp(f, draw, draw + 34) : 0;
   const scrib = during(f, draw, draw + 36, 5);
-  const look = eyes(f, [[0, 1, -0.2], [48, 0.9, 0.1], [j - 26, 0, 0.6], [j - 8, 1, 0.3], [cast + 24, 0.9, 0.5], [cast + 34, 0.2, -0.3], [eat1 - 2, 0.9, 0.5], [nod1 - 12, 0, 0], [draw - 2, 0.6, 1], [draw + 40, 1, 0.1], [eat2 + 10, 0.6, 1], [nod2 - 12, 0, 0], [lift3 - 2, 1, 0.2], [lift3 + 16, 0, 1], [thud - 6, 0, 0]]);
+  const look = eyes(f, [[0, 0.3, 0.6], [12, 0, -1], [27, 1, -0.2], [64, 0.9, 0.1], [j - 26, 0, 0.6], [j - 8, 1, 0.3], [cast + 24, 0.9, 0.5], [cast + 34, 0.2, -0.3], [eat1 - 2, 0.9, 0.5], [nod1 - 12, 0, 0], [draw - 2, 0.6, 1], [draw + 40, 1, 0.1], [eat2 + 10, 0.6, 1], [nod2 - 12, 0, 0], [lift3 - 2, 1, 0.2], [lift3 + 16, 0, 1], [thud - 6, 0, 0], [s.beat("dawn") - 20, 0, -1], [s.beat("dawn") - 6, 0, 0]]);
   return (
     <Svg>
       <Shore f={f + 300} cam={cam} sky={sky} edge={edge} waves={0.8} volcano={{}}>
@@ -179,7 +180,7 @@ const Angler: React.FC = () => {
         {f > cast ? <g opacity={eaten ? 0 : 1}><Shadow x={bx} y={LINE + 12} w={24} /><Loose id="bait" sky={sky} x={bx} y={LINE - 10} s={0.74} rot={(bx - AX) * 1.6} /></g> : null}
         <Drops f={f} at={eat1 + 13} x={AX + 232} y={LINE - 6} n={7} size={0.4} len={18} />
         {f > j - 40 ? <g transform={`translate(${AX - 10 + 640 * off} ${FEET + 8 - Math.sin(off * 3.1) * 14 + Math.sin(f / 6) * 3 * floated}) rotate(${8 * off}) scale(${1.05 * pop(f, j - 40, 14)})`}><ShellSeat /></g> : null}
-        <Nip f={f} sky={sky} x={AX - 10} fy={FEET - 24 * sit * air - (seat ? 0 : 4)} s={0.78} onHead arms={mad * (0.75 + 0.25 * Math.sin(f / 2.6)) + 0.12 * (1 - mad)} snap={mad > 0.5 ? 0.5 + 0.5 * Math.sin(f / 2.2) : 0.3 + 0.4 * scrib * Math.abs(Math.sin(f / 2))} cross={mad} lift={mad * Math.abs(Math.sin(f / 4)) * 14} rot={scrib * (9 + Math.sin(f / 1.8) * 2) + 9 * during(f, cast - 4, cast + 14, 5)} sq={nod * 0.1 + bump(f, thud, 10) * 0.22 + bump(f, j - 14, 10) * 0.12} droop={nod * 0.7}
+        <Nip f={f} sky={sky} x={AX - 10} fy={FEET - 24 * sit * air - (seat ? 0 : 4)} s={0.78} ball={toss <= 0} toss={toss > 0 && toss < 1 ? toss : undefined} onHead={toss >= 1} arms={Math.max(mad * (0.75 + 0.25 * Math.sin(f / 2.6)) + 0.12 * (1 - mad), Math.sin(toss * Math.PI) * 0.8)} snap={mad > 0.5 ? 0.5 + 0.5 * Math.sin(f / 2.2) : 0.3 + 0.4 * scrib * Math.abs(Math.sin(f / 2))} cross={mad} lift={mad * Math.abs(Math.sin(f / 4)) * 14} rot={scrib * (9 + Math.sin(f / 1.8) * 2) + 9 * during(f, cast - 4, cast + 14, 5)} sq={nod * 0.1 + bump(f, thud, 10) * 0.22 + bump(f, j - 14, 10) * 0.12} droop={nod * 0.7}
           mood={{ look, open: mad > 0.5 ? 0.8 + 0.2 * Math.sin(f / 3) : 0, frown: mad > 0.5, smile: f < j - 26 ? -0.2 : 0.25, brow: f > j ? 0.25 : undefined, shut: nod > 0.35 ? true : undefined }} />
         {floated > 0 && f < lift3 + 48 ? <g opacity={during(f, lift3 + 12, lift3 + 48, 8)}><path d={`M ${AX - 130} ${FEET - 8} q 30 -16 60 0 t 60 0 t 60 0 t 60 0`} stroke="#fffaf0" strokeWidth={9} strokeLinecap="round" fill="none" /></g> : null}
       </Shore>
@@ -229,7 +230,7 @@ const Out: React.FC = () => {
   const look = eyes(f, [[0, 1, -0.4], [40, 0.4, 0.6], [o1 - 20, 1, 0], [o1 + 26, 0, 0], [o1 + 40, 1, -0.1]]);
   return (
     <Svg>
-      <Shore f={f + 2000} cam={cam} sky={sky} edge={edge} wet={4680} balls={n} waves={0.6} inSky={<Evening s={s} cam={cam} pull={during(f, a + 14, o3 + 60, 14)} mood={{ look: f < a + 70 ? [-1, -0.4] : [-0.6, 0.7] }} />} behind={<><Shine cam={cam} f={f} sx={LOW.x} k={0.8} /><Spade3 f={f} x={4970} y={-86} sky={sky} wet={edge < 5080} s={1.15} /></>}>
+      <Shore f={f + 2000} cam={cam} sky={sky} edge={edge} wet={4680} balls={n} waves={0.6} inSky={<Evening s={s} cam={cam} pull={during(f, a + 14, o3 + 60, 14)} mood={{ look: f < a + 70 ? [-1, -0.4] : [-0.6, 0.7] }} />} behind={<><FarShore f={f} cam={cam} edge={edge} /><Shine cam={cam} f={f} sx={LOW.x} k={0.8} /><Spade3 f={f} x={4970} y={-86} sky={sky} wet={edge < 5080} s={1.15} /></>}>
         <Nip f={f} sky={sky} x={nx} ball s={0.8} walk={run} lift={run * Math.abs(Math.sin(f / 5)) * 6 + hop(f, o1 + 22, 40, 16)} mood={{ look, smile: 1, open: during(f, o1 + 4, o3 + 40) * 0.6 }} />
       </Shore>
       <TwoPulls f={f} H={hz(cam)} k={during(f, a + 14, o3 + 60, 14)} />
@@ -237,16 +238,16 @@ const Out: React.FC = () => {
     </Svg>
   );
 };
-/** The kid from behind and a grown-up's legs, as far as the shorts, walking away over the wet sand. */
+/** The two from scene 1, slowly, over the wet sand: his legs, as far as the shorts, and the kid right beside. */
 const Walkers: React.FC = () => {
-  const s = useS(); const { f } = s, sky = SKIES.sunset, a = s.beat("walk"), t = (f - a) / 30, L = lightOf(sky), close = ramp(f, s.at("a3_17") + 92, s.at("a3_17") + 118);
-  const x = 5600 + (f - a) * 2.1, cam: Cam = { x: x + 130 - 40 * t, y: 760, z: 1.42 };
+  const s = useS(); const { f } = s, sky = SKIES.sunset, a = s.beat("walk"), t = (f - a + 20) / 30, L = lightOf(sky), close = ramp(f, s.at("a3_17") + 74, s.at("a3_17") + 118);
+  const x = 5000 + t * 150, cam: Cam = { x: x + 96 - 6 * t, y: 806, z: 1.6 }, kx = x - 268 + close * 50;
   return (
     <Svg>
-      <Shore f={f + 2300} cam={cam} sky={sky} edge={7300} wet={5000} waves={0.6} inSky={<Evening s={s} cam={cam} k={0.8} up={70} mood={{ look: [-0.9, 0.5] }} />} behind={<Shine cam={cam} f={f} sx={LOW.x} />}>
-        <Prints x0={4900} x={x - 200} y={918} gap={44} s={0.8} /><Prints x0={4870} x={x + 40} y={986} gap={96} s={1.5} />
-        <Shadow x={x - 176 + close * 40} y={918} w={90} /><g transform={`translate(${x - 176 + close * 40} 918) scale(1.02)`}><Kid3 light={L} t={t} up={0.2 + 0.5 * during(f, a + 50, a + 96, 12)} /></g>
-        <Shadow x={x + 90} y={990} w={170} /><g transform={`translate(${x + 90} 988) scale(1.12)`}><Legs t={t} /></g>
+      <Shore f={f + 2300} cam={cam} sky={sky} edge={7600} wet={4300} waves={0.6} inSky={<Evening s={s} cam={cam} k={0.8} up={110} mood={{ look: [-0.9, 0.5] }} />} behind={<><FarShore f={f} cam={cam} edge={7600} /><Shine cam={cam} f={f} sx={LOW.x} /></>}>
+        <Prints x0={4300} x={kx - 40} y={948} gap={76} s={0.8} /><Prints x0={4270} x={x - 60} y={1010} gap={190} s={1.7} />
+        <Shadow x={kx} y={950} w={86} /><g transform={`translate(${kx} 950) scale(.94)`}><WalkKid id="k" light={L} t={t * 0.42} run={0.8} /></g>
+        <Shadow x={x} y={1014} w={150} /><g transform={`translate(${x} 1012) scale(1.1)`}><WalkLegs light={L} t={t} walk={0.5} speed={2.4} top={2000} /></g>
       </Shore>
       <Grain />
     </Svg>
@@ -288,13 +289,13 @@ const Hundred: React.FC = () => {
   return (
     <Svg>
       <Shore f={f + 3000} cam={cam} sky={sky} edge={EDGE.furthest} wet={4300} balls={laid(f, 96, on)} waves={0.5}
-        inSky={<Evening s={s} cam={cam} up={118} k={0.88} mood={{ look: f > mo + 4 ? [-1, -0.2] : [-0.8, 0.6], smile: f > mo + 20 && f < s.dur - 14 ? -0.2 : 0.9, brow: f > mo + 20 ? -0.6 : 0.3 }} />} behind={<><Shine cam={cam} f={f} sx={LOW.x} k={0.9} /><Spade3 f={f} x={X99 - 100} y={-86} sky={sky} /></>}>
+        inSky={<Evening s={s} cam={cam} up={118} k={0.88} mood={{ look: f > mo + 4 ? [-1, -0.2] : [-0.8, 0.6], smile: f > mo + 20 && f < s.dur - 14 ? -0.2 : 0.9, brow: f > mo + 20 ? -0.6 : 0.3 }} />} behind={<><FarShore f={f} cam={cam} edge={EDGE.furthest} /><Shine cam={cam} f={f} sx={LOW.x} k={0.9} /><Spade3 f={f} x={X99 - 100} y={-86} sky={sky} /></>}>
         <Nip f={f} sky={sky} x={x} s={0.7} ball={held} walk={f < stop + 10 ? 0.8 : 0} arms={0.12 + 0.3 * joy * (1 - ramp(f, hun + 60, hun + 90))} wink={f > peek && f < peek + 22} lift={on.reduce((k, o) => k + hop(f, o - 6, 16, 10), 0) + hop(f, hun + 18, 26, 14)} sq={brace * 0.16 + during(f, put - 26, put + 6, 7) * 0.12} droop={brace * 0.9 + 0.15 * during(f, peek, back)} rot={-7 * during(f, put - 26, put + 8, 8)}
           mood={say(s, { look, shut: brace > 0.5 && f < peek ? true : undefined, smile: brace > 0.3 ? -0.5 : f > put && f < hun ? 0.1 : f > hun ? 0.8 + joy * 0.4 : 0.5 })} />
         {!held ? <><Shadow x={bx} y={LINE + 6} w={22} /><Loose id="hundredth" sky={sky} x={bx} y={by} s={0.8 - 0.14 * down} sq={bump(f, put, 8) * 0.14} /></> : null}
       </Shore>
       <Grain />
-      <Says by={{ a3_21: over(cam, x, 905, -330, -330, { max: 14 }), a3_22: over(cam, PUT, 900, 170, -330), a3_23: over(cam, PUT, 905, -30, -330, { max: 14 }), moon: { x: 1000, y: H - 430, tx: SHE.x + 40, ty: H - SHE.up - 30 }, sunny: { x: 1240, y: H - 400, tx: LOW.x - 20, ty: H - 130 } }} />
+      <Says by={{ a3_21: over(cam, x, 890, 430, -110, { max: 14 }), a3_22: over(cam, PUT, 900, 170, -330), a3_23: over(cam, PUT, 905, -30, -330, { max: 14 }), moon: { x: 1000, y: H - 430, tx: SHE.x + 40, ty: H - SHE.up - 30 }, sunny: { x: 1240, y: H - 400, tx: LOW.x - 20, ty: H - 130 } }} />
     </Svg>
   );
 };
@@ -310,7 +311,7 @@ const Coming: React.FC = () => {
   const x = PUT - (PUT - X100) * leap, look = eyes(f, [[0, -0.8, 0.6], [a - 14, -0.8, 0.6], [a + 6, 1, -0.1], [a + 40, 1, 0]]);
   return (
     <Svg>
-      <Shore f={f + 3300} cam={cam} sky={sky} edge={edge} wet={4300} balls={100} waves={0.5} inSky={<Evening s={s} cam={cam} up={46 - f * 0.35} k={0.92} x={1130} mood={{ look: [-0.8, 0.3], smile: 0.7 }} />} behind={<><Shine cam={cam} f={f} sx={1130} k={0.7} /><Spade3 f={f} x={X99 - 100} y={-86} sky={sky} /></>}>
+      <Shore f={f + 3300} cam={cam} sky={sky} edge={edge} wet={4300} balls={100} waves={0.5} inSky={<Evening s={s} cam={cam} up={46 - f * 0.35} k={0.92} x={1130} mood={{ look: [-0.8, 0.3], smile: 0.7 }} />} behind={<><FarShore f={f} cam={cam} edge={edge} /><Shine cam={cam} f={f} sx={1130} k={0.7} /><Spade3 f={f} x={X99 - 100} y={-86} sky={sky} /></>}>
         <CarryDrip f={f} edge={edge} sky={sky} mood={{ open: s.mouth("drip"), look: f < a - 4 ? [0, 0.9] : [-0.8, 0.2], smile: 1, shut: blink(f, 3) && s.mouth("drip") === 0 }} />
         <Nip f={f} sky={sky} x={x} fy={FEET - 18 * leap} s={0.78} arms={0.12 + 0.5 * bump(f, a + 48, 14)} lift={Math.sin(leap * Math.PI) * 90 + hop(f, a + 5, 34, 12)} sq={ramp(f, a + 60, a + 66) * 0.22} droop={ramp(f, a + 58, a + 66)} mood={{ look, smile: f < a + 5 ? 1.1 : -0.4, open: f > a + 5 && f < a + 60 ? 0.6 : 0, frown: true, shut: f > a + 58 ? true : undefined }} />
       </Shore>
@@ -349,30 +350,42 @@ const Present: React.FC = () => {
 /** The whole line in one look; then the sea comes for it, and he watches from Rock's hat. One shot, no cut. */
 const SEAT = { x: ROCK.x + 16, y: ROCK.y - 98 * ROCK.s - 146 * ROCK.s };
 const Home: React.FC = () => {
-  const s = useS(); const { f } = s, a = s.beat("row"), k0 = s.at("a3_31"), grab = s.beat("grab"), high = s.beat("high"), one = s.at("a3_32"), sky = DUSK(ramp(f, a, high, 0.42, 0.92)), L = lightOf(sky);
-  const edge = track(f, [[k0 + 4, { e: HALT }], [grab - 4, { e: HALT - 60 }], [grab + 26, { e: X101 + 70 }], [high, { e: EDGE.high }]]).e;
-  const cam = track<Cam>(f, [[a, { x: 2960, y: 440, z: 0.345 }], [k0 - 10, { x: 2985, y: 440, z: 0.348 }], [grab - 8, { x: 4850, y: 720, z: 1.05 }], [grab + 12, { x: 4800, y: 710, z: 1 }], [high, { x: 400, y: 640, z: 1.02 }], [high + 24, { x: 400, y: 640, z: 1.06 }], [one + 2, { x: 400, y: 636, z: 1.36 }], [s.dur, { x: 396, y: 634, z: 1.42 }]]);
-  const go = f > grab + 6, nx = go ? ROLL - Math.pow(Math.max(0, f - grab - 6), 1.35) * 9 : ROLL + 100 * (1 - part(cam.z, 0.4, 0.95)) - 44 * ramp(f, grab - 14, grab - 2);
-  // he is there before the sea is, and one jump takes him up
-  const foot = f > grab + 90, up = ramp(f, high - 38, high - 20), seated = foot, sm = ramp(f, high + 6, high + 30), look = eyes(f, [[0, 0.9, 0.4], [high - 30, 0.9, 0.5], [high + 14, 0.5, 0.6], [one - 12, 0, 0.9], [one + 14, 0, 0]]);
+  const s = useS(); const { f } = s, a = s.beat("row"), k0 = s.at("a3_31"), grab = s.beat("grab"), high = s.beat("high"), one = s.at("a3_32"), said = s.end("a3_32"), sky = DUSK(ramp(f, a, high, 0.42, 0.92)), L = lightOf(sky);
+  const near = track(f, [[a, { k: 0 }], [k0 - 10, { k: 0.004 }], [grab - 8, { k: 1 }]]).k, tiny = 1 - part(near, 0.05, 0.9);
+  // in the very wide look the two of them are drawn bigger than the line is, and stand a little further out, so that both are whole
+  const edge = track(f, [[k0 + 4, { e: HALT }], [grab - 4, { e: HALT - 60 }], [grab + 26, { e: X101 + 70 }], [high, { e: EDGE.high }]]).e + 250 * tiny;
+  // home along the line, with her at the right of the picture; it comes to rest at Rock while there are still balls to watch
+  const lead = 190 + 420 * ramp(f, grab + 26, high - 70), over400 = (edge - lead - 400) / 130, along = 400 + 130 * Math.log(1 + Math.exp(Math.min(60, over400)));
+  const z = f < grab + 12 ? 0.33 * Math.pow(1.05 / 0.33, near) : 1.05 - 0.05 * ramp(f, grab + 12, grab + 50), way = ramp(f, grab - 8, grab + 34);
+  const wide: Cam = { x: 3165 + (4870 - 3165) * (1 - (1 / z - 1 / 1.05) / (1 / 0.33 - 1 / 1.05)), y: 440 + 280 * near, z };
+  const still = track<Cam>(f, [[high + 14, { x: 400, y: 640, z: 1 }], [one - 2, { x: 292, y: 640, z: 1.62 }], [s.dur, { x: 286, y: 638, z: 1.7 }]]);
+  const cam: Cam = f >= high + 14 ? still : { x: wide.x + (along - wide.x) * way, y: 720 + (640 - 720) * ramp(f, grab, high - 70) + (f < grab ? wide.y - 720 : 0), z };
+  const go = f > grab + 6, foot = f > grab + 70;
+  // he runs for it, is at Rock before the sea is, looks back, and one jump takes him up onto the hat
+  const jump = high - 36, up = ramp(f, jump, jump + 24), land = jump + 24, runs = ramp(f, jump - 68, jump - 28), nx = foot ? 1150 + (112 - 1150) * runs : go ? ROLL - Math.pow(Math.max(0, f - grab - 6), 1.35) * 9 : ROLL + 110 * tiny - 44 * ramp(f, grab - 14, grab - 2);
+  const look = eyes(f, [[0, -0.8, 0.4], [jump - 30, 0.9, 0.2], [jump - 14, -0.6, -1], [land + 4, 0.9, 0.5], [high + 22, 0.5, 0.6], [one - 14, -0.9, 0.2], [one - 1, 0, 0]]), glad = ramp(f, high + 8, high + 24);
   return (
     <Svg>
       <Shore f={f + 3800} cam={cam} sky={sky} edge={edge} wet={Math.min(4300, edge - 260)} balls={f < grab ? 101 : 100} black waves={0.5} inSky={<InSky cam={cam}><circle cx={1500} cy={hz(cam) + 30} r={420} fill="url(#Lglow)" opacity={0.7 * (1 - ramp(f, a, high))} /></InSky>}
         behind={<><Spade3 f={f} x={X99 - 100} y={-86} sky={sky} wet={edge < X99} />
-          <Shadow x={ROCK.x} y={ROCK.y} w={150} /><g transform={`translate(${ROCK.x} ${ROCK.y - 98 * ROCK.s}) scale(${ROCK.s})`}><RockArt id="r" light={L} mood={{ smile: 0.4, look: f < one - 6 ? [0.8, 0.2] : [0.1, -1], shut: blink(f, 3) }} /><g transform={`translate(12 -84) rotate(4) scale(.95 ${0.95 * (1 - bump(f, high - 20, 14) * 0.2)})`}><Hat /></g></g></>}>
-        <TideDrip f={f} edge={edge} sky={sky} mood={{ look: f > high ? [-0.8, -0.8] : [-0.6, 0.3], smile: 1, shut: blink(f, 4) }} s={1.15 + 0.35 * (1 - part(cam.z, 0.4, 0.95))} />
+          <Shadow x={ROCK.x} y={ROCK.y} w={150} /><g transform={`translate(${ROCK.x} ${ROCK.y - 98 * ROCK.s}) scale(${ROCK.s})`}><RockArt id="r" light={L} mood={{ smile: f > land ? 0.7 : 0.4, look: f < jump ? [0.8, 0.2] : f < land + 24 ? [0.1, -1] : f < one - 6 ? [0.8, 0.2] : [0.1, -1], shut: blink(f, 3) || (f > land && f < land + 6) }} /><g transform={`translate(12 -84) rotate(4) scale(.95 ${0.95 * (1 - bump(f, land - 1, 14) * 0.24)})`}><Hat /></g></g></>}>
+        <Hole dark={0.8} />
+        <TideDrip f={f} edge={edge} sky={sky} mood={{ look: f > land ? [-0.8, -0.8] : [-0.6, 0.3], smile: 1, shut: blink(f, 4) }} s={1.15 + 0.45 * tiny} />
         {cam.z < 0.8 ? <><Prints x0={300} x={4300} y={1560} gap={84} s={2.4} slope={-0.07} /><Prints x0={340} x={4300} y={1720} gap={150} s={3.6} slope={-0.08} /></> : null}
         <FarLine n={100} xOf={ballX} y={LINE - 14} k={1 - part(cam.z, 0.42, 0.62)} black />
-        {!seated ? <Nip f={f} sky={sky} x={nx} s={0.78 + 0.5 * (1 - part(cam.z, 0.4, 0.95))} ball={f >= grab} black walk={go ? 1.6 : 0} arms={0.2} sq={bump(f, grab - 4, 12) * 0.14} lift={go ? Math.abs(Math.sin(f / 2.4)) * 9 : 0} rot={go ? -6 : 0} mood={{ look: f < k0 ? [0, 0] : f < grab - 10 ? [1, 0] : [-0.8, 0.5], smile: 1.1, open: f < k0 ? 0.4 : 0 }} /> : <Nip f={f} sky={sky} x={140 + (SEAT.x - 140) * up} fy={FEET + (SEAT.y + 14 - FEET) * up - Math.sin(up * Math.PI) * 120} s={0.74} ball black shadow={up > 0 ? 0 : 1} sq={0.06 * up + bump(f, high - 20, 12) * 0.16} rot={wobble(f, high - 16) * 5} mood={say(s, { look, smile: 0.5 + sm * 0.8, shut: f > high + 34 && f < high + 42 ? true : undefined })} />}
+        {!foot ? <Nip f={f} sky={sky} x={nx} s={0.78 + 0.6 * tiny} ball={f >= grab} black walk={go ? 1.6 : 0} arms={0.2} sq={bump(f, grab - 4, 12) * 0.14} lift={go ? Math.abs(Math.sin(f / 2.4)) * 9 : 0} rot={go ? -6 : 0} mood={{ look: f < k0 ? [0, 0] : f < grab - 10 ? [1, 0] : [-0.8, 0.5], smile: 1.1, open: f < k0 ? 0.4 : 0 }} />
+          : <Nip f={f} sky={sky} x={nx + (SEAT.x - 112) * up} fy={FEET + (SEAT.y + 36 - FEET) * up - Math.sin(up * Math.PI) * 160} s={0.76 + 0.12 * ramp(f, jump, one - 2)} side arms={0.42 + 0.25 * Math.sin(up * Math.PI) + 0.1 * glad} walk={runs > 0.01 && runs < 0.98 ? 1.6 : 0} shadow={up > 0 ? 0 : 1}
+            lift={runs > 0.01 && runs < 0.98 ? Math.abs(Math.sin(f / 2.4)) * 10 : 0} sq={0.05 * up + bump(f, land - 1, 14) * 0.2 + during(f, jump - 9, jump + 1, 5) * 0.22} rot={wobble(f, land + 2) * 6 - (runs > 0.01 && runs < 0.98 ? 6 : 0) + ramp(f, said + 2, said + 12) * Math.sin(f / 7) * 4} joy={f > said + 5}
+            grin={f > high + 8 ? 0.08 + 0.3 * glad + 0.45 * s.mouth("nipper") + 0.6 * ramp(f, said - 4, said + 8) : 0} mood={{ look, smile: 0.9, open: up > 0 && f < land + 10 ? 0.5 : 0 }} />}
       </Shore>
       <Grain />
-      <Says by={{ a3_32: over(cam, SEAT.x, SEAT.y - 30, 400, -190) }} />
+      <Says by={{ a3_32: over(cam, SEAT.x, SEAT.y - 30, 640, -120) }} />
       {f < s.end("a3_30") + 12 ? <CarriedBubble cam={cam} /> : null}
     </Svg>
   );
 };
 /** "A hundred and one." is still being said when the picture opens out to the whole line. */
-const CarriedBubble: React.FC<{ cam: Cam }> = ({ cam }) => <Says by={{ a3_30: over(cam, ROLL + 100, 860, -150, -230) }} />;
+const CarriedBubble: React.FC<{ cam: Cam }> = ({ cam }) => <Says by={{ a3_30: over(cam, ROLL + 110, 850, -190, -240) }} />;
 
 export const ACT3: SceneDef[] = [
   { id: "day2", Comp: Day2, items: [[2]] },
@@ -384,7 +397,7 @@ export const ACT3: SceneDef[] = [
     sfx: (at) => [[at("a3_03") - 6, "pop-up", 0.3], [at("a3_03") + 14, "pop-up", 0.3], [at("a3_03") + 34, "pop-up", 0.3], [at("a3_09") + 146, "pop-up", 0.3], [at("a3_09") + 226, "pop-down", 0.3]],
   },
   {
-    id: "s08", Comp: Scene8, items: [[0.4], "a3_13_narrator", [8.4], "a3_14_narrator", hold(2.4), "a3_15_moon", [1.2]],
+    id: "s08", Comp: Scene8, items: [[0.4], "a3_13_narrator", [9.6], "a3_14_narrator", hold(2.4), "a3_15_moon", [1.2]],
     beats: (at) => ({ dawn: at("a3_14") - 8 }), cuts: (_a, _e, beat) => [beat("dawn")],
     sfx: (_at, end) => { const j = end("a3_13"); return [[j + 63, "pop-down", 0.5], [j + 104, "pencil", 0.4], [j + 164, "pop-down", 0.4], [j + 246, "boing", 0.3]]; },
   },
@@ -395,9 +408,9 @@ export const ACT3: SceneDef[] = [
     sfx: (at, _e, beat) => [[beat("splash"), "splash", 0.6], [at("a3_20") + 118, "splash", 0.3], [at("a3_21") + 2, "pop-up", 0.3], [at("a3_21") + 35, "pop-up", 0.3], [at("a3_21") + 67, "pop-up", 0.3], [beat("put"), "pop-up", 0.35]],
   },
   {
-    id: "s10", Comp: Scene10, items: [[1.4], "a3_26_drip", [2.8], "a3_27_drip", [1.2], "a3_28_nipper", [0.5], "a3_29_ember", [4.4], "a3_30_nipper", [1.6], "a3_31_narrator", [7], hold(2), "a3_32_nipper", [1.6]],
-    beats: (at, end) => ({ near: end("a3_26") + 12, one: at("a3_27") - 30, row: at("a3_30") + 24, grab: end("a3_31") - 18, high: at("a3_32") - 60 }),
+    id: "s10", Comp: Scene10, items: [[1.4], "a3_26_drip", [2.8], "a3_27_drip", [1.2], "a3_28_nipper", [0.5], "a3_29_ember", [4.4], "a3_30_nipper", [1.6], "a3_31_narrator", [7], hold(2.4), "a3_32_nipper", [2.4]],
+    beats: (at, end) => ({ near: end("a3_26") + 12, one: at("a3_27") - 30, row: at("a3_30") + 24, grab: end("a3_31") - 18, high: at("a3_32") - 72 }),
     cuts: (_a, _e, beat) => [beat("near"), beat("row")],
-    sfx: (at, _e, beat) => [[at("a3_26") + 60, "pop-down", 0.35], [at("a3_30") - 6, "pop-up", 0.4], [beat("grab"), "pop-up", 0.25], [beat("high") - 20, "boing", 0.25]],
+    sfx: (at, _e, beat) => [[at("a3_26") + 60, "pop-down", 0.35], [at("a3_30") - 6, "pop-up", 0.4], [beat("grab"), "pop-up", 0.25], [beat("high") - 13, "boing", 0.25]],
   },
 ];
