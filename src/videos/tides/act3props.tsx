@@ -1,9 +1,9 @@
 import React from "react";
-import { KidArt, type Light, type Mood } from "../../lib/cute/cast";
+import { type Mood } from "../../lib/cute/cast";
 import { HORIZON, SKY_DEPTH } from "../../lib/cute/lawn";
 import { blink, lightOf, pop, rnd, type Cam, type Sky } from "../../lib/cute/stage";
 import { NipperArt, SandBall, TINTS } from "./cast";
-import { dripAt, Flag, Shadow, Spade, TideDrip, World, WORLD_R } from "./sets";
+import { dripAt, Flag, sandTop, Shadow, Spade, TideDrip, World, WORLD_R } from "./sets";
 
 // What scenes 7 to 10 need and nobody else has.
 
@@ -34,10 +34,12 @@ export const Pull: React.FC<{ f: number; x0: number; y0: number; x1: number; y1:
 export type NipProps = {
   id?: string; f: number; sky: Sky; x: number; fy?: number; s?: number; mood?: Mood; /** One eye shut, the other open. */ wink?: boolean;
   ball?: boolean; black?: boolean; /** The hundredth, balanced on his eyes while he needs his claws. */ onHead?: boolean;
+  /** The ball on its way from his claws (0) to the top of his head (1). */ toss?: number; /** The black ball held out in his left claw, so that his face is free. */ side?: boolean;
+  /** A big open smile, 0..1; and happy shut eyes. */ grin?: number; joy?: boolean;
   walk?: number; arms?: number; snap?: number; cross?: number; droop?: number; lift?: number; rot?: number; sq?: number; shadow?: number; children?: React.ReactNode;
 };
 /** Nipper on his feet at (x, fy); `sq` squashes him to the ground, `lift` takes him off it. */
-export const Nip: React.FC<NipProps> = ({ id = "n", f, sky, x, fy = FEET, s = 0.62, mood = {}, wink, ball, black, onHead, walk = 0, arms, snap, cross, droop = 0, lift = 0, rot = 0, sq = 0, shadow = 1, children }) => {
+export const Nip: React.FC<NipProps> = ({ id = "n", f, sky, x, fy = FEET, s = 0.62, mood = {}, wink, ball, black, onHead, toss, side, grin = 0, joy, walk = 0, arms, snap, cross, droop = 0, lift = 0, rot = 0, sq = 0, shadow = 1, children }) => {
   const L = lightOf(sky), br = Math.sin(f / 13) * 0.012;
   return (
     <g>
@@ -46,6 +48,10 @@ export const Nip: React.FC<NipProps> = ({ id = "n", f, sky, x, fy = FEET, s = 0.
         <NipperArt id={id} light={L} look="nipper" ball={ball} black={black} walk={walk} t={f / 30} arms={arms} snap={snap} cross={cross} droop={droop} mood={{ smile: 0.7, ...mood, shut: mood.shut ?? (!wink && blink(f, 5) && !mood.open) }} />
         {wink ? <g transform={`translate(${42 + droop * 10} ${-86 + droop * 14})`}><circle r={30.4} fill={TINTS.coral.claw} /><path d="M -21 0 Q 0 22 21 0" fill="none" stroke={INK} strokeWidth={8} strokeLinecap="round" /></g> : null}
         {onHead ? <g transform={`translate(${Math.sin(f / 11) * 3} ${-130 + droop * 14}) rotate(${Math.sin(f / 11) * 7}) scale(.86)`}><SandBall id={`${id}hb`} light={L} /></g> : null}
+        {toss !== undefined ? <g transform={`translate(${Math.sin(toss * Math.PI) * 92} ${62 - 192 * toss}) scale(${1.15 - 0.29 * toss})`}><SandBall id={`${id}tb`} light={L} /></g> : null}
+        {side ? <g transform={`translate(-186 ${-48 + Math.sin(f / 12) * 3}) scale(1.05)`}><SandBall id={`${id}sb`} light={L} black /></g> : null}
+        {joy ? [-1, 1].map((e) => <g key={e} transform={`translate(${e * (42 + droop * 10)} ${-86 + droop * 14})`}><circle r={30.4} fill={TINTS.coral.claw} /><path d="M -20 9 Q 0 -22 20 9" fill="none" stroke={INK} strokeWidth={8.5} strokeLinecap="round" /></g>) : null}
+        {grin > 0.01 ? <g transform={`translate(${(mood.look?.[0] ?? 0) * 8} 0)`}><path d={`M -34 -4 Q 0 8 34 -4 Q 32 ${14 + 30 * grin} 0 ${16 + 30 * grin} Q -32 ${14 + 30 * grin} -34 -4 Z`} fill="#7a2f45" stroke={INK} strokeWidth={4.5} strokeLinejoin="round" /><ellipse cy={11 + 22 * grin} rx={17} ry={3 + 6 * grin} fill="#ff8f96" /></g> : null}
         {children}
       </g>
     </g>
@@ -63,20 +69,7 @@ export const Spade3: React.FC<{ id?: string; f: number; x: number; y?: number; w
   </g>
 );
 
-// --- other people --------------------------------------------------------------
-/** The grown-up, up to the knee-length shorts; the frame ends inside the shorts. Feet at (0, 0), seen from behind, walking away. */
-export const Legs: React.FC<{ t: number; walk?: number }> = ({ t, walk = 1 }) => (
-  <g>{[-1, 1].map((s) => { const up = Math.max(0, Math.sin(t * 5 + (s > 0 ? Math.PI : 0))) * 26 * walk; return (
-    <g key={s} transform={`translate(${s * 66} ${-up})`}>
-      <ellipse cy={-4} rx={40} ry={19} fill="#d9906b" /><path d="M -25 -14 C -44 -100 -48 -170 -32 -260 L 32 -260 C 48 -170 44 -100 25 -14 Q 0 0 -25 -14 Z" fill="#eda983" />
-      <path d="M -22 -60 C -34 -120 -34 -170 -24 -232" stroke="#ffd0ae" strokeWidth={9} strokeLinecap="round" fill="none" opacity={0.6} /><path d="M 24 -40 C 38 -110 40 -170 30 -240" stroke="#c97b5c" strokeWidth={9} strokeLinecap="round" fill="none" opacity={0.5} />
-    </g>); })}
-    {[-1, 1].map((s) => <g key={s} transform={`translate(${s * 66} ${Math.sin(t * 5 + (s > 0 ? Math.PI : 0)) * -7 * walk})`}><path d="M -62 -222 Q 0 -206 62 -222 L 68 -1300 H -68 Z" fill="#4d6fae" /><path d="M -62 -234 Q 0 -218 62 -234" stroke="#7f9fd6" strokeWidth={10} fill="none" /><path d="M 34 -240 L 40 -1300" stroke="#3b558c" strokeWidth={16} opacity={0.5} /></g>)}
-  </g>
-);
-export const Kid3: React.FC<{ id?: string; light: Light; t: number; walk?: number; up?: number }> = ({ id = "k", light, t, walk = 1, up = 0 }) => (
-  <g transform={`translate(0 ${-Math.abs(Math.sin(t * 7)) * 14 * walk}) rotate(${Math.sin(t * 7) * 4 * walk}) translate(0 -172)`}><KidArt id={id} light={light} up={up} wave={t * 6} /></g>
-);
+// --- on the sand and over it -----------------------------------------------------
 /** Footprints in wet sand: one pair per step, on the way they came. */
 export const Prints: React.FC<{ x0: number; x: number; y: number; gap: number; s: number; slope?: number }> = ({ x0, x, y, gap, s, slope = 0 }) => <g fill="#8a5f52" opacity={0.42}>{Array.from({ length: Math.max(0, Math.floor((x - x0) / gap)) }, (_, i) => <ellipse key={i} cx={x0 + i * gap} cy={y + (i % 2 ? 9 : -9) * s + slope * i * gap} rx={19 * s} ry={8 * s} />)}</g>;
 
@@ -151,3 +144,14 @@ export const Breaker: React.FC<{ k: number; x: number; y: number; s?: number; fi
 export const FarLine: React.FC<{ n: number; xOf: (n: number) => number; y: number; k: number; black?: boolean }> = ({ n, xOf, y, k, black }) => (k <= 0.01 ? null : <g opacity={k}>{Array.from({ length: n }, (_, i) => <circle key={i} cx={xOf(i + 1)} cy={y} r={22} fill="#ffedc0" stroke="#9c7550" strokeWidth={5} />)}{black ? <circle cx={xOf(n + 1) + 8} cy={y} r={32} fill="#241d33" stroke="#fff6d8" strokeWidth={6} /> : null}</g>);
 /** Somebody is at home on the island: a glow, and a spark or two. At the island's place on the screen. */
 export const Hearth: React.FC<{ f: number; cam: Cam; k: number }> = ({ f, cam, k }) => { if (k <= 0.01) return null; const x = 1085 + (cam.x - (960 + (cam.x - 960) * 0.1)); return <g opacity={k} transform={`translate(${x} ${HORIZON - 38})`}><circle r={70} fill="url(#Lglow)" />{[0, 1, 2, 3].map((i) => { const t = (f / 40 + i / 4) % 1; return <circle key={i} cx={(i - 1.5) * 16 + Math.sin(t * 6 + i) * 6} cy={-10 - t * 70} r={7 * (1 - t * 0.6)} fill="#ffb24a" opacity={1 - t} />; })}</g>; };
+
+/**
+ * When the sea has gone a long way out, its line at the back goes with it: up to just under the horizon, thin and soft. The set
+ * keeps that line where it always is, two steps behind whoever stands there, so this covers it with wet sand. Goes in `behind`,
+ * first. Near `edge` it hands over to the set's own line, so it may be there while the sea moves.
+ */
+export const FarShore: React.FC<{ id?: string; f: number; cam: Cam; edge: number }> = ({ id = "S", f, cam, edge }) => {
+  const half = 960 / cam.z + 80, x0 = Math.floor((cam.x - half) / 40) * 40, x1 = Math.min(cam.x + half, edge - 500); if (x1 <= x0) return null;
+  let top = "", back = ""; for (let x = x0; x <= x1 + 40; x += 40) { const b = 1 - part(x, edge - 1500, edge - 500), y = sandTop(x, edge); top += `${top ? "L" : "M"} ${x} ${(y - 47 * b + Math.sin(x / 90 + f / 40) * 1.5).toFixed(1)} `; back = `L ${x} ${(y + 24 * b).toFixed(1)} ${back}`; }
+  return <g><path d={`${top} ${back} Z`} fill={`url(#${id}wet)`} /><path d={top} stroke="#fffaf0" strokeWidth={4} strokeLinecap="round" fill="none" opacity={0.6} /></g>;
+};
