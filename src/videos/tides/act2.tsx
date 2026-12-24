@@ -4,14 +4,15 @@ import { DripArt, type Mood } from "../../lib/cute/cast";
 import { Grain } from "../../lib/cute/lawn";
 import { blink, Bubble, FONT, lightOf, mixSky, pop, ramp, SKIES, toScreen, track, type Cam, type Sky } from "../../lib/cute/stage";
 import { clamp01, soft, Cast, Crab, DOWN, Halo, HatRock, lerp, Mound, Pull, pulledPath, SeaHalf, Seaweed, SeaLetter, seaAt, SHIFT, ShellHat, skyAt, Through, Twinkle, WalkKid, WalkLegs, WalkWagon, type Pt } from "./act2props";
+import { Hole } from "./act1props";
 import { hold, Says, useS, type S, type SceneDef } from "./engine";
 import { MOUTHS } from "./mouths";
 import { ballX, bump, darkOf, during, eyes, Flag, LINE, live, MoonArt, near, ringPath, RoundWindow, Shore, Space, STRETCH, SunnyArt, Svg, TideDrip, wobble, World, WORLD_R } from "./sets";
 import { SandBall } from "./cast";
 
 /** Rock and Nipper after the sea has been: everybody stands where they stand when the camera goes down. */
-const HOME: Cam = { x: 310, y: 880, z: 1.6 };
-const HOME_EDGE = 300, HOME_X = 195;
+const HOME: Cam = { x: 425, y: 895, z: 1.6 };
+const HOME_EDGE = 376, HOME_X = 436;
 const MOON_BELOW = { x: 1330, y: 760, s: 2.3 }, WINDOW_TOP = { x: 410, y: 380, r: 316 };
 /** What the round window shows of him after the camera has gone through the world: the same sand, the same water. */
 const HomeWindow: React.FC<{ s: S; x: number; y: number; r: number; k: number; look: Pt; cross: number; mood?: Mood; sq?: number }> = ({ s, x, y, r, k, look, cross, mood, sq = 0 }) => {
@@ -19,7 +20,7 @@ const HomeWindow: React.FC<{ s: S; x: number; y: number; r: number; k: number; l
   const { f } = s, L = lightOf(SKY5);
   return (
     <RoundWindow id="hw5" x={x} y={y} r={r} k={k} zoom={0.72} cx={960} cy={540}>
-      <Shore id="HW" f={f} cam={{ x: HOME_X + 50, y: 892, z: 1.6 }} house={false} sky={SKY5} edge={HOME_EDGE}>
+      <Shore id="HW" f={f} behind={<Hole />} cam={{ x: HOME_X + 20, y: 892, z: 1.6 }} house={false} sky={SKY5} edge={HOME_EDGE}>
         <Cast x={HOME_X} y={LINE + 66} w={78} tall={90} sun={-0.45} />
         <Crab id="nw" light={L} x={HOME_X} s={0.92} t={f / 30} sq={sq} cross={cross} mood={{ ...live(s, "nipper", 5, { look, smile: 0.3, frown: cross > 0.5 }), ...mood }} />
       </Shore>
@@ -30,36 +31,43 @@ const HomeWindow: React.FC<{ s: S; x: number; y: number; r: number; k: number; l
 // 5. It is all mine.
 const SKY5: Sky = { ...SKIES.day, lx: 0.45, ly: -0.9 };
 const LIE_X = 620, WONKY = 12;
+/** Where he starts the line, beside his hole, and how far to his left his free claw is. */
+const START_X = 366, REACH = 118;
 const Scene5: React.FC = () => {
   const s = useS(); const { f } = s;
-  const wait = s.at("a2_03"), night = s.at("a2_04"), gone = s.end("a2_04"), mine = s.at("a2_05"), M = s.beat("busy"), hi = s.at("a2_06"), slide = s.end("a2_06") - 4, who = s.at("a2_07"), did = s.at("a2_08"), dive = s.beat("dive"), there = s.beat("there"), wrong = s.at("a2_09"), lie = M + 172;
+  const wait = s.at("a2_03"), night = s.at("a2_04"), gone = s.end("a2_04"), mine = s.at("a2_05"), M = s.beat("busy"), hi = s.at("a2_06"), slide = s.end("a2_06") - 4, who = s.at("a2_07"), did = s.at("a2_08"), dive = s.beat("dive"), there = s.beat("there"), wrong = s.at("a2_09"), lie = M + 172, SET = [M + 44, M + 58];
     const sun = f < M ? ramp(f, 0, M, 1, 0.9) : f < lie ? lerp(0.9, 0.55, clamp01((f - M) / (lie - M))) : lerp(0.55, -0.55, clamp01((f - lie) / (hi - lie)));
   const sky: Sky = { ...mixSky(SKIES.dawn, SKIES.day, ramp(f, 0, mine)), lx: -sun, ly: -0.45 - 0.5 * (1 - Math.abs(sun)) }, L = lightOf(sky);
   const roar = Math.max(during(f, s.at("a2_01"), s.end("a2_01"), 5), 0.7 * during(f, s.at("a2_02"), s.end("a2_02"), 5));
 
   // --- the camera
-  const cam = track<Cam>(f, [[0, { x: 610, y: 660, z: 1.06 }], [wait - 10, { x: 620, y: 665, z: 1.1 }], [night + 10, { x: 610, y: 700, z: 1.28 }], [mine - 8, { x: 560, y: 700, z: 1.28 }], [mine + 10, { x: 420, y: 790, z: 1.62 }], [M - 6, { x: 430, y: 790, z: 1.66 }], [M + 26, { x: 700, y: 780, z: 1.4 }], [M + 62, { x: 850, y: 820, z: 1.75 }], [M + 104, { x: 890, y: 820, z: 1.8 }], [M + 122, { x: 1060, y: 850, z: 2.3 }], [lie - 10, { x: 1062, y: 850, z: 2.36 }], [lie + 34, { x: 560, y: 660, z: 1.06 }], [slide, { x: 590, y: 670, z: 1.1 }], [slide + 60, { x: 330, y: 780, z: 1.42 }], [who + 20, { x: 320, y: 790, z: 1.5 }], [did - 40, HOME], [dive, HOME]]);
+  const cam = track<Cam>(f, [[0, { x: 610, y: 660, z: 1.06 }], [wait - 10, { x: 620, y: 665, z: 1.1 }], [night + 10, { x: 610, y: 700, z: 1.28 }], [mine - 8, { x: 560, y: 700, z: 1.28 }], [mine + 10, { x: 420, y: 790, z: 1.62 }], [M - 6, { x: 430, y: 790, z: 1.66 }], [M + 26, { x: 760, y: 790, z: 1.5 }], [M + 62, { x: 850, y: 820, z: 1.75 }], [M + 104, { x: 890, y: 820, z: 1.8 }], [M + 122, { x: 1060, y: 850, z: 2.3 }], [lie - 10, { x: 1062, y: 850, z: 2.36 }], [lie + 34, { x: 560, y: 660, z: 1.06 }], [slide, { x: 590, y: 670, z: 1.1 }], [slide + 60, { x: 430, y: 780, z: 1.42 }], [who + 20, { x: 427, y: 790, z: 1.5 }], [did - 40, HOME], [dive, HOME]]);
   const D = ramp(f, dive, there) * DOWN.moon, below = f > dive;
   // up out of the picture when we are close: nobody's hat or mountain in front of his face
   const sunX = 960 - sun * 640, sunY = 190 + sun * sun * 110 + (1 - ramp(f, -6, 26)) * 560 - 420 * soft(cam.z, 1.3, 1.55);
 
   // --- the sea: out, and back while nobody looks
-  const edge = f < slide ? track(f, [[M, { e: 5200 }], [lie, { e: 2300 }], [lie + 40, { e: 1560 }], [hi, { e: 800 }], [slide, { e: 742 }]]).e : track(f, [[slide, { e: 742 }], [slide + 50, { e: 128 }], [slide + 78, { e: HOME_EDGE }]]).e;
-  const drip = ramp(f, hi - 22, hi - 2) - 0.5 * ramp(f, who - 6, who + 26), dripPush = 110 * ramp(f, slide, slide + 30);
+  const edge = f < slide ? track(f, [[M, { e: 5200 }], [lie, { e: 2300 }], [lie + 40, { e: 1560 }], [hi, { e: 800 }], [slide, { e: 742 }]]).e : track(f, [[slide, { e: 742 }], [slide + 50, { e: 350 }], [slide + 78, { e: HOME_EDGE }]]).e;
+  const drip = ramp(f, hi - 22, hi - 2), dripPush = 110 * ramp(f, slide, slide + 30) + 45 * ramp(f, slide + 40, who);
+  // it was not her: she looks at the sky, and when he looks at her she shakes her head
+  const no = during(f, did - 32, did - 4, 5), dripLook: Pt = f < slide + 60 ? [-0.8, 0.5] : f < did - 8 ? (no > 0.05 ? [Math.sin((f - did) / 2.6) * 1.5 * no, 0] : eyes(f, [[slide, -0.8, 0.4], [who + 56, -0.8, 0], [who + 84, 0.8, -1]])) : eyes(f, [[did - 9, 0, 0], [did - 6, -0.7, 1]]);
 
   // --- Nipper
-  const lay = ramp(f, M, M + 48), bumpAt = M + 91, over = ramp(f, lie, lie + 24), down = ramp(f, lie + 24, lie + 34), floatK = clamp01((f - slide) / 50);
-  const nx = f < M ? 330 : f < M + 50 ? lerp(330, 1096, lay) : f < lie ? 1096 - 92 * pop(f, bumpAt - 5, 8) * (1 - ramp(f, bumpAt + 8, bumpAt + 18)) : f < slide + 6 ? lerp(1096, LIE_X, over) : Math.min(LIE_X, Math.max(HOME_X, edge + 72));
+  const bumpAt = M + 99, over = ramp(f, lie, lie + 24), down = ramp(f, lie + 24, lie + 34), floatK = clamp01((f - slide) / 50);
+  const nx = f < M ? START_X : f < M + 74 ? track(f, [[M, { x: START_X }], [M + 34, { x: ballX(11) + REACH }], [M + 46, { x: ballX(11) + REACH }], [M + 51, { x: ballX(12) + REACH }], [M + 60, { x: ballX(12) + REACH }], [M + 68, { x: 1096 }]]).x : f < lie ? 1096 - 92 * pop(f, bumpAt - 5, 8) * (1 - ramp(f, bumpAt + 8, bumpAt + 18)) : f < slide + 6 ? lerp(1096, LIE_X, over) : Math.min(LIE_X, Math.max(HOME_X, edge + 72));
   const up = ramp(f, who + 2, who + 12), flat = down * (1 - up), carried = floatK > 0 && floatK < 1 ? 1 : 0;
   const ny = LINE + 64 + (f >= lie ? 34 * over * (1 - ramp(f, slide, slide + 50)) : 0) + flat * 22;
-  const walking = (f > M && f < M + 50) || (f > lie && f < lie + 24) ? 1 : 0;
-  const balls = f < M ? 0 : f < M + 52 ? Math.min(11, Math.max(0, (nx - 60 - 400) / 46 + 0.6)) : f < bumpAt ? 11 : 12;
+  const walking = (f > M && f < M + 34) || (f > M + 46 && f < M + 51) || (f > M + 60 && f < M + 68) || (f > lie && f < lie + 24) ? 1 : 0;
+  const balls = f < M ? 0 : f < SET[0] ? Math.min(10, Math.max(0, (nx - REACH - 400) / 46 + 1)) : f < bumpAt ? 11 : 12;
+  // one claw keeps the hundredth, the other one lays the line: up with it, over, and down
+  const laying = f > M + 2 && f < M + 62, reach = 0.12 + 0.5 * (bump(f, M + 34, SET[0] - M - 33) + bump(f, M + 48, SET[1] - M - 47));
+  const inClaw = (i: 0 | 1) => { const from = i ? M + 48 : M + 34, k = ramp(f, SET[i] - 5, SET[i]), to = i ? LINE + 34 : LINE - 14; return { x: lerp(nx - REACH, ballX(11 + i), k), y: lerp(ny - 98 - reach * 64, to, k), s: 0.66 * pop(f, from, 6) }; };
   const joy = during(f, mine + 2, M - 4, 7), startle = bump(f, s.at("a2_01") + 2, 16) + 0.8 * bump(f, hi + 5, 12);
   const breath = during(f, M + 118, M + 130, 3), rub = during(f, M + 132, M + 156, 4), proud = during(f, M + 156, lie - 2, 5);
   const checkL = gone + 24, checkR = gone + 44;
   const look: Pt = f < wait ? eyes(f, [[0, 0, 0.6], [8, -1, -0.7], [wait - 16, 0, 0]])
     : f < M ? eyes(f, [[wait, 1, -0.5], [night + 4, 1, -0.4], [gone + 10, 1, 0], [checkL, -1, -0.1], [checkR, 1, -0.1], [mine - 8, 0, 0], [M - 14, 0.8, 0.5]])
-    : f < hi ? eyes(f, [[M, 0.6, 0.8], [M + 50, -0.9, 0.5], [bumpAt - 14, -1, 0.7], [bumpAt + 10, -0.8, 0.5], [M + 112, 0, 1], [M + 157, 0, -0.1], [lie, -0.7, 0.3], [lie + 24, 0, 0]])
+    : f < hi ? eyes(f, [[M, 0.6, 0.8], [M + 33, -1, 0.5], [M + 46, 0.3, 0.2], [M + 50, -1, 0.4], [M + 55, 0, 0], [M + 66, -0.9, 0.5], [bumpAt - 14, -1, 0.7], [bumpAt + 10, -0.8, 0.5], [M + 112, 0, 1], [M + 157, 0, -0.1], [lie, -0.7, 0.3], [lie + 24, 0, 0]])
     : eyes(f, [[hi, 0.8, -0.6], [slide + 4, 0.8, -0.5], [slide + 30, 0.4, 0.4], [slide + 66, 0, 0], [who + 38, 0.9, -0.8], [who + 54, -0.7, -0.9], [who + 70, 0, -1], [who + 86, 0, 0], [who + 100, -1, -0.1], [did - 24, 0.8, -0.2], [did - 10, 0, 1]]);
   const dozing = f > lie + 30 && f < hi + 4, dead = f > slide + 60 && f < who;
   const mood = live(s, "nipper", 5, { look, smile: f < wait ? 0.2 : f < mine ? 0 : dead ? -0.15 : f > hi ? 0 : 1.1, shut: dozing || (rub > 0.5 && f > M + 140) ? true : dead ? (f > slide + 84 && f < slide + 89) : undefined });
@@ -73,8 +81,8 @@ const Scene5: React.FC = () => {
   const sinks = 120 * ramp(f, wait, night) + 700 * ramp(f, gone - 2, gone + 28), moonY = 300 + sinks;
   const moonMood = live(s, "moon", 1, { look: f < wait ? [-1, -0.1] : [-0.7, 0.5], smile: f < wait ? -0.1 : 0.5, shut: roar > 0.6 ? true : undefined });
 
-  const weed = ramp(f, M + 52, M + 60) * (1 - ramp(f, M + 104, M + 114)), taut = pop(f, M + 58, 14) * (1 - ramp(f, M + 102, M + 112));
-  const oneX = ballX(WONKY), oneY = LINE - 14 + 48 * (1 - pop(f, bumpAt, 9)) - bump(f, bumpAt, 9) * 24;
+  const weed = ramp(f, M + 64, M + 72) * (1 - ramp(f, M + 110, M + 118)), taut = pop(f, M + 70, 14) * (1 - ramp(f, M + 108, M + 116));
+  const oneX = f < SET[1] ? inClaw(1).x : ballX(WONKY), oneY = f < SET[1] ? inClaw(1).y : LINE - 14 + 48 * (1 - pop(f, bumpAt, 9)) - bump(f, bumpAt, 9) * 24;
   const nb = (dx: number, dy: number, extra = {}) => near(cam, nx, ny - 70, dx, dy, 1, extra);
   return (
     <Svg>
@@ -85,26 +93,30 @@ const Scene5: React.FC = () => {
             {f < mine ? <g transform={`translate(1560 ${moonY}) scale(1.3)`}><MoonArt id="mo" phase={0.09} {...darkOf(sky)} pale={0.94} mood={moonMood} /></g> : null}
           </>}
           behind={<>
-            <HatRock light={L} mood={rockMood} sun={sun} />
+            <Hole /><HatRock light={L} mood={rockMood} sun={sun} />
             {Array.from({ length: Math.floor(balls) }, (_, i) => (ballX(i + 1) < edge - 10 ? <Cast key={i} x={ballX(i + 1)} y={LINE + 4} w={15} tall={52} sun={sun} k={0.8} /> : null))}
-            {drip > 0.01 ? <TideDrip f={f} edge={edge + dripPush} sky={sky} up={drip} wave={f < slide + 10 ? f / 3.4 : 0} mood={live(s, "drip", 3, { look: f < slide + 60 ? [-0.8, 0.5] : f < did - 10 ? eyes(f, [[slide, -0.8, 0.4], [who + 60, -0.8, 0.1], [who + 92, 0.9, -0.8]]) : [-0.6, 1], smile: 1 })} /> : null}
+            {drip > 0.01 ? <TideDrip f={f} edge={edge + dripPush} sky={sky} up={drip} wave={f < slide + 10 ? f / 3.4 : 0} mood={live(s, "drip", 3, { look: dripLook, smile: f > who + 84 ? 0.35 : 1, brow: f > who + 80 && f < did - 6 ? 0.6 : undefined })} /> : null}
           </>}>
-          {f > M + 48 && f < bumpAt + 12 ? <g transform={`translate(${oneX} ${oneY}) scale(${0.66 * pop(f, M + 48, 8)})`}><SandBall id="wonky" light={L} /></g> : null}
+          
           {weed > 0.01 ? <g opacity={Math.min(1, weed * 3)}><Seaweed x0={392 + (1 - weed) * 500} x1={lerp(980, 934, taut)} y={LINE + 14 + (1 - weed) * 60} taut={taut} f={f} /></g> : null}
           <Cast x={nx} y={ny + 2 - flat * 6} w={f >= lie ? 96 : 78} tall={96} sun={sun} k={1 - joy * 0.4 * Math.abs(Math.sin((f - mine) / 5))} />
           {/* a pillow of sand */}
           {flat > 0.05 && f < slide + 20 ? <path d={`M ${LIE_X - 126} ${LINE + 104} Q ${LIE_X - 90} ${LINE + 104 - 74 * down} ${LIE_X - 30} ${LINE + 104 - 34 * down} Q ${LIE_X + 10} ${LINE + 92} ${LIE_X + 30} ${LINE + 104} Z`} fill="#eccb98" /> : null}
           {carried ? <path d={`M ${nx - 130} ${ny + 6 + Math.sin(f / 3) * 4} q 60 -26 130 -6 q 70 20 150 -4 q 30 34 -30 40 q -140 20 -240 0 Z`} fill={mixSky(sky, sky, 0).seaA} opacity={0.9} /> : null}
-          <Crab id="n" light={L} x={nx} y={ny} s={0.7} t={f / 30} walk={walking || tapFoot} ball={joy > 0.1 ? "up" : "hug"} arms={joy * (0.8 + 0.2 * Math.sin(f / 3))}
+          <Crab id="n" light={L} x={nx} y={ny} s={0.7} t={f / 30} walk={walking || tapFoot} ball={joy > 0.1 || laying ? "up" : "hug"} arms={laying ? reach : joy * (0.8 + 0.2 * Math.sin(f / 3))}
             lift={joy * Math.abs(Math.sin((f - mine) / 5)) * 46 + startle * 26 + bump(f, who + 23, 12) * 30} rot={-24 * flat + (carried ? Math.sin(f / 5) * 4 : 0) - 10 * bump(f, bumpAt - 5, 12) + (f > checkL && f < mine - 8 ? (f < checkR ? -7 : 7) : 0)}
-            sq={0.1 * startle - 0.12 * during(f, M + 58, bumpAt - 8, 6) + 0.06 * proud} droop={0.8 * during(f, M + 60, bumpAt - 6, 6) + 0.5 * down * (f < hi ? 1 : 0)} cross={during(f, wait + 4, night - 6, 8) * 0.8 + ramp(f, who + 44, who + 50) * (1 - ramp(f, did + 2, did + 10))}
+            sq={0.1 * startle - 0.12 * during(f, M + 72, bumpAt - 8, 6) - 0.07 * (bump(f, SET[0] - 4, 9) + bump(f, SET[1] - 4, 9)) + 0.06 * proud} droop={0.8 * during(f, M + 73, bumpAt - 6, 6) + 0.5 * down * (f < hi ? 1 : 0)} cross={during(f, wait + 4, night - 6, 8) * 0.8 + ramp(f, who + 44, who + 50) * (1 - ramp(f, did + 2, did + 10))}
             mood={mood}>
             {rub > 0.05 ? <g transform={`translate(${Math.sin(f / 1.7) * 26} ${58 + Math.cos(f / 1.7) * 7})`} opacity={Math.min(1, rub * 2)}><path d="M -40 -6 Q -20 -24 6 -14 Q 34 -20 42 2 Q 30 22 0 16 Q -34 20 -40 -6 Z" fill="#3f9466" /><path d="M -26 -2 Q 0 -12 28 0" stroke="#7fd09a" strokeWidth={5} strokeLinecap="round" fill="none" /></g> : null}
-            {hatK > 0.01 && hatFly < 1 ? <g transform={`translate(${hatFly * 420} ${-122 - (1 - hatK) * 90 - Math.sin(hatFly * Math.PI * 0.8) * 170 + hatFly * 230}) rotate(${-6 + hatFly * 400}) scale(${1.02 * Math.min(1, hatK * 1.4)})`} opacity={1 - soft(hatFly, 0.85, 1)}><ShellHat /></g> : null}
+            {hatK > 0.01 && hatFly < 1 ? <g transform={`translate(${hatFly * -294} ${-122 - (1 - hatK) * 90 - Math.sin(hatFly * Math.PI) * 130 + hatFly * 128}) rotate(${-6 - hatFly * 354}) scale(${1.02 * Math.min(1, hatK * 1.4) * (1 - 0.45 * soft(hatFly, 0.6, 1))})`} opacity={1 - soft(hatFly, 0.9, 1)}><ShellHat /></g> : null}
           </Crab>
+          {f > M + 34 && f < SET[0] ? <g transform={`translate(${inClaw(0).x} ${inClaw(0).y}) scale(${inClaw(0).s})`}><SandBall id="eleven" light={L} /></g> : null}
+          {f > M + 48 && f < bumpAt + 12 ? <g transform={`translate(${oneX} ${oneY}) scale(${f < SET[1] ? inClaw(1).s : 0.66})`}><SandBall id="wonky" light={L} /></g> : null}
           {breath > 0.05 ? <g fill="#fff" opacity={breath * 0.75}><ellipse cx={nx} cy={ny - 22} rx={16 + breath * 14} ry={9} /><ellipse cx={nx + 22} cy={ny - 14} rx={12} ry={7} /></g> : null}
           <Twinkle x={nx + 15} y={ny - 36} k={bump(f, M + 153, 18)} s={0.85} /><Twinkle x={nx - 16} y={ny - 14} k={bump(f, M + 160, 14)} s={0.5} />
         </Shore> : null}
+        {/* where her voice comes up through the sand */}
+        {f > did - 6 ? <g transform={`translate(957 954) scale(${pop(f, did - 6, 10)})`}><ellipse rx={46} ry={13} fill="#e6b98c" /><ellipse cy={1} rx={27} ry={7} fill="#8f5f4e" />{[-1, 1].map((d) => <circle key={d} cx={d * (40 + 26 * ramp(f, did - 6, did + 6))} cy={-4 - 30 * bump(f, did - 6, 14)} r={6} fill="#f3d9a4" />)}</g> : null}
         {below ? <Through f={f} /> : null}
       </g>
       {/* and there she is */}
@@ -115,7 +127,7 @@ const Scene5: React.FC = () => {
       <HomeWindow s={s} {...WINDOW_TOP} k={pop(f, there - 2, 18)} look={eyes(f, [[0, 0.3, 1], [wrong + 30, 0.6, 1], [wrong + 78, 0, 0.2], [wrong + 104, 0.4, 1]])} cross={ramp(f, wrong + 32, wrong + 40)} sq={0.05 * Math.sin(f / 3) * during(f, wrong + 34, wrong + 114, 6)} />
       <Grain />
       <g transform={`translate(0 ${-D * (f < there - 10 ? 1 : 0)})`}>
-        <Says by={{ sunny: near(cam, sunX, sunY + 40, 450, -110, 0.35), moon: near(cam, 1560, 450, -500, -150, 0.35), nipper: nb(400, -390, { max: 13 }), drip: near(cam, edge + dripPush + 190, LINE - 70, 150, -330), a2_07: nb(430, -330, { max: 18 }), a2_08: { x: 960, y: 930, tx: 900, ty: 1500 }, a2_09: { x: 1190, y: 250, tx: WINDOW_TOP.x + 20, ty: WINDOW_TOP.y + 50, max: 26 } }} />
+        <Says by={{ sunny: near(cam, sunX, sunY + 40, 450, -110, 0.35), moon: near(cam, 1560, 450, -500, -150, 0.35), nipper: nb(400, -390, { max: 13 }), drip: near(cam, edge + dripPush + 190, LINE - 70, 150, -330), a2_07: nb(135, -420, { max: 18 }), a2_08: { x: 960, y: 820, tx: 930, ty: 1500 }, a2_09: { x: 1190, y: 250, tx: WINDOW_TOP.x + 20, ty: WINDOW_TOP.y + 50, max: 26 } }} />
       </g>
     </Svg>
   );
@@ -132,23 +144,29 @@ const QUARTER = 80;
 const COL = { sea: "#4fb4e6", foam: "#d9f6ff" };
 /** His four words are one recording: [first frame of the word in the clip, beat]. Each is played when the ring says so. */
 const CALLS: [number, string, string][] = [[3, "in1", "In."], [23, "out1", "Out."], [44, "in2", "In."], [64, "out2", "Out."]];
+/** He says it this many frames before the flag is right there, so that the word sits on the moment. */
+const LEAD = 14;
 /** The edge of the sea in the round window, at the thin part and at the top of a pile. */
 const LOW = 1020, HIGH = 500;
-const callMouth = (f: number, at: (b: string) => number) => { for (const [from, b] of CALLS) { const t = f - at(b); if (t >= 0 && t < 14) return clamp01(Number(MOUTHS.a2_19_nipper[from + t] ?? 0) / 9); } return 0; };
+const callMouth = (f: number, at: (b: string) => number) => { for (const [from, b] of CALLS) { const t = f - at(b) + LEAD; if (t >= 0 && t < 14) return clamp01(Number(MOUTHS.a2_19_nipper[from + t] ?? 0) / 9); } return 0; };
 
+/** The way over the window's sky, up at the left and down at the right, for whoever is highest when the flag is at `top` degrees. */
+const across = (turn: number, top: number) => { const q = (((turn - top) * Math.PI) / 180); return `translate(${950 - 350 * Math.sin(q)} ${620 - 265 * Math.cos(q)})`; };
 /** His beach, live: the sea stands where the ring over the flag says. Going out he lays a line, coming in she takes it. */
 const BeachLive: React.FC<{ s: S; f: number; turn: number; k: number; open: number; still?: boolean }> = ({ s, f, turn, k, open, still }) => {
   if (k <= 0.01) return null;
+  // he hears his own name
+  const named = still ? during(s.f, s.end("a2_17") - 22, s.at("a2_18") + 16, 5) : 0;
   const h = seaAt(turn, A), rising = seaAt(turn - 1, A) >= h, edge = lerp(LOW, HIGH, h), sky = skyAt(turn), L = lightOf(sky), x = edge - 165;
-  const midnight = soft(Math.cos((turn * Math.PI) / 180), 0.45, 0.8), noon = soft(-Math.cos((turn * Math.PI) / 180), 0.4, 0.8), moving = !still && h > 0.02 && h < 0.98;
+  const moving = !still && h > 0.02 && h < 0.98;
   return (
     <RoundWindow id="bl" {...WINDOW_LOW} k={k} zoom={0.62} cx={960} cy={540}>
       <Shore id="BL" f={f} cam={{ x: 640, y: 812, z: 1 }} sky={sky} edge={edge} wet={edge - (rising ? 60 : 330)} balls={still ? 0 : rising ? 9 : Math.max(0, Math.floor((x - 60 - 400) / 46) + 1)}
-        inSky={<><g transform={`translate(1010 ${400 + (1 - midnight) * 360}) scale(.95)`}><MoonArt id="wm" phase={0.07} {...darkOf(sky)} mood={{ look: [0, 0.8] }} /></g><g transform={`translate(1010 ${400 + (1 - noon) * 360}) scale(.52)`}><SunnyArt id="ws" t={f} mood={{ open: 0 }} /></g></>}>
+        inSky={<><g transform={`${across(turn, 0)} scale(.85)`}><MoonArt id="wm" phase={0.07} {...darkOf(sky)} mood={{ look: [0, 0.8] }} /></g><g transform={`${across(turn, 180)} scale(.52)`}><SunnyArt id="ws" t={f} mood={{ open: 0 }} /></g></>}>
         <TideDrip id="wd" f={f} edge={edge + 20} sky={sky} up={soft(h, 0.5, 0.9)} wave={h > 0.8 ? f / 4 : 0} mood={{ open: h > 0.8 ? 0.5 : 0, look: [-0.6, 0.2] }} s={0.95} />
         <Cast x={x} y={LINE + 66} w={90} tall={0} sun={0} />
-        <Crab id="nl" light={L} x={x} s={0.95} t={f / 30} walk={moving ? 1 : 0} lift={bump(f, s.beat("in1"), 10) * 24 + bump(f, s.beat("in2"), 10) * 24} rot={moving ? (rising ? -5 : 5) : 0}
-          mood={{ open, look: rising ? [0.9, -0.1] : [0.9, 0.5], smile: rising ? 0 : 1.1, shut: blink(f, 5) && open === 0 }} />
+        <Crab id="nl" light={L} x={x} s={0.95} t={f / 30} walk={moving ? 1 : 0} lift={bump(s.f, s.end("a2_17") - 20, 11) * 30 + (bump(s.f, s.beat("in1") - LEAD, 10) + bump(s.f, s.beat("in2") - LEAD, 10)) * 24} rot={moving ? (rising ? -5 : 5) : 0}
+          mood={{ open, look: named > 0.3 ? [0, 0] : rising ? [0.9, -0.1] : [0.9, 0.5], smile: rising ? 0 : 1.1, shut: blink(f, 5) && open === 0 }} />
       </Shore>
     </RoundWindow>
   );
@@ -245,18 +263,20 @@ const Scene6: React.FC = () => {
       {f >= fz && f < sum + 6 ? <g><rect width={1920} height={1080} fill="#fff" opacity={0.75 * (1 - ramp(f, fz, fz + 8))} /><g opacity={1 - ramp(f, sum - 2, sum + 6)}><path fillRule="evenodd" d="M 0 0 H 1920 V 1080 H 0 Z M 46 46 V 1034 H 1874 V 46 Z" fill="#fffaf0" /><g transform="translate(112 112)" fill="#fffaf0"><rect x={0} y={0} width={20} height={62} rx={8} /><rect x={34} y={0} width={20} height={62} rx={8} /></g></g></g> : null}
       <Grain />
       <Says by={{ rock: { x: wagX + 240, y: 210, tx: wagX, ty: 545 }, drip: { x: 330, y: 190, tx: dripX + 10, ty: cy - 60 } }} />
-      {CALLS.map(([, b, t], i) => <Bubble key={b} text={t} x={i % 2 ? 420 : 300} y={380} tx={WINDOW_LOW.x + (lerp(LOW, HIGH, seaAt(turn, A)) - 165 - 640) * 0.62} ty={WINDOW_LOW.y + 20} from={s.beat(b)} to={s.beat(b) + 32} size={72} fill={i % 2 ? "#f7e2b4" : "#d5f1ff"} />)}
-      {CALLS.map(([from, b]) => <Sequence key={b} from={s.beat(b)} durationInFrames={17} layout="none"><Audio src={staticFile("narration/tides/a2_19_nipper.mp3")} startFrom={from} volume={0.8} /></Sequence>)}
+      {CALLS.map(([, b, t], i) => <Bubble key={b} text={t} x={i % 2 ? 420 : 300} y={380} tx={WINDOW_LOW.x + (lerp(LOW, HIGH, seaAt(turn, A)) - 165 - 640) * 0.62} ty={WINDOW_LOW.y + 20} from={s.beat(b) - LEAD} to={s.beat(b) + 20} size={72} fill={i % 2 ? "#f7e2b4" : "#d5f1ff"} />)}
+      {CALLS.map(([from, b]) => <Sequence key={b} from={s.beat(b) - LEAD} durationInFrames={17} layout="none"><Audio src={staticFile("narration/tides/a2_19_nipper.mp3")} startFrom={from} volume={0.8} /></Sequence>)}
     </Svg>
   );
 };
 const SEA_START = 208;
 /** The flag's place: in the pile that is left behind until the world starts to turn, then a quarter in every 80 frames. */
 const turnAt = (s: S, f: number) => {
-  const go = s.beat("turn"), one = s.beat("in1"), w = 90 / QUARTER, soft = 24;
-  if (f <= go) return 180;
-  // a soft start, then steady: in the near pile exactly on his first "In."
-  const steady = (one - f) * w; return f > go + soft ? steady : lerp(180, steady, ramp(f, go, go + soft));
+  const go = s.beat("turn"), one = s.beat("in1"), w = 90 / QUARTER, t = f - go;
+  if (t <= 0) return 180;
+  if (f >= one) return (one - f) * w;
+  // quickly up to part of the speed, then faster by degrees: half a turn, at full speed when he says his first "In."
+  const up = 12, rest = one - go - up, part = (2 * QUARTER - rest / 2) / (up / 2 + rest / 2), u = t - up;
+  return 180 - w * (t < up ? (part * t * t) / (2 * up) : (part * up) / 2 + part * u + ((1 - part) * u * u) / (2 * rest));
 };
 /** Somebody walking on the paper (`k` 0), or small on a round bit of that paper (1). (0, `mid`) is the middle of what the bit shows. */
 const Badge: React.FC<React.PropsWithChildren<{ id: string; k: number; from: Pt; to: Pt; r: number; s: number; mid: number }>> = ({ id, k, from, to, r, s, mid, children }) => {
@@ -268,7 +288,7 @@ const Badge: React.FC<React.PropsWithChildren<{ id: string; k: number; from: Pt;
 /** From a pile to the thin part: about six hours. */
 const Sixes: React.FC<{ k: number; z: number }> = ({ k, z }) => {
   const r = 300 * z, q = (a: number): Pt => [TURN.x + Math.cos((a * Math.PI) / 180) * r, TURN.y + Math.sin((a * Math.PI) / 180) * r * 0.94];
-  return <g opacity={k}>{[45, 135, 225, 315].map((a, i) => { const [x0, y0] = q(a + 28), [x1, y1] = q(a - 28), [x, y] = q(a); return <g key={a}><path d={`M ${x0} ${y0} Q ${TURN.x + (x - TURN.x) * 1.09} ${TURN.y + (y - TURN.y) * 1.09} ${x1} ${y1}`} stroke="#fff0c4" strokeWidth={7} strokeLinecap="round" strokeDasharray="1 17" fill="none" /><g transform={`translate(${TURN.x + (x - TURN.x) * 1.17} ${TURN.y + (y - TURN.y) * 1.2}) scale(${pop(k * 20, i * 2, 12)})`}><text textAnchor="middle" y={18} fontFamily={FONT} fontWeight={700} fontSize={52} fill="#fff6d8" stroke="#2b2558" strokeWidth={9} paintOrder="stroke" strokeLinejoin="round">6 hours</text></g></g>; })}</g>;
+  return <g opacity={k}>{[45, 135, 225, 315].map((a, i) => { const [x0, y0] = q(a + 28), [x1, y1] = q(a - 28), [x, y] = q(a); return <g key={a}><path d={`M ${x0} ${y0} Q ${TURN.x + (x - TURN.x) * 1.09} ${TURN.y + (y - TURN.y) * 1.09} ${x1} ${y1}`} stroke="#fff0c4" strokeWidth={7} strokeLinecap="round" strokeDasharray="1 17" fill="none" /><g transform={`translate(${TURN.x + Math.sign(x - TURN.x) * 330} ${TURN.y + Math.sign(y - TURN.y) * 446}) scale(${pop(k * 20, i * 2, 12)})`}><text textAnchor="middle" y={25} fontFamily={FONT} fontWeight={700} fontSize={73} fill="#fff6d8" stroke="#2b2558" strokeWidth={9} paintOrder="stroke" strokeLinejoin="round">6 hours</text></g></g>; })}</g>;
 };
 
 /** The Big Word: the sea brings it, takes it away again, and brings it back. The flag is ready the second time. */
@@ -330,13 +350,13 @@ const BUSY = 10.7;
 export const ACT2: SceneDef[] = [
   { id: "s05", Comp: Scene5, items: [[0.8], "a2_01_sunny", "a2_02_sunny", [0.3], "a2_03_narrator", [0.5], "a2_04_moon", [2], "a2_05_nipper", [BUSY], "a2_06_drip", hold(3.4), "a2_07_nipper", hold(1.5), "a2_08_moon", [4.5], "a2_09_nipper", [0.8]],
     beats: (at, end) => ({ busy: end("a2_05") + 6, dive: end("a2_08") + 8, there: at("a2_09") - 14 }),
-    sfx: (at, end, beat) => [[beat("busy") + 58, "zip", 0.25], [beat("busy") + 91, "plink", 0.5], [beat("busy") + 154, "plink", 0.35], [beat("busy") + 188, "pop-down", 0.3], [end("a2_06"), "splash", 0.35], [at("a2_07") + 24, "pop-up", 0.4], [beat("there") - 2, "pop-up", 0.35]] },
+    sfx: (at, end, beat) => [[beat("busy") + 70, "zip", 0.25], [beat("busy") + 99, "plink", 0.5], [beat("busy") + 154, "plink", 0.35], [beat("busy") + 188, "pop-down", 0.3], [end("a2_06"), "splash", 0.35], [at("a2_07") + 24, "pop-up", 0.4], [beat("there") - 2, "pop-up", 0.35]] },
   { id: "s06", Comp: Scene6,
     // a2_19 ("In. Out. In. Out.") is not in this list on purpose: its four words are cut apart and played in the picture (CALLS), each when the ring says so
-    items: [[0.6], "a2_10_narrator", [0.4], "a2_11_narrator", [0.9], "a2_12_rock", [2.8], "a2_13_narrator", [0.4], "a2_14_narrator", [0.4], "a2_15_narrator", [0.5], "a2_16_drip", hold(1.8), "a2_17_narrator", [0.6], "a2_18_narrator", [(6 + 3 * QUARTER + 18) / 30], "a2_20_narrator", [3.9], "a2_21_nipper", hold(2.2), "a2_22_nipper", [1.2]],
+    items: [[0.6], "a2_10_narrator", [0.4], "a2_11_narrator", [0.9], "a2_12_rock", [2.8], "a2_13_narrator", [0.4], "a2_14_narrator", [0.4], "a2_15_narrator", [0.5], "a2_16_drip", hold(1.8), "a2_17_narrator", [0.6], "a2_18_narrator", [(20 + 3 * QUARTER + 8) / 30], "a2_20_narrator", [3.9], "a2_21_nipper", hold(2.2), "a2_22_nipper", [1.2]],
     beats: (at, end) => {
-      const in1 = end("a2_18") + 9 + 6, card = at("a2_20") + 212;
-      return { melt: end("a2_12") + 14, freeze: end("a2_16") + 3, turn: in1 - 2 * QUARTER - 12, in1, out1: in1 + QUARTER, in2: in1 + 2 * QUARTER, out2: in1 + 3 * QUARTER, card, wash1: card + 6, slide: card + 52, wash2: card + 82, outside: at("a2_21") + 62 };
+      const in1 = end("a2_18") + 9 + 20, card = at("a2_20") + 212;
+      return { melt: end("a2_12") + 14, freeze: end("a2_16") + 3, turn: at("a2_18") + 52, in1, out1: in1 + QUARTER, in2: in1 + 2 * QUARTER, out2: in1 + 3 * QUARTER, card, wash1: card + 6, slide: card + 52, wash2: card + 82, outside: at("a2_21") + 62 };
     },
     cuts: (_at, _end, beat) => [beat("card"), beat("outside")],
     sfx: (at, end, beat) => [[at("a2_10") + 62, "pop-up", 0.35], [at("a2_11") + 4, "paper", 0.5], [at("a2_11") + 104, "squeak", 0.4], [end("a2_12") - 2, "squeak", 0.4], [beat("melt"), "plink", 0.4], [beat("melt") + 14, "plink", 0.4], [beat("melt") + 28, "plink", 0.4], [beat("freeze"), "click", 0.6], [at("a2_17") + 132, "pop-up", 0.4], [beat("wash1"), "splash", 0.3], [beat("wash2"), "splash", 0.3], [beat("wash2") + 20, "pop-up", 0.5]] },
