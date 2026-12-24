@@ -53,7 +53,7 @@ export const soundOf = (scenes: Placed[]): Bed[] => {
   hit(s04.at("a1_23") + 40, "tides/slide", 0.8);
 
   // --- scene 5 ---------------------------------------------------------------------------------------------
-  for (let i = 0; i < 12; i++) hit(s05.beat("busy") + 2 + i * 4, "lightning/twig-1", 0.35, { duck: 10 });
+  for (const k of [12, 15, 19, 22, 26, 29, 44, 58]) hit(s05.beat("busy") + k, "lightning/twig-1", 0.35, { duck: 10 }); // the balls going down
   hit(s05.beat("busy") + 132, "tides/roll", 1); hit(s05.at("a2_06") - 20, "tides/slide", 0.9);
   hit(dive, "lightning/dive", 0.9); bed("deep", dive + 14, there, 1, { in: 14, out: 14 }); bed("crickets", there - 44, there - 8, 0.9, { in: 8, out: 8 });
   // --- scene 6: the walk, three pulls each smaller than the last, the sea in the window ----------------------
