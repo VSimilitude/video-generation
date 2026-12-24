@@ -663,6 +663,8 @@ const EndCardScene: SceneFC = ({ scene }) => {
   const dark = ramp(frame, 0, scene.durationInFrames, kidEase.linear);
   const glow = 0.85 - 0.35 * dark;
   // Boom, far off with the storm, where scene 25 left him.
+  const [boomFrom] = lineWindow(scene, "rc_17_boom");
+  const boomOn = ramp(frame, 0, 10);
   const boom = boomMark(S25_BOOM.x, S25_BOOM.y, S25_BOOM.scale, 1, "right", 320);
   return (
     <WindowWorld
@@ -679,6 +681,20 @@ const EndCardScene: SceneFC = ({ scene }) => {
           </SkyOnly>
           <DuskStorm crackle={0} />
           <FrontHorizon light="dusk" />
+          {/* Boom, far off with the storm, as scene 25 left him */}
+          {boomOn > 0.01 ? (
+            <Boom
+              x={S25_BOOM.x}
+              y={hover("boom", S25_BOOM.y, S25_BOOM.scale)}
+              scale={S25_BOOM.scale}
+              distance={1}
+              phase={PHASE.boom}
+              emotion={frame < boomFrom ? "happy" : "sad"}
+              speaking={stage.speaking("boom")}
+              look="camera"
+              opacity={boomOn}
+            />
+          ) : null}
           <DuskHills />
           <DuskStep />
           <Puddles />
@@ -689,12 +705,12 @@ const EndCardScene: SceneFC = ({ scene }) => {
       kid={{ ...KID_AT_WINDOW, fingers, raise: 0.35 * handsUp, wave }}
       overlay={
         <>
-          <NextTimeCard from={questionAt} until={cardUntil} x={1170} y={176} width={1000} />
+          <NextTimeCard from={questionAt} until={cardUntil} x={1408} y={400} width={820} />
           <Bubbles
             scene={scene}
             cast={{ boom }}
             text={S26_BUBBLES}
-            at={{ rc_17_boom: { x: 1230, y: 372, tail: "left", tailAt: S25_BOOM.x } }}
+            at={{ rc_17_boom: { x: 1290, y: 150, tail: "left", tailAt: S25_BOOM.x + 60 } }}
           />
         </>
       }
