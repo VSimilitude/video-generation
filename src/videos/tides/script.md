@@ -1,4 +1,4 @@
-# "Nipper and the Hundredth Ball" (merged script, version 3: the fun fact has a new way in)
+# "Nipper and the Hundredth Ball" (merged script, version 4: the fun fact is Nipper being wrong)
 
 Mike picked draft B's premise, 2026-12-23, and singled out "I'm the tide!" and "Righto." From draft A:
 the walk to the beach, "Who did that?" / "I did.", the horseshoe crabs, Rock on holiday. Faults listed in
@@ -37,6 +37,8 @@ day, and in scene 9 goes past it. No line mentions it.
 
 **The held ball.** He carries the hundredth from scene 2, everywhere, asleep or awake, until he sets it down
 at "A hundred."
+
+**Nipper's look** (Mike, 2026-12-23): the flat wide body of B on short eye stalks like A.
 
 **New voice.** Nipper: MiniMax `English_Strong-WilledBoy`, 1.1, Mike's pick 2026-12-23. The Aussie was ruled out
 because his "beach" sounds like a swear word. Listen for "beach" in every voice of this episode.
@@ -227,35 +229,40 @@ NIPPER (a3_32): Righto. One. [co_09]
 
 ## Recap
 
-### 11. The other end of the tide (place 1, same evening, then place 3)
-*A round brown shell with a long spike of a tail walks up out of the edge of the sea. Straight past Nipper, straight
-past Rock, all the way across, and out. She is enormous next to him, and in no hurry. Everybody's eyes go with her. 2 s.*
-NIPPER (rc_01): Oi. Who was that?
-NARRATOR (rc_02): That was a horseshoe crab. Nipper waits for the sea to go all the way out. She waits for it to come all the way in.
-*A small banner swings down over the picture, with a chime. The beach stays where it is, and goes on moving.*
+### 11. I was here first (place 1, same evening, then place 3)
+*He has started again, and is very pleased with it.*
+NIPPER (rc_01): One. Two. Three.
+*Along the edge of the sea comes a big round shell with a long tail. She walks straight over them. Squash, squash,
+squash. She has not noticed.*
+NIPPER (rc_02): Oi! I was here first!
+*The small banner swings down over the picture, with a chime. The beach goes on moving.*
 NARRATOR (rc_03): Now here's something amazing.
-*1 s, and the banner is pulled up again.*
-NARRATOR (rc_04): There have been horseshoe crabs for more than four hundred million years. They were here long before the first dinosaur.
-*2.5 s held. VISUAL JOKE. She walks through again. A good while after her, out of breath, comes one small dinosaur.*
-ROCK (rc_05): That is a lot of ten thousand years.
-NARRATOR (rc_06): And on the highest tides of May and June, they climb out of the sea to lay their eggs in the sand.
-*The bay. The sea is right up the sand, under a full moon, and out of it comes one shell. Then ten. Then as far as you
-can see. 2.5 s.*
-NARRATOR (rc_07): The biggest crowd in the world comes to Delaware Bay, between New Jersey and Delaware.
-NIPPER (rc_08): Have any of them done a hundred?
+NARRATOR (rc_04): Horseshoe crabs were here first. More than four hundred million years ago.
+*She sets off along the sand. Each of the others hurries in behind her on its word: a queue, in the right order.*
+NARRATOR (rc_05): Then came trees. Then dinosaurs. Then birds.
+*VISUAL JOKE. The tree is running too. The queue goes by. Nipper looks at it, puts himself on the end, and walks.*
+NIPPER (rc_06): Then me.
+*The front of the queue gets to Rock. She stops, so they all bump into each other. They look at one another.*
+ROCK (rc_07): Hello again.
+*The bay, night, full moon, the sea right up the sand.*
+NARRATOR (rc_08): She came for the big tide, same as Nipper. Every May and June, horseshoe crabs ride the highest tides up the sand to lay their eggs.
+NARRATOR (rc_09): And the biggest crowd in the world comes to Delaware Bay, between New Jersey and Delaware.
+*One shell. Ten. As far as you can see. The picture shrinks into the round window, and Nipper is looking at it, holding
+one ball very tightly.*
+NIPPER (rc_10): I am never going there.
 
 ### 12. The stone, and the edge (place 1, then place 4)
-NARRATOR (rc_09): Next time you are by the sea, put a stone at the edge of the water. Come back in an hour, and see where the edge is now. Real beaches run early or late, because the land gets in the way.
-ROCK (rc_10): Not me. I am on holiday.
+NARRATOR (rc_11): Next time you are by the sea, put a stone at the edge of the water. Come back in an hour, and see where the edge is now. Real beaches run early or late, because the land gets in the way.
+ROCK (rc_12): Not me. I am on holiday.
 *The lowest tide. The camera goes out along the empty sand, past the last of it, to a wide black rocky lip. Drip is on it,
 looking over.*
-DRIP (rc_11): Nipper. The bottom keeps going.
+DRIP (rc_13): Nipper. The bottom keeps going.
 *Over the lip and down. Green, blue, dark blue.*
 *End card: WHAT IS AT THE BOTTOM OF THE SEA?*
-NARRATOR (rc_12): Next time. What is at the bottom of the sea?
-SUNNY (rc_13): Not me! My light has never been down there!
+NARRATOR (rc_14): Next time. What is at the bottom of the sea?
+SUNNY (rc_15): Not me! My light has never been down there!
 *Down again, into the black. 2 s. Very far below, one small blue light blinks. And blinks.*
-NARRATOR (rc_14): Then whose light is that?
+NARRATOR (rc_16): Then whose light is that?
 
 ---
 
@@ -275,12 +282,12 @@ real beaches, Sunny's morning, the glow through the sand, the split present, the
 four hundred million". Kept against advice: "Righto. A hundred and one.", because Mike loves the word; and Rock's
 "I am on holiday." Moving the waves after the myth was not taken: they introduce Drip as the big slow one.
 
-## The way into the fun fact (version 3, Mike, 2026-12-23)
-"Take a guess" is out (not clear). His line, on trial here: **"Now here's something amazing."** with a small banner. The
-old "Now here is the amazing part." implied that the rest was not amazing. The fact still comes out of the story: Nipper
-asks who that was, and she wants the other end of the same tide. "Ten thousand years" is Rock's number for anything
-old (ep 5); four hundred million is forty thousand of them. Do not say that they have laid eggs on beaches for that
-long: only that there have been horseshoe crabs.
+## The way into the fun fact (version 4, Mike, 2026-12-23)
+"Now here's something amazing." on the small banner is in (Mike: "The banner works"). Version 3's lines were "so so", with
+a lot of dead air, and "a lot of ten thousand years" did not land. So now the fact answers a character who is wrong:
+"I was here first!" The queue is the time line. Do not say that they have laid eggs on beaches for four hundred
+million years, only that there have been horseshoe crabs. Order: horseshoe crabs (oldest fossils about 445 million
+years), trees (about 385 to 390), dinosaurs (about 230 to 240), birds (about 150).
 
 ## To check
 - Sand bubbler crabs: thumbnail-sized, feed when the sea is out, leave balls of cleaned sand.

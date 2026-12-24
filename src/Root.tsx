@@ -16,6 +16,7 @@ import { LightningStoryboard } from "./videos/lightning/Storyboard";
 import { LightningPuffs } from "./videos/lightning/PuffsTest";
 import { LightningPuffSheet } from "./videos/lightning/PuffSheet";
 import { LightningFlashCompare } from "./videos/lightning/FlashCompare";
+import { TidesLooks2 } from "./videos/tides/LookSheet2";
 import { NipperSheet } from "./videos/tides/NipperSheet";
 import { TidesBanner, TIDES_BANNER_FRAMES } from "./videos/tides/BannerTest";
 
@@ -46,6 +47,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="MoonLookTest2" component={MoonLookTest2} durationInFrames={180} fps={30} width={1920} height={1080} />
       <Composition id="LightningLookTest" component={LightningLookTest} durationInFrames={90} fps={30} width={1920} height={1080} />
       <Composition id="TidesBanner" component={TidesBanner} durationInFrames={TIDES_BANNER_FRAMES} fps={30} width={1920} height={1080} />
+      <Composition id="TidesLooks2" component={TidesLooks2} durationInFrames={1} fps={30} width={1920} height={1080} />
       <Composition id="NipperSheet" component={NipperSheet} durationInFrames={1} fps={30} width={1920} height={1080} />
       <Composition id="LightningPuffs" component={LightningPuffs} durationInFrames={1} fps={30} width={1920} height={1080} />
       <Composition id="LightningPuffSheet" component={LightningPuffSheet} durationInFrames={1} fps={30} width={1920} height={1080} />

@@ -1042,7 +1042,7 @@ what a script may not break.
     in silence before any button. A fact about the viewer ("your bath",
     "your next breath") is a fine second beat but does not discharge the
     rule on its own. "Now here is the amazing part." (eps 2, 3, 7) is no longer the house
-    opener: the fact comes out of the story (Mike, 2026-12-23; STYLE). CYOA shorts are exempt. Ledger: ep 1 dinosaur puddle; ep 2
+    opener: the fact comes out of the story, and the way in is "Now here's something amazing." on the small banner (Mike, 2026-12-23; STYLE). CYOA shorts are exempt. Ledger: ep 1 dinosaur puddle; ep 2
     Sahara→Amazon; ep 3 black midday sky on the Moon; ep 4 oxygen in your
     next breath + tree mass from air; ep 5 ground-up mountains + the K
     island; ep 6 lightning ≈5× hotter than the Sun's surface + Lake

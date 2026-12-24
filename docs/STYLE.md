@@ -330,8 +330,8 @@ Approved by Mike on 2026-12-22 from the ep-7 stills. Episodes 1–6 keep the old
   in code (`scripts/make-sfx.py`) and placed in a scene's `sfx`. Nothing under talk.
 - **The fun fact comes out of the episode's own story** (Mike, 2026-12-23), and there is no fixed
   way in. In lightning a character asks for it: she always leaves, so "Does she ever leave
-  anything behind?" On trial in tides (Mike's line, 2026-12-23): "Now here's something amazing." on a small banner over
-  the running scene (`AmazingBanner` in `src/lib/cute/wow.tsx`). Not "Now here is the amazing part." (`AmazingPart`,
+  anything behind?" In tides: "Now here's something amazing." (Mike's line; "The banner works") on a small banner
+  over the running scene (`AmazingBanner` in `src/lib/cute/wow.tsx`). It works best as the answer to a character who is wrong. Not "Now here is the amazing part." (`AmazingPart`,
   ep 7): it implies that the rest was not amazing. "Take a guess" was tried and dropped ("the
   guessing lead-in, it's not very clear"). Then the fact one step at a time with the picture moving along,
   a reaction for the audience, and one thing a kid can go and do. Wind's Sahara scene is
