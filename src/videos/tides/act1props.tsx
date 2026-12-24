@@ -4,7 +4,7 @@ import { DripArt, MoonArt, RockArt, Soft, type Light, type Mood } from "../../li
 import { SKY_DEPTH } from "../../lib/cute/lawn";
 import { FONT, lightOf, ramp, rnd, toScreen, type Cam, type Sky } from "../../lib/cute/stage";
 import { SandBall, SunHat } from "./cast";
-import { DOOR, LINE, ROCK, Shadow } from "./sets";
+import { DOOR, halo, LINE, ROCK, Shadow } from "./sets";
 
 /*
  * THE WALK TO THE BEACH, side on, everybody going right. Each piece has its feet or wheels at y 0 and its middle at x 0.
@@ -50,11 +50,11 @@ export const WalkLegs: React.FC<{ light: Light; t: number; walk?: number; top?: 
         <path d={`M ${w.kx * 0.7} ${w.ky * 0.7} Q ${w.kx} ${w.ky} ${w.x} ${w.y}`} stroke={skin} strokeWidth={66} strokeLinecap="round" strokeLinejoin="round" fill="none" />
         {near ? <path d={`M ${w.kx + light.x * 16} ${w.ky + 20} Q ${w.kx + light.x * 18} ${w.ky + 50} ${w.x + light.x * 18} ${w.y - 30}`} stroke={light.rim} strokeWidth={9} strokeLinecap="round" fill="none" opacity={0.5} /> : null}
         <g transform={`translate(${w.x} ${w.y}) rotate(${-w.b * deg * 0.75})`}><path d="M -40 2 Q -42 -30 -6 -30 Q 40 -30 84 -4 Q 96 14 84 20 H -34 Q -42 16 -40 2 Z" fill={skin} /><path d="M -44 14 H 94 Q 98 30 84 30 H -34 Q -46 30 -44 14 Z" fill={near ? "#8a5a3c" : "#6c442e"} /><path d="M 14 -26 Q 34 0 30 18 M 46 -18 Q 58 0 54 16" stroke={near ? "#8a5a3c" : "#6c442e"} strokeWidth={13} strokeLinecap="round" fill="none" /></g>
-        <g transform={`rotate(${-w.a * deg})`}><path d={`M -84 -40 L 84 -40 L 72 ${A * 0.93} Q 0 ${A * 1.0} -72 ${A * 0.93} Z`} fill={cloth} stroke={cloth} strokeWidth={10} strokeLinejoin="round" /><path d={`M -70 ${A * 0.84} Q 0 ${A * 0.91} 70 ${A * 0.84}`} stroke="#fff" strokeWidth={6} strokeDasharray="14 10" fill="none" opacity={0.55} /></g>
+        <g transform={`rotate(${-w.a * deg})`}><path d={`M -76 -10 Q 0 -70 76 -10 L 76 ${A * 0.93} Q 0 ${A * 1.0} -76 ${A * 0.93} Z`} fill={cloth} stroke={cloth} strokeWidth={10} strokeLinejoin="round" /><path d={`M -70 ${A * 0.84} Q 0 ${A * 0.91} 70 ${A * 0.84}`} stroke="#fff" strokeWidth={6} strokeDasharray="14 10" fill="none" opacity={0.55} /></g>
       </g>
     );
   };
-  return <g>{leg(1)}<path d={`M -98 ${hip + 20} L -104 ${-top} H 104 L 98 ${hip + 20} Q 0 ${hip + 70} -98 ${hip + 20} Z`} fill="#4f86c6" />{leg(0)}</g>;
+  return <g>{leg(1)}{leg(0)}<path d={`M -100 ${hip + 6} L -108 ${-top} H 108 L 100 ${hip + 6} Q 96 ${hip + 62} 40 ${hip + 66} H -40 Q -96 ${hip + 62} -100 ${hip + 6} Z`} fill="#4f86c6" /></g>;
 };
 /** What the wagon does by itself: `roll` is how far it has come (it turns the wheels), `tip` in degrees over the front wheel. Rock rides in it unless `rock` is null. About 330 wide, the rim 112 up. */
 export const WalkWagon: React.FC<{ id: string; light: Light; roll: number; tip?: number; rock?: Mood | null; hat?: boolean; f?: number }> = ({ id, light, roll, tip = 0, rock = {}, hat, f = 0 }) => {
@@ -80,7 +80,7 @@ export const WalkWagon: React.FC<{ id: string; light: Light; roll: number; tip?:
 export const Hole: React.FC<{ dark?: number; k?: number }> = ({ dark = 0, k = 1 }) => <g transform={`translate(${DOOR} ${LINE + 2}) scale(${k})`}><ellipse cy={-6} rx={104} ry={29} fill={interpolateColors(dark, [0, 1], ["#d3a270", "#8d7484"])} /><ellipse rx={80} ry={20} fill={interpolateColors(dark, [0, 1], ["#5b3b46", "#2a2142"])} /></g>;
 export const HoleFront: React.FC = () => <path d={`M ${DOOR - 88} ${LINE} Q ${DOOR} ${LINE + 46} ${DOOR + 88} ${LINE} Q ${DOOR + 116} ${LINE + 8} ${DOOR + 108} ${LINE + 22} Q ${DOOR} ${LINE + 62} ${DOOR - 108} ${LINE + 22} Q ${DOOR - 116} ${LINE + 8} ${DOOR - 88} ${LINE} Z`} fill="#ecc690" />;
 /** Only what is above the front lip of the hole. */
-export const InHole: React.FC<React.PropsWithChildren> = ({ children }) => <g><defs><clipPath id="A1hole"><path d={`M ${DOOR - 88} ${LINE - 500} H ${DOOR + 88} V ${LINE} Q ${DOOR} ${LINE + 46} ${DOOR - 88} ${LINE} Z`} /></clipPath></defs><g clipPath="url(#A1hole)">{children}</g></g>;
+export const InHole: React.FC<React.PropsWithChildren> = ({ children }) => <g><defs><clipPath id="A1hole"><path d={`M ${DOOR - 400} ${LINE - 500} H ${DOOR + 400} V ${LINE - 14} H ${DOOR + 88} V ${LINE} Q ${DOOR} ${LINE + 46} ${DOOR - 88} ${LINE} V ${LINE - 14} H ${DOOR - 400} Z`} /></clipPath></defs><g clipPath="url(#A1hole)">{children}</g></g>;
 /** A shop sign on a stick. `turn` 0..1 flips it from CLOSED to OPEN. Foot at y 0. */
 export const ShopSign: React.FC<{ turn: number; swing?: number }> = ({ turn, swing = 0 }) => {
   const c = Math.cos(turn * Math.PI), open = c < 0;
@@ -92,7 +92,7 @@ export const Suitcase: React.FC<{ light: Light }> = ({ light }) => (
 );
 /** Somebody's thumb, pointing down, its tip at (0, 0), the nail towards us. */
 export const Thumb: React.FC<{ light: Light }> = ({ light }) => (
-  <Soft id="A1thumb" size={150} light={{ ...light, k: 0.55 }} fill={SKIN} d="M -104 -620 C -108 -420 -122 -250 -116 -150 C -112 -50 -60 0 0 0 C 60 0 112 -50 116 -150 C 122 -250 112 -420 122 -620 Z">
+  <Soft id="A1thumb" size={215} light={{ ...light, k: 0.55 }} fill={SKIN} d="M -104 -620 C -108 -420 -122 -250 -116 -150 C -112 -50 -60 0 0 0 C 60 0 112 -50 116 -150 C 122 -250 112 -420 122 -620 Z">
     <path d="M -72 -168 C -74 -196 -40 -208 0 -208 C 40 -208 74 -196 72 -168 C 74 -80 60 -28 0 -26 C -60 -28 -74 -80 -72 -168 Z" fill="#ffdccb" stroke="#e29d80" strokeWidth={5} /><path d="M -60 -176 Q 0 -148 60 -176 Q 50 -200 0 -201 Q -50 -200 -60 -176 Z" fill="#fff3ea" /><path d="M -46 -128 Q -48 -84 -30 -58" stroke="#fff" strokeWidth={9} strokeLinecap="round" fill="none" opacity={0.8} />
     <path d="M -58 -288 Q 0 -272 60 -288 M -44 -310 Q 0 -298 46 -310" stroke="#dc9576" strokeWidth={6} strokeLinecap="round" fill="none" />
   </Soft>
@@ -154,12 +154,12 @@ export const Ocean: React.FC<{ f: number; sky: Sky; mx: number; lean: number; li
       <defs><linearGradient id="Osky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={sky.top} /><stop offset=".5" stopColor={sky.mid} /><stop offset=".72" stopColor={sky.low} /></linearGradient><linearGradient id="Osea" gradientUnits="userSpaceOnUse" x1="0" y1="540" x2="0" y2="1080"><stop offset="0" stopColor="#5aa9e0" /><stop offset=".4" stopColor="#2f62ad" /><stop offset="1" stopColor="#1a2360" /></linearGradient></defs>
       <rect width={1920} height={1080} fill="url(#Osky)" />
       {Array.from({ length: 90 }, (_, i) => <circle key={i} cx={rnd(i, 1) * 1920} cy={rnd(i, 2) * 600} r={1.6 + rnd(i, 3) ** 3 * 4} fill="#fff3cf" opacity={0.45 + 0.4 * Math.sin(f / 14 + i)} />)}
-      {Array.from({ length: 11 }, (_, i) => { const x = 60 + i * 180, to = go(x, slide); return <PullLine key={i} f={f} k={ramp(lines, i * 0.05, 0.5 + i * 0.05)} from={[mx, my]} to={[to, top(to) - 10]} w={9} o={0.75} />; })}
-      <g transform={`translate(${mx} ${my}) scale(1.55)`}><circle r={190} fill="#fff3cf" opacity={0.1} /><circle r={140} fill="#fff3cf" opacity={0.12} /><MoonArt id="m" phase={0.07} dark={sky.mid} darkCrater={sky.mid} darkK={0} mood={{ look: [0, 0.9], smile: 0.7, ...moonMood }} /></g>
-      <g transform={`translate(${dripX} ${top(dripX) - 34 + Math.sin(f / 13) * 5}) rotate(${(dripX > mx ? -1 : 1) * Math.min(1, slide) * 9}) scale(1.02)`}><DripArt id="od" light={L} mood={dripMood} lift={0.42} hold={<g />} /></g>
+      {Array.from({ length: 11 }, (_, i) => { const x = 60 + i * 180, to = go(x, slide); return <PullLine key={i} f={f} k={ramp(lines * 100, i * 5, 50 + i * 5)} from={[mx, my]} to={[to, top(to) - 10]} w={9} o={0.75} />; })}
+      <g transform={`translate(${mx} ${my}) scale(1.55)`}>{halo(260, 0.8)}<MoonArt id="m" phase={0.07} dark={sky.mid} darkCrater={sky.mid} darkK={0} mood={{ look: [0, 0.9], smile: 0.7, ...moonMood }} /></g>
+      <g transform={`translate(${dripX} ${top(dripX) - 86 + Math.sin(f / 13) * 5}) rotate(${(dripX > mx ? -1 : 1) * Math.min(1, slide) * 9}) scale(1.02)`}><DripArt id="od" light={L} mood={dripMood} lift={0.42} hold={<g />} /></g>
       <path d={`${d} L 1980 1140 L -60 1140 Z`} fill="url(#Osea)" opacity={0.93} /><path d={d} stroke="#eafaff" strokeWidth={10} strokeLinecap="round" fill="none" opacity={0.9} />
       <g clipPath="url(#Obody)"><defs><clipPath id="Obody"><path d={`${d} L 1980 1140 L -60 1140 Z`} /></clipPath></defs>
-        {Array.from({ length: 66 }, (_, i) => { const lane = (rnd(i, 41) + (slide * (0.5 + rnd(i, 44) * 0.5)) * 0.9) % 1, side = i % 2 ? 1 : -1, x = mx + side * (1240 * (1 - lane) + 40), y = 740 + rnd(i, 42) * 330, len = 26 + 110 * ramp(slide, 0, 0.12) * (1 - lane * 0.7); return <path key={i} d={`M ${x} ${y} h ${side * len}`} stroke="#bfeaff" strokeWidth={5 + rnd(i, 43) * 4} strokeLinecap="round" opacity={0.55 * Math.min(1, lane * 6) * (1 - lane ** 4)} />; })}
+        {Array.from({ length: 66 }, (_, i) => { const lane = (rnd(i, 41) + (slide * (0.5 + rnd(i, 44) * 0.5)) * 0.9) % 1, side = i % 2 ? 1 : -1, x = mx + side * (1240 * (1 - lane) + 40), y = 740 + rnd(i, 42) * 330, len = 26 + 110 * ramp(slide * 100, 0, 12) * (1 - lane * 0.7); return <path key={i} d={`M ${x} ${y} h ${side * len}`} stroke="#bfeaff" strokeWidth={5 + rnd(i, 43) * 4} strokeLinecap="round" opacity={0.55 * Math.min(1, lane * 6) * (1 - lane ** 4)} />; })}
         {([[250, 900, "#ff9f6b", 1], [1690, 960, "#ffd45e", 1.2], [560, 1000, "#ff8fb0", 0.8]] as const).map(([x, y, c, k], i) => { const px = go(x, slide * 1.1); return <g key={i} transform={`translate(${px} ${y + Math.sin(f / 10 + i) * 6}) scale(${(x < mx ? -1 : 1) * k} ${k}) rotate(${Math.sin(f / 5 + i) * 4})`}><path d={`M -40 0 L -78 ${-24 + Math.sin(f / 2.4) * 8} L -78 ${24 + Math.sin(f / 2.4) * 8} Z`} fill={c} stroke={c} strokeWidth={8} strokeLinejoin="round" /><ellipse rx={54} ry={34} fill={c} /><ellipse cx={-6} cy={16} rx={34} ry={14} fill="#fff" opacity={0.35} /><circle cx={26} cy={-8} r={13} fill="#fff" /><circle cx={slide > 0.05 ? 21 : 29} cy={-8} r={7} fill="#2b2440" /><ellipse cx={46} cy={10} rx={4} ry={slide > 0.05 ? 7 : 2} fill="#2b2440" /></g>; })}
       </g>
     </g>
