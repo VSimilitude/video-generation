@@ -14,6 +14,10 @@ family screening.
   2026-10-18 (via Mike, who agrees): wants the fun-fact/mind-blower in
   EVERY episode (CYOA shorts exempt) and more myth-busts — now bible world
   rules 17 and 18.
+  2026-11-01 (hub, on ep 6): "can we do one about the lightning person?" Made: `FlashQuestion`,
+  2026-12-23, credited in the hub. He also found the child's hands weird; the new look draws the kid whole.
+  2026-12-23 (via Mike): did not like the ep-7 look at first. Mike keeps the look (polished enough that
+  he can imagine making the series public). What Math misses is not known.
 - **Mike**: full-context reviewer; catches physics-intuition breaks (Indigo
   pitch must go UP — bouncier = higher), visual-grammar problems (single
   motion trails read as sperm → always two offset lines), arc pacing (Sunny's
