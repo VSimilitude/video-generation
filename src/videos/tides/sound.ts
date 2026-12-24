@@ -47,7 +47,7 @@ export const soundOf = (scenes: Placed[]): Bed[] => {
   // --- scenes 1 to 4 ---------------------------------------------------------------------------------------
   hit(s01.at("co_04") + 26, "tides/scuttle", 0.7); hit(s01.at("co_04") + 86, "tides/scuttle", 0.7); hit(s02.from + 20, "tides/scuttle", 0.8); hit(s02.from + 52, "tides/scuttle", 0.7);
   // Mike's favourite: she says who she is, and the sea slides up over the whole line, politely
-  hit(s02.beat("turn") - 10, "tides/slide", 1); hit(s02.beat("turn") + 92, "tides/slide", 0.9, { len: 130 });
+  hit(s02.beat("turn") - 10, "tides/slide", 1); hit(s02.beat("turn") + 82, "tides/slide", 0.8, { len: 100 });
   hit(s03.beat("big") - 2, "tides/over", 1, { duck: 0 });
   hit(s03.beat("search") + 100, "tides/scuttle", 0.6); hit(s03.beat("search") + 136, "tides/scuttle", 0.6);
   hit(s04.at("a1_23") + 40, "tides/slide", 0.8);
@@ -74,7 +74,7 @@ export const soundOf = (scenes: Placed[]): Bed[] => {
   // --- the recap -------------------------------------------------------------------------------------------
   hit(s11.from + 44, "tides/scuttle", 0.35); hit(s11.from + 480, "tides/scuttle", 0.8); hit(s11.from + 512, "tides/scuttle", 0.8);
   hit(s12.at("rc_11") + 108, "tides/slide-out", 0.9, { len: 150 }); hit(s12.at("rc_13") + 14, "tides/scuttle", 0.6);
-  bed("deep", end.from, end.to, [[end.from, 0.6], [end.beat("blink"), 1.15], [end.to, 1.15]], { in: 24, out: 30 });
+  bed("deep", end.from, end.to, [[end.from, 0.5], [end.beat("blink"), 1], [end.to, 1]], { in: 24, out: 30 });
   for (const k of [0, 50, 122]) hit(end.beat("blink") + k, "tides/lamp", k ? 0.7 : 0.9);
   return beds;
 };

@@ -77,7 +77,7 @@ export const WalkWagon: React.FC<{ id: string; light: Light; roll: number; tip?:
 // --- Nipper's front door -----------------------------------------------------
 
 /** The dark of the hole and the sand behind it. Draw `HoleFront` over whoever is in it. */
-export const Hole: React.FC<{ dark?: number; k?: number }> = ({ dark = 0, k = 1 }) => <g transform={`translate(${DOOR} ${LINE + 2}) scale(${k})`}><ellipse cy={-6} rx={104} ry={29} fill={interpolateColors(dark, [0, 1], ["#d3a270", "#8d7484"])} /><ellipse rx={80} ry={20} fill={interpolateColors(dark, [0, 1], ["#5b3b46", "#2a2142"])} /></g>;
+export const Hole: React.FC<{ dark?: number; k?: number }> = ({ dark = 0, k = 1 }) => <g transform={`translate(${DOOR} ${LINE + 2}) scale(${k})`}><ellipse cy={-6} rx={104} ry={29} fill={interpolateColors(dark, [0, 1], ["#d3a270", "#8d7484"])} /><ellipse rx={80} ry={20} fill={interpolateColors(dark, [0, 1], ["#5b3b46", "#665673"])} /></g>;
 export const HoleFront: React.FC = () => <path d={`M ${DOOR - 88} ${LINE} Q ${DOOR} ${LINE + 46} ${DOOR + 88} ${LINE} Q ${DOOR + 116} ${LINE + 8} ${DOOR + 108} ${LINE + 22} Q ${DOOR} ${LINE + 62} ${DOOR - 108} ${LINE + 22} Q ${DOOR - 116} ${LINE + 8} ${DOOR - 88} ${LINE} Z`} fill="#ecc690" />;
 /** Only what is above the front lip of the hole. */
 export const InHole: React.FC<React.PropsWithChildren> = ({ children }) => <g><defs><clipPath id="A1hole"><path d={`M ${DOOR - 400} ${LINE - 500} H ${DOOR + 400} V ${LINE - 36} H ${DOOR + 88} V ${LINE} Q ${DOOR} ${LINE + 46} ${DOOR - 88} ${LINE} V ${LINE - 36} H ${DOOR - 400} Z`} /></clipPath></defs><g clipPath="url(#A1hole)">{children}</g></g>;

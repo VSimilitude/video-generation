@@ -1,6 +1,6 @@
 import React from "react";
 import { Grain } from "../../lib/cute/lawn";
-import { blink, lightOf, mixSky, pop, ramp, rnd, SKIES, toScreen, track, type Cam } from "../../lib/cute/stage";
+import { Bubble, blink, lightOf, mixSky, pop, ramp, rnd, SKIES, toScreen, track, type Cam } from "../../lib/cute/stage";
 import type { Light, Mood } from "../../lib/cute/cast";
 import { NipperArt, TINTS } from "./cast";
 import { AtSky, Drops, Fly, Hole, HoleFront, InHole, Ocean, PlugCard, PullLine, RockHere, SandBall, Seaweed, ShellArt, ShopSign, Suitcase, Thumb, WalkKid, WalkLegs, WalkWagon, Wavelet } from "./act1props";
@@ -61,7 +61,8 @@ const Open: React.FC = () => {
         {th > 0 ? <g transform={`translate(712 ${FOOT + 8 - (1 - th) * 560})`}><g transform="scale(.94) rotate(5)"><Thumb light={L} /></g></g> : null}
       </Shore>
       <Grain />
-      <Says by={{ co_01: near(cam, nx, FOOT - FACE - (inHole ? 60 : 0), 350, -330), co_04: near(cam, nx, FOOT - FACE, f > line + 24 ? 130 : 300, -340, 1, { max: 24 }) }} />
+      <Says by={{ co_01: near(cam, nx, FOOT - FACE - (inHole ? 60 : 0), 350, -330) }} />
+      {([["One ball. Ten steps.", 0, 56], ["One ball. Ten steps.", 58, 114], ["I am doing a hundred, all in one line!", 116, 218]] as [string, number, number][]).map(([t, a, b]) => { const q = near(cam, nx, FOOT - FACE, f > line + 24 ? 130 : 300, -340); return <Bubble key={a} text={t} x={q.x} y={q.y} tx={q.tx} ty={q.ty} max={20} from={go + a} to={go + b} />; })}
     </Svg>
   );
 };
@@ -129,7 +130,7 @@ const Scene2: React.FC = () => {
   const [bx, by] = toScreen(cam, edge + 170, LINE - 40);
   return (
     <Svg>
-      <Shore f={f} cam={cam} sky={sky} edge={edge} wet={f > turn ? edge - 300 : undefined} balls={balls} reached={f > turn ? edge + 30 : undefined} spade={f > h - 14} behind={f < h + 60 ? <g><Shadow x={kidX} y={868} w={80} /><g transform={`translate(${kidX} 866) scale(${f < h - 8 ? 0.8 : -0.8} .8)`}><WalkKid id="k" light={L} t={f / 30} run={f < h - 8 ? 0 : 1} spade={f < h - 14} /></g></g> : null} volcano={{ look: [0.7, 0.2] }}
+      <Shore f={f} cam={cam} sky={sky} edge={edge} wet={f > turn ? edge - 300 : undefined} balls={balls} reached={f > turn ? edge + 30 : undefined} spade={f > h - 14} behind={f < h + 60 ? <g><Shadow x={kidX} y={868} w={80} /><g transform={`translate(${kidX} 866) scale(${f < h - 8 ? 0.8 : -0.8} .8)`}><WalkKid id="k" light={L} t={f / 30} run={f < h - 8 ? 0 : 1} spade={f < h - 14} /></g><Shadow x={kidX - 170} y={862} w={96} /><g transform={`translate(${kidX - 170} 860) scale(${f < h - 8 ? 0.8 : -0.8} .8)`}><WalkLegs light={L} t={f / 30} walk={f < h - 8 ? 0 : 1} top={1100} /></g></g> : null} volcano={{ look: [0.7, 0.2] }}
         inSky={<g transform={`translate(${mx} ${my}) scale(1.15)`}>{halo(250, 0.7 * night)}<MoonArt id="m" phase={0.07} {...darkOf(sky)} mood={{ look: [0.5, 0.7], smile: 0.8, shut: blink(f, 1) }} /></g>}>
         {f > turn + 60 ? <Hole dark={0.8} /> : null}
         {f > home - 60 ? <RockHere light={L} mood={{ look: [1, 0.3], smile: 0.4, shut: blink(f, 5) }} /> : null}
