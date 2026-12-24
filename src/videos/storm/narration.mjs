@@ -1138,14 +1138,16 @@ export default {
     // 4's "Look up. That's me."). Sea salt is the logged alternate; B's
     // one-line salt arm is NOT fired. Mike overturns EARLY if he
     // prefers salt: one card + two kokoro …
-    rc_16_narrator: { text: "Next time. Why does the moon change shape?", ...NARRATOR, speed: 0.9 },
+    // The tease is the lightning episode, slotted in between this one and the moon (Mike, 2026-12-23).
+    // The moon question and its two answers now end that episode instead.
+    rc_16_narrator: { text: "Next time. Why does lightning zigzag?", ...NARRATOR, speed: 0.9 },
     // From below the horizon, muffled — TRUE (the light on the moon is
     // his; the shape is where you are standing). Kokoro; caps legal.
-    rc_17_sunny: { text: "I CAN ANSWER THAT ONE!", ...SUNNY },
+    rc_17_boom: { text: "I would ask her. She always leaves.", ...BOOM },
     // 0.92. The episode's last spoken line. Last picture: one more far,
     // silent flash out past the island. The kid at the window holds up
     // ten fingers anyway — and waves. The lit summit, the island, the
     // half moon. ---
-    rc_18_narrator: { text: "He can. He will.", ...NARRATOR, speed: 0.92 },
+    rc_18_narrator: { text: "Then we will slow her down.", ...NARRATOR, speed: 0.92 },
   },
 };

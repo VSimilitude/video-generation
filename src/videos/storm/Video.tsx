@@ -481,7 +481,7 @@ const SCRIPT: SceneSpec[] = [
   {
     // Scene 26 — End card: the moon.
     id: "s26_end_card",
-    lines: ["rc_16_narrator", "rc_17_sunny", "rc_18_narrator"],
+    lines: ["rc_16_narrator", "rc_17_boom", "rc_18_narrator"],
     // 120: the last picture — one more far, silent flash; ten fingers anyway,
     // and a wave; the lit summit, the island, the half moon. (Builder's
     // number; the script gives the picture, not its length.)

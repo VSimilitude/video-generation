@@ -252,7 +252,7 @@ export const NARRATION: Record<string, NarrationClip> = {
   "rc_13_narrator": { file: "narration/storm/rc_13_narrator.mp3", durationSeconds: 5.2 },
   "rc_14_boom": { file: "narration/storm/rc_14_boom.mp3", durationSeconds: 3.204 },
   "rc_15_narrator": { file: "narration/storm/rc_15_narrator.mp3", durationSeconds: 5.65 },
-  "rc_16_narrator": { file: "narration/storm/rc_16_narrator.mp3", durationSeconds: 3.225 },
-  "rc_17_sunny": { file: "narration/storm/rc_17_sunny.mp3", durationSeconds: 1.85 },
-  "rc_18_narrator": { file: "narration/storm/rc_18_narrator.mp3", durationSeconds: 1.95 },
+  "rc_16_narrator": { file: "narration/storm/rc_16_narrator.mp3", durationSeconds: 3.15 },
+  "rc_17_boom": { file: "narration/storm/rc_17_boom.mp3", durationSeconds: 2.592 },
+  "rc_18_narrator": { file: "narration/storm/rc_18_narrator.mp3", durationSeconds: 2.05 },
 };

@@ -593,15 +593,14 @@ const AmazingScene: SceneFC = ({ scene }) => {
 };
 
 // ===========================================================================
-// Scene 26 — End card: the moon
+// Scene 26 — End card: the lightning question
 // ===========================================================================
 
 /**
- * **THE EP-7 TEASE — Mike's overturnable (decision log TOP).** One component,
- * one string: swapping the tease (e.g. to sea salt) is THIS LINE. The moon is
- * the end card's picture either way.
+ * THE TEASE: one string. Since 2026-12-23 it asks the lightning episode's question; the moon's
+ * question ends that episode instead (watching order: thunder, lightning, moon).
  */
-const NEXT_TIME = "WHY DOES THE MOON CHANGE SHAPE?";
+const NEXT_TIME = "WHY DOES LIGHTNING ZIGZAG?";
 
 const NextTimeCard: React.FC<{ from: number; until: number; x: number; y: number; width: number }> = ({ from, until, x, y, width }) => {
   const frame = useCurrentFrame();
@@ -638,46 +637,11 @@ const NextTimeCard: React.FC<{ from: number; until: number; x: number; y: number
   );
 };
 
-/**
- * The moon: above the island (and up-right of the volcano), frame left,
- * opposite the sunset — clear of the glass's two glare streaks.
- */
-const MOON = { x: 604, y: 150, r: 64 } as const; // r 46→64 (showrunner): the phase must read on a phone
-/** Where the Sun is, under the horizon at Sunny's x — the lit half faces it. */
-const SUN_DOWN: Pt = { x: SUNNY_LOW.x, y: GARDEN.horizon + 90 };
-
-/**
- * **THE HALF MOON — drawn, never painted.** An exact half (first quarter: the
- * evening half moon), the straight edge through the centre, the lit half
- * turned toward where the Sun went down — the light on the moon is his. The
- * dark half is a faint disc so the whole round still reads.
- */
-const HalfMoon: React.FC<{ glow: number }> = ({ glow }) => {
-  const { x, y, r } = MOON;
-  const angle = (Math.atan2(SUN_DOWN.y - y, SUN_DOWN.x - x) * 180) / Math.PI;
-  return (
-    <WideLayer>
-      <circle cx={x} cy={y} r={r * 2.4} fill="#f4f1dc" opacity={0.1 * glow} />
-      <circle cx={x} cy={y} r={r * 1.5} fill="#f4f1dc" opacity={0.12 * glow} />
-      <g transform={`rotate(${angle.toFixed(2)} ${x} ${y})`}>
-        {/* The night side: there, but dark. */}
-        <circle cx={x} cy={y} r={r} fill="#2c2f5c" opacity={0.55} />
-        {/* The day side: the half facing the Sun. */}
-        <path d={`M ${x} ${y - r} A ${r} ${r} 0 0 1 ${x} ${y + r} Z`} fill="#f6f1d6" />
-        <circle cx={x + r * 0.45} cy={y - r * 0.3} r={r * 0.16} fill="#ddd5b4" />
-        <circle cx={x + r * 0.3} cy={y + r * 0.38} r={r * 0.22} fill="#ddd5b4" />
-        <circle cx={x + r * 0.68} cy={y + r * 0.12} r={r * 0.1} fill="#ddd5b4" />
-        <circle cx={x} cy={y} r={r} fill="none" stroke={kidTheme.ink} strokeWidth={3} opacity={0.35} />
-      </g>
-    </WideLayer>
-  );
-};
-
 /** The last picture's far, silent flash: tiny, out past the island, down to the sea. */
 const LAST_FLASH = { from: { x: 718, y: 424 }, to: { x: 738, y: 467 } } as const;
 
 const S26_BUBBLES: Record<string, string> = {
-  rc_17_sunny: "I CAN ANSWER THAT ONE!",
+  rc_17_boom: "I would ask her. She always leaves.",
 };
 
 const EndCardScene: SceneFC = ({ scene }) => {
@@ -698,8 +662,8 @@ const EndCardScene: SceneFC = ({ scene }) => {
   // Night coming on: Scene 23's wash, a little further.
   const dark = ramp(frame, 0, scene.durationInFrames, kidEase.linear);
   const glow = 0.85 - 0.35 * dark;
-  // Sunny below the horizon: a glow at the sea's edge, his bubble from it.
-  const sunny: Mark = { x: SUNNY_LOW.x, y: GARDEN.horizon - 20, scale: 1, who: "sunny", lift: 0, side: "left", offset: 0 };
+  // Boom, far off with the storm, where scene 25 left him.
+  const boom = boomMark(S25_BOOM.x, S25_BOOM.y, S25_BOOM.scale, 1, "right", 320);
   return (
     <WindowWorld
       bg="bay_dusk_clear"
@@ -713,7 +677,6 @@ const EndCardScene: SceneFC = ({ scene }) => {
           <SkyOnly>
             <SunnyGlow x={SUNNY_LOW.x} y={GARDEN.horizon + 40} r={110} strength={glow} speaking={stage.speaking("sunny")} />
           </SkyOnly>
-          <HalfMoon glow={0.7 + 0.3 * dark} />
           <DuskStorm crackle={0} />
           <FrontHorizon light="dusk" />
           <DuskHills />
@@ -729,9 +692,9 @@ const EndCardScene: SceneFC = ({ scene }) => {
           <NextTimeCard from={questionAt} until={cardUntil} x={1170} y={176} width={1000} />
           <Bubbles
             scene={scene}
-            cast={{ sunny }}
+            cast={{ boom }}
             text={S26_BUBBLES}
-            at={{ rc_17_sunny: { x: SUNNY_LOW.x - 40, y: 392, tail: "right", tailAt: SUNNY_LOW.x } }}
+            at={{ rc_17_boom: { ...S25_BOOM_BUBBLE, tail: "left", tailAt: S25_BOOM.x } }}
           />
         </>
       }

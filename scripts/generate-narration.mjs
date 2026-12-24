@@ -660,9 +660,15 @@ async function generateVideo({ slug, config }, encMode, token) {
   const hashes = {};
   for (const [key, entry] of Object.entries(config.lines)) {
     const spec = lineSpec(entry, defaults);
-    const hash = clipHash(spec, encMode, hashes[spec.sameAs]);
-    hashes[key] = hash;
     const cached = cache[key];
+    // The same words made on a machine with another mp3 encoder are still the
+    // same take: keep them. Otherwise moving the repo from the PC to the Mac
+    // re-records every kokoro line of every shipped episode (2026-12-23).
+    const hash =
+      [encMode, "ffmpeg", "lamejs", "wav"]
+        .map((m) => clipHash(spec, m, hashes[spec.sameAs]))
+        .find((h) => h === cached?.hash) ?? clipHash(spec, encMode, hashes[spec.sameAs]);
+    hashes[key] = hash;
     if (
       cached &&
       cached.hash === hash &&
