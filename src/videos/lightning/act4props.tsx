@@ -2,16 +2,17 @@ import React from "react";
 import { DripArt, KidArt, RockArt, type Light, type Mood } from "../../lib/cute/cast";
 import { groundY, Stand } from "../../lib/cute/lawn";
 import { FONT, H, Layer, pop, ramp, rnd, W, type Cam, type Sky } from "../../lib/cute/stage";
-import { Letters } from "../moon/props";
 import { Crackle, RodneyArt, type Pt } from "./cast";
 import { BoomArt } from "./castMore";
 import type { S } from "./engine";
+import { Flash, HIGH, LEFTY, outline, RIGHT, Strike, strikeGlow, strikeOn, TRUNK, zigzag, type Limb } from "./flash";
 import { MOUTHS } from "./mouths";
 import { Bucket, Duck, mix, SPOT } from "./sets";
 import { redraw } from "./sleep";
 
 // What only the last act needs: Boom's voice as waves, a face that falls, Drip in her
-// pail, the postcard, the cloud over Tonga, the kid in socks, one more storm, and the dark house.
+// pail, the postcard, the glass Flash leaves in the sand, a museum, black glass, the kid in socks, one more storm,
+// and the dark house.
 
 // --- people ----------------------------------------------------------------
 
@@ -35,8 +36,6 @@ export const RodneyFelt: React.FC<{ id?: string; light: Light; mood: Mood; tie?:
     </g>
   );
 };
-/** Ember's brows when she has waited long enough: inner ends down, over an EmberArt face looking the same way. */
-export const Frown: React.FC<{ look: [number, number] }> = ({ look: [lx, ly] }) => <g transform={`translate(${lx * 9} ${10 + ly * 8})`} stroke="#4a1c2a" strokeWidth={7} strokeLinecap="round" fill="none">{[-1, 1].map((k) => <path key={k} d={`M ${k * 57} -37 Q ${k * 42} -34 ${k * 27} -22`} />)}</g>;
 /** Rock where he always is, with a mouth of his own to be slow with. */
 export const RockIs: React.FC<{ light: Light; mood: Mood; sq?: number; x: number }> = ({ light, mood, sq = 0, x }) => (
   <Stand x={x} foot={98} s={1.05} dy={80} w={140} sq={sq}><RockArt id="r" light={light} mood={mood} /></Stand>
@@ -110,100 +109,339 @@ export const Postcard: React.FC<{ n: number; pencil?: number }> = ({ n, pencil =
   );
 };
 
-// --- place 4: Tonga ---------------------------------------------------------
+// --- the glass she leaves behind ---------------------------------------------
 
-/** The sea, in Tonga units. The cloud's head is y 80 to 800, and what holds it up runs from there down to here. */
-const TSEA = 1500;
-type Lobe = [number, number, number, number];
-const HEAD: Lobe[] = [[330, 480, 330, 170], [1600, 480, 330, 170], [660, 380, 390, 210], [1270, 390, 390, 210], [960, 440, 420, 240], [560, 610, 320, 140], [1370, 610, 320, 140], [960, 680, 420, 140]];
-const TOPS: Lobe[] = [[520, 250, 380, 170], [960, 190, 460, 180], [1420, 250, 390, 170]];
-/** Round billows, row by row from the back of the top to the front of the bottom: x, y, r. */
-type Puff = [number, number, number];
-const P_HEAD: Puff[] = Array.from({ length: 10 }, (_, r) => r).flatMap((r) => { const y = 150 + r * 66, w = 800 * Math.sqrt(Math.max(0.12, 1 - ((y - 450) / 390) ** 2)), n = Math.max(5, Math.round((w * 2) / 172)); return Array.from({ length: n + 1 }, (_, c): Puff => [960 - w + (c * w * 2) / n + (rnd(r * 31 + c, 33) - 0.5) * 70, y + (rnd(r * 31 + c, 34) - 0.5) * 46, 104 + rnd(r * 31 + c, 35) * 52]); });
-const P_STEM: Puff[] = Array.from({ length: 13 }, (_, r) => r).flatMap((r) => { const y = 760 + r * 60, w = 178 - 74 * Math.sin((r / 12) * Math.PI) + (r > 10 ? 50 : 0); return [-1, 1, 0].map((c): Puff => [960 + c * w * 0.72 + (rnd(r * 3 + c, 37) - 0.5) * 34, y + (rnd(r * 3 + c, 38) - 0.5) * 30, w * (c ? 0.5 : 0.62) + rnd(r * 3 + c, 39) * 16]); });
-const LIGHTS = Array.from({ length: 2600 }, (_, i) => {
-  // lights gather in towns: each picks a lobe, then a place near one of its five middles
-  const all = [...HEAD, ...TOPS], [x, y, rx, ry] = all[Math.floor(rnd(i, 71) * all.length)], c = Math.floor(rnd(i, 72) * 5), a = rnd(i, 73) * 6.283, q = Math.sqrt(rnd(i, 74)), town = i > 30 && rnd(i, 75) < 0.6;
-  const u = town ? 0.55 * Math.cos(c * 1.26 + x) + Math.cos(a) * q * 0.36 : Math.cos(a) * q * 0.92, v = town ? 0.55 * Math.sin(c * 1.26 + x) + Math.sin(a) * q * 0.36 : Math.sin(a) * q * 0.88;
-  return { x: x + u * rx, y: y + v * ry, r: i < 14 ? 11 : 3.2 + rnd(i, 76) ** 3 * 7, c: ["#ffffff", "#e6ebff", "#fff0c8"][i % 3], big: i < 110 };
+/** How far `x` is from `a` to `b`, 0..1, for shares of a whole (ramp is for frames). */
+const part = (x: number, a: number, b: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** The broken end, where it is thickest, in her own units (flash.tsx). It goes down from here. */
+const MOUTH: Pt = [2010, -840];
+/** From the mouth to the last fingertip. */
+const FAR = 1960;
+/** A thin end of glass: from (x, y), `a` degrees round, with one kink in it like everything she does. */
+const twig = (x: number, y: number, a: number, len: number, w: number, bend = 0.16): string => {
+  const r = (a * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r), P = (u: number, v: number) => `${(x + c * u - s * v).toFixed(1)} ${(y + s * u + c * v).toFixed(1)}`, k = bend * len;
+  return `M ${P(-w, -w)} L ${P(len * 0.5, k - w * 0.8)} L ${P(len * 0.56, k * 0.35 - w * 0.6)} L ${P(len, -w * 0.32)} L ${P(len, w * 0.32)} L ${P(len * 0.58, k * 0.35 + w * 0.7)} L ${P(len * 0.48, k + w * 0.8)} L ${P(-w, w)} Z`;
+};
+/** Little ends like fingers. Lefty's hand has five; the other ways end in a fork. */
+const FINGERS: [number, number, number, number, number, number?][] = [
+  [752, 326, 70, 104, 17, -0.14], [742, 334, 104, 132, 17], [732, 336, 134, 146, 17, -0.14], [726, 328, 164, 138, 17], [736, 314, 198, 104, 16, -0.14],
+  [2062, 552, 34, 112, 15, -0.14], [2060, 560, 84, 104, 15],
+  [2234, -112, 22, 108, 15], [2232, -106, 74, 116, 15, -0.14],
+  [1470, -524, 150, 92, 13], [1520, -556, 96, 76, 12, -0.14], [1254, 392, 126, 88, 13, -0.14], [1430, 696, 74, 88, 13], [1650, 700, 150, 104, 18, -0.14],
+];
+/** Her, a little stouter, and with a few more of the ways she tried: `m` is how much stouter. */
+const stout = (l: Limb, m: number, end = 0): Limb => ({ ...l, r: 24, p: l.p.map(([x, y, w], i): Limb["p"][number] => (i === l.p.length - 1 ? [x, y, end] : [x, y, w * m])) });
+const GLASS: Limb[] = [
+  { axis: "y", p: [[1850, -640, 44], [1630, -556, 34], [1644, -596, 30], [1462, -520, 0]] }, { axis: "x", p: [[1340, 60, 42], [1268, 250, 30], [1318, 258, 26], [1246, 410, 0]] }, { axis: "x", p: [[1640, 330, 46], [1482, 540, 34], [1536, 548, 28], [1428, 716, 0]] },
+  stout(HIGH, 1.15), stout(RIGHT, 1.3), stout(LEFTY, 1.25, 20), stout(TRUNK, 1),
+];
+const GLASS_D = [...FINGERS.map((q) => twig(...q)), ...GLASS.map((l) => outline({ r: 18, ...l }))];
+const SPINES = GLASS.map((l) => ({ d: l.p.map(([x, y], i) => `${i ? "L" : "M"} ${x} ${y}`).join(" "), w: Math.max(...l.p.map((b) => b[2])) }));
+/** Along one long side of every slab: `o` -1..1 across it, `a` to `b` along it. */
+const along = (o: number, a: number, b: number) => GLASS.flatMap((l) => l.p.slice(1).flatMap((q, j) => {
+  const p = l.p[j]; const len = Math.hypot(q[0] - p[0], q[1] - p[1]); if (len < 120 || len < 0.95 * (p[2] + q[2])) return [];
+  const at = (u: number): Pt => { const w = (p[2] + (q[2] - p[2]) * u) * o; return [p[0] + (q[0] - p[0]) * u + (l.axis === "y" ? 0 : w), p[1] + (q[1] - p[1]) * u + (l.axis === "y" ? w : 0)]; }, [A, B] = [at(a), at(b)];
+  return [{ d: `M ${A[0].toFixed(1)} ${A[1].toFixed(1)} L ${B[0].toFixed(1)} ${B[1].toFixed(1)}`, w: (p[2] + q[2]) / 2 }];
+}));
+const SHINE = along(-0.5, 0.16, 0.66), SHINE2 = along(-0.5, 0.75, 0.82), BACKLIT = along(0.62, 0.3, 0.88);
+/** Places all over it, for grains and glints; most of them on the side away from the light. */
+const ON_GLASS: [number, number][] = Array.from({ length: 1000 }, (_, i): [number, number] => {
+  const l = GLASS[rnd(i, 201) < 0.52 ? 6 : rnd(i, 201) < 0.74 ? 5 : Math.floor(rnd(i, 202) * 5)], ds = l.p.slice(1).map((b, j) => Math.hypot(b[0] - l.p[j][0], b[1] - l.p[j][1])), all = ds.reduce((a, b) => a + b, 0);
+  let u = rnd(i, 203) * all, j = 0; while (j < ds.length - 1 && u > ds[j]) u -= ds[j++];
+  const a = l.p[j], b = l.p[j + 1], k = u / ds[j], w = a[2] + (b[2] - a[2]) * k, off = (1 - 2 * Math.pow(rnd(i, 204), 1.7)) * w * 0.96;
+  return [a[0] + (b[0] - a[0]) * k + (l.axis === "y" ? 0 : off), a[1] + (b[1] - a[1]) * k + (l.axis === "y" ? off : 0)];
 });
-/** How many are on, `t` frames after the first: 1, 2, 3, then a rush. `all` frames to the last. */
-export const lightsOn = (t: number, all: number) => (t < 0 ? 0 : t >= all ? 2600 : Math.min(2600, ((Math.exp((7 * t) / all) - 1) / (Math.exp(7) - 1)) * 2600 + 1));
-const Billow: React.FC<{ p: Puff[]; fill: string; edge: string; f: number; k: number }> = ({ p, fill, edge, f, k }) => (
-  <g>{p.map(([x, y, r], i) => <g key={i} transform={`translate(${(x + Math.sin(f / 70 + i * 1.7 + k) * 6).toFixed(1)} ${(y + Math.cos(f / 84 + i * 2.1 + k) * 4).toFixed(1)})`}><circle r={r} fill={fill} />{i % 3 ? null : <path d={`M ${-r * 0.84} ${-r * 0.3} Q ${-r * 0.6} ${-r * 0.82} ${r * 0.02} ${-r * 0.88}`} stroke={edge} strokeWidth={r * 0.07} strokeLinecap="round" fill="none" opacity={0.4} />}</g>)}</g>
-);
-/** What goes up in the middle of it: ash, water, hail. `named` 0..3 makes each jump as it is named; `rub` 0..1 lets the crackle off. */
-const Mixture: React.FC<{ f: number; named: [number, number, number]; rub: number }> = ({ f, named, rub }) => (
-  <g>
-    {Array.from({ length: 84 }, (_, i) => {
-      const kind = i % 3, v = 2.6 + rnd(i, 81) * 2.4, y = 1500 - ((rnd(i, 82) * 760 + f * v) % 760), x = 960 + (rnd(i, 83) - 0.5) * 300 + Math.sin(f / 13 + i * 2) * 26, r = (11 + rnd(i, 84) * 8) * (1 + 0.5 * named[kind]), o = Math.min(1, (y - 740) / 90, (1500 - y) / 60);
-      return <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${kind === 1 ? 0 : f * 3 + i * 40})`} opacity={o}>
-        {kind === 0 ? <path d={`M ${-r} ${-r * 0.3} L ${-r * 0.2} ${-r} L ${r} ${-r * 0.4} L ${r * 0.7} ${r * 0.8} L ${-r * 0.6} ${r * 0.7} Z`} fill="#2c2742" stroke="#b3a8cc" strokeWidth={3} strokeLinejoin="round" /> : kind === 1 ? <path d={`M 0 ${-r * 1.7} C ${r * 0.4} ${-r} ${r} ${-r * 0.4} ${r} ${r * 0.2} A ${r} ${r} 0 1 1 ${-r} ${r * 0.2} C ${-r} ${-r * 0.4} ${-r * 0.4} ${-r} 0 ${-r * 1.7} Z`} fill="#7fd6f5" stroke="#d5f4ff" strokeWidth={3} /> : <><circle r={r} fill="#f4f8ff" stroke="#b9c6ee" strokeWidth={3} /><circle cx={-r * 0.3} cy={-r * 0.3} r={r * 0.28} fill="#fff" /></>}
-      </g>;
-    })}
-    {rub > 0.01 ? Array.from({ length: 26 }, (_, i) => { const p = 36, t = (f + i * 17) % p, k = Math.floor((f + i * 17) / p), x = 960 + (rnd(i + k * 31, 85) - 0.5) * 300, y = 930 + rnd(i + k * 31, 86) * 420, o = rub * Math.min(1, t / 4) * (1 - ramp(t, p - 10, p)), d = 6 + t * 1.7; return <g key={i} opacity={o}><Crackle kind="plus" x={x - d * 0.4} y={y - d} r={12} /><Crackle kind="minus" x={x + d * 0.4} y={y + d * 0.8} r={12} /></g>; }) : null}
-  </g>
-);
-export type TongaProps = { f: number; cam: Cam; n: number; named?: [number, number, number]; rub?: number; name?: number };
-/** One huge cloud with its lights coming on; under it the sea, and under that what it came out of. */
-export const Tonga: React.FC<TongaProps> = ({ f, cam, n, named = [0, 0, 0], rub = 0, name = 1e9 }) => {
-  const on = Math.floor(n), inside = ramp(cam.z, 1.3, 1.9);
+const SAND = ["#fff3cf", "#c99a63", "#f0d19a", "#a87750", "#ffe6b2", "#dcb079"];
+const Star: React.FC<{ x: number; y: number; s: number; k: number }> = ({ x, y, s, k }) => (k <= 0.02 ? null : <path transform={`translate(${x} ${y}) scale(${s * k}) rotate(${(1 - k) * 40})`} d="M 0 -10 Q 1 -1 10 0 Q 1 1 0 10 Q -1 1 -10 0 Q -1 -1 0 -10 Z" fill="#fff" />);
+/**
+ * A fulgurite, and it is her: the thick bolt and its arms on her own bends. Sandy and rough where it is thick, clearer
+ * and clearer glass towards the ends, and smooth in the hole at the broken end. No face. `run` 0..1 sends one light
+ * through it, from the hole to the fingertips.
+ */
+export const Fulgurite: React.FC<{ id: string; f: number; run?: number; /** 0..1, how much sun is on it. */ sun?: number }> = ({ id, f, run = 0, sun = 1 }) => {
+  // the light comes in, and for a moment she is full of it; then it goes out at the ends
+  const R = 60 + run * (FAR * 2 + 700), on = run > 0 && run < 1 ? Math.min(1, run / 0.08, (1 - run) / 0.1) : 0, tips = part(run, 0.4, 0.5) * (1 - part(run, 0.72, 0.95));
+  const each = (p: React.SVGProps<SVGPathElement>) => GLASS_D.map((d, i) => <path key={i} d={d} strokeLinejoin="round" {...p} />);
+  const field = { x: 300, y: -1200, width: 2400, height: 2500 }, stop = (d: number) => Math.min(0.995, Math.max(0, 1 - d / R));
   return (
     <g>
       <defs>
-        <linearGradient id="TOs" gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="0" y2={TSEA}><stop offset="0" stopColor="#1d1c4c" /><stop offset=".55" stopColor="#4d4488" /><stop offset="1" stopColor="#e0a0a8" /></linearGradient>
-        <linearGradient id="TOw" gradientUnits="userSpaceOnUse" x1="0" y1={TSEA} x2="0" y2="2150"><stop offset="0" stopColor="#7a78b8" /><stop offset=".16" stopColor="#4a56a4" /><stop offset="1" stopColor="#1a2360" /></linearGradient>
-        <linearGradient id="TOc" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stopColor="#a49ecb" /><stop offset=".42" stopColor="#7a749f" /><stop offset="1" stopColor="#57517f" /></linearGradient>
-        <linearGradient id="TOe" x1="0" y1="0" x2="1" y2=".7"><stop offset="0" stopColor="#8f88b6" /><stop offset=".5" stopColor="#645d8d" /><stop offset="1" stopColor="#8d6f92" /></linearGradient>
-        <clipPath id="TOk"><rect x={400} y={0} width={1120} height={TSEA + 2} /></clipPath>
-        <linearGradient id="TOm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8a6a9a" /><stop offset="1" stopColor="#3d3470" /></linearGradient>
-        <radialGradient id="TOl"><stop offset="0" stopColor="#fff" /><stop offset=".22" stopColor="#e6ebff" stopOpacity=".8" /><stop offset="1" stopColor="#a9b8ff" stopOpacity="0" /></radialGradient>
-        <radialGradient id="TOf"><stop offset="0" stopColor="#ffd27a" /><stop offset=".4" stopColor="#ff9a5c" stopOpacity=".6" /><stop offset="1" stopColor="#ff7a5c" stopOpacity="0" /></radialGradient>
+        <clipPath id={`${id}c`}>{each({})}</clipPath>
+        <filter id={`${id}r`} filterUnits="userSpaceOnUse" x={480} y={-960} width={2000} height={2020} colorInterpolationFilters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="17" xChannelSelector="R" yChannelSelector="G" /></filter>
+        <filter id={`${id}b`} filterUnits="userSpaceOnUse" {...field}><feGaussianBlur stdDeviation="17" /></filter>
+        <filter id={`${id}g`} filterUnits="userSpaceOnUse" {...field}><feGaussianBlur stdDeviation="50" /></filter>
+        {/* sand up here, glass down there */}
+        {([["f", ["#dba869", "#e3bf85", "#b9e2d6", "#c9fbf6"]], ["e", ["#8f5f45", "#a27551", "#3f8f9a", "#2f8fa6"]], ["d", ["#8a5550", "#9a6a58", "#3a8fa0", "#4aa6bd"]]] as const).map(([k, c]) => <radialGradient key={k} id={`${id}${k}`} gradientUnits="userSpaceOnUse" cx={MOUTH[0]} cy={MOUTH[1]} r={FAR}><stop offset="0" stopColor={c[0]} /><stop offset=".34" stopColor={c[1]} /><stop offset=".66" stopColor={c[2]} /><stop offset="1" stopColor={c[3]} /></radialGradient>)}
+        <linearGradient id={`${id}h`} x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stopColor="#173050" /><stop offset=".6" stopColor="#3f8f9c" /><stop offset="1" stopColor="#bdf5ec" /></linearGradient>
+        <radialGradient id={`${id}l`} gradientUnits="userSpaceOnUse" cx={MOUTH[0]} cy={MOUTH[1]} r={R}><stop offset={stop(FAR + 700)} stopColor="#ffdf8a" stopOpacity="0" /><stop offset={stop(FAR + 100)} stopColor="#fff0c0" stopOpacity=".95" /><stop offset={stop(1100)} stopColor="#ffffff" /><stop offset={stop(140)} stopColor="#ffffff" /><stop offset="1" stopColor="#bcd4ff" stopOpacity="0" /></radialGradient>
       </defs>
-      <Layer cam={cam}>
-        <rect x={-1600} y={-900} width={5120} height={TSEA + 900} fill="url(#TOs)" />
-        {Array.from({ length: 60 }, (_, i) => <circle key={i} cx={-900 + rnd(i, 91) * 3700} cy={-500 + rnd(i, 92) * 1200} r={2 + rnd(i, 93) * 2.4} fill="#fff3cf" opacity={0.4} />)}
-        {/* the sea in two halves: far water behind him, and the cut edge in front, so we see what is under it */}
-        <rect x={-1600} y={TSEA - 26} width={5120} height={900} fill="url(#TOw)" />
-        <circle cx={960} cy={1600} r={330} fill="url(#TOf)" opacity={0.85 + 0.15 * Math.sin(f / 20)} />
-        <path d="M 330 2120 C 560 2040 740 1760 830 1616 Q 960 1588 1090 1616 C 1180 1760 1360 2040 1590 2120 Z" fill="url(#TOm)" /><path d="M 822 1630 Q 960 1596 1098 1630 Q 1072 1690 1044 1660 Q 1020 1736 984 1668 Q 940 1722 916 1660 Q 868 1700 822 1630 Z" fill="#ff9a5c" /><path d="M 330 2120 C 560 2040 740 1760 830 1616" stroke="#c8a0c0" strokeWidth={8} fill="none" opacity={0.6} strokeLinecap="round" />
-        <path d={`M 850 1624 C 880 1560 830 1500 760 1440 H 1160 C 1090 1500 1040 1560 1070 1624 Z`} fill="#6e6a9c" opacity={0.9} />
-        {Array.from({ length: 16 }, (_, i) => { const k = (f / 70 + rnd(i, 94)) % 1; return <circle key={i} cx={960 + (rnd(i, 95) - 0.5) * 360} cy={1650 - k * 130} r={5 + rnd(i, 96) * 8} fill="none" stroke="#d5e6ff" strokeWidth={3} opacity={0.6 * (1 - k)} />; })}
-        <g clipPath="url(#TOk)"><rect x={850} y={700} width={220} height={800} fill="#645d8d" /><Billow p={P_STEM} fill="url(#TOe)" edge="#e3d9f2" f={f * 2.4} k={3} /></g>
-        <g opacity={inside}><rect x={780} y={820} width={360} height={600} rx={150} fill="#544d80" opacity={0.9} filter="url(#TOx)" /><filter id="TOx" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26" /></filter><Mixture f={f} named={named} rub={rub} /></g>
-        <ellipse cx={960} cy={470} rx={760} ry={290} fill="#6a648f" /><Billow p={P_HEAD} fill="url(#TOc)" edge="#dcd5f2" f={f} k={1} />
-        {LIGHTS.map((p, i) => { if (i >= on) return null; const k = i < 40 ? Math.min(1, (n - i) / Math.max(1, i * 0.35)) : 1; return p.big ? <circle key={i} cx={p.x} cy={p.y} r={p.r * 5 * (0.4 + 0.6 * k)} fill="url(#TOl)" opacity={0.75 * k} /> : <circle key={i} cx={p.x} cy={p.y} r={p.r} fill={p.c} opacity={0.88} />; })}
-        {/* the waterline */}
-        <ellipse cx={960} cy={TSEA + 2} rx={330} ry={26} fill="#efe6f6" opacity={0.85} />{[-1, 1].flatMap((d) => [0, 1, 2].map((i) => <ellipse key={`${d}${i}`} cx={960 + d * (190 + i * 74)} cy={TSEA - 10 + i * 6 + Math.sin(f / 11 + i) * 4} rx={58 - i * 8} ry={26 - i * 5} fill="#f6f0fb" opacity={0.8} />))}
-        {[-1600].map((x) => <path key={x} d={`M ${x} ${TSEA} ${Array.from({ length: 57 }, () => "q 45 -13 90 0").join(" ")} `} stroke="#cfd6ff" strokeWidth={7} fill="none" opacity={0.6} strokeLinecap="round" />)}
-        {f > name - 2 ? <><Letters f={f} at={name} text="Hunga" x={1600} y={1730} size={190} fill="#ffd45e" /><Letters f={f} at={name + 14} text="Tonga" x={1690} y={1880} size={120} /></> : null}
-      </Layer>
+      <g filter={`url(#${id}g)`} opacity={0.5 * sun}>{each({ fill: "#fff3cf", stroke: "#fff3cf", strokeWidth: 40 })}</g>
+      {on > 0 ? <g filter={`url(#${id}g)`} opacity={on}>{each({ fill: `url(#${id}l)`, stroke: `url(#${id}l)`, strokeWidth: 110 })}</g> : null}
+      <g filter={`url(#${id}r)`}>
+        {each({ fill: "none", stroke: `url(#${id}e)`, strokeWidth: 15 })}
+        {each({ fill: `url(#${id}f)` })}
+        <g clipPath={`url(#${id}c)`}>
+          {/* round, like a tube: dark away from the light, pale towards it */}
+          <g fill="none" strokeLinejoin="round" filter={`url(#${id}b)`}>
+            {each({ stroke: `url(#${id}d)`, strokeWidth: 46, opacity: 0.6 })}
+            <g transform="translate(-14 -14)">{SPINES.map((s, i) => <path key={i} d={s.d} stroke="#fff6d8" strokeWidth={s.w * 0.95} opacity={0.85} />)}</g>
+          </g>
+          {ON_GLASS.map(([x, y], i) => { const far = ramp(Math.hypot(x - MOUTH[0], y - MOUTH[1]), 700, 1500); return <circle key={i} cx={x} cy={y} r={(3 + rnd(i, 205) ** 2 * 9) * (1 - 0.4 * far)} fill={SAND[i % 6]} opacity={0.95 - 0.6 * far} />; })}
+        </g>
+      </g>
+      {/* where it is glass, it shines */}
+      <g strokeLinecap="round" fill="none">{FINGERS.map(([x, y, a, l, w], i) => <path key={`f${i}`} transform={`translate(${x} ${y}) rotate(${a})`} d={`M ${l * 0.12} -4 Q ${l * 0.5} ${i % 2 ? 4 : -8} ${l * 0.86} -1`} stroke="#e6fffa" strokeWidth={w * 0.5} opacity={0.62} />)}{BACKLIT.map((q, i) => <path key={`b${i}`} d={q.d} stroke="#d8fff8" strokeWidth={q.w * 0.12} opacity={0.6} />)}{SHINE.map((q, i) => <path key={i} d={q.d} stroke="#fff" strokeWidth={q.w * 0.2} opacity={0.93} />)}{SHINE2.map((q, i) => <path key={`s${i}`} d={q.d} stroke="#fff" strokeWidth={q.w * 0.2} opacity={0.93} />)}</g>
+      {on > 0 ? <g opacity={on}>{each({ fill: `url(#${id}l)`, stroke: `url(#${id}l)`, strokeWidth: 12 })}</g> : null}
+      {/* the broken end: a rim, and smooth shining glass going down inside */}
+      <g transform={`translate(${MOUTH[0]} ${MOUTH[1] + 2})`}>
+        <path d={`M ${Array.from({ length: 26 }, (_, i) => { const a = (i / 26) * Math.PI * 2, k = 1 + (rnd(i, 206) - 0.5) * 0.1; return `${(Math.cos(a) * 146 * k).toFixed(1)} ${(Math.sin(a) * 62 * k).toFixed(1)}`; }).join(" L ")} Z`} fill="#f6dcab" stroke="#8f5f45" strokeWidth={9} strokeLinejoin="round" />
+        <ellipse rx={120} ry={46} fill="#eafffb" /><ellipse rx={99} ry={35} cy={2} fill={`url(#${id}h)`} /><path d="M -84 6 Q -58 32 6 34" stroke="#fff" strokeWidth={9} strokeLinecap="round" fill="none" /><path d="M 40 -22 Q 70 -16 80 -2" stroke="#dffcf6" strokeWidth={7} strokeLinecap="round" fill="none" opacity={0.8} />
+        {on > 0 ? <ellipse rx={118} ry={45} fill="#fff" opacity={on * (1 - part(run, 0.5, 0.75))} /> : null}
+      </g>
+      {/* it catches the sun, a glint here, a glint there */}
+      {Array.from({ length: 18 }, (_, i) => { const [x, y] = ON_GLASS[i * 53 + 5], t = ((f + rnd(i, 207) * 64) % 64) / 18; return <Star key={i} x={x} y={y} s={6 + rnd(i, 208) * 4} k={t < 1 ? Math.sin(t * Math.PI) * sun : 0} />; })}
+      {FINGERS.map(([x, y, a, l], i) => <Star key={`t${i}`} x={x + Math.cos((a * Math.PI) / 180) * l} y={y + Math.sin((a * Math.PI) / 180) * l} s={10} k={tips} />)}
+      {sun < 1 ? <g opacity={0.6 * (1 - sun)}>{each({ fill: "#2f2a63", stroke: "#2f2a63", strokeWidth: 16 })}</g> : null}
+    </g>
+  );
+};
+/** The same shape while it is being made, in the sand. `reach` 0..1 how far down the light is, `heat` 1 white, 0.5 orange, 0 gone dark. */
+const Melting: React.FC<{ id: string; f: number; reach: number; heat: number }> = ({ id, f, reach, heat }) => {
+  if (reach <= 0.001) return null;
+  const c = heat > 0.5 ? mix("#ff9a3c", "#ffffff", (heat - 0.5) * 2) : mix("#7a3f4c", "#ff9a3c", heat * 2), edge = heat > 0.5 ? mix("#ff7a35", "#a9cdff", (heat - 0.5) * 2) : mix("#5d3b48", "#ff7a35", heat * 2), k = Math.min(1, heat * 2.2), R = Math.max(1, reach * (FAR + 260));
+  const each = (p: React.SVGProps<SVGPathElement>) => GLASS_D.map((d, i) => <path key={i} d={d} strokeLinejoin="round" {...p} />);
+  return (
+    <g>
+      <defs>
+        <radialGradient id={`${id}q`} gradientUnits="userSpaceOnUse" cx={MOUTH[0]} cy={MOUTH[1]} r={R}><stop offset={Math.max(0, 1 - 240 / R)} stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+        <mask id={`${id}k`} maskUnits="userSpaceOnUse" x={200} y={-1300} width={2700} height={2800}><rect x={200} y={-1300} width={2700} height={2800} fill={`url(#${id}q)`} /></mask>
+        <filter id={`${id}a`} filterUnits="userSpaceOnUse" x={200} y={-1300} width={2700} height={2800}><feGaussianBlur stdDeviation="80" /></filter><filter id={`${id}e`} filterUnits="userSpaceOnUse" x={200} y={-1300} width={2700} height={2800}><feGaussianBlur stdDeviation="13" /></filter>
+        <filter id={`${id}r`} filterUnits="userSpaceOnUse" x={200} y={-1300} width={2700} height={2800}><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="26" xChannelSelector="R" yChannelSelector="G" /></filter>
+      </defs>
+      <g mask={`url(#${id}k)`}>
+        <g filter={`url(#${id}a)`} opacity={0.85 * k}>{each({ fill: edge, stroke: edge, strokeWidth: 150 })}</g>
+        {/* the grains round it go soft and shiny, and run together */}
+        <g filter={`url(#${id}r)`}>{each({ fill: "none", stroke: mix("#c79a66", "#ffd9a0", k), strokeWidth: 54, opacity: 0.35 + 0.45 * k })}{each({ fill: edge, stroke: edge, strokeWidth: 20 })}{each({ fill: c })}</g>
+        <g filter={`url(#${id}e)`} opacity={Math.max(0, heat * 1.4 - 0.2)}>{SPINES.map((s, i) => <path key={i} d={s.d} fill="none" stroke="#fffdf0" strokeWidth={s.w * 0.9} strokeLinejoin="round" strokeLinecap="round" />)}</g>
+        {ON_GLASS.slice(0, 150).map(([x, y], i) => { const a = rnd(i, 211) * 6.283, d = 26 + rnd(i, 212) * 70, r = 8 + rnd(i, 213) * 10, o = 0.3 + 0.7 * k; return <g key={i} transform={`translate(${x + Math.cos(a) * d} ${y + Math.sin(a) * d + Math.sin(f / 9 + i) * 2 * k})`} opacity={o}><circle r={r} fill={mix("#d9ad74", "#ffc978", k)} /><circle cx={-r * 0.3} cy={-r * 0.35} r={r * 0.34} fill="#fff" opacity={0.95} /></g>; })}
+      </g>
     </g>
   );
 };
 
-// --- twenty-seven little lights --------------------------------------------
+// --- a beach, and what is under it ----------------------------------------------
 
-export const PASSING = 27;
-/** They fly in one a frame while he says it, and hang in a row behind him so we can see how many that was; `off` lets them go. */
-export const LittleLights: React.FC<{ f: number; at: number; dur: number; off: number }> = ({ f, at, dur, off }) => (
+/** Where she goes in, on a stage where the sea is at 560 and the sand is cut along y 1000. */
+export const GOES_IN: Pt = [2000, 1000];
+/** From her units to the beach's, with the hole where she went in. */
+const IN_SAND = `translate(${GOES_IN[0] - MOUTH[0] * 0.5} ${GOES_IN[1] - MOUTH[1] * 0.5}) scale(.5)`;
+const wavy = (y: number, a: number, k: number) => Array.from({ length: 121 }, (_, i) => `L ${-1000 + i * 50} ${(y + Math.sin(i * 0.3 + k) * a + Math.sin(i * 0.77 + k * 2) * a * 0.5).toFixed(1)}`).join(" ");
+const CRUMBS = Array.from({ length: 1300 }, (_, i) => ({ x: 900 + rnd(i, 221) * 1900, y: 1014 + rnd(i, 222) * 960, r: 2.5 + rnd(i, 223) ** 2 * 7, c: i % 5 }));
+const SandFace: React.FC = React.memo(() => (
   <g>
-    <defs><radialGradient id="LLg"><stop offset="0" stopColor="#fff" /><stop offset=".3" stopColor="#dfe6ff" stopOpacity=".85" /><stop offset="1" stopColor="#a9b8ff" stopOpacity="0" /></radialGradient></defs>
-    {Array.from({ length: PASSING }, (_, i) => {
-      const t0 = at + (i / PASSING) * dur, t = f - t0; if (t < -10) return null;
-      const u = 1 - (i + 0.5) / PASSING, a = Math.min(1, Math.max(0, (t + 10) / 14)), k = 1 - (1 - a) ** 3, gone = ramp(f, off + i * 0.5, off + i * 0.5 + 24);
-      const px = (v: number) => 120 + v * 1680, py = (v: number) => 330 - Math.sin(v * Math.PI) * 220, v = -0.25 + (u + 0.25) * k + gone * (1.3 - u + 0.1), x = px(v), y = py(Math.min(1, Math.max(0, v))) + Math.sin(f / 16 + i) * 3;
-      return <g key={i}>{a < 1 ? <path d={`M ${x} ${y} L ${px(v - 0.12)} ${py(Math.min(1, Math.max(0, v - 0.12)))}`} stroke="#cfd8ff" strokeWidth={9} strokeLinecap="round" opacity={0.5 * (1 - a)} /> : null}<circle cx={x} cy={y} r={38} fill="url(#LLg)" opacity={0.8} /><circle cx={x} cy={y} r={11} fill="#fff" /></g>;
-    })}
+    <rect x={-1000} y={996} width={6000} height={1400} fill="#e8bf83" />
+    {([[1086, 12, 1, "#d8a56a"], [1300, 26, 2, "#c58e5c"], [1330, 26, 2, "#b67d56"], [1590, 30, 4, "#97644f"], [1800, 24, 6, "#7c5049"]] as const).map(([y, a, k, c]) => <path key={y} d={`M -1000 2400 ${wavy(y, a, k)} L 5000 2400 Z`} fill={c} />)}
+    {CRUMBS.map((c, i) => <circle key={i} cx={c.x} cy={c.y} r={c.r} fill={["#fff0cb", "#8d5f4c", "#f3d199", "#b07b55", "#ffe2ac"][c.c]} opacity={0.62} />)}
+    {/* shells, and stones */}
+    {([[1290, 1210, -20, "#ffd9d0"], [2330, 1420, 30, "#fff0dc"], [1470, 1720, 12, "#f3c4c8"], [2420, 1140, -8, "#fff0dc"]] as const).map(([x, y, a, c]) => <g key={x} transform={`translate(${x} ${y}) rotate(${a})`}><path d="M 0 30 C -52 14 -50 -36 0 -40 C 50 -36 52 14 0 30 Z" fill={c} stroke="#a86f62" strokeWidth={5} /><path d="M 0 28 V -36 M -4 28 L -28 -24 M 4 28 L 28 -24" stroke="#c98f80" strokeWidth={4} fill="none" /></g>)}
+    {([[1180, 1500, 46], [2520, 1640, 62], [2240, 1770, 38], [1230, 1850, 54]] as const).map(([x, y, r]) => <g key={y}><ellipse cx={x} cy={y} rx={r * 1.3} ry={r} fill="#8a7690" /><ellipse cx={x - r * 0.3} cy={y - r * 0.4} rx={r * 0.6} ry={r * 0.25} fill="#b7a3b8" /></g>)}
   </g>
-);
+));
+const TOPSAND = Array.from({ length: 420 }, (_, i) => ({ x: -200 + rnd(i, 231) * 4400, y: 800 + rnd(i, 232) ** 0.8 * 1100, r: 3 + rnd(i, 233) * 5, c: i % 2 }));
+/** `open` 0..1 lets the front of the beach slide away, like a slice of cake, and we look at the side of what is left. */
+export const Beach: React.FC<{ f: number; cam: Cam; sky: Sky; open: number; at: number; reach: number; heat: number; /** 0..1, how dark it has got. */ night: number }> = ({ f, cam, sky, open, at, reach, heat, night }) => {
+  const sand = mix("#efcf9b", sky.shade, 0.2), low = mix("#d9ae78", sky.shade, 0.24), d = open * 1150, strike = strikeOn(GOES_IN, 0.62, 0.98), dead = strike.ends.filter((e) => e.every(([, y]) => y < 700)), hot = Math.min(1, heat * 2) * part(reach, 0, 0.2);
+  const bank = (y: number, c: string, k: number) => <g fill={c}><rect x={-1400} y={-1600} width={6800} height={1600 + y} />{Array.from({ length: 26 }, (_, i) => <ellipse key={i} cx={-1300 + i * 260 + Math.sin(f / 80 + i) * 9} cy={y + rnd(i, k) * 46} rx={190 + rnd(i, k + 1) * 90} ry={80 + rnd(i, k + 2) * 40} />)}</g>;
+  return (
+    <Layer cam={cam}>
+      <defs>
+        <linearGradient id="BEs" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="560"><stop offset="0" stopColor={sky.top} /><stop offset=".55" stopColor={sky.mid} /><stop offset="1" stopColor={sky.low} /></linearGradient>
+        <linearGradient id="BEw" gradientUnits="userSpaceOnUse" x1="0" y1="560" x2="0" y2="800"><stop offset="0" stopColor={sky.seaA} /><stop offset="1" stopColor={sky.seaB} /></linearGradient>
+        <filter id="BEb" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="30" /></filter><linearGradient id="BEd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={mix("#e3bd85", sky.shade, 0.3)} /><stop offset="1" stopColor={sand} stopOpacity="0" /></linearGradient>
+        <linearGradient id="BEg" gradientUnits="userSpaceOnUse" x1="0" y1="780" x2="0" y2="1700"><stop offset="0" stopColor={sand} /><stop offset="1" stopColor={low} /></linearGradient>
+      </defs>
+      <rect x={-1400} y={-1600} width={6800} height={2200} fill="url(#BEs)" />
+      {bank(-210, mix(sky.top, sky.mid, 0.7), 241)}{bank(-300, mix(sky.top, sky.mid, 0.4), 245)}
+      <path d="M -1400 562 V 520 Q -900 440 -420 500 Q -60 520 260 562 Z" fill={mix(sky.hillA, sky.mid, 0.45)} />
+      <rect x={-1400} y={560} width={6800} height={300} fill="url(#BEw)" />
+      {Array.from({ length: 34 }, (_, i) => <path key={i} d={`M ${-300 + rnd(i, 251) * 4500 + Math.sin(f / 26 + i) * 16} ${584 + rnd(i, 252) * 160} q 26 -12 52 0 q 26 12 52 0`} stroke="#fff" strokeWidth={5} strokeLinecap="round" fill="none" opacity={0.26} />)}
+      {/* small waves coming in and going out */}
+      <path d={`M -1000 2400 ${wavy(782 + Math.sin(f / 34) * 12, 15, 0)} L 5000 2400 Z`} fill="#fff4ea" opacity={0.85} /><path d={`M -1000 2400 ${wavy(800 + Math.sin(f / 34) * 12, 15, 0.2)} L 5000 2400 Z`} fill={mix(sand, sky.shade, 0.16)} /><path d={`M -1000 2400 ${wavy(826, 13, 0.4)} L 5000 2400 Z`} fill="url(#BEg)" />
+      {open > 0.002 ? <g><g clipPath="url(#BEc)"><clipPath id="BEc"><rect x={-1000} y={994} width={6000} height={1500} /></clipPath>
+        <SandFace /><rect x={-1000} y={996} width={6000} height={1400} fill="#241c4c" opacity={0.28 + 0.2 * hot + 0.3 * night} />
+        <g transform={IN_SAND}><Melting id="ml" f={f} reach={reach} heat={heat} /></g></g>
+        <path d={`M -1000 1000 ${wavy(998, 3, 3)}`} stroke={mix("#fff0c8", sky.shade, 0.15)} strokeWidth={13} fill="none" />
+        <ellipse cx={GOES_IN[0]} cy={GOES_IN[1] - 4} rx={76} ry={17} fill={mix("#7a4a4a", "#fff3cf", hot)} /></g> : null}
+      {/* the slice that goes */}
+      <g transform={`translate(0 ${d})`}><path d={`M -1000 2600 ${wavy(998, open > 0.002 ? 3 : 0, 3)} L 5000 2600 Z`} fill="url(#BEg)" />{open > 0.002 ? <path d={`M -1000 1000 ${wavy(998, 3, 3)}`} stroke="#fff0c8" strokeWidth={9} fill="none" opacity={0.6} /> : null}</g>
+      {TOPSAND.map((t, i) => { const y = t.y > 1000 ? t.y + d : t.y; return y > 1000 && y < 1000 + d ? null : <circle key={i} cx={t.x} cy={y} r={t.r} fill={t.c ? mix("#fff3d0", sky.shade, 0.12) : low} opacity={0.6} />; })}
+      {([[1350, 900, 0.9], [2760, 940, 1.1], [700, 1240, 1.5]] as const).map(([x, y, s]) => <g key={x} transform={`translate(${x} ${y > 1000 ? y + d : y}) scale(${s})`}><path d="M 0 22 C -40 10 -38 -28 0 -31 C 38 -28 40 10 0 22 Z" fill={mix("#ffe2d6", sky.shade, 0.15)} stroke={low} strokeWidth={4} /><path d="M 0 20 V -28 M -3 20 L -21 -18 M 3 20 L 21 -18" stroke={low} strokeWidth={3.5} /></g>)}
+      <Strike id="kb" f={f} at={at} way={strike.way} ends={dead} w={11} />
+      {f >= at && f < at + 20 ? <ellipse cx={GOES_IN[0]} cy={GOES_IN[1]} rx={330} ry={60} fill="#e6ecff" opacity={0.7 * strikeGlow(f, at)} filter="url(#BEb)" /> : null}
+      {/* grass on the dunes at either side */}
+      {([[120, 940, 1], [3560, 980, 1.2]] as const).map(([x, y, s]) => <g key={x} transform={`translate(${x} ${y}) scale(${s})`}><path d="M -560 170 Q -200 -90 80 -20 Q 320 40 520 170 Z" fill="url(#BEd)" />{Array.from({ length: 24 }, (_, i) => <path key={i} transform={`translate(${-330 + i * 27} ${20 - Math.sin(i / 7.6) * 60}) rotate(${-14 + rnd(i, 261) * 34 + Math.sin(f / 24 + i * 0.4) * 5})`} d="M 0 20 Q 4 -50 16 -96" stroke={mix("#7fa07a", sky.shade, 0.3)} strokeWidth={7} strokeLinecap="round" fill="none" />)}</g>)}
+      {night > 0.01 ? <rect x={-1400} y={-1600} width={6800} height={4400} fill="#15163f" opacity={0.6 * night} /> : null}
+    </Layer>
+  );
+};
+
+// --- digging it up ---------------------------------------------------------------
+
+const DIGSAND = Array.from({ length: 520 }, (_, i) => ({ x: rnd(i, 271) * 1960 - 20, y: rnd(i, 272) * 1100, r: 2.5 + rnd(i, 273) ** 2 * 7, c: i % 4 }));
+const DigSand: React.FC = React.memo(() => <g>{DIGSAND.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={s.r} fill={["#fff4d2", "#c98f60", "#ffe6b4", "#dba970"][s.c]} opacity={0.7} />)}</g>);
+/** Frames one stroke of the brush takes, there or back. */
+export const STROKE = 19;
+/** Morning, close to the sand: a brush clears it away, stroke by stroke. Something is under there. Nothing is shown but the lie of it. */
+export const Dig: React.FC<{ f: number; from: number; to: number }> = ({ f, from, to }) => {
+  const n = (f - from) / STROKE, all = (to - from) / STROKE, i = Math.max(0, Math.min(all, n)), done = i / all, seg = Math.floor(i), u = i - seg, e = u * u * (3 - 2 * u), k = seg % 2 ? 1 - e : e, going = n > 0 && n < all, dir = going ? (seg % 2 ? -1 : 1) : 0, quick = going ? Math.sin(u * Math.PI) : 0;
+  const row = Math.min(all - 1, seg) + (going ? e * 0.6 : 0), bx = 470 + k * 860, by = 360 + (row / all) * 330 - Math.sin(k * Math.PI) * 60, away = ramp(f, to + 4, to + 26);
+  const ridge = "M 380 420 L 760 560 L 730 500 L 1130 640 L 1090 575 L 1500 720";
+  return (
+    <g>
+      <defs>
+        <radialGradient id="DGs" cx=".36" cy=".2" r="1"><stop offset="0" stopColor="#ffeec2" /><stop offset=".5" stopColor="#f0cb90" /><stop offset="1" stopColor="#c08a62" /></radialGradient>
+        <filter id="DGb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16" /></filter><filter id="DGc" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="34" /></filter>
+      </defs>
+      <rect width={1920} height={1080} fill="url(#DGs)" />
+      {Array.from({ length: 9 }, (_, j) => <path key={j} d={`M -40 ${70 + j * 128} q 250 -46 500 0 q 250 46 500 0 q 250 -46 500 0 q 250 46 500 0`} stroke="#d39f6c" strokeWidth={9} fill="none" opacity={0.3} />)}
+      <DigSand />
+      {/* the hollow they are making: deeper and darker, with what came out of it heaped along the edge */}
+      <g opacity={part(done, 0, 0.35)}><ellipse cx={945} cy={560} rx={700} ry={300 + 40 * done} fill="#fff0c4" opacity={0.75} filter="url(#DGc)" /><ellipse cx={945} cy={568} rx={620} ry={235 + 40 * done} fill="#a9744f" opacity={0.3 + 0.45 * done} filter="url(#DGc)" /></g>
+      <g fill="none" strokeLinejoin="round" strokeLinecap="round" opacity={part(done, 0.3, 1) * 0.5} filter="url(#DGb)"><path d={ridge} stroke="#7d5046" strokeWidth={104} transform="translate(16 30)" opacity={0.75} /><path d={ridge} stroke="#edc68c" strokeWidth={90} /><path d={ridge} stroke="#fff0c6" strokeWidth={28} transform="translate(-6 -22)" opacity={0.85} /></g>
+      {/* what the brush throws up */}
+      {Array.from({ length: 90 }, (_, j) => { const b = Math.floor(j / 15), t = f - from - (b + 0.35 + rnd(j, 281) * 0.5) * STROKE; if (b >= all || t < 0 || t > 20) return null; const s = b % 2 ? -1 : 1, q = t / 20, x0 = 470 + (b % 2 ? 1 - 0.5 : 0.5) * 860 + (rnd(j, 282) - 0.5) * 620; return <circle key={j} cx={x0 + s * q * (120 + rnd(j, 283) * 200)} cy={360 + ((b + 0.4) / all) * 330 + 60 - Math.sin(q * Math.PI) * (40 + rnd(j, 284) * 90)} r={4 + rnd(j, 285) * 8} fill={j % 3 ? "#ffe9ba" : "#c98f60"} opacity={1 - q * q} />; })}
+      {/* the bucket is coming too, and somebody in it */}
+      <g transform="translate(1660 330) rotate(6) scale(1.75)"><ellipse rx={66} ry={12} fill="#8a5a50" opacity={0.4} /><g transform="translate(0 -96) scale(1.05)"><Duck look={-0.8} /></g><clipPath id="dgp"><path d="M -80 -79 C -60 -62 60 -62 80 -79 V 20 H -80 Z" /></clipPath><g clipPath="url(#dgp)"><Bucket light={{ x: -0.7, y: -0.7, shade: "#5a4a86", rim: "#fff3cf", k: 0.8 }} /></g></g>
+      <g transform="translate(210 330) rotate(-14)"><ellipse cx={6} cy={6} rx={80} ry={18} fill="#8a5a50" opacity={0.35} /><path d="M 0 -210 V -70" stroke="#c98d5a" strokeWidth={24} strokeLinecap="round" /><path d="M -34 -222 H 34" stroke="#c98d5a" strokeWidth={26} strokeLinecap="round" /><path d="M -58 -84 H 58 V 0 Q 0 16 -58 0 Z" fill="#e8475f" stroke="#a82a48" strokeWidth={7} strokeLinejoin="round" /><path d="M -34 -66 V -10" stroke="#ff9aa8" strokeWidth={10} strokeLinecap="round" /></g>
+      <Star x={1118} y={602} s={13} k={f > to - 6 && f < to + 16 ? Math.sin(((f - to + 6) / 22) * Math.PI) : 0} />
+      {/* the kid's hand, and a soft brush */}
+      <g transform={`translate(${bx + away * 700} ${by + away * 700})`}>
+        <ellipse cx={26} cy={86} rx={92} ry={20} fill="#8a5a50" opacity={0.3} />
+        <path d="M 178 -34 Q 420 130 860 760 L 1160 1260" stroke="#ef7468" strokeWidth={150} strokeLinecap="round" fill="none" /><path d="M 178 -34 Q 250 12 300 66" stroke="#d95f58" strokeWidth={26} strokeLinecap="round" fill="none" opacity={0.6} transform="translate(-40 62)" />
+        <g transform={`rotate(${24 + dir * quick * 9})`}><rect x={-26} y={-230} width={52} height={190} rx={24} fill="#c98d5a" stroke="#9a6440" strokeWidth={6} /><rect x={-48} y={-62} width={96} height={42} rx={8} fill="#c9cfe6" stroke="#8b93b8" strokeWidth={5} />{Array.from({ length: 9 }, (_, j) => <path key={j} d={`M ${-40 + j * 10} -20 Q ${-44 + j * 11} 30 ${-50 + j * 12.5 - dir * quick * 44} ${82 - Math.abs(j - 4) * 3}`} stroke={j % 2 ? "#fff0d0" : "#e8cda0"} strokeWidth={14} strokeLinecap="round" fill="none" />)}</g>
+        <g transform={`translate(66 -122) rotate(${24 + dir * quick * 9})`}><ellipse cx={34} cy={10} rx={76} ry={66} fill="#f3b58e" />{[-38, -4, 30].map((y, j) => <path key={y} d={`M 20 ${y} H ${-52 + j * 5}`} stroke="#f3b58e" strokeWidth={36} strokeLinecap="round" />)}{[-21, 13].map((y) => <path key={y} d={`M -38 ${y} H 6`} stroke="#d98f6e" strokeWidth={5} strokeLinecap="round" />)}</g>
+      </g>
+    </g>
+  );
+};
+
+// --- and there she is --------------------------------------------------------------
+
+/** 1920 x 1080 of early morning, and the glass held up into it. `up` 0..1 lifts it, `run` 0..1 sends the light through. */
+export const Reveal: React.FC<{ f: number; up: number; run: number }> = ({ f, up, run }) => {
+  const y = (1 - up) * 900, L: Light = { x: -0.7, y: -0.7, shade: "#4c3a78", rim: "#fff0c0", k: 0.9 }, glow = run > 0 && run < 1 ? Math.sin(run * Math.PI) : 0;
+  // the kid holds her by both arms
+  const hands: [Pt, Pt][] = [[[742, 600], [850, 1110]], [[1212, 728], [1140, 1110]]];
+  return (
+    <g>
+      <defs>
+        <linearGradient id="RVs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1c3a7c" /><stop offset=".45" stopColor="#3f78b0" /><stop offset=".78" stopColor="#eeb09c" /><stop offset="1" stopColor="#ffd9a0" /></linearGradient>
+        <radialGradient id="RVg" gradientUnits="userSpaceOnUse" cx={1000} cy={430} r={820}><stop offset="0" stopColor="#d8f6ee" stopOpacity=".7" /><stop offset=".5" stopColor="#8fd0d8" stopOpacity=".25" /><stop offset="1" stopColor="#8fd0d8" stopOpacity="0" /></radialGradient>
+        <linearGradient id="RVr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff3c9" stopOpacity=".5" /><stop offset="1" stopColor="#fff3c9" stopOpacity="0" /></linearGradient>
+        <radialGradient id="RVv" gradientUnits="userSpaceOnUse" cx={980} cy={500} r={1180}><stop offset=".5" stopColor="#152a58" stopOpacity="0" /><stop offset="1" stopColor="#152a58" stopOpacity=".6" /></radialGradient>
+        <filter id="RVb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14" /></filter>
+      </defs>
+      <rect width={1920} height={1080} fill="url(#RVs)" />
+      <g filter="url(#RVb)"><rect x={-60} y={900} width={2040} height={90} fill="#5f9fb4" /><path d="M -60 968 Q 500 930 1000 962 T 1980 950 V 1140 H -60 Z" fill="#f2cc92" /></g>
+      {/* light from the upper left; whose it is, is not in the picture */}
+      <g filter="url(#RVb)">{[0, 1, 2, 3].map((i) => <path key={i} d={`M ${-260 + i * 230} -40 L ${-120 + i * 230} -40 L ${1180 + i * 330} 1120 L ${760 + i * 330} 1120 Z`} fill="url(#RVr)" opacity={0.34 + 0.12 * Math.sin(f / 23 + i * 2)} />)}</g>
+      <rect width={1920} height={1080} fill="url(#RVv)" /><rect width={1920} height={1080} fill="url(#RVg)" opacity={up * (0.8 + 0.5 * glow)} />
+      {Array.from({ length: 26 }, (_, i) => <circle key={i} cx={(rnd(i, 291) * 1990 + f * (0.3 + rnd(i, 292) * 0.5)) % 1960} cy={rnd(i, 293) * 1000 + Math.sin(f / 30 + i) * 14} r={3 + rnd(i, 294) * 6} fill="#fff6d8" opacity={0.2 + 0.3 * Math.sin(f / 17 + i * 1.9) ** 2} />)}
+      <g transform={`translate(0 ${y + Math.sin(f / 26) * 4})`}>
+        <g transform={`rotate(${(1 - up) * -9 + Math.sin(f / 37) * 0.7} 1000 1100)`}>
+          {hands.map(([[hx, hy], [sx, sy]], i) => <path key={i} d={`M ${sx} ${sy} Q ${hx + (i ? 46 : -46)} ${(hy + sy) / 2 + 60} ${hx} ${hy + 14}`} stroke="#ef7468" strokeWidth={82} strokeLinecap="round" fill="none" />)}
+          {hands.map(([[hx, hy], [sx, sy]], i) => <path key={`h${i}`} d={`M ${sx - 26} ${sy} Q ${hx + (i ? 20 : -72)} ${(hy + sy) / 2 + 60} ${hx - 24} ${hy + 60}`} stroke="#ffb3a4" strokeWidth={13} strokeLinecap="round" fill="none" opacity={0.7} />)}
+          {hands.map(([[hx, hy]], i) => <circle key={i} cx={hx} cy={hy} r={46} fill="#f3b58e" />)}
+          <g transform="translate(213 480) scale(.5)"><Fulgurite id="fg" f={f} run={run} sun={part(up, 0.45, 0.95)} /></g>
+          {/* fingers, round her arms */}
+          {hands.map(([[hx, hy]], i) => <g key={i} transform={`translate(${hx} ${hy}) rotate(${i ? 20 : -22})`} stroke="#f3b58e" strokeWidth={25} strokeLinecap="round">{[-28, 0, 28].map((x) => <path key={x} d={`M ${x} 8 V -34`} />)}{[-14, 14].map((x) => <path key={x} d={`M ${x} -28 V -4`} stroke="#d98f6e" strokeWidth={4} />)}</g>)}
+          <g transform="translate(1000 1392) scale(2.3)"><KidArt id="rk" light={L} up={0} /></g>
+        </g>
+      </g>
+      {glow > 0 ? <rect width={1920} height={1080} fill="#fff3cf" opacity={0.1 * glow} /> : null}
+    </g>
+  );
+};
+/** That picture, on a card: `k` 0 fills the screen with it, 1 has it small and a little crooked, beside Rodney. */
+export const RevealCard: React.FC<React.PropsWithChildren<{ k: number; x: number; y: number; s: number; rot: number }>> = ({ k, x, y, s, rot, children }) => {
+  const b = 46 * k, z = 1 + (s - 1) * k;
+  return (
+    <g transform={`translate(${960 + (x - 960) * k} ${540 + (y - 540) * k}) rotate(${rot * k}) scale(${z}) translate(-960 -540)`}>
+      {k > 0.001 ? <><rect x={-b} y={-b} width={1920 + b * 2} height={1080 + b * 2} rx={30} fill="#1f1a4a" opacity={0.3} transform="translate(16 28)" /><rect x={-b} y={-b} width={1920 + b * 2} height={1080 + b * 2} rx={30} fill="#fff6e2" /></> : null}
+      <clipPath id="RCc"><rect width={1920} height={1080} rx={16 * k} /></clipPath><g clipPath="url(#RCc)">{children}</g>
+    </g>
+  );
+};
+
+// --- a museum ------------------------------------------------------------------------
+
+/** Where the glass stands in its case. */
+export const CASE: Pt = [1130, 560];
+/** A quiet room. `flash` is the frame she goes by outside, and nobody turns round. */
+export const Museum: React.FC<{ f: number; cam: Cam; flash: number; name: number }> = ({ f, cam, flash, name }) => {
+  const g = strikeGlow(f, flash), L: Light = { x: 0.5, y: -0.8, shade: "#2a2360", rim: "#ffe9c0", k: 0.9 }, toes = 0.5 + 0.5 * Math.sin(f / 13), W1: [number, number, number, number] = [250, 120, 360, 470];
+  const post = (x: number) => <g key={x} transform={`translate(${x} 1000)`}><ellipse rx={54} ry={13} fill="#1c1a48" opacity={0.5} /><ellipse rx={44} ry={11} cy={-4} fill="#b98235" /><path d="M 0 -6 V -116" stroke="#d9a24a" strokeWidth={17} strokeLinecap="round" /><path d="M -4 -12 V -110" stroke="#ffe6a6" strokeWidth={5} strokeLinecap="round" /><circle cy={-130} r={20} fill="#ffcf6b" /><circle cx={-6} cy={-136} r={6} fill="#fff3cf" /></g>;
+  return (
+    <Layer cam={cam}>
+      <defs>
+        <linearGradient id="MUw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2c2a63" /><stop offset="1" stopColor="#4f4588" /></linearGradient>
+        <linearGradient id="MUo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={mix("#232152", "#7f8bd0", g)} /><stop offset=".72" stopColor={mix("#6d5596", "#aeb8ee", g)} /><stop offset="1" stopColor={mix("#b57f9c", "#cfd6f8", g)} /></linearGradient>
+        <radialGradient id="MUs" gradientUnits="userSpaceOnUse" cx={CASE[0]} cy={CASE[1] - 40} r={560}><stop offset="0" stopColor="#ffeec2" stopOpacity=".62" /><stop offset=".5" stopColor="#ffdf9a" stopOpacity=".2" /><stop offset="1" stopColor="#ffdf9a" stopOpacity="0" /></radialGradient>
+        <linearGradient id="MUb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff3cf" stopOpacity=".5" /><stop offset="1" stopColor="#fff3cf" stopOpacity=".05" /></linearGradient>
+        <clipPath id="MUc"><path d={`M ${W1[0]} ${W1[1] + W1[3]} V ${W1[1] + 170} A 180 170 0 0 1 ${W1[0] + W1[2]} ${W1[1] + 170} V ${W1[1] + W1[3]} Z`} /></clipPath>
+      </defs>
+      <rect x={-600} y={-700} width={3200} height={1560} fill="url(#MUw)" /><rect x={-600} y={850} width={3200} height={900} fill="#6b4a62" /><rect x={-600} y={820} width={3200} height={34} fill="#3a3270" />
+      {Array.from({ length: 15 }, (_, i) => <path key={i} d={`M ${960 + (i - 7) * 190} 854 L ${960 + (i - 7) * 420} 1500`} stroke="#573a56" strokeWidth={5} />)}
+      {/* the window */}
+      <g clipPath="url(#MUc)"><rect x={W1[0]} y={W1[1]} width={W1[2]} height={W1[3]} fill="url(#MUo)" /><path d={`M ${W1[0]} 520 Q 380 470 470 510 T 620 500 V 600 H ${W1[0]} Z`} fill={mix("#2b4a63", "#7d9cc0", g)} /><Strike id="mk" f={f} at={flash} way={zigzag(478, 262, 236)} w={4.5} /></g>
+      <path d={`M ${W1[0]} ${W1[1] + W1[3]} V ${W1[1] + 170} A 180 170 0 0 1 ${W1[0] + W1[2]} ${W1[1] + 170} V ${W1[1] + W1[3]} Z M ${W1[0] + W1[2] / 2} ${W1[1]} V ${W1[1] + W1[3]} M ${W1[0]} 380 H ${W1[0] + W1[2]}`} fill="none" stroke="#8a78b8" strokeWidth={17} strokeLinejoin="round" /><rect x={W1[0] - 34} y={W1[1] + W1[3]} width={W1[2] + 68} height={26} rx={10} fill="#9d8bc8" />
+      {/* on the wall, in a gold frame, with a lamp of its own: a bucket */}
+      <g transform="translate(1660 420)"><rect x={-130} y={-150} width={260} height={300} rx={10} fill="#d9a24a" /><rect x={-104} y={-124} width={208} height={248} fill="#6f86a8" /><rect x={-104} y={44} width={208} height={80} fill="#a9806a" /><g transform="translate(0 82) scale(1.05)"><Bucket light={L} /></g><rect x={-130} y={-150} width={260} height={300} rx={10} fill="none" stroke="#ffdf95" strokeWidth={6} /></g>
+      {/* the case, its lamp, the cushion, and her */}
+      <path d={`M ${CASE[0] - 90} ${-280} L ${CASE[0] - 330} 760 H ${CASE[0] + 330} L ${CASE[0] + 90} -280 Z`} fill="url(#MUb)" opacity={0.5} /><rect x={CASE[0] - 700} y={-300} width={1400} height={1300} fill="url(#MUs)" />
+      <ellipse cx={CASE[0]} cy={1000} rx={330} ry={34} fill="#1c1a48" opacity={0.45} />
+      <path d={`M ${CASE[0] - 232} 760 H ${CASE[0] + 232} L ${CASE[0] + 250} 1000 H ${CASE[0] - 250} Z`} fill="#8d6a96" /><path d={`M ${CASE[0] - 262} 742 H ${CASE[0] + 262} V 778 H ${CASE[0] - 262} Z`} fill="#b48fb4" />
+      <g transform={`translate(${CASE[0]} 742)`}><path d="M -176 -4 C -196 -50 -170 -66 -120 -60 Q 0 -40 120 -60 C 170 -66 196 -50 176 -4 Q 0 12 -176 -4 Z" fill="#d8435f" /><path d="M -150 -46 Q 0 -22 150 -46" stroke="#ff8fa0" strokeWidth={9} strokeLinecap="round" fill="none" opacity={0.8} />{[-182, 182].map((x) => <circle key={x} cx={x} cy={-12} r={13} fill="#ffcf6b" />)}</g>
+      <g transform={`translate(${CASE[0] + 32} 704) rotate(-3) scale(.25) translate(-1662 -850)`}><Fulgurite id="fm" f={f} /></g>
+      <rect x={CASE[0] - 240} y={150} width={480} height={592} rx={16} fill="#dff3ff" opacity={0.1} /><rect x={CASE[0] - 240} y={150} width={480} height={592} rx={16} fill="none" stroke="#e8f4ff" strokeWidth={8} opacity={0.75} /><path d={`M ${CASE[0] - 200} 420 L ${CASE[0] - 120} 190 M ${CASE[0] - 196} 520 L ${CASE[0] - 80} 190`} stroke="#fff" strokeWidth={10} strokeLinecap="round" opacity={0.3} />
+      {g > 0 ? <rect x={CASE[0] - 240} y={150} width={480} height={592} rx={16} fill="#dfe6ff" opacity={0.12 * g} /> : null}
+      <g opacity={ramp(f, name, name + 14)}><rect x={CASE[0] - 172} y={800} width={344} height={74} rx={10} fill="#ffcf6b" stroke="#b98235" strokeWidth={6} /><text x={CASE[0]} y={854} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={50} letterSpacing={3} fill="#5a3a86">FULGURITE</text></g>
+      {/* the kid, on tiptoe, in front of the rope; the duck may look too */}
+      <g transform={`translate(700 ${1010 - 16 * toes}) scale(1.5) translate(0 -170)`}><ellipse cy={172 + 10 * toes} rx={82} ry={13} fill="#1c1a48" opacity={0.5} /><KidMoves id="mu" f={0} light={L} left={{ x: -92, y: 70 }} right={{ x: 92, y: 46, bend: 14 }} /><g transform="translate(112 30) scale(.95)"><Duck look={0.8} /></g><circle cx={96} cy={52} r={17} fill="#f3b58e" /></g>
+      <path d="M 862 880 Q 1130 1010 1398 880" stroke="#c23552" strokeWidth={20} fill="none" strokeLinecap="round" /><path d="M 870 876 Q 1130 1002 1390 876" stroke="#ff8fa0" strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.7} />{[862, 1398].map(post)}
+    </Layer>
+  );
+};
+
+// --- Ember makes glass, too -------------------------------------------------------------
+
+/** Black glass, about 210 across, 0,0 in its middle, with whoever is in front of it in it. `hot` 0..1: how much of it is still orange. `gleam` 0..1 runs a light over it. */
+export const Obsidian: React.FC<{ gleam: number; hot?: number; children?: React.ReactNode }> = ({ gleam, hot = 0, children }) => {
+  const d = "M -96 34 L -74 -62 L -18 -104 L 48 -88 L 102 -26 L 88 48 L 30 98 L -46 90 Z";
+  return (
+    <g>
+      <defs><linearGradient id="OBf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4a4478" /><stop offset=".3" stopColor="#1b1734" /><stop offset="1" stopColor="#0a0818" /></linearGradient><clipPath id="OBc"><path d={d} /></clipPath><linearGradient id="OBg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".95" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient></defs>
+      <path d={d} fill="url(#OBf)" stroke="#0a0818" strokeWidth={9} strokeLinejoin="round" />
+      <g clipPath="url(#OBc)">
+        {children}
+        {/* it breaks in smooth curved shells */}
+        <path d="M -96 34 L -74 -62 L -18 -104 L -40 -40 Q -60 0 -58 40 Z" fill="#8f8ac8" opacity={0.34} /><path d="M 48 -88 L 102 -26 L 88 48 Q 74 0 34 -34 Z" fill="#6f6ab0" opacity={0.3} />
+        <g fill="none" stroke="#c9c8ff" strokeLinecap="round" opacity={0.6}><path d="M -46 90 Q -10 58 40 72" strokeWidth={4} /><path d="M -28 97 Q 0 78 34 88" strokeWidth={3} /><path d="M 70 -10 Q 88 6 84 34" strokeWidth={4} /></g>
+        <path d="M -64 -54 L -20 -90 L -6 -86 L -56 -36 Z" fill="#fff" opacity={0.92} /><path d="M -70 -22 L -64 -38 L -56 -30 L -62 -8 Z" fill="#fff" opacity={0.7} />
+        {gleam > 0 && gleam < 1 ? <rect x={-190 + gleam * 330} y={-150} width={74} height={300} transform="skewX(-18)" fill="url(#OBg)" /> : null}
+      </g>
+      {hot > 0.01 ? <path d={d} fill="none" stroke="#ff9a3c" strokeWidth={15} strokeLinejoin="round" opacity={hot} /> : null}
+      <Star x={-40} y={-74} s={9} k={gleam > 0.25 && gleam < 1 ? Math.sin(((gleam - 0.25) / 0.75) * Math.PI) : 0} />
+    </g>
+  );
+};
 
 // --- socks, a doorknob, and somebody very small ------------------------------
 
-/** The round window at the end: the kid in socks along the carpet, hair standing up; then the doorknob from close by, the snap, and a Boom the size of a pea taking a bow. */
+/** The round window at the end: the kid in socks along the carpet, hair standing up; then the doorknob from close by, the snap, with a Flash the size of a pea in it, and a Boom to match, taking a bow. */
 export const Doorknob: React.FC<{ f: number; from: number; reach: number; snap: number; bow: number }> = ({ f, from, reach, snap, bow }) => {
   const k = pop(f, from, 22), near = ramp(f, reach + 14, snap - 2), on = f >= snap && f < snap + 8;
-  const rub = f < reach + 4 ? Math.sin((f - from) / 4.2) : 0, close = ramp(f, reach + 2, reach + 16), walk = Math.min(1, Math.max(0, (f - from) / (reach - from))), point = ramp(f, reach - 14, reach + 4), kx = -225 + 175 * walk, zoom = 1 + 2.4 * ramp(f, snap + 5, snap + 30), hand = near * 118;
+  const rub = f < reach + 4 ? Math.sin((f - from) / 4.2) : 0, close = ramp(f, reach + 2, reach + 16), walk = Math.min(1, Math.max(0, (f - from) / (reach - from))), point = ramp(f, reach - 14, reach + 4), kx = -225 + 175 * walk, zoom = 1 + 1.7 * ramp(f, snap - 22, snap - 1) + 0.7 * ramp(f, snap + 5, snap + 30), hand = near * 118;
   const born = pop(f, snap + 5, 18), b = ramp(f, bow, bow + 12) * (1 - ramp(f, bow + 26, bow + 38)), after = f > bow + 34;
   // the gap between finger and brass, in window units
   const gx = 34, gy = -26;
@@ -230,7 +468,8 @@ export const Doorknob: React.FC<{ f: number; from: number; reach: number; snap: 
           <g transform={`translate(${-108 + hand} 0)`}>
             <path d="M -460 176 L -250 96" stroke="#ef7468" strokeWidth={150} strokeLinecap="round" /><path d="M -236 88 q 30 -54 96 -46 q 40 12 36 58 q -14 52 -76 58 q -60 0 -56 -70 Z" fill="#f3b58e" /><path d="M -150 62 L 6 14" stroke="#f3b58e" strokeWidth={60} strokeLinecap="round" /><path d="M -6 -4 q 24 -6 30 14" stroke="#fbdcc8" strokeWidth={13} fill="none" strokeLinecap="round" /><path d="M -166 108 q 30 20 60 -4 M -178 134 q 26 16 50 0" stroke="#d98f6e" strokeWidth={6} fill="none" strokeLinecap="round" />
           </g>
-          {on ? <g fill="none" strokeLinejoin="round" strokeLinecap="round"><path d="M 34 4 l 10 -16 l 6 14 l 14 -12" stroke="#8fc0ff" strokeWidth={13} /><path d="M 34 4 l 10 -16 l 6 14 l 14 -12" stroke="#fff" strokeWidth={6} /></g> : null}
+          {/* six frames, like the big one; and from this close, who it is */}
+          {on ? <g transform={`translate(${gx - 2} ${gy - 8})`} opacity={[0.85, 1, 1, 1, 0.8, 0.5, 0.2, 0][f - snap]}><circle r={78} fill="#dfe6ff" opacity={0.16} /><circle r={60} fill="#dfe6ff" opacity={0.2} /><g transform="scale(.2)"><Flash id="pf" minus={false} limbs={[{ p: [[120, -290, 96], [-46, -60, 92], [66, -44, 90], [-70, 160, 70], [20, 176, 56], [-70, 330, 0]], r: 26 }]} face={{ at: [4, -52], s: 1.9, mood: { open: 0.6, smile: 1, brow: 0.6 } }} /></g></g> : null}
           {f > snap + 4 ? <g transform={`translate(${gx - 15} ${gy - 22}) rotate(${b * 34} 0 24) scale(${0.25 * born} ${0.25 * born * (1 - b * 0.12)})`}><BoomArt id="pea" light={{ x: 0.7, y: -0.6, shade: "#4c3a78", rim: "#ffe3a8", k: 0.8 }} t={f / 30} voice={0.5 * (1 - ramp(f, snap + 10, snap + 40))} mood={{ look: b > 0.2 ? [0.2, 1] : [0, 0], shut: b > 0.5, smile: 1, open: !after && b < 0.1 && f < bow ? 0.5 : 0, brow: 0.15 }} /></g> : null}
         </g>
       </g>

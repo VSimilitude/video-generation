@@ -37,7 +37,7 @@ export const soundOf = (scenes: Placed[]): Bed[] => {
     beds.push({ src: own, from, to: from + Math.ceil(seconds(own) * FPS), level, duck: 10, ...o });
   };
 
-  const [bay, title, morning, shed, storm, slower, step, both, ground, touch, real, film, twice, answer, guess, dark, card] =
+  const [bay, title, morning, shed, storm, slower, step, both, ground, touch, real, film, twice, answer, glass, dark, card] =
     ["s01", "title", "morning", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s09b", "s10", "s11", "s12", "s13", "end"].map(scene);
 
   // --- the weather, once for the whole film ------------------------------------
@@ -79,13 +79,15 @@ export const soundOf = (scenes: Placed[]): Bed[] => {
   hit(reach, "voices", 1, { to: meet, skip: Math.max(0, Math.round(seconds("lightning/voices") * FPS) - (meet - reach)), in: 30, out: 1, ramp: 20 });
 
   // after the rain
-  const [toSea, back, toSea2, back2] = [0, 1, 2, 3].map(guess.cut), gather = dark.beat("gather"), big = dark.beat("flashBig"), out13 = dark.beat("dark"), dusk = gather + 60;
-  const ashore: [number, number][] = [[calls, 1], [toSea, 1], [toSea + 20, 0], [back, 0], [back + 20, 1], [toSea2, 1], [toSea2 + 20, 0], [back2, 0], [back2 + 20, 1]];
-  bed("wind", calls, card.to, [...ashore.map(([f, k]): [number, number] => [f, 0.35 + 0.25 * k]), [gather, 0.6], [big - 20, 1], [out13, 1], [out13 + 80, 0.5]], { in: 20, out: 40 });
+  // scene 12 goes to a beach, up into a morning, home to Rodney, to a museum, and home again
+  const [toSea, dig, lifted, toRoom, back2] = [0, 1, 2, 3, 4].map(glass.cut), back = glass.beat("small"), slice = glass.beat("slice"), gather = dark.beat("gather"), big = dark.beat("flashBig"), out13 = dark.beat("dark"), dusk = gather + 60;
+  const ashore: [number, number][] = [[calls, 1], [toSea, 1], [toSea + 20, 0], [back, 0], [back + 26, 1], [toRoom, 1], [toRoom + 20, 0], [back2, 0], [back2 + 20, 1]];
+  bed("wind", calls, card.to, [...ashore.map(([f, k]): [number, number] => [f, f >= toRoom + 20 && f <= back2 ? 0 : 0.35 + 0.25 * k]), [gather, 0.6], [big - 20, 1], [out13, 1], [out13 + 80, 0.5]], { in: 20, out: 40 });
   bed("dripping", calls + 10, dusk, ashore, { in: 12, out: 90 });
   bed("birds", calls + 10, dark.from + 70, ashore.map(([f, k]): [number, number] => [f, 0.6 * k]), { in: 30, out: 90 });
-  bed("sea", toSea, back + 20, 1, { in: 20, out: 20 });
-  bed("sea", toSea2, back2 + 20, 1, { in: 20, out: 20 });
+  // the sea, heard through the sand while we are under it
+  bed("sea", toSea, back + 26, [[slice, 1], [slice + 40, 0.3], [dig, 0.3], [dig + 20, 0.8]], { in: 20, out: 26 });
+  bed("hush", toRoom, back2 + 20, 1, { in: 20, out: 20 });
   const [inside, outside] = [dark.cut(0), dark.cut(1)], door = dark.beat("door");
   // one more storm: wind in the leaves, and rain that comes across the hill; we hear the end of it from indoors
   bed("leaves", gather, inside + 20, [[gather, 0], [big - 20, 1], [out13, 1], [out13 + 60, 0.4]], { out: 30 });
@@ -110,7 +112,7 @@ export const soundOf = (scenes: Placed[]): Bed[] => {
   hit(twice.beat("flash"), "boom-crack", 0.75, { duck: 0 });
   hit(twice.end("a3_41") - 3, "boom-roll", 1, { to: answer.beat("still"), out: 25 });
   hit(answer.end("a3_45") - 6, "boom-walk", 1);
-  hit(guess.end("rc_14") + 4, "boom-pea");
+  hit(glass.beat("bow") + 2, "boom-pea");
   hit(dark.from + 6, "boom-walk", 0.7, { duck: 5, to: gather + 40, out: 40 });
   // and his biggest, in the same instant as she is
   hit(big, "boom-crack", 0.9, { duck: 0 }); hit(big, "boom-big", 1);
@@ -208,17 +210,21 @@ export const soundOf = (scenes: Placed[]): Bed[] => {
   const tally = twice.at("a3_37") + 148;
   Array.from({ length: 20 }, (_, i) => hit(tally + i * 3.5, "pencil", i % 2 ? 0.3 : 0.4));
 
-  // two seconds in which nobody moves
-  hit(guess.end("rc_01") + 26, "cricket");
-  // all 2,600 are on as the number has been said (lightsOn, act4props)
-  hit(guess.end("rc_06") - 138, "swarm", 1, { duck: 8 });
-  hit(guess.at("rc_08") + 1, "ticks");
-  hit(guess.beat("throat"), "throat", 1);
-  const ash = guess.at("rc_11c") + 2;
-  [0, 16, 32].forEach((d, i) => hit(ash + d, i === 2 ? "pop-up" : "pop-down", 0.35));
-  bed("rubbing", ash + 49, back2 + 10, 0.9, { in: 12, out: 20 });
-  hit(guess.end("rc_13") + 4, "pop-down", 0.25);
-  hit(guess.beat("knob") + 6, "socks");
+  // she goes into the sand a long way off; under it the light runs down, hissing, and glows; and cools, ticking like a lamp
+  hit(glass.beat("flash") + 22, "thunder-sea", 1);
+  hit(slice + 10, "melt", 1);
+  hit(glass.at("rc_03") - 34, "cooling", 1);
+  Array.from({ length: 5 }, (_, i) => hit(glass.beat("brush") + i * 19, i % 2 ? "brush-2" : "brush-1")); // STROKE in act4props
+  hit(glass.beat("brushed") - 6, "glint", 0.7, { to: lifted + 20, out: 16 });
+  // her zip, slowed down and turned to glass; and then the light through it
+  hit(glass.beat("lift") - 2, "glass", 1);
+  hit(glass.beat("run"), "glass-run", 1);
+  hit(back + 2, "paper", 0.4);
+  // FULGURITE, a block every 3 frames, upwards
+  [10, 9, 8, 6, 5, 4, 3, 2, 1].forEach((n, i) => hit(glass.beat("name") + i * 3, `block-${n}` as HitName, 0.6, { duck: 9 }));
+  const me = glass.at("rc_12");
+  hit(me - 14, "pop-up", 0.4); hit(me + 16, "chink"); hit(glass.beat("shine") + 6, "chink", 0.8); hit(glass.end("rc_13") + 2, "chink", 0.6);
+  hit(glass.beat("knob") + 6, "socks");
 
   // the whole house trips twice (`dip` in Scene13), and then it all runs out at once
   hit(big + 4, "dip"); hit(big + 34, "dip"); hit(out13, "droop");

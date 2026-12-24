@@ -38,7 +38,8 @@ the pole he is there in the same frame, plum-sized and crisp.
 
 **Places.** 1 the garden by the shed, just outside the right edge of the ep 7 lawn, with the
 house beyond and the volcano and Ember's island on the horizon. 2 the slow sky. 3 the top of
-the pole. 4 Tonga. 5 inside the dark house. New York is a postcard, the doorknob an inset.
+the pole. 4 a beach, and the sand under it. 5 inside the dark house. A museum, once. New York is a
+postcard, the glass comes home on a card, the doorknob is an inset.
 
 **Left and right.** The storm comes in from frame left, over the bay, and leaves
 at frame right, over the hill, so the sky at left is clear for the moon. Her trunk
@@ -101,8 +102,8 @@ RODNEY (a1_09e): And on Wednesday, somebody moved it.
 *The volcano goes on the word "Wednesday". One enormous Z. The only interesting thing he says, to nobody.
 He bows and waits for the applause. 2.5 s of only Zs.*
 RODNEY (a1_10): Too long?
-*Small, to himself. A Z floats up past him. Then everybody is awake at once. (His own "Too long." in
-scene 12 pays this off.)*
+*Small, to himself. A Z floats up past him. Then everybody is awake at once. (It stands alone now: the scene that
+answered it with "Too long." is gone.)*
 RODNEY (a1_11): It has to be good! I only get one go. Lightning never visits the same place twice. Everybody says so.
 *(No shot of Rock here: Mike, 2026-12-23, it read as a random cut.)*
 
@@ -316,37 +317,38 @@ BOOM (a3_45): I have to go. I have so much to tell her.
 
 ## Recap
 
-### 12. Take a guess (place 1, then place 4)
-NARRATOR (rc_01): One cloud made more lightning than any other cloud we have ever measured. How many flashes, in one minute? Take a guess.
-*2 s held. Nobody moves.*
-DRIP (rc_02): One hundred!
-RODNEY (rc_03): Is it two? I have had two.
-ROCK (rc_04): Four.
-NARRATOR (rc_05): Thank you, Rock.
-*Melt to a flat sea under a huge grey cloud. Points of light come on inside it and stay on, more
-and more, like a city at night. No flashing.*
-NARRATOR (rc_06): Two thousand six hundred.
-*2.5 s.*
-NARRATOR (rc_07): Rodney. Say how do you do.
-RODNEY (rc_08): How do you do. [a3_07]
-NARRATOR (rc_09): While you said that, nearly thirty flashes.
-*1 s.*
-RODNEY (rc_10): Too long.
-*Rock, very slowly, looks proud.*
-NARRATOR (rc_11): Now, what could make a cloud like that?
-*Everybody thinks. Rodney looks at Rock. Rock looks at Rodney. Behind them our volcano, politely, clears his throat: one
-small puff of smoke. Slowly every head turns to him.*
-*Back to the glittering cloud, and the camera drops down what holds it up, to the sea and the summit under it.*
-NARRATOR (rc_11b): A volcano. A volcano under the sea. It is called Hunga, in Tonga.
-*Into the column. Each jumps as it is named; pluses and minuses come off them, as they did off the icy guests.*
-NARRATOR (rc_11c): Ash, and water, and hail, all rubbing past each other. The same crackle as ours.
-*Back in the garden everybody is still looking at the horizon. The island's bubble first.*
-EMBER (rc_12): When can I do that?
-*1.6 s, the volcano's own gap.*
-VOLCANO (rc_13): Presently.
-NARRATOR (rc_14): You can look that one up. And on a dry day, rub your socks on the carpet, and reach for a doorknob. That tiny snap is a real spark.
+### 12. What she leaves behind (place 1, place 4, a museum, place 1)
+*Golden evening. Boom has gone. Rodney looks at the empty sky where she was.*
+RODNEY (rc_01): Does she ever leave anything behind?
+*A breath. On "Sometimes." he looks at us.*
+NARRATOR (rc_02): Sometimes. When lightning goes into sand, it is so hot that the sand melts.
+*A quiet beach at dusk, nobody there. FLASH, on "into sand", six frames, a long way off. Then the front of the beach slides
+away like a slice of cake and we look at the side of what is left: the light runs down into the sand, forks, forks again,
+her own bends, arms and all; white, then orange; the grains round it go soft and shiny. 3.4 s. It ticks as it cools.*
+NARRATOR (rc_03): And when it has cooled down, you can dig this up.
+*The glow goes out; it is morning. The kid's hand and a soft brush, five strokes; a duck in a bucket is watching. Something is
+under there, and one glint. Nothing else is shown.*
+*Then it comes up into the light, held by both its arms over the kid's head. One glass note, for a second, before the word.*
+NARRATOR (rc_04): Glass. In the shape of lightning.
+*Held. Sandy and rough where it is thick, clearer and clearer glass towards the ends, hollow and smooth where it is broken
+off. It is her, small and still, and it has no face. One light goes through it, from the hole to the fingertips.*
+*The picture shrinks onto a card beside Rodney. He leans over to it.*
+RODNEY (rc_05): It has hands!
+*(His own joke from scene 9b.)*
+NARRATOR (rc_06): It is called a fulgurite. Some museums have one. So you can go and look at lightning, and for once, it stays.
+*The clip is recorded as "full gyuh rite". FULGURITE in blocks; they drop away and the word is on the label of a case. A
+museum, very quiet: a cushion, a lamp, a rope, the kid on tiptoe with the duck, and on the wall, in a gold frame, a bucket.
+After "look at lightning" she goes by outside the window, FLASH, six frames, far away, and nobody turns round. "It stays" is
+on the glass.*
+*Beside our volcano, Ember bursts up, not to be outdone.*
+EMBER (rc_12): I make glass, too!
+*She holds it up: black, very shiny, still orange round the rim. A light runs over it, and her own face is in it.*
+NARRATOR (rc_13): She does. Some lava cools into shiny black glass. That is called obsidian.
+*She polishes it. The volcano looks on, proud, and says nothing.*
+NARRATOR (rc_14): And you can make a tiny Flash yourself. On a dry day, rub your socks on the carpet, and reach for a doorknob. That little snap is a real spark.
 *Inset: the whole kid from behind, in pyjamas and striped socks, shuffling along the carpet, hair standing up more and more;
-then the finger, the brass doorknob, snap. A Boom the size of a pea takes a bow. No bubble.*
+then the finger, the brass doorknob, snap: for six frames a Flash the size of a pea, with her face. Then a Boom to match
+takes a bow. No bubble.*
 
 ### 13. The lights go out (place 1, place 5, place 1)
 *A calm dusk. Boom is nearly over the hill.*
@@ -382,11 +384,10 @@ NARRATOR (rc_18): Then we will slow her down.
 - **B (Fable):** the premise and the chain "one question", one long blink then the replay at
   real speed, "I am just not sure where.", "One step. Then I have a look.", the pool ruler and
   its duck, one clip from every branch at once, the touch and the upward flash in slow time,
-  "And again!", "It is taking ages.", "Thank you, Rock.", the order of the guess, Ember and
-  "Presently."
-- **A (Opus):** Rodney and everything he says, Rock's lines except "Four.", "You blinked.", the
+  "And again!", "It is taking ages."
+- **A (Opus):** Rodney and everything he says, Rock's lines, "You blinked.", the
   finished hello, "do not open the", the leader exchange, Lefty, the myth as Rodney's worry, "She
-  heard me.", "about forty" / "Too long.", the dark house, "one light still on".
+  heard me.", the dark house, "one light still on".
 - **From Fable's review of version 1:** the question moved inside the flicker, where her answer is
   true and Boom can be seen starting; the rewind; the storm leaving clear of the moon; "rubbing", not
   "bumping"; the rod that does not stop her; six tips; "What is a duck?" answered only by the pool.
@@ -402,12 +403,15 @@ NARRATOR (rc_18): Then we will slow her down.
   wave, a sound, a face.
 - **From Mike, third round of notes:** no wave from Drip in scene 7; a longer rewind, a freeze and a slow start; a way in to
   the volcano; a kid round the socks; a storm that visibly takes the lights, all at once; and the dark house said out loud.
+- **From Mike, a new fun fact:** the guessing game (2,600 flashes a minute over Hunga, "Four.", "Too long.", "Presently.") is
+  gone; its way in was not clear. Lightning leaves glass behind: it comes out of the story ("She always leaves"), and it
+  pays off the arms, "They have hands!" and Rodney's one wish, that she would stay.
 - **New in the merge:** the question itself ("Do you ever hear me?") and its answer, the Narrator
   as the one who asks and is talked over, Lefty lost and found inside one lightning.
 
 ## To check before building
 - Leader and streamer wording against NWS. A 50 m step as a big swimming pool (Olympic, 50 m).
-- Measured: "How do you do." runs 0.63 s, and 2,600 a minute is 43 a second, so 27: "nearly thirty".
-  Re-measure if the line is ever recorded again.
-- Short punchlines ("Four.", "Too long.", "Lovely.") must be transcribed.
+- Fulgurites (NPS, NASA): hollow, rough and sandy outside, glassy inside, branching. Ours is a tidier one than most, and its
+  thin ends are clearer than real ones. Obsidian is volcanic glass.
+- Short punchlines ("Lovely.", "Glass.") must be transcribed.
 - Real-speed flashes at least one second apart, one soft brightening each, no white frames.

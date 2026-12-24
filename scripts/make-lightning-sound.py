@@ -226,7 +226,6 @@ def dripping(n):  # after the rain: leaves letting go of it
         x = t(0.3); f = R().uniform(620, 1250); d = np.sin(TAU * np.cumsum(f * (1 + 0.9 * (1 - np.exp(-x / 0.05)))) / SR) * env(x, 0.003, 0.045); addc(o, (i + R().uniform(0, 0.8)) * n / SR / 13, tail(d, 0.7, 0.3), R().uniform(0.35, 1))
     return o + norm(filt(R().standard_normal(n), between(300, 1800, 2))) * 0.012
 loop("wind", 26, wind, -33); loop("leaves", 14, leaves, -36); loop("birds", 28, birds, -36); loop("crickets", 16, crickets, -35); loop("sea", 20, sea, -34); loop("dripping", 17, dripping, -39)
-once("cricket", lambda: fades(padded(rec("nri-Cricket", 6.0, 6.62), between(3700, 5400, 6)), 0.02, 0.06), -32)
 
 # --- slow time ---------------------------------------------------------------
 def held(n):  # a breath, held: open fifths, very soft, each note swelling on its own clock
@@ -372,20 +371,15 @@ once("bell-puff", lambda: tail(bell(880, 2.4, 0.8) + 0.7 * bell(1318.5, 2.4, 0.7
 once("runup", lambda: runup(22, 100 / 30), -28, cut=0.6); once("jump", jump, -28); once("again", again, -28, cut=0.3); once("run-down", lambda: runs(False), -30, cut=0.3); once("run-up", lambda: runs(True), -29, cut=0.3)
 for i, f in enumerate((880, 740, 659.3, 554.4)): once(f"dim-{i + 1}", lambda: room(np.concatenate([bell(f, 0.9, 0.22) * (1 - 0.5 * t(0.9) / 0.9), np.zeros(SR // 5)]), 0.15), -33)
 
-# --- a polite volcano, and a house without lights --------------------------------------
-def throat(): # ahem: two small deep puffs, the first a grumble, the second a round one with smoke in it
-    o = np.zeros(int(1.3 * SR))
-    for at, d, a, b, g in ((0, 0.16, 118, 104, 0.5), (0.24, 0.42, 150, 84, 1.0)):
-        x = t(d); u = x / d; f = a * (b / a) ** u; add(o, at, (tone(f, tuple((m, 0.75 / m ** 0.55) for m in range(1, 9))) * (0.8 + 0.2 * np.sin(TAU * 27 * x)) * 0.6 + norm(band(len(x), 160, 900)) * 0.22) * np.sin(u ** 0.45 * np.pi) ** 1.2, g)
-    add(o, 0.4, breeze(0.7, 260, 900, lambda u: np.exp(-u * 4) * np.minimum(1, u / 0.1)), 0.5); return room(o, 0.22)
+# --- a house without lights --------------------------------------------------------------
 def mains(x, f): return tone(f, ((1, 0.5), (2, 0.8), (3, 0.55), (4, 0.5), (5, 0.25), (6, 0.2)))
 def dip(): # a flicker: the hum of the house trips over itself
     d = 0.3; x = t(d); u = x / d; return room(np.concatenate([(mains(x, 100 - 32 * np.sin(u * np.pi)) + 0.25 * band(len(x), 1200, 4200) * (np.sin(TAU * 50 * x) > 0.5)) * np.sin(u * np.pi) ** 0.7, np.zeros(SR // 8)]), 0.12)
 def droop(): # and then all of it runs out, softly, like a toy with no battery
     d = 1.25; x = t(d); f = 196 * (48 / 196) ** (smooth(x / 1.1) ** 0.8); y = mains(x, f) * (1 + 0.15 * np.sin(TAU * 9 * x)); o = np.zeros(int(1.6 * SR)); add(o, 0, y * smooth(x / 0.015) * (1 - smooth((x - 0.35) / 0.9)) ** 1.3, 1.0); add(o, 0, sweep(t(0.2), 420, 170, 0.02) * env(t(0.2), 0.001, 0.03), 0.8); return room(o, 0.18)
-once("throat", throat, -25, cut=0.2); once("dip", dip, -31); once("droop", droop, -22.5, cut=0.2)
+once("dip", dip, -31); once("droop", droop, -22.5, cut=0.2)
 
-# --- the bedsheet, the myth, two thousand six hundred ---------------------------------
+# --- the bedsheet, and socks ----------------------------------------------------------
 def sheet(): # a big soft flap, and it settles
     o = np.zeros(int(1.6 * SR))
     for at, d, g, f in ((0, 0.42, 0.7, 1500), (0.3, 0.2, 1.0, 900), (0.62, 0.3, 0.3, 700)): add(o, at, breeze(d, f * 0.5, f * 1.5, lambda u: np.sin(u ** 0.7 * np.pi) ** 1.3), g)
@@ -394,21 +388,46 @@ def projector(n): # an old machine, sixteen small teeth a second
     o = np.zeros(n); k = 6 * 16
     for i in range(k): m = int(0.03 * SR); addc(o, i * n / SR / k, band(m, 900, 3600) * np.exp(-np.arange(m) / SR / 0.006), (1, 0.6, 0.8, 0.55)[i % 4])
     x = np.arange(n) / SR; return o * 0.8 + 0.05 * np.sin(TAU * 150 * x) + 0.05 * np.sin(TAU * 300 * x) + norm(filt(R().standard_normal(n), between(500, 1800, 2))) * 0.02
-def swarm(): # as the lights come on (lightsOn in act4props.tsx): one, two, three, then a rush; all of them at 4.6 s, and they stay a while
-    all_, hold = 4.6, 3.4; o = np.zeros(int((all_ + hold + 0.6) * SR)); k = np.arange(2600); at = all_ * np.log1p(k / 2600 * (np.exp(7) - 1)) / 7
-    kinds = [bell(f, 0.35, 0.07) for f in (1318.5, 1480, 1760, 1975.5, 2217.5, 2637, 2960, 3520)]
-    for i, a in enumerate(at): add(o, a, kinds[R().integers(8)], 1.0 if i < 6 else max(0.09, 0.8 / (1 + i / 9)))
-    for a in np.arange(all_, all_ + hold, 0.011): add(o, a + R().uniform(0, 0.01), kinds[R().integers(8)], 0.11 * (1 - (a - all_) / hold) ** 1.4)
-    return tail(o, 1.0, 0.2, 1000, 7000)
-def ticks(): # twenty-seven, in the time it takes to say how do you do
-    o = np.zeros(int(1.0 * SR))
-    for i in range(27): add(o, i * 21 / 30 / 27, note(t(0.12), 1100 * 2 ** (i / 27), ((1, 1, 0.014), (2.3, 0.4, 0.008)), 0.001))
-    return room(o, 0.1)
 def socks(): # on the carpet, to and fro
     o = np.zeros(int(2.7 * SR))
     for i in range(6): add(o, i * 0.44, air(0.42, 700 if i % 2 else 1000, 1100 if i % 2 else 650), 0.8 if i % 2 else 1)
     return o
-once("sheet", sheet, -27, cut=0.3); loop("projector", 6, projector, -37); once("swarm", swarm, -28, cut=0.8); once("ticks", ticks, -30); once("socks", socks, -35, cut=0.2)
+once("sheet", sheet, -27, cut=0.3); loop("projector", 6, projector, -37); once("socks", socks, -35, cut=0.2)
+
+# --- the glass she leaves behind --------------------------------------------------------
+def melt(): # under the sand: a hiss that comes with the light and dies away, and a low warm glow that swells and stays a while
+    d = 6.4; x = t(d); hiss = norm(band(len(x), 1700, 6000)) * (0.75 + 0.25 * np.sin(TAU * 9 * x + 2 * np.sin(TAU * 1.3 * x))) * smooth(x / 0.5) * np.exp(-np.maximum(0, x - 2.6) / 0.9); o = 0.24 * hiss
+    for i, (f, g) in enumerate(((110, 0.5), (165, 0.6), (220, 0.8), (277.2, 0.5), (330, 0.45), (440, 0.2))): o += g * 0.5 * np.sin(TAU * f * x + i) * (0.8 + 0.2 * np.sin(TAU * (0.7 + 0.2 * i) * x + i)) * smooth(x / 2.4) * (1 - smooth((x - 3.8) / 2.6))
+    for i in range(26): add(o, 0.4 + 3.2 * R().random(), blip(R().uniform(420, 900), R().uniform(300, 420), 0.05), 0.2)
+    return room(o, 0.2)
+def cooling(): # a lamp that has been switched off: small metal ticks, quick and then slower and slower
+    o = np.zeros(int(4.6 * SR)); at = 0.05; gap = 0.13
+    while at < 4.2: f = R().uniform(1500, 2700); add(o, at, note(t(0.12), f, ((1, 1, 0.012), (2.6, 0.5, 0.007)), 0.001) + 0.3 * band(int(0.12 * SR), 2000, 6000) * env(t(0.12), 0.001, 0.004), R().uniform(0.45, 1) * (1 - 0.12 * at)); at += gap * R().uniform(0.7, 1.4); gap *= 1.13
+    return room(o, 0.22)
+def brush(up): # soft bristles through dry sand, one stroke, and the grains that roll after it
+    d = 19 / 30; o = np.zeros(int((d + 0.35) * SR)); add(o, 0, air(d, 900 if up else 1500, 1900 if up else 1000, 0.45), 1); x = t(d); add(o, 0, norm(band(len(x), 2600, 7500)) * np.sin(x / d * np.pi) ** 1.5 * (0.6 + 0.4 * (R().random(len(x)) > 0.6)), 0.12)
+    for i in range(16): add(o, 0.3 + 0.5 * R().random(), band(int(0.02 * SR), 2200, 6000) * env(t(0.02), 0.001, 0.004), 0.35)
+    return o
+def zip_(): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f"{ROOT}/public/sfx/zip.mp3", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], stdin=subprocess.DEVNULL, capture_output=True, check=True).stdout, np.float32).astype(float)
+def shard(): # her zip, three times slower, on its way into one clear glass note that rings and rings
+    o = np.zeros(int(4.6 * SR)); z = resample(zip_(), 1 / 3); z = z / (np.abs(z).max() + 1e-9); add(o, 0, z[:int(1.0 * SR)], 0.22)
+    for at, f, g in ((0.26, 880, 1.0), (0.29, 1318.5, 0.5), (0.34, 1760, 0.3), (0.52, 2217.5, 0.14)): x = t(4.2); add(o, at, note(x, f, ((1, 1, 1.25), (1.003, 0.5, 1.1), (2.76, 0.22, 0.4), (5.4, 0.06, 0.1)), 0.003), g)
+    return tail(o, 1.8, 0.3, 700, 6000)
+def glass_run(): # the light through it, from the hole to the fingertips: up a glass ladder, and five small ends let go together
+    o = np.zeros(int(3.4 * SR)); fs = (440, 554.4, 659.3, 880, 1108.7, 1318.5, 1760, 2217.5); add(o, 0, air(1.3, 500, 3200, 0.8), 0.18)
+    for i, f in enumerate(fs): add(o, 0.05 + i * 0.125, glass(f, 1.9), 0.45 + 0.05 * i)
+    for i, f in enumerate((1760, 2217.5, 2637, 3520, 2960)): add(o, 1.22 + i * 0.05, glass(f, 1.6), 0.3)
+    return tail(o, 1.6, 0.3, 700, 6500)
+def chink(): # black glass, tapped: short, hard and bright
+    o = np.zeros(int(0.9 * SR))
+    for at, f, g in ((0, 2349, 1.0), (0.07, 3136, 0.6)): x = t(0.8); add(o, at, note(x, f, ((1, 1, 0.1), (1.52, 0.6, 0.06), (2.41, 0.4, 0.035)), 0.001), g)
+    return room(o, 0.18)
+def hush(n): # a big quiet room, and everybody in it being good
+    def side(p): return norm(filt(R().standard_normal(n), between(120, 620, 2))) * (0.85 + 0.15 * lfo(n, 2, p)) + 0.16 * norm(filt(R().standard_normal(n), between(1200, 3000, 2)))
+    return side(0), side(0.8)
+once("thunder-sea", lambda: signature(0.7, 0.35, 2.0, 5.6, 620), -27, cut=1.8); once("melt", melt, -25, cut=0.8); once("cooling", cooling, -30, cut=0.3)
+once("brush-1", lambda: brush(True), -29); once("brush-2", lambda: brush(False), -29); once("glass", shard, -22, cut=1.2); once("glass-run", glass_run, -25, cut=0.8); once("chink", chink, -26, cut=0.2)
+loop("hush", 12, hush, -44)
 
 # --- how long everything is -----------------------------------------------------------
 OUT = f"{ROOT}/src/videos/lightning/sounds.ts"

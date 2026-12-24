@@ -62,11 +62,15 @@ const PLACED = place([
     items: [[0.7], "a3_35_rodney", [2.2], "a3_36_rock", [0.9], "a3_37_narrator", [1.3], "a3_38_rodney", [0.3], "a3_39_narrator", [1], "a3_40_rodney", CUT, "a3_41_boom", [1.5]] },
   // he stops on "asked her"; after "She heard me." 1.2 s of nothing before she calls
   { id: "s11", Comp: Scene11, beats: (at, end) => ({ still: at("a3_42") + 32, flash: end("a3_44") + 34 }), items: [[1.4], "a3_42_narrator", hold(2), "a3_43_narrator", hold(3), "a3_44_boom", [2.3], "a3_45_boom", [1.9]] },
-  { id: "s12", Comp: Scene12, cuts: (at, end) => [end("rc_05") + 14, at("rc_07") - 12, at("rc_11b") - 14, end("rc_11c") + 18],
-    // nobody knows; then somebody behind them clears his throat, and every head turns
-    // she says "That tiny snap" 183 frames into rc_14; the snap is in the silence before it
-    beats: (at, end) => ({ throat: end("rc_11") + 58, turn: end("rc_11") + 80, knob: at("rc_14") + 48, snap: at("rc_14") + 168, bow: at("rc_14") + 216 }), sfx: (_, __, beat) => [[beat("snap"), "crack", 0.3]],
-    items: [[0.8], "rc_01_narrator", hold(2), [0.6], "rc_02_drip", [0.8], "rc_03_rodney", [1.1], "rc_04_rock", [0.6], "rc_05_narrator", [3.8], "rc_06_narrator", hold(2.5), "rc_07_narrator", "rc_08_rodney", [0.3], "rc_09_narrator", hold(1), "rc_10_rodney", [3.2], "rc_11_narrator", [5.4], "rc_11b_narrator", [0.3], "rc_11c_narrator", [2.8], "rc_12_ember", hold(1.6), "rc_13_volcano", [1.2], "rc_14_narrator", [1.4]] },
+  // "When lightning goes into sand": she does, on "into"; the slice slides away, the light runs down to the last fingertip.
+  // The brush works through "you can dig this up" and on into the silence; the glass comes up a second before "Glass." and, when that is
+  // said, one light goes through it; then it shrinks onto a card beside Rodney (`small`).
+  // In rc_06 the word is 23 frames in, "Some museums" 70, "it stays" 190; she goes by outside after "look at lightning".
+  // In rc_14 "On a dry day" is 80 frames in, "reach" 160, "That little snap" 211; the snap is in the silence before it.
+  { id: "s12", Comp: Scene12, cuts: (at) => [at("rc_02") + 24, at("rc_03") + 40, at("rc_04") - 32, at("rc_06") - 14, at("rc_12") - 34, at("rc_14") - 10],
+    beats: (at, end) => ({ flash: at("rc_02") + 70, slice: at("rc_02") + 82, reached: at("rc_02") + 190, brush: at("rc_03") + 56, brushed: at("rc_03") + 56 + 95, lift: at("rc_04") - 30, run: end("rc_04") + 8, small: end("rc_04") + 72, name: at("rc_06") + 25, room: at("rc_06") + 70, flash2: at("rc_06") + 165, stays: at("rc_06") + 176, shine: at("rc_13") + 74, knob: at("rc_14") + 60, reach: at("rc_14") + 150, snap: at("rc_14") + 199, bow: end("rc_14") + 2 }),
+    sfx: (_, __, beat) => [[beat("snap"), "crack", 0.3]],
+    items: [[0.9], "rc_01_rodney", [1.3], "rc_02_narrator", [3.4], "rc_03_narrator", [3.9], "rc_04_narrator", [3.1], "rc_05_rodney", [0.9], "rc_06_narrator", [2.4], "rc_12_ember", [0.8], "rc_13_narrator", [0.6], "rc_14_narrator", [1.7]] },
   // The storm piles up again (`gather`) and lets go of one more; the windows flicker twice, hold, and are all dark at
   // the same instant (`dark`). Then the kid: a first step on "One step.", a look on "Then a look.", and five more of
   // `each` frames; the duck is where the third one lands.
